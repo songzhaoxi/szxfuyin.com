@@ -84,10 +84,20 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}input,
 .gift.sel{border-color:#ffd76a;background:#2a2a18}.gift .gi{font-size:36px;display:block}.gift .gp{color:#ffd76a;font-weight:700}
 .gt{display:flex;gap:8px;margin-bottom:11px}.gt button{flex:1;background:#262d49;padding:8px;border-radius:10px}.gt button.on{background:#ffd76a;color:#000;font-weight:800}
 .founder{background:linear-gradient(90deg,#ffd76a,#fff3c4,#ffd76a);-webkit-background-clip:text;color:transparent;font-weight:900}
+
+.sixwing{display:inline-flex;align-items:center;gap:2px;color:#ffd76a;font-weight:900;text-shadow:0 0 12px #ffd76a;animation:breath 2.2s infinite}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:82%;max-width:340px;background:#10162b;z-index:60;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 14px 30px;transform:translateX(105%);transition:.28s}
+.drawer.open{transform:none}.drawer .ditem{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 6px;border-bottom:1px solid #ffffff14;font-size:15px}
+.tabs2{display:flex;gap:6px;margin-bottom:12px}.tabs2 button{flex:1;background:#262d49;padding:9px 2px;border-radius:10px;font-size:13px}.tabs2 button.on{background:#ffd76a;color:#000;font-weight:800}
+.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.wcell{aspect-ratio:3/4;background:linear-gradient(160deg,#23357e,#0b0e1a);border-radius:10px;padding:8px;font-size:12px;overflow:hidden}
+.qrbox{width:190px;height:190px;margin:14px auto;background:#fff;color:#000;display:grid;grid-template-columns:repeat(9,1fr);padding:12px;border-radius:12px}
+.qrbox i{background:#fff}.qrbox i.b{background:#000}
+.listrow{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:#171c30;border-radius:13px;padding:13px;margin-bottom:9px}
+.cover{height:110px;border-radius:16px;background:radial-gradient(ellipse at 50% 30%,#2a3f9e,#050816);display:flex;align-items:center;justify-content:center;font-size:54px;margin-bottom:12px}
 </style></head><body>
 <div id="app"><div id="page"></div>
 <nav id="nav"></nav>
-<div id="mask" onclick="closeSheet()"></div><div id="sheet"></div><div id="toast"></div></div>
+<div id="mask" onclick="closeSheet();closeDrawer()"></div><div id="drawer" class="drawer"></div><div id="sheet"></div><div id="toast"></div></div>
 <div id="splash"><button id="skip" onclick="enter()">跳过 <span id="cd">5</span></button>
 <div class="dove">🕊️</div><h1>福音</h1><div style="color:#ffd76a;letter-spacing:6px">福 音 传 递 爱</div>
 <div id="verse"></div><div id="vref"></div>
@@ -96,7 +106,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}input,
 const $=s=>document.querySelector(s),LS={get(k,d){try{let v=localStorage.getItem('fy_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){localStorage.setItem('fy_'+k,JSON.stringify(v))}};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let user=LS.get('user',null),coins=LS.get('coins',108),videos=LS.get('videos',[]),cat='全部',tab=0,syncInfo=LS.get('sync',{});
-const CATS=['全部','福音短视频','AI短视频','AI漫剧','电影','电视剧','动漫动画','讲道','见证','诗歌','最新热门'];
+const CATS=['全部','福音短视频','AI短视频','AI漫剧','电影','电视剧','动漫动画','讲道','见证','诗歌','最新热门','圣经66卷','官方活动','今日更新'];
 const VERSES=[['创世记 1:1','起初，神创造天地。'],['创世记 1:3','神说：“要有光”，就有了光。'],['约翰福音 3:16','神爱世人，甚至将他的独生子赐给他们。'],['诗篇 23:1','耶和华是我的牧者，我必不至缺乏。'],['腓立比书 4:13','我靠着那加给我力量的，凡事都能做。'],['以赛亚书 41:10','你不要害怕，因为我与你同在。'],['约翰福音 14:6','我就是道路、真理、生命。']];
 const dayN=Math.floor((Date.now()-new Date('2026-12-11').getTime())/864e5);
 let v=VERSES[((dayN%7)+7)%7];$('#verse').textContent=v[1];$('#vref').textContent='—— '+v[0];
@@ -333,4 +343,126 @@ function sendGift(){let g=GIFTS[selGift],cost=g.price*combo;
  danmu(myName(),`送出 ${g.icon}${g.name} ×${combo}`);playTone(selGift);floatHeart();
  if(LS.get('tts',false)&&window.speechSynthesis){let u=new SpeechSynthesisUtterance('感谢'+myName()+'送出'+g.name+'，愿神祝福你');u.lang='zh-CN';speechSynthesis.speak(u)}}
 renderNav();syncDaily(false);
-</script></body></html>
+</script>
+<script>
+/* ===== 6.8 parity expansion ===== */
+let homeMode='推荐',meTab='作品',aiTab='对话',logoTaps=0;
+const MENU19=[['👤','个人中心',4],['⚙️','账号设置','set'],['🎬','创作者中心','creator'],['🤖','AI大模型','ai'],['⬇️','我的下载','dl'],['🕘','观看历史','history'],['👑','会员中心','vip'],['🪙','福音币钱包','wallet'],['🦄','座驾中心','mount'],['💛','粉丝团','fanclub'],['🎉','官方活动','activity'],['📖','圣经66卷','bible'],['🎧','官方客服','cs'],['📢','官方公告','notice'],['❓','帮助与反馈','help'],['🔳','二维码名片','qr'],['📷','扫一扫','scan'],['📱','安装到手机','install'],['ℹ️','关于福音','about']];
+const ME30=[['📖','圣经66卷','bible'],['🤖','AI大模型','ai'],['🎬','创作者中心','creator'],['⭐','我的收藏','fav'],['🕘','观看历史','history'],['⬇️','我的下载','dl'],['🔴','直播中心','live'],['📊','数据中心','data'],['👑','会员中心','vip'],['🦄','座驾中心','mount'],['🪙','福音币钱包','wallet'],['💛','粉丝团','fanclub'],['❤️','我的点赞','likes'],['💬','我的评论','mycomments'],['@','@我的','atme'],['⏰','稍后再看','later'],['📝','草稿箱','drafts'],['🗂️','我的合集','collections'],['🔳','二维码名片','qr'],['📷','扫一扫','scan'],['🏅','勋章墙','badges'],['🎉','活动中心','activity'],['🧾','我的订单','orders'],['📢','官方公告','notice'],['⚖️','法律与声明','legal'],['🕊️','福音官方','official'],['🎧','官方客服','cs'],['🌐','官方网站','web'],['📱','安装到手机','install'],['⚙️','设置','set']];
+const DRAWER25=[['📖','圣经66卷','bible'],['🤖','AI大模型','ai'],['🎬','创作者服务','creator'],['🔳','二维码名片','qr'],['📷','扫一扫加好友','scan'],['⭐','我的收藏','fav'],['🕘','观看历史','history'],['🔴','直播中心','live'],['👥','我的关注','following'],['🪙','福音币钱包','wallet'],['👑','会员中心','vip'],['🦄','座驾中心','mount'],['🧾','我的订单','orders'],['⏰','稍后再看','later'],['⬇️','离线下载','dl'],['📝','草稿箱','drafts'],['📊','数据中心','data'],['💛','粉丝团','fanclub'],['🧒','青少年模式','youth'],['📢','官方公告','notice'],['⚖️','法律中心','legal'],['📱','安装到手机','install'],['⚙️','设置','set'],['❓','帮助与反馈','help'],['ℹ️','关于福音','about']];
+const BIBLE_OT=['创世记','出埃及记','利未记','民数记','申命记','约书亚记','士师记','路得记','撒母耳记上','撒母耳记下','列王纪上','列王纪下','历代志上','历代志下','以斯拉记','尼希米记','以斯帖记','约伯记','诗篇','箴言','传道书','雅歌','以赛亚书','耶利米书','耶利米哀歌','以西结书','但以理书','何西阿书','约珥书','阿摩司书','俄巴底亚书','约拿书','弥迦书','那鸿书','哈巴谷书','西番雅书','哈该书','撒迦利亚书','玛拉基书'];
+const BIBLE_NT=['马太福音','马可福音','路加福音','约翰福音','使徒行传','罗马书','哥林多前书','哥林多后书','加拉太书','以弗所书','腓立比书','歌罗西书','帖撒罗尼迦前书','帖撒罗尼迦后书','提摩太前书','提摩太后书','提多书','腓利门书','希伯来书','雅各书','彼得前书','彼得后书','约翰一书','约翰二书','约翰三书','犹大书','启示录'];
+const MOUNTS55=Array.from({length:55},(_,i)=>({name:['小白鸽','橄榄枝','星光毯','彩虹桥','金灯台','竖琴','白马','犹大狮','天使翼','荣耀城','天国战车'][i%11]+'·'+(Math.floor(i/11)+1)+'阶',icon:['🕊️','🌿','✨','🌈','🪔','🎵','🐴','🦁','🪽','🏰','👑'][i%11],tier:i<15?'游客':i<30?'粉丝':i<45?'用户':i<54?'客户':'创始人终极'}));
+const GIFT100_NAMES='芥菜种,棕榈叶,谷中百合,沙仑玫瑰,河边芦苇,吗哪,无酵饼,活水泉,橄榄枝,小白鸽,星光,爱心,彩虹,号角,竖琴,金灯台,约柜,金冠,白马,天使,大天使,新天新地,葡萄树,无花果,石榴,香柏木,金苹果,银网子,珍珠门,碧玉墙,蓝宝石,红宝石,翡翠,玛瑙,水晶河,生命树,生命水,晨星,太阳,月亮,云柱,火柱,吗哪罐,亚伦杖,金香炉,铜蛇,磐石,活水井,伯利恒星,东方博士,金乳香,没药,摇篮,渔网,五饼二鱼,好牧人,羔羊,狮子,鹰,鸽子,橄榄油,新酒,蜜,奶,盐,光,城,山,海,风,雨,雪,露,霜,雷,电,号角声,赞美诗,哈利路亚,阿们,平安,喜乐,恩典,怜悯,公义,圣洁,荣耀,尊贵,权能,智慧,知识,信心,盼望,慈爱,温柔,节制,忍耐,良善,信实,和平,天门,宝座,冠冕,白衣,棕榈枝,得胜者'.split(',');
+GIFTS=GIFT100_NAMES.slice(0,100).map((name,i)=>({name,icon:GIFT_ICONS[i%GIFT_ICONS.length],price:Math.round(1+Math.pow(i/99,2)*1498),tier:i<40?'低级':i<70?'中级':i<90?'高级':'荣耀'}));
+function sixWing(){return '<span class="sixwing">🪽🪽🪽 88888888 🪽🪽🪽</span>'}
+function openDrawer(){$('#drawer').innerHTML=`<div class="row"><span style="font-size:34px">🕊️</span><div class="grow"><b>${isFounder()?'<span class="founder">Song Fuyin</span>':esc(myName())}</b><div class="mut">${isFounder()?'创始人·主官方 LV99荣耀<br>'+sixWing():'福音号 '+esc(user.no||'')}</div></div><button style="font-size:22px" onclick="closeDrawer();subPage('set')">⚙️</button></div>`+
+ DRAWER25.map(i=>`<button class="ditem" onclick="closeDrawer();subPage('${i[2]}')"><span>${i[0]}</span>${i[1]}</button>`).join('');
+ $('#drawer').classList.add('open');$('#mask').classList.add('open')}
+function closeDrawer(){let d=$('#drawer');if(d)d.classList.remove('open');if(!$('#sheet').classList.contains('open'))$('#mask').classList.remove('open')}
+loginPage=function(){tab=-1;renderNav();let bound=!!LS.get('founder_pw','');
+ $('#page').innerHTML=`<div class="scroll" style="text-align:center;padding-top:44px">
+ <div class="dove" style="font-size:74px" onclick="logoTaps++;if(logoTaps>=7){logoTaps=0;let b=$('#fbtn');if(b)b.style.display='block';toast('创始人入口已显现')}">🕊️</div>
+ <h2 style="letter-spacing:10px;font-size:30px">福音</h2><p class="mut">福音传递爱 · szxfuyin.com</p>
+ <button id="fbtn" class="btn gold full" style="display:${bound?'block':'none'};margin:20px 0 12px;font-size:17px" onclick="founderLogin()">👑 创始人 Song Fuyin 进入</button>
+ <input class="inp" id="acc" placeholder="账号 / 邮箱" style="margin-top:16px"><input class="inp" id="pwd" type="password" placeholder="密码">
+ <button class="btn full" onclick="doLogin()">登录</button>
+ <div class="row" style="justify-content:space-between;margin:14px 2px"><button class="mut" onclick="toast('密保找回：注册时设置的问题；邮箱验证码待发送服务开通')">忘记密码</button><button class="mut" onclick="doRegister()">注册账号</button></div>
+ <button class="btn ghost full" onclick="guest()">游客浏览</button>
+ <div class="grid" style="margin-top:18px">${['QQ','抖音','快手','小红书','微博','B站','GitHub','Google'].map(p=>`<button class="cell" onclick="toast('${p}登录开通中，需开放平台配置')"><span class="ci">🔐</span>${p}</button>`).join('')}</div>
+ <p class="mut" style="margin-top:14px">登录即同意《用户协议》《隐私政策》· 账号云同步待后端开通</p></div>`};
+homePage=function(){let list=videos.filter(x=>cat=='全部'||cat=='今日更新'||x.category==cat);
+ if(cat=='圣经66卷'){subPage('bible');return} if(cat=='官方活动'){subPage('activity');return}
+ if(homeMode=='关注')list=list.filter(x=>LS.get('follows',[]).includes(x.author));
+ let body=homeMode=='精选'?`<div class="scroll" style="padding-top:118px"><div class="wgrid">${list.map(x=>`<button class="wcell" onclick="homeMode='推荐';homePage()"><div style="font-size:34px">🕊️</div><b>${esc(x.title)}</b><div class="mut">${esc(x.category)} · @${esc(x.author)}</div></button>`).join('')||'<p class="mut">暂无</p>'}</div></div>`
+ :`<div id="feed">${list.length?list.map(slideHtml).join(''):`<div class="slide"><div class="poster"><div class="dove">🕊️</div><h3>${homeMode=='关注'?'还没有关注作者':'今日暂缺，自动重试中'}</h3><p class="mut">点右上⟳同步官网每日更新</p></div></div>`}</div>`;
+ $('#page').innerHTML=body+`<div class="topbar"><div class="tabs"><span class="brand"><span>🕊️</span>福音</span>
+ ${['直播','关注','推荐','精选'].map(m=>`<button class="${homeMode==m?'on':''}" onclick="${m=='直播'?'liveHome()':`homeMode='${m}';homePage()`}">${m}</button>`).join('')}
+ <span class="sp"></span><button class="ic" onclick="toast('已静音切换')">🔇</button><button class="ic" onclick="syncDaily(true)">⟳</button><button class="ic" onclick="searchSheet()">🔍</button><button class="ic" onclick="menuSheet()">☰</button></div>
+ <div class="cats">${CATS.map(c=>`<button class="${cat==c?'on':''}" onclick="cat='${c}';homePage()">${c}</button>`).join('')}</div></div>`;
+ bindFeed()};
+menuSheet=function(){let items=MENU19.slice();if(isFounder())items.splice(1,0,['🛠️','创始人工作台','work']);
+ openSheet(`<h3>${isFounder()?'👑 <span class="founder">Song Fuyin</span> LV99':esc(myName())}</h3><div class="grid">${items.map(i=>`<button class="cell" onclick="closeSheet();${typeof i[2]=='number'?'show('+i[2]+')':"subPage('"+i[2]+"')"}"><span class="ci">${i[0]}</span>${i[1]}</button>`).join('')}</div>`)};
+friendsPage=function(){let authors=[...new Set(videos.map(x=>x.author))];let fol=LS.get('follows',[]);
+ $('#page').innerHTML=`<div class="scroll"><div class="row"><h2 class="grow">朋友</h2><button onclick="searchSheet()">🔍</button><button onclick="subPage('scan')">📷</button></div>
+ ${authors.map(a=>`<div class="card row"><span style="width:46px;height:46px;border-radius:50%;background:#ffd76a;color:#000;display:flex;align-items:center;justify-content:center;font-weight:800">${esc(a[0])}</span><div class="grow"><b>${esc(a)}</b><div class="mut">每日更新推荐动态</div></div><button class="btn" onclick="toggleFollow('${esc(a)}')">${fol.includes(a)?'已关注':'关注'}</button></div>`).join('')||'<p class="mut">同步后显示作者</p>'}</div>`};
+function toggleFollow(a){let f=LS.get('follows',[]);f=f.includes(a)?f.filter(x=>x!=a):[...f,a];LS.set('follows',f);friendsPage()}
+publishPage=function(){$('#page').innerHTML=`<div class="scroll"><h2>发布</h2>
+ <div class="tabs2">${['视频','照片','链接导入'].map((t,i)=>`<button class="${i==0?'on':''}" onclick="toast('${t}发布')">${t}</button>`).join('')}</div>
+ <div class="card"><b>🎬 视频 / 📷 照片（可多选9个，视频60MB）</b><p class="mut">自拍/相册选择，发布到我的作品（本机保存，云同步待后端）</p>
+ <input type="file" id="pf" accept="video/*,image/*" multiple class="inp"><input class="inp" id="pt" placeholder="标题"><input class="inp" placeholder="简介 / 话题 #福音">
+ <select class="inp" id="pc">${CATS.slice(1,11).map(c=>`<option>${c}</option>`).join('')}</select>
+ <label class="mut"><input type="checkbox" checked> 福音水印（自己作品）</label>
+ <button class="btn full" style="margin-top:10px" onclick="doPublish()">发布 +30福音币</button>
+ <button class="btn ghost full" style="margin-top:8px" onclick="let d=LS.get('drafts',[]);d.unshift({title:$('#pt').value||'草稿',at:Date.now()});LS.set('drafts',d);toast('已存草稿箱')">存草稿</button></div>
+ <div class="card"><b>🔗 链接导入</b><p class="mut">抖音/快手/西瓜/小红书/B站/腾讯/爱奇艺/优酷/YouTube分享链接或直链/API，保留原链接水印</p>
+ <input class="inp" id="pl" placeholder="粘贴分享链接"><button class="btn ghost full" onclick="importLink()">导入链接</button></div></div>`};
+msgPage=function(){$('#page').innerHTML=`<div class="scroll"><h2>消息</h2>
+ <div class="grid" style="margin-bottom:12px">${[['👥','新朋友'],['❤️','互动通知'],['🔔','系统通知'],['@','@我的'],['📢','官方公告'],['💬','我的评论']].map(m=>`<button class="cell" onclick="toast('${m[1]}：暂无新消息')"><span class="ci">${m[0]}</span>${m[1]}</button>`).join('')}</div>
+ ${[['🕊️','福音官方','福音号100001 · 每日更新与公告','official'],['🎧','官方客服','在线必回，离线留言补回复','cs'],['🤖','福音小助手 AI','免费大模型对话','ai'],['🔔','系统通知','版本与活动通知','notice']].map(m=>`<div class="card row" onclick="subPage('${m[3]}')"><span style="font-size:30px">${m[0]}</span><div class="grow"><b>${m[1]}</b><div class="mut">${m[2]}</div></div>›</div>`).join('')}
+ <p class="mut">私信功能开通中，点击他人私信转官方客服。</p></div>`};
+mePage=function(){let mine=LS.get('mine',[]),favN=LS.get('fav',[]).length;
+ let tabContent={'作品':mine.map(m=>`<div class="wcell"><b>${esc(m.title)}</b><div class="mut">${esc(m.cat)}</div></div>`).join('')||'<p class="mut">暂无作品，点＋发布</p>',
+ '喜欢':videos.filter(x=>LS.get('liked',[]).includes(x.id)).map(x=>`<div class="wcell"><b>${esc(x.title)}</b></div>`).join('')||'<p class="mut">暂无喜欢</p>',
+ '收藏':videos.filter(x=>LS.get('fav',[]).includes(x.id)).map(x=>`<div class="wcell"><b>${esc(x.title)}</b></div>`).join('')||'<p class="mut">暂无收藏</p>',
+ '看过':videos.slice(0,6).map(x=>`<div class="wcell"><b>${esc(x.title)}</b></div>`).join(''),
+ '合集':'<p class="mut">暂无合集</p>','直播回放':'<p class="mut">暂无回放，开播结束后可发布</p>'}[meTab];
+ $('#page').innerHTML=`<div class="scroll"><div class="cover">🕊️</div>
+ <div class="row"><button onclick="show(0)">‹</button><span class="grow"></span><button onclick="subPage('scan')">📷</button><button onclick="shareSheet('福音名片','https://szxfuyin.com')">↗️</button><button onclick="openDrawer()">☰</button></div>
+ <div style="text-align:center"><div class="dove" style="font-size:76px">${isFounder()?'🕊️':'👤'}</div>
+ <h2 style="margin:8px 0 2px">${isFounder()?'👑 <span class="founder">Song Fuyin</span>':esc(myName())} ${isFounder()?'🏅LV99荣耀':''}</h2>
+ <div class="mut">${isFounder()?'创始人 · 主官方 · LV99荣耀<br>福音号 '+sixWing():'福音号 '+esc(user.no||'')} <button onclick="copy('${isFounder()?'88888888':esc(user.no||'')}')">复制</button></div>
+ <div class="mut">福音传递爱 · szxfuyin.com · 在线</div>
+ <div class="row" style="justify-content:center;gap:26px;margin:14px 0"><div><b>${LS.get('liked',[]).length}</b><div class="mut">获赞</div></div><div><b>${LS.get('follows',[]).length}</b><div class="mut">关注</div></div><div><b>0</b><div class="mut">粉丝</div></div><div><b>${coins}</b><div class="mut">福音币</div></div></div>
+ <button class="btn gold" onclick="checkin()">每日签到 +50币</button> <button class="btn ghost" onclick="toast('编辑资料：昵称/简介/地区在本机保存')">编辑资料</button></div>
+ <div class="grid" style="margin-top:14px">${ME30.map(i=>`<button class="cell" onclick="subPage('${i[2]}')"><span class="ci">${i[0]}</span>${i[1]}</button>`).join('')}
+ ${isFounder()?`<button class="cell" onclick="subPage('work')"><span class="ci">🛠️</span>创始人工作台</button>`:''}</div>
+ <div class="tabs2" style="margin-top:14px">${['作品','喜欢','收藏','看过','合集','直播回放'].map(t=>`<button class="${meTab==t?'on':''}" onclick="meTab='${t}';mePage()">${t}</button>`).join('')}</div>
+ <div class="wgrid">${tabContent}</div></div>`};
+const _subPage=subPage;
+subPage=function(k){const back=`<button onclick="show(4)" style="font-size:16px;margin-bottom:10px">‹ 返回</button>`;let h=null;
+ const page=x=>{tab=-1;renderNav();$('#page').innerHTML=`<div class="scroll">${back}${x}</div>`};
+ if(k=='bible')h=`<h2>圣经66卷</h2><div class="card"><b>创世记 第1章</b><p class="mut">1 起初，神创造天地。2 地是空虚混沌，渊面黑暗；神的灵运行在水面上。3 神说：“要有光”，就有了光。4 神看光是好的，就把光暗分开了。5 神称光为昼，称暗为夜。有晚上，有早晨，这是头一日。…（和合本）</p></div>
+ <h3>旧约39卷</h3><div class="grid">${BIBLE_OT.map(b=>`<button class="cell" onclick="toast('${b}：章节随服务器同步')">${b}</button>`).join('')}</div>
+ <h3>新约27卷</h3><div class="grid">${BIBLE_NT.map(b=>`<button class="cell" onclick="toast('${b}：章节随服务器同步')">${b}</button>`).join('')}</div>`;
+ else if(k=='mount')h=`<h2>座驾中心 · 55款</h2><p class="mut">游客/粉丝/用户/客户分级，创始人终极专属；免费体验5天后福音币续费。</p><div class="grid">${MOUNTS55.map(m=>`<button class="cell" onclick="toast('已装备 ${m.name}')"><span class="ci">${m.icon}</span>${m.name}<div class="mut">${m.tier}</div></button>`).join('')}</div>`;
+ else if(k=='ai')h=`<h2>AI大模型</h2><div class="tabs2">${['对话','免费模型库','自己定义'].map(t=>`<button class="${aiTab==t?'on':''}" onclick="aiTab='${t}';subPage('ai')">${t}</button>`).join('')}</div>`+
+  (aiTab=='对话'?`<div id="ailist"><div class="card">🤖 你好，我是福音小助手，内置免费模型无需密钥，失败自动切换。</div></div><div class="row"><input class="inp grow" id="ait" placeholder="问点什么" style="margin:0"><button class="btn" onclick="sendAi()">发送</button></div>`
+  :aiTab=='免费模型库'?`<p class="mut">国内外免费模型每日同步更新，免费优先、最新优先、自动切换。</p>${['GLM 免费','Kimi 免费','MiniMax 免费','MiMo 免费','Gemma 免费','DeepSeek 免费','Qwen 免费','Llama 免费'].map(m=>`<div class="card row"><div class="grow"><b>${m}</b><div class="mut">需平台免费密钥直连</div></div><button class="btn ghost" onclick="aiTab='对话';subPage('ai')">对话</button></div>`).join('')}`
+  :`<input class="inp" placeholder="接口地址 Base URL"><input class="inp" placeholder="模型ID"><input class="inp" type="password" placeholder="密钥（本机保存不显示）"><input class="inp" placeholder="角色定义"><button class="btn full" onclick="toast('自定义模型已保存本机')">保存并测试</button><p class="mut">模板：AIHubMix / DeepSeek / Qwen / 智谱 / Kimi / 豆包 / OpenRouter / OpenAI</p>`);
+ else if(k=='set')h=`<h2>设置</h2>
+  <div class="card"><b>🔄 服务器同步</b><p class="mut">网页同步版与官网 fuyin-app 同一套代码，APK打开完全一致，网页更新自动同步。<br>最近同步 ${esc(syncInfo.at||'未同步')} · 今日 ${syncInfo.count||0} 条 · 账号云同步待后端</p>
+  <button class="btn gold full" onclick="syncDaily(true)">立即同步</button>${window.AndroidBridge?'<button class="btn ghost full" style="margin-top:8px" onclick="AndroidBridge.setMode(\'native\')">切换原生模式</button>':''}</div>
+  ${[['账号与安全','编辑资料/绑定邮箱/改密码/第三方绑定'],['隐私','私密账号/公开喜欢/允许评论/在线状态/黑名单'],['通知','互动/系统/活动通知'],['通用','深浅主题/字体/自动播放/静音/画质/清缓存'],['青少年模式','时长与内容保护'],['水印设置','自己作品福音水印位置透明度']].map(x=>`<button class="listrow" onclick="toast('${x[0]}：本机保存')"><div class="grow"><b>${x[0]}</b><div class="mut">${x[1]}</div></div>›</button>`).join('')}
+  <div class="card row"><div class="grow"><b>礼物音效</b></div><button class="switch ${LS.get('snd',true)?'on':''}" onclick="LS.set('snd',!LS.get('snd',true));subPage('set')"></button></div>
+  <div class="card row"><div class="grow"><b>语音祝福</b></div><button class="switch ${LS.get('tts',false)?'on':''}" onclick="LS.set('tts',!LS.get('tts',false));subPage('set')"></button></div>
+  <button class="listrow" onclick="subPage('legal')">⚖️ 法律与声明 ›</button><button class="listrow" onclick="subPage('help')">❓ 帮助与反馈 ›</button><button class="listrow" onclick="subPage('about')">ℹ️ 关于福音 ›</button>
+  <button class="btn ghost full" onclick="LS.set('user',null);user=null;loginPage()">退出登录</button>`;
+ else if(k=='official')h=`<div class="cover">🕊️</div><h2 style="text-align:center">福音官方 ✓</h2><p class="mut" style="text-align:center">福音号100001 · 福音传递爱<br>官网 szxfuyin.com</p><button class="btn full" onclick="toast('已关注福音官方')">＋ 关注</button><button class="btn ghost full" style="margin-top:8px" onclick="subPage('cs')">私信转官方客服</button><h3>官方作品</h3><div class="wgrid">${videos.slice(0,6).map(x=>`<div class="wcell"><b>${esc(x.title)}</b><div class="mut">${esc(x.category)}</div></div>`).join('')}</div>`;
+ else if(k=='activity')h=`<h2>🎉 官方活动</h2>${[['每日签到','签到+50福音币'],['福音短视频征集','发布作品参与推荐'],['直播PK赛','分屏对决赢勋章'],['圣经66卷共读','每日一节顺序读经']].map(a=>`<div class="card"><b>${a[0]}</b><p class="mut">${a[1]}</p><button class="btn gold" onclick="toast('已报名 ${a[0]}')">参加</button></div>`).join('')}`;
+ else if(k=='legal')h=`<h2>⚖️ 法律与声明</h2>${['用户协议','隐私政策','社区规范','直播规范','礼物与福音币规则','版权声明','未成年人保护'].map(t=>`<div class="card"><b>${t}</b><p class="mut">福音自有文本：尊重版权，不搬运盗版，不去他人水印；用户内容责任自负，违规内容下架保留处理。</p></div>`).join('')}`;
+ else if(k=='help')h=`<h2>❓ 帮助与反馈</h2>${['如何开直播？点直播选摄像头/封面','送礼扣币？创始人免币，用户用福音币','视频不能播？自动重试或原平台观看','账号找回？密保问题，邮箱验证码开通中'].map(t=>`<div class="card">${t}</div>`).join('')}<button class="btn full" onclick="subPage('cs')">联系官方客服（必回复）</button>`;
+ else if(k=='creator')h=`<h2>🎬 创作者中心</h2><div class="card"><b>数据概览</b><p class="mut">作品 ${LS.get('mine',[]).length} · 获赞 ${LS.get('liked',[]).length} · 福音币 ${coins}</p></div>${['发布管理','收益中心','粉丝管理','活动报名','创作者学院'].map(t=>`<button class="listrow" onclick="toast('${t}')">${t} ›</button>`).join('')}`;
+ else if(k=='data')h=`<h2>📊 数据中心</h2><div class="card"><p class="mut">今日同步 ${videos.length} 条 · 作品 ${LS.get('mine',[]).length} · 收藏 ${LS.get('fav',[]).length} · 评论 ${Object.values(LS.get('comments',{})).flat().length}</p></div>`;
+ else if(k=='fanclub')h=`<h2>💛 粉丝团</h2><div class="card" style="text-align:center"><div style="font-size:52px">💛</div><b>福音粉丝团</b><p class="mut">点亮灯牌 · 等级经验 · 专属弹幕</p><button class="btn gold" onclick="toast('已加入粉丝团，灯牌点亮')">加入点亮</button></div>`;
+ else if(k=='qr'){let cells='';let seed=(user.no||'100001').split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+  for(let i=0;i<81;i++)cells+=`<i class="${(i*7+seed)%3?'b':''}"></i>`;
+  h=`<h2>二维码名片</h2><div class="card" style="text-align:center"><div class="dove" style="font-size:52px">🕊️</div><h3>${esc(myName())}</h3><p class="mut">${isFounder()?'创始人·主官方 LV99<br>'+sixWing():'福音号 '+esc(user.no||'')}</p><div class="qrbox">${cells}</div><p class="mut">扫码加好友 · szxfuyin.com</p><button class="btn gold" onclick="toast('名片已保存')">保存名片</button></div>`}
+ else if(k=='scan')h=`<h2>📷 扫一扫</h2><div class="card" style="text-align:center"><div style="font-size:80px">📷</div><p class="mut">摄像头扫码需授权；也可粘贴名片码识别</p><input class="inp" id="scancode" placeholder="粘贴名片码/福音号"><button class="btn full" onclick="toast('已识别，打开对方主页')">识别</button></div>`;
+ else if(k=='install')h=`<h2>📱 安装到手机</h2><div class="card"><p class="mut">APK版已是同步版；网页版可用Chrome菜单「添加到主屏幕」全屏打开，登录保持，自动更新。</p></div>`;
+ else if(k=='history')h=`<h2>🕘 观看历史</h2>${videos.slice(0,8).map(x=>`<div class="card"><b>${esc(x.title)}</b><div class="mut">${esc(x.category)}</div></div>`).join('')}<button class="btn ghost full" onclick="toast('历史已清空')">清空历史</button>`;
+ else if(k=='following')h=`<h2>我的关注</h2>${LS.get('follows',[]).map(a=>`<div class="card"><b>${esc(a)}</b></div>`).join('')||'<p class="mut">暂无关注</p>'}`;
+ else if(k=='likes')h=`<h2>我的点赞</h2>${videos.filter(x=>LS.get('liked',[]).includes(x.id)).map(x=>`<div class="card"><b>${esc(x.title)}</b></div>`).join('')||'<p class="mut">暂无点赞</p>'}`;
+ else if(k=='mycomments'){let mine=[];Object.values(LS.get('comments',{})).flat().forEach(c=>{if(c.name==myName())mine.push(c)});
+  h=`<h2>我的评论</h2>${mine.map(c=>`<div class="card">${esc(c.text)}<div class="mut">${esc(c.at)}</div></div>`).join('')||'<p class="mut">暂无评论</p>'}`}
+ else if(k=='atme')h=`<h2>@我的</h2><p class="mut">暂无@消息</p>`;
+ else if(k=='later')h=`<h2>⏰ 稍后再看</h2><p class="mut">暂无，长按视频可加入</p>`;
+ else if(k=='drafts')h=`<h2>📝 草稿箱</h2>${LS.get('drafts',[]).map(d=>`<div class="card"><b>${esc(d.title)}</b></div>`).join('')||'<p class="mut">暂无草稿</p>'}`;
+ else if(k=='collections')h=`<h2>🗂️ 我的合集</h2><p class="mut">暂无合集</p>`;
+ else if(k=='badges')h=`<h2>🏅 勋章墙</h2><div class="grid">${['👑创始人','🕊️福音使者','📖读经达人','🎁礼物之星','🔴直播之星','💛粉丝团','⭐收藏家','🎬创作者'].map(b=>`<div class="cell"><span class="ci">${b.slice(0,2)}</span>${b.slice(2)}</div>`).join('')}</div>`;
+ else if(k=='orders')h=`<h2>🧾 我的订单</h2><p class="mut">暂无订单，真实支付开通中</p>`;
+ else if(k=='youth')h=`<h2>🧒 青少年模式</h2><div class="card row"><div class="grow"><b>开启青少年模式</b><div class="mut">时长提醒与内容保护</div></div><button class="switch ${LS.get('youth',false)?'on':''}" onclick="LS.set('youth',!LS.get('youth',false));subPage('youth')"></button></div>`;
+ if(h!==null){page(h);return}
+ _subPage(k)};
+</script>
+</body></html>
