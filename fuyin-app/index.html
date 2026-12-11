@@ -222,7 +222,8 @@ function subPage(k){tab=-1;renderNav();let h='';
  const back=`<button onclick="show(4)" style="font-size:16px;margin-bottom:10px">‹ 返回</button>`;
  if(k=='set')h=`${back}<h2>设置</h2>
   <div class="card"><b>🔄 服务器同步</b><p class="mut">模式：网页同步版（与官网 fuyin-app 同一套代码，APK内打开完全一致）<br>同步域名 szxfuyin.com · 最近同步 ${esc(syncInfo.at||'未同步')} · 今日 ${syncInfo.count||0} 条<br>账号云同步待后端开通，当前本机保存</p>
-  <button class="btn gold full" onclick="syncDaily(true)">立即同步每日更新</button></div>
+  <button class="btn gold full" onclick="syncDaily(true)">立即同步每日更新</button>
+  ${window.AndroidBridge?'<button class="btn ghost full" style="margin-top:9px" onclick="AndroidBridge.setMode(\'native\')">切换原生模式</button>':''}</div>
   <div class="card row"><div class="grow"><b>礼物音效</b></div><button class="switch ${LS.get('snd',true)?'on':''}" onclick="LS.set('snd',!LS.get('snd',true));subPage('set')"></button></div>
   <div class="card row"><div class="grow"><b>语音祝福</b></div><button class="switch ${LS.get('tts',false)?'on':''}" onclick="LS.set('tts',!LS.get('tts',false));subPage('set')"></button></div>
   <button class="btn ghost full" onclick="LS.set('user',null);user=null;loginPage()">退出登录</button>`;
