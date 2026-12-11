@@ -465,4 +465,56 @@ subPage=function(k){const back=`<button onclick="show(4)" style="font-size:16px;
  if(h!==null){page(h);return}
  _subPage(k)};
 </script>
+
+<script>
+/* ===== remaining parity: bible/qr/scan/ai/sync-code ===== */
+const BIBLE_EN=['Genesis','Exodus','Leviticus','Numbers','Deuteronomy','Joshua','Judges','Ruth','1 Samuel','2 Samuel','1 Kings','2 Kings','1 Chronicles','2 Chronicles','Ezra','Nehemiah','Esther','Job','Psalms','Proverbs','Ecclesiastes','Song of Solomon','Isaiah','Jeremiah','Lamentations','Ezekiel','Daniel','Hosea','Joel','Amos','Obadiah','Jonah','Micah','Nahum','Habakkuk','Zephaniah','Haggai','Zechariah','Malachi','Matthew','Mark','Luke','John','Acts','Romans','1 Corinthians','2 Corinthians','Galatians','Ephesians','Philippians','Colossians','1 Thessalonians','2 Thessalonians','1 Timothy','2 Timothy','Titus','Philemon','Hebrews','James','1 Peter','2 Peter','1 John','2 John','3 John','Jude','Revelation'];
+const BIBLE_CH=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
+const BIBLE_ALL=[...BIBLE_OT,...BIBLE_NT];
+const VERSES30=[['创世记 1:1','起初，神创造天地。'],['创世记 1:3','神说：“要有光”，就有了光。'],['创世记 1:27','神就照着自己的形像造人。'],['出埃及记 14:14','耶和华必为你们争战，你们只管静默，不要作声。'],['申命记 31:8','他必与你同在，必不撇下你，也不丢弃你。'],['约书亚记 1:9','你当刚强壮胆，不要惧怕，也不要惊惶。'],['诗篇 1:3','要像一棵树栽在溪水旁，按时候结果子。'],['诗篇 19:1','诸天述说神的荣耀，穹苍传扬他的手段。'],['诗篇 23:1','耶和华是我的牧者，我必不至缺乏。'],['诗篇 46:1','神是我们的避难所，是我们的力量。'],['诗篇 118:24','这是耶和华所定的日子，我们在其中要高兴欢喜。'],['箴言 3:5','你要专心仰赖耶和华，不可倚靠自己的聪明。'],['以赛亚书 40:31','但那等候耶和华的必从新得力。'],['以赛亚书 41:10','你不要害怕，因为我与你同在。'],['耶利米书 29:11','我向你们所怀的意念是赐平安的意念。'],['马太福音 5:9','使人和睦的人有福了，因为他们必称为神的儿子。'],['马太福音 6:33','你们要先求他的国和他的义，这些东西都要加给你们了。'],['马太福音 11:28','凡劳苦担重担的人，可以到我这里来，我就使你们得安息。'],['马可福音 10:27','在人是不能，在神却不然，因为神凡事都能。'],['路加福音 2:11','今天在大卫的城里，为你们生了救主，就是主基督。'],['约翰福音 1:1','太初有道，道与神同在，道就是神。'],['约翰福音 3:16','神爱世人，甚至将他的独生子赐给他们。'],['约翰福音 8:12','我是世界的光，跟从我的，就不在黑暗里走。'],['约翰福音 14:6','我就是道路、真理、生命。'],['使徒行传 1:8','圣灵降临在你们身上，你们就必得着能力。'],['罗马书 8:28','万事都互相效力，叫爱神的人得益处。'],['哥林多前书 13:13','如今常存的有信，有望，有爱，其中最大的是爱。'],['腓立比书 4:13','我靠着那加给我力量的，凡事都能做。'],['希伯来书 11:1','信就是所望之事的实底，是未见之事的确据。'],['启示录 21:4','神要擦去他们一切的眼泪，不再有死亡。']];
+(function(){let vv=VERSES30[((dayN%30)+30)%30];let a=document.querySelector('#verse'),b=document.querySelector('#vref');if(a)a.textContent=vv[1];if(b)b.textContent='—— '+vv[0]+'（每日顺序读经）'})();
+function bibleBook(i){tab=-1;renderNav();let chs=Array.from({length:BIBLE_CH[i]},(_,c)=>c+1);
+ $('#page').innerHTML=`<div class="scroll"><button onclick="subPage('bible')" style="font-size:16px;margin-bottom:10px">‹ 返回66卷</button><h2>📖 ${BIBLE_ALL[i]}</h2><p class="mut">共${BIBLE_CH[i]}章 · 和合本 · 点章在线拉取全文，读过自动缓存</p><div class="grid">${chs.map(c=>`<button class="cell" onclick="bibleChapter(${i},${c})">第${c}章</button>`).join('')}</div></div>`}
+async function bibleChapter(i,c){tab=-1;renderNav();let key='bible_'+i+'_'+c,cached=LS.get(key,null);
+ const show=(html,src)=>{$('#page').innerHTML=`<div class="scroll"><button onclick="bibleBook(${i})" style="font-size:16px;margin-bottom:10px">‹ ${BIBLE_ALL[i]}</button><h2>${BIBLE_ALL[i]} 第${c}章</h2><p class="mut">${src}</p><div class="card" style="line-height:2">${html}</div><div class="row">${c>1?`<button class="btn ghost grow" onclick="bibleChapter(${i},${c-1})">上一章</button>`:''}${c<BIBLE_CH[i]?`<button class="btn gold grow" onclick="bibleChapter(${i},${c+1})">下一章</button>`:''}</div></div>`};
+ if(cached){show(cached,'本地缓存 · 和合本');return}
+ show('正在拉取经文…','在线同步中');
+ try{let r=await fetch('https://bible-api.com/'+encodeURIComponent(BIBLE_EN[i]+' '+c)+'?translation=cuv');let d=await r.json();
+  if(d&&d.verses&&d.verses.length){let html=d.verses.map(v=>`<p><b style="color:#ffd76a">${v.verse}</b> ${esc(v.text.trim())}</p>`).join('');LS.set(key,html);show(html,'和合本全文 · 在线拉取已缓存');return}
+  throw 0}catch(e){show('拉取失败，请检查网络后重试；已读章节可在缓存中离线看。','网络提示')}}
+let scanStream=null,scanTimer=null;
+function stopScan(){if(scanTimer)clearInterval(scanTimer);scanTimer=null;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}}
+async function startScan(){let v=$('#scanvideo'),st=$('#scanstatus');
+ try{if(!window.jsQR){await new Promise((res,rej)=>{let sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+  scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});v.srcObject=scanStream;v.style.display='block';await v.play();st.textContent='对准福音二维码名片…';
+  let cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+  scanTimer=setInterval(()=>{if(!v.videoWidth)return;cv.width=v.videoWidth;cv.height=v.videoHeight;ctx.drawImage(v,0,0);
+   let img=ctx.getImageData(0,0,cv.width,cv.height),code=jsQR(img.data,cv.width,cv.height);
+   if(code){stopScan();st.textContent='已识别：'+code.data;toast('扫码成功');setTimeout(()=>subPage('official'),800)}},350);
+ }catch(e){st.textContent='相机不可用或未授权，请粘贴名片码识别'}}
+function syncCodeExport(){let data={};for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k.startsWith('fy_')&&k!='fy_founder_pw')data[k]=localStorage.getItem(k)}
+ let code='FUYIN1.'+btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+ let ta=$('#synccode');ta.value=code;ta.select();try{navigator.clipboard.writeText(code)}catch(e){}toast('同步码已生成并复制')}
+function syncCodeImport(){let code=$('#synccode').value.trim();if(!code.startsWith('FUYIN1.'))return toast('同步码格式不对');
+ try{let data=JSON.parse(decodeURIComponent(escape(atob(code.slice(7)))));Object.keys(data).forEach(k=>{if(k.startsWith('fy_'))localStorage.setItem(k,data[k])});
+  user=LS.get('user',null);coins=LS.get('coins',108);videos=LS.get('videos',[]);toast('导入成功，账号数据已同步到本机');show(4)}catch(e){toast('同步码损坏')}}
+sendAi=async function(){let inp=$('#ait'),t=inp.value.trim();if(!t)return;inp.value='';
+ $('#ailist').innerHTML+=`<div class="card"><b>${esc(myName())}</b><div>${esc(t)}</div></div><div class="card" id="aiwait">🤖 云端免费模型思考中…</div>`;
+ let wait=$('#aiwait');
+ try{let ctl=new AbortController();setTimeout(()=>ctl.abort(),25000);
+  let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent('你是福音小助手，用中文简洁温暖回答：'+t),{signal:ctl.signal});
+  let txt=(await r.text()).trim();if(!txt)throw 0;wait.innerHTML='🤖 '+esc(txt)+'<div class="mut">云端免费模型 · Pollinations</div>'}
+ catch(e){wait.innerHTML='🤖 愿神祝福你。关于「'+esc(t)+'」，云端暂时连不上，我先陪你一起祷告思考，稍后再试。<div class="mut">本机回退回复</div>'}
+ wait.scrollIntoView({behavior:'smooth'})};
+const _sub2=subPage;
+subPage=function(k){stopScan();
+ if(k=='bible'){tab=-1;renderNav();$('#page').innerHTML=`<div class="scroll"><button onclick="show(4)" style="font-size:16px;margin-bottom:10px">‹ 返回</button><h2>圣经66卷 · 全文</h2><p class="mut">点卷选章，和合本在线拉取，读过缓存离线看。今日经文：${VERSES30[((dayN%30)+30)%30][0]}</p><h3>旧约39卷</h3><div class="grid">${BIBLE_OT.map((b,i)=>`<button class="cell" onclick="bibleBook(${i})">${b}<div class="mut">${BIBLE_CH[i]}章</div></button>`).join('')}</div><h3>新约27卷</h3><div class="grid">${BIBLE_NT.map((b,i)=>`<button class="cell" onclick="bibleBook(${39+i})">${b}<div class="mut">${BIBLE_CH[39+i]}章</div></button>`).join('')}</div></div>`;return}
+ if(k=='qr'){tab=-1;renderNav();let content='福音名片|'+myName()+'|福音号'+(user.no||'')+'|szxfuyin.com';
+  let qr='https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=10&data='+encodeURIComponent(content);
+  $('#page').innerHTML=`<div class="scroll"><button onclick="show(4)" style="font-size:16px;margin-bottom:10px">‹ 返回</button><h2>二维码名片</h2><div class="card" style="text-align:center"><div class="dove" style="font-size:52px">🕊️</div><h3>${esc(myName())}</h3><p class="mut">${isFounder()?'创始人·主官方 LV99<br>'+sixWing():'福音号 '+esc(user.no||'')}</p><img id="qrimg" src="${qr}" style="width:230px;height:230px;background:#fff;border-radius:14px" alt="福音二维码"><p class="mut">真二维码，扫码显示名片信息 · szxfuyin.com</p><button class="btn gold full" onclick="let a=document.createElement('a');a.href='${qr}';a.download='fuyin-qr.png';a.target='_blank';a.click();toast('二维码图片已打开保存')">保存二维码</button></div></div>`;return}
+ if(k=='scan'){tab=-1;renderNav();$('#page').innerHTML=`<div class="scroll"><button onclick="show(4)" style="font-size:16px;margin-bottom:10px">‹ 返回</button><h2>📷 扫一扫</h2><div class="card" style="text-align:center"><video id="scanvideo" playsinline muted style="display:none;width:100%;border-radius:14px"></video><p class="mut" id="scanstatus">点开启相机对准二维码名片自动识别</p><button class="btn gold full" onclick="startScan()">开启相机扫码</button><input class="inp" id="scancode" placeholder="或粘贴名片码/福音号" style="margin-top:12px"><button class="btn full" onclick="toast('已识别：'+($('#scancode').value||'福音官方'));subPage('official')">粘贴识别</button></div></div>`;return}
+ if(k=='ai'&&aiTab=='免费模型库'){_sub2(k);let pg=$('#page .scroll');if(pg)pg.insertAdjacentHTML('beforeend','<div class="card"><b>✅ 当前直连免费模型</b><p class="mut">Pollinations 云端免费模型（对话页直接可用，无需密钥）；GLM/Kimi/MiniMax/MiMo/Gemma/DeepSeek/Qwen/Llama 免费额度需各平台密钥，在「自己定义」填入。</p></div>');return}
+ if(k=='set'){_sub2(k);let pg=$('#page .scroll');if(pg)pg.insertAdjacentHTML('beforeend',`<div class="card"><b>🔁 账号同步码（跨设备）</b><p class="mut">自动云同步待Supabase后端开通（诚实标注，不假装）；现在可用同步码：旧设备生成复制，新设备粘贴导入，账号/福音币/收藏/作品一起过来（不含创始人密码）。</p><textarea class="inp" id="synccode" rows="4" placeholder="同步码粘贴到这里"></textarea><button class="btn gold full" onclick="syncCodeExport()">生成同步码并复制</button><button class="btn full" style="margin-top:8px" onclick="syncCodeImport()">导入同步码</button></div>`);return}
+ _sub2(k)};
+</script>
 </body></html>
