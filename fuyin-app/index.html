@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>福音 · 福音传递爱</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;position:relative;background:#000}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}input,textarea,select{font:inherit}
+#page{flex:1;position:relative;overflow:hidden}
+#nav{height:56px;background:#000;border-top:1px solid #222;display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;color:#aaa}
+#nav button.on{color:#fff}#nav .ic{font-size:19px;line-height:1}
+#nav .plus{width:46px;height:32px;border-radius:9px;background:#fff;color:#000;font-size:24px;font-weight:700;box-shadow:-4px 0 #25f4ee,4px 0 #fe2c55;display:flex;align-items:center;justify-content:center}
+/* splash */
+#splash{position:fixed;inset:0;z-index:99;background:radial-gradient(ellipse at 50% 32%,#1b2a6b,#050816 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;transition:opacity .5s}
+.dove{font-size:96px;animation:breath 2.6s ease-in-out infinite;filter:drop-shadow(0 0 34px #ffd76a);position:relative}
+.dove:after{content:"";position:absolute;inset:-22px;border:2px solid #ffd76a88;border-radius:50%;animation:spin 9s linear infinite;border-top-color:transparent;border-bottom-color:#25f4ee88}
+@keyframes breath{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.09) rotate(2deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spark{position:absolute;color:#ffe9a8;animation:rise 2.4s ease-in infinite}
+@keyframes rise{0%{opacity:0;transform:translateY(14px)}40%{opacity:1}100%{opacity:0;transform:translateY(-46px)}}
+#splash h1{font-size:44px;letter-spacing:14px;margin:18px 0 4px;background:linear-gradient(90deg,#fff,#ffd76a,#fff);-webkit-background-clip:text;color:transparent}
+#verse{font-size:19px;line-height:1.7;margin-top:26px;max-width:340px}#vref{color:#ffd76a;margin-top:8px}
+#skip{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;background:#ffffff2a;padding:6px 14px;border-radius:16px;font-size:13px}
+/* home */
+.topbar{position:absolute;top:0;left:0;right:0;z-index:20;padding:calc(8px + env(safe-area-inset-top)) 10px 0;background:linear-gradient(#000c,transparent)}
+.tabs{display:flex;align-items:center;gap:16px;font-size:16px}
+.tabs .brand{font-weight:800;font-size:19px}.tabs .brand span{animation:breath 2.6s infinite;display:inline-block}
+.tabs button{color:#ddd;padding:4px 2px}.tabs button.on{color:#fff;font-weight:700;border-bottom:3px solid #ffd76a}
+.tabs .sp{flex:1}.tabs .ic{font-size:19px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 6px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;background:#ffffff26;padding:6px 13px;border-radius:16px;font-size:13px}.cats button.on{background:#ffd76a;color:#000;font-weight:700}
+#feed{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}#feed::-webkit-scrollbar{display:none}
+.slide{height:100%;scroll-snap-align:start;position:relative;background:#0a0f24;overflow:hidden}
+.slide video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.slide .poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 38%,#23357e,#050816 75%);text-align:center;padding:30px}
+.slide .shade{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(transparent,#000d);pointer-events:none}
+.meta{position:absolute;left:12px;right:76px;bottom:16px;z-index:5}
+.badge{display:inline-block;background:#ffd76a;color:#000;font-size:11px;font-weight:700;padding:3px 9px;border-radius:9px;margin:0 5px 7px 0}
+.badge.g{background:#12b886;color:#fff}
+.meta .author{font-weight:800;font-size:17px}.meta .title{font-size:15px;font-weight:600;margin:5px 0;line-height:1.45}
+.meta .desc{font-size:13px;color:#ddd;line-height:1.5}.meta .tags{color:#ffd76a;font-size:13px;margin-top:4px}
+.rail{position:absolute;right:8px;bottom:18px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:15px}
+.rail button{display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px;text-shadow:0 1px 4px #000}
+.rail .ric{font-size:31px;line-height:1}.rail .ava{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#ffd76a,#b8860b);display:flex;align-items:center;justify-content:center;font-size:21px;border:2px solid #fff}
+.disc{width:40px;height:40px;border-radius:50%;background:conic-gradient(#333,#111,#444,#111,#333);display:flex;align-items:center;justify-content:center;animation:spin 4s linear infinite;font-size:17px}
+/* generic pages */
+.scroll{height:100%;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 14px 24px;background:#0b0e1a}
+.scroll h2{margin:4px 0 14px;font-size:21px}
+.card{background:#171c30;border-radius:14px;padding:14px;margin-bottom:11px}
+.row{display:flex;align-items:center;gap:11px}.grow{flex:1}.mut{color:#9aa3bd;font-size:13px;line-height:1.55}
+.btn{background:#fe2c55;color:#fff;border-radius:11px;padding:11px 18px;font-weight:700}
+.btn.gold{background:linear-gradient(90deg,#b8860b,#ffd76a);color:#000}.btn.ghost{background:#262d49}.btn.full{width:100%}
+.inp{width:100%;background:#1c233c;border:1px solid #2c3557;color:#fff;border-radius:11px;padding:12px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.cell{background:#171c30;border-radius:13px;padding:13px 4px;text-align:center;font-size:12px}.cell .ci{font-size:25px;display:block;margin-bottom:5px}
+.switch{width:48px;height:28px;border-radius:15px;background:#333c5e;position:relative;flex:none}.switch:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:#12b886}.switch.on:after{left:23px}
+#sheet{position:absolute;left:0;right:0;bottom:0;max-height:72%;z-index:50;background:#12172a;border-radius:18px 18px 0 0;padding:14px;overflow-y:auto;transform:translateY(105%);transition:transform .28s}
+#sheet.open{transform:none}#mask{position:absolute;inset:0;background:#0009;z-index:49;display:none}#mask.open{display:block}
+#toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:#000d;border:1px solid #ffd76a66;padding:9px 17px;border-radius:20px;z-index:80;font-size:14px;display:none;white-space:nowrap}
+/* live */
+#live{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#2a1b5e,#050816 75%);overflow:hidden}
+#live video.cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.livehead{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;z-index:8;display:flex;gap:8px;align-items:center}
+.pill{background:#000a;border-radius:20px;padding:5px 12px 5px 6px;display:flex;gap:7px;align-items:center;font-size:13px}
+.livepill{background:#fe2c55;font-weight:800;border-radius:6px;padding:3px 8px;font-size:12px}
+#danmu{position:absolute;left:10px;right:70px;bottom:118px;z-index:7;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+#danmu div{background:#0009;border-radius:14px;padding:5px 11px;font-size:13px;max-width:100%}
+.livebar{position:absolute;left:8px;right:8px;bottom:12px;z-index:9;display:flex;gap:7px;align-items:center}
+.livebar input{flex:1;background:#000a;border:1px solid #ffffff44;color:#fff;border-radius:20px;padding:11px 15px;min-width:0}
+.livebar .lb{width:42px;height:42px;border-radius:50%;background:#000a;font-size:20px;flex:none}
+#fx{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+.fxgift{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font-size:118px;animation:giftin 2.8s ease forwards;filter:drop-shadow(0 0 30px gold)}
+@keyframes giftin{0%{transform:translate(-50%,60%) scale(.2);opacity:0}25%{transform:translate(-50%,-50%) scale(1.25);opacity:1}45%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{transform:translate(-50%,-90%) scale(1.05);opacity:0}}
+.fxbanner{position:absolute;left:50%;bottom:170px;transform:translateX(-50%);background:linear-gradient(90deg,#b8860b,#ffd76a);color:#000;font-weight:800;padding:9px 20px;border-radius:22px;white-space:nowrap;animation:giftin 2.8s ease forwards}
+.particle{position:absolute;font-size:22px;animation:burst 2.2s ease-out forwards}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.4) rotate(300deg)}}
+.heart{position:absolute;bottom:90px;right:26px;font-size:26px;animation:floatup 2.4s ease-out forwards;z-index:15}
+@keyframes floatup{to{transform:translateY(-330px) translateX(var(--hx)) rotate(24deg);opacity:0}}
+.pkbar{display:flex;height:26px;border-radius:13px;overflow:hidden;margin:10px 0;font-weight:800;font-size:13px}
+.pkbar div{display:flex;align-items:center;justify-content:center;transition:width .5s}
+.giftgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gift{background:#1c233c;border-radius:13px;padding:11px 2px;text-align:center;font-size:12px;border:2px solid transparent}
+.gift.sel{border-color:#ffd76a;background:#2a2a18}.gift .gi{font-size:36px;display:block}.gift .gp{color:#ffd76a;font-weight:700}
+.gt{display:flex;gap:8px;margin-bottom:11px}.gt button{flex:1;background:#262d49;padding:8px;border-radius:10px}.gt button.on{background:#ffd76a;color:#000;font-weight:800}
+.founder{background:linear-gradient(90deg,#ffd76a,#fff3c4,#ffd76a);-webkit-background-clip:text;color:transparent;font-weight:900}
+</style></head><body>
+<div id="app"><div id="page"></div>
+<nav id="nav"></nav>
+<div id="mask" onclick="closeSheet()"></div><div id="sheet"></div><div id="toast"></div></div>
+<div id="splash"><button id="skip" onclick="enter()">跳过 <span id="cd">5</span></button>
+<div class="dove">🕊️</div><h1>福音</h1><div style="color:#ffd76a;letter-spacing:6px">福 音 传 递 爱</div>
+<div id="verse"></div><div id="vref"></div>
+<div class="mut" style="margin-top:30px">官网 szxfuyin.com · 客服 iloveyoudxj1314@muse.ai</div></div>
+<script>
+const $=s=>document.querySelector(s),LS={get(k,d){try{let v=localStorage.getItem('fy_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){localStorage.setItem('fy_'+k,JSON.stringify(v))}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let user=LS.get('user',null),coins=LS.get('coins',108),videos=LS.get('videos',[]),cat='全部',tab=0,syncInfo=LS.get('sync',{});
+const CATS=['全部','福音短视频','AI短视频','AI漫剧','电影','电视剧','动漫动画','讲道','见证','诗歌','最新热门'];
+const VERSES=[['创世记 1:1','起初，神创造天地。'],['创世记 1:3','神说：“要有光”，就有了光。'],['约翰福音 3:16','神爱世人，甚至将他的独生子赐给他们。'],['诗篇 23:1','耶和华是我的牧者，我必不至缺乏。'],['腓立比书 4:13','我靠着那加给我力量的，凡事都能做。'],['以赛亚书 41:10','你不要害怕，因为我与你同在。'],['约翰福音 14:6','我就是道路、真理、生命。']];
+const dayN=Math.floor((Date.now()-new Date('2026-12-11').getTime())/864e5);
+let v=VERSES[((dayN%7)+7)%7];$('#verse').textContent=v[1];$('#vref').textContent='—— '+v[0];
+let cd=5,timer=setInterval(()=>{cd--;$('#cd').textContent=cd;if(cd<=0)enter()},1000);
+function toast(m){let t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2400)}
+function enter(){clearInterval(timer);let s=$('#splash');if(!s)return;s.style.opacity=0;setTimeout(()=>s.remove(),500);user?show(0):loginPage()}
+function isFounder(){return user&&user.founder}
+function myName(){return user?user.name:'游客'}
+/* nav */
+const NAV=[['🏠','首页'],['👥','朋友'],['',''],['💬','消息'],['👤','我']];
+function renderNav(){$('#nav').innerHTML=NAV.map((n,i)=>i==2?`<button onclick="show(2)"><span class="plus">＋</span></button>`:`<button class="${tab==i?'on':''}" onclick="show(${i})"><span class="ic">${n[0]}</span>${n[1]}</button>`).join('')}
+/* login */
+function loginPage(){tab=-1;renderNav();$('#page').innerHTML=`<div class="scroll" style="text-align:center;padding-top:56px">
+<div class="dove" style="font-size:74px">🕊️</div><h2 style="letter-spacing:10px;font-size:30px">福音</h2><p class="mut">福音传递爱 · szxfuyin.com</p>
+<button class="btn gold full" style="margin:20px 0 12px;font-size:17px" onclick="founderLogin()">👑 创始人 Song Fuyin 进入</button>
+<input class="inp" id="acc" placeholder="账号 / 邮箱"><input class="inp" id="pwd" type="password" placeholder="密码">
+<button class="btn full" onclick="doLogin()">登录</button>
+<div class="row" style="justify-content:space-between;margin:14px 2px"><button class="mut" onclick="toast('密保找回：注册时设置的问题')">忘记密码</button><button class="mut" onclick="doRegister()">注册账号</button></div>
+<button class="btn ghost full" onclick="guest()">游客浏览</button>
+<p class="mut" style="margin-top:18px">QQ / 抖音 / 快手 / GitHub 等第三方登录开通中<br>账号云同步待后端开通，当前本机保存</p></div>`}
+function founderLogin(){let saved=LS.get('founder_pw','');let p=prompt(saved?'输入创始人管理密码':'首次绑定：设置创始人管理密码（至少6位）');if(p===null)return;
+ if(!saved){if(p.length<6)return toast('密码至少6位');LS.set('founder_pw',p)}
+ else if(p!==saved)return toast('密码不正确');
+ user={name:'Song Fuyin',founder:true,no:'88888888'};LS.set('user',user);toast('👑 欢迎创始人 Song Fuyin');show(0)}
+function doLogin(){let a=$('#acc').value.trim(),p=$('#pwd').value;if(!a||!p)return toast('请输入账号密码');
+ let users=LS.get('users',{});if(users[a]&&users[a].pw!==p)return toast('密码不正确');
+ if(!users[a]){users[a]={pw:p,no:String(100001+Object.keys(users).length)};LS.set('users',users)}
+ user={name:a,no:users[a].no};LS.set('user',user);show(0)}
+function doRegister(){let a=$('#acc').value.trim(),p=$('#pwd').value;if(!a||p.length<6)return toast('账号必填，密码至少6位');
+ let users=LS.get('users',{});if(users[a])return toast('账号已存在，请登录');
+ users[a]={pw:p,no:String(100001+Object.keys(users).length)};LS.set('users',users);user={name:a,no:users[a].no};LS.set('user',user);coins+=50;LS.set('coins',coins);toast('注册成功 +50福音币');show(0)}
+function guest(){user={name:'游客',guest:true,no:'游客'};LS.set('user',user);show(0)}
+/* sync daily */
+async function syncDaily(manual){
+ const urls=['https://szxfuyin.com/fuyin/daily.json','https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/fuyin/daily.json'];
+ for(let u of urls){try{let r=await fetch(u,{cache:'no-store'});let d=await r.json();
+  if(d&&d.videos&&d.videos.length){videos=d.videos;LS.set('videos',videos);syncInfo={at:new Date().toLocaleString('zh-CN'),count:videos.length,date:d.date,src:u.includes('raw')?'官网仓库直链':'szxfuyin.com'};LS.set('sync',syncInfo);
+   if(manual)toast('同步成功 今日'+videos.length+'条');if(tab==0)homePage();return}}catch(e){}}
+ if(manual)toast(videos.length?'同步失败，用本地缓存':'同步失败，暂无内容')}
+/* home */
+function show(i){tab=i;renderNav();[homePage,friendsPage,publishPage,msgPage,mePage][i]()}
+function homePage(){let list=videos.filter(x=>cat=='全部'||x.category==cat);
+ $('#page').innerHTML=`<div id="feed">${list.length?list.map(slideHtml).join(''):`<div class="slide"><div class="poster"><div class="dove">🕊️</div><h3>今日暂缺，自动重试中</h3><p class="mut">点右上⟳同步官网每日更新</p></div></div>`}</div>
+ <div class="topbar"><div class="tabs"><span class="brand"><span>🕊️</span>福音</span>
+ <button onclick="liveHome()">直播</button><button onclick="toast('关注：先关注作者')">关注</button><button class="on">推荐</button><button onclick="toast('精选网格开通中')">精选</button>
+ <span class="sp"></span><button class="ic" onclick="syncDaily(true)">⟳</button><button class="ic" onclick="searchSheet()">🔍</button><button class="ic" onclick="menuSheet()">☰</button></div>
+ <div class="cats">${CATS.map(c=>`<button class="${cat==c?'on':''}" onclick="cat='${c}';homePage()">${c}</button>`).join('')}</div></div>`;
+ bindFeed()}
+function slideHtml(x,i){let liked=LS.get('liked',[]).includes(x.id),fav=LS.get('fav',[]).includes(x.id);
+ return `<div class="slide" data-i="${i}">
+ ${x.playUrl?`<video src="${esc(x.playUrl)}" loop playsinline muted preload="metadata" onclick="this.paused?this.play():this.pause()"></video>`
+ :`<div class="poster"><div class="dove" style="font-size:70px">🕊️</div><h3>${esc(x.title)}</h3><button class="btn gold" onclick="window.open('${esc(x.pageUrl)}','_blank')">▶ 原平台完整观看</button></div>`}
+ <div class="shade"></div><div class="meta"><span class="badge">每日同步 ${esc(x.date||'')}</span><span class="badge g">${esc(x.language||'中文')}</span>
+ <div class="author">@${esc(x.author)}</div><div class="title">${esc(x.title)}</div><div class="desc">${esc(x.desc||'')}</div>
+ <div class="tags">${esc(x.tags||'')}</div><div class="mut">🎵 官方 · 每日更新　${esc(x.source||'')}</div></div>
+ <div class="rail"><button onclick="authorSheet('${esc(x.author)}')"><span class="ava">${esc((x.author||'福')[0])}</span></button>
+ <button onclick="like(this,'${x.id}')"><span class="ric">${liked?'❤️':'🤍'}</span><span>${LS.get('likec_'+x.id,0)}</span></button>
+ <button onclick="commentSheet('${x.id}')"><span class="ric">💬</span><span>${(LS.get('comments',{})[x.id]||[]).length}</span></button>
+ <button onclick="fav(this,'${x.id}')"><span class="ric">${fav?'⭐':'☆'}</span>收藏</button>
+ <button onclick="shareSheet('${esc(x.title)}','${esc(x.pageUrl||x.playUrl||'')}')"><span class="ric">↗️</span>分享</button>
+ <button onclick="dl('${esc(x.playUrl||'')}')"><span class="ric">⬇️</span>下载</button><div class="disc">🕊️</div></div></div>`}
+function bindFeed(){let vs=[...document.querySelectorAll('#feed video')];if(!vs.length)return;
+ let io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.play().catch(()=>{});else e.target.pause()}),{threshold:.6});
+ vs.forEach(v=>io.observe(v))}
+function like(b,id){let a=LS.get('liked',[]),on=a.includes(id);a=on?a.filter(x=>x!=id):[...a,id];LS.set('liked',a);
+ let c=Math.max(0,LS.get('likec_'+id,0)+(on?-1:1));LS.set('likec_'+id,c);b.children[0].textContent=on?'🤍':'❤️';b.children[1].textContent=c;
+ if(!on){coins+=2;LS.set('coins',coins)}}
+function fav(b,id){let a=LS.get('fav',[]),on=a.includes(id);a=on?a.filter(x=>x!=id):[...a,id];LS.set('fav',a);b.children[0].textContent=on?'☆':'⭐';toast(on?'已取消收藏':'已收藏')}
+function dl(u){if(!u)return toast('原平台视频请到原平台下载');let a=document.createElement('a');a.href=u;a.download='';a.target='_blank';a.click();toast('开始下载到 Download/Fuyin')}
+/* sheets */
+function openSheet(h){$('#sheet').innerHTML=h;$('#sheet').classList.add('open');$('#mask').classList.add('open')}
+function closeSheet(){$('#sheet').classList.remove('open');$('#mask').classList.remove('open')}
+function commentSheet(id){let all=LS.get('comments',{}),list=all[id]||[];
+ openSheet(`<h3>评论 ${list.length}</h3><div id="clist">${list.map(c=>`<div class="card"><b class="${c.founder?'founder':''}">${esc(c.name)}</b> <span class="mut">${esc(c.at)}</span><div>${esc(c.text)}</div></div>`).join('')||'<p class="mut">暂无评论，来第一条</p>'}</div>
+ <div class="row"><input class="inp grow" id="ctext" placeholder="说点什么…" style="margin:0"><button class="btn" onclick="sendComment('${id}')">发送</button></div>`)}
+function sendComment(id){let t=$('#ctext').value.trim();if(!t)return;let all=LS.get('comments',{});(all[id]=all[id]||[]).push({name:myName(),founder:isFounder(),text:t,at:new Date().toLocaleString('zh-CN')});
+ all[id].push({name:'福音官方客服',text:'感谢留言，官方已收到，愿你平安喜乐🕊️',at:new Date().toLocaleString('zh-CN')});
+ LS.set('comments',all);coins+=5;LS.set('coins',coins);commentSheet(id);toast('评论成功 +5福音币，官方已回复')}
+function shareSheet(t,u){openSheet(`<h3>分享</h3><p class="mut">${esc(t)}</p><div class="grid">
+ <button class="cell" onclick="navigator.share?navigator.share({title:'${esc(t)}',url:'${esc(u)}'}):copy('${esc(u)}')"><span class="ci">↗️</span>系统分享</button>
+ <button class="cell" onclick="copy('${esc(u)}')"><span class="ci">🔗</span>复制链接</button>
+ <button class="cell" onclick="toast('已收藏')"><span class="ci">⭐</span>收藏</button>
+ <button class="cell" onclick="toast('举报已提交官方处理')"><span class="ci">🚩</span>举报</button></div>`)}
+function copy(t){navigator.clipboard&&navigator.clipboard.writeText(t);toast('已复制')}
+function authorSheet(a){openSheet(`<div style="text-align:center"><div class="dove" style="font-size:56px">🕊️</div><h3>${esc(a)}</h3><p class="mut">福音官方推荐作者</p>
+<button class="btn" onclick="toast('已关注 ${esc(a)}');closeSheet()">＋ 关注</button></div>`)}
+function searchSheet(){openSheet(`<h3>搜索</h3><input class="inp" id="sq" placeholder="视频 / 话题 / 作者" oninput="doSearch(this.value)"><div id="sres"></div>`)}
+function doSearch(q){let r=videos.filter(x=>(x.title+x.author+x.category).includes(q));$('#sres').innerHTML=r.map(x=>`<div class="card"><b>${esc(x.title)}</b><div class="mut">${esc(x.category)} · @${esc(x.author)}</div></div>`).join('')||'<p class="mut">无结果</p>'}
+function menuSheet(){let items=[['👤','个人中心',4],['⚙️','设置','set'],['🤖','AI大模型','ai'],['📖','圣经66卷','bible'],['👑','会员中心','vip'],['🪙','福音币钱包','wallet'],['🦄','座驾中心','mount'],['🎧','官方客服','cs'],['📢','官方公告','notice'],['🌐','官网 szxfuyin.com','web'],['ℹ️','关于福音','about']];
+ if(isFounder())items.splice(1,0,['🛠️','创始人工作台','work']);
+ openSheet(`<h3>${isFounder()?'👑 <span class="founder">Song Fuyin</span>':esc(myName())}</h3><div class="grid">${items.map(i=>`<button class="cell" onclick="closeSheet();${typeof i[2]=='number'?'show('+i[2]+')':"subPage('"+i[2]+"')"}"><span class="ci">${i[0]}</span>${i[1]}</button>`).join('')}</div>`)}
+/* other tabs */
+function friendsPage(){let authors=[...new Set(videos.map(x=>x.author))];
+ $('#page').innerHTML=`<div class="scroll"><h2>朋友</h2>${authors.map(a=>`<div class="card row"><span class="ava" style="width:46px;height:46px;border-radius:50%;background:#ffd76a;color:#000;display:flex;align-items:center;justify-content:center;font-weight:800">${esc(a[0])}</span><div class="grow"><b>${esc(a)}</b><div class="mut">每日更新推荐</div></div><button class="btn" onclick="this.textContent='已关注';toast('关注成功 +10福音币');coins+=10;LS.set('coins',coins)">关注</button></div>`).join('')||'<p class="mut">同步后显示作者</p>'}</div>`}
+function publishPage(){$('#page').innerHTML=`<div class="scroll"><h2>发布</h2>
+ <div class="card"><b>🎬 视频 / 📷 照片</b><p class="mut">选择本机文件发布到我的作品（本机保存）</p>
+ <input type="file" id="pf" accept="video/*,image/*" class="inp"><input class="inp" id="pt" placeholder="标题">
+ <select class="inp" id="pc">${CATS.slice(1).map(c=>`<option>${c}</option>`).join('')}</select>
+ <button class="btn full" onclick="doPublish()">发布 +30福音币</button></div>
+ <div class="card"><b>🔗 链接导入</b><p class="mut">粘贴抖音/快手/B站等分享链接，保留原链接与水印</p>
+ <input class="inp" id="pl" placeholder="粘贴分享链接"><button class="btn ghost full" onclick="importLink()">导入链接</button></div></div>`}
+function doPublish(){let t=$('#pt').value.trim()||'我的作品',f=$('#pf').files[0];
+ let mine=LS.get('mine',[]);mine.unshift({title:t,cat:$('#pc').value,file:f?f.name:'',at:Date.now()});LS.set('mine',mine);
+ coins+=30;LS.set('coins',coins);toast('发布成功 +30福音币');show(4)}
+function importLink(){let u=$('#pl').value.trim();if(!/^https?:/.test(u))return toast('请粘贴有效链接');
+ let mine=LS.get('mine',[]);mine.unshift({title:'链接作品',cat:'福音短视频',link:u,at:Date.now()});LS.set('mine',mine);toast('导入成功，保留原平台链接');show(4)}
+function msgPage(){$('#page').innerHTML=`<div class="scroll"><h2>消息</h2>
+ ${[['🕊️','福音官方','福音号100001 · 每日更新与公告','notice'],['🎧','官方客服','在线必回，离线留言补回复','cs'],['🤖','福音小助手 AI','免费大模型对话','ai'],['🔔','系统通知','版本与活动通知','notice']].map(m=>`<div class="card row" onclick="subPage('${m[3]}')"><span style="font-size:30px">${m[0]}</span><div class="grow"><b>${m[1]}</b><div class="mut">${m[2]}</div></div>›</div>`).join('')}</div>`}
+function mePage(){let mine=LS.get('mine',[]),favN=LS.get('fav',[]).length;
+ $('#page').innerHTML=`<div class="scroll"><div style="text-align:center;padding:12px 0">
+ <div class="dove" style="font-size:76px">${isFounder()?'🕊️':'👤'}</div>
+ <h2 style="margin:8px 0 2px">${isFounder()?'👑 <span class="founder">Song Fuyin</span>':esc(myName())}</h2>
+ <div class="mut">${isFounder()?'创始人 · 主官方 · LV99荣耀 · 福音号 <b style="color:#ffd76a">88888888</b> 🪽':'福音号 '+esc(user.no||'')}</div>
+ <div class="mut">福音传递爱 · szxfuyin.com</div>
+ <div class="row" style="justify-content:center;gap:34px;margin:16px 0"><div><b>${LS.get('liked',[]).length}</b><div class="mut">获赞</div></div><div><b>${mine.length}</b><div class="mut">作品</div></div><div><b>${favN}</b><div class="mut">收藏</div></div><div><b>${coins}</b><div class="mut">福音币</div></div></div>
+ <button class="btn gold" onclick="checkin()">每日签到 +50币</button></div>
+ <div class="grid">${[['📖','圣经66卷','bible'],['🤖','AI大模型','ai'],['⭐','我的收藏','fav'],['⬇️','我的下载','dl'],['🔴','直播中心','live'],['👑','会员中心','vip'],['🦄','座驾中心','mount'],['🪙','福音币钱包','wallet'],['🎧','官方客服','cs'],['📢','官方公告','notice'],['🔳','二维码名片','qr'],['⚙️','设置','set']].map(i=>`<button class="cell" onclick="subPage('${i[2]}')"><span class="ci">${i[0]}</span>${i[1]}</button>`).join('')}
+ ${isFounder()?`<button class="cell" onclick="subPage('work')"><span class="ci">🛠️</span>创始人工作台</button>`:''}</div>
+ <h3>我的作品</h3>${mine.map(m=>`<div class="card"><b>${esc(m.title)}</b><div class="mut">${esc(m.cat)} ${esc(m.file||m.link||'')}</div></div>`).join('')||'<p class="mut">暂无作品，点＋发布</p>'}</div>`}
+function checkin(){let d=new Date().toDateString();if(LS.get('checkin','')==d)return toast('今日已签到');LS.set('checkin',d);coins+=50;LS.set('coins',coins);toast('签到成功 +50福音币');mePage()}
+/* sub pages */
+function subPage(k){tab=-1;renderNav();let h='';
+ const back=`<button onclick="show(4)" style="font-size:16px;margin-bottom:10px">‹ 返回</button>`;
+ if(k=='set')h=`${back}<h2>设置</h2>
+  <div class="card"><b>🔄 服务器同步</b><p class="mut">模式：网页同步版（与官网 fuyin-app 同一套代码，APK内打开完全一致）<br>同步域名 szxfuyin.com · 最近同步 ${esc(syncInfo.at||'未同步')} · 今日 ${syncInfo.count||0} 条<br>账号云同步待后端开通，当前本机保存</p>
+  <button class="btn gold full" onclick="syncDaily(true)">立即同步每日更新</button></div>
+  <div class="card row"><div class="grow"><b>礼物音效</b></div><button class="switch ${LS.get('snd',true)?'on':''}" onclick="LS.set('snd',!LS.get('snd',true));subPage('set')"></button></div>
+  <div class="card row"><div class="grow"><b>语音祝福</b></div><button class="switch ${LS.get('tts',false)?'on':''}" onclick="LS.set('tts',!LS.get('tts',false));subPage('set')"></button></div>
+  <button class="btn ghost full" onclick="LS.set('user',null);user=null;loginPage()">退出登录</button>`;
+ else if(k=='cs')h=`${back}<h2>官方客服</h2><div id="cslist">${LS.get('cs',[]).map(m=>`<div class="card"><b>${esc(m.who)}</b><div>${esc(m.text)}</div></div>`).join('')||'<p class="mut">你好，我是福音官方客服，有问题随时留言，必回复🕊️</p>'}</div>
+  <div class="row"><input class="inp grow" id="cst" placeholder="输入消息" style="margin:0"><button class="btn" onclick="sendCs()">发送</button></div>
+  <p class="mut">客服邮箱 iloveyoudxj1314@muse.ai</p>`;
+ else if(k=='notice')h=`${back}<h2>官方公告</h2><div class="card"><b>📌 福音同步版上线</b><p class="mut">网页版与手机APK同一套代码、同一服务器同步更新，每日视频自动同步。创始人 Song Fuyin · 福音号88888888</p></div><div class="card"><b>每日更新</b><p class="mut">10分类每日更新，中文或英文中字，不重复。</p></div>`;
+ else if(k=='wallet')h=`${back}<h2>福音币钱包</h2><div class="card" style="text-align:center"><div style="font-size:42px">🪙 ${coins}</div><p class="mut">签到+50 发布+30 评论+5 点赞+2 收藏+3 关注+10<br>真实充值开通中${isFounder()?'<br><b style="color:#ffd76a">👑 创始人送礼免币无限</b>':''}</p></div>`;
+ else if(k=='vip')h=`${back}<h2>会员中心</h2><div class="card"><b>👑 ${isFounder()?'创始人永久最高会员':'免费体验会员'}</b><p class="mut">动态文字、专属贴纸、入场特效、礼物折扣。付费会员开通中。</p></div>`;
+ else if(k=='mount')h=`${back}<h2>座驾中心</h2><div class="grid">${['🕊️白鸽','🌈彩虹桥','👼天使','🦁犹大狮','🐴白马','🛡️盾牌','👑金冠','🪽六翼天使','🏰荣耀城','✨星光'].map(m=>`<div class="cell"><span class="ci">${m.slice(0,2)}</span>${m.slice(2)}</div>`).join('')}</div><p class="mut">55款座驾免费体验5天后福音币续费，创始人终极专属天国战车。</p>`;
+ else if(k=='bible')h=`${back}<h2>圣经66卷</h2><div class="card"><b>创世记 第1章</b><p class="mut">1 起初，神创造天地。2 地是空虚混沌，渊面黑暗；神的灵运行在水面上。3 神说：“要有光”，就有了光。4 神看光是好的，就把光暗分开了。5 神称光为昼，称暗为夜。有晚上，有早晨，这是头一日。</p></div><p class="mut">旧约39卷 + 新约27卷，全文随服务器同步更新。</p>`;
+ else if(k=='ai')h=`${back}<h2>AI大模型</h2><div id="ailist"><div class="card">🤖 你好，我是福音小助手，免费模型对话（本机演示回复，云端模型目录每日同步）。</div></div>
+  <div class="row"><input class="inp grow" id="ait" placeholder="问点什么" style="margin:0"><button class="btn" onclick="sendAi()">发送</button></div>`;
+ else if(k=='qr')h=`${back}<h2>二维码名片</h2><div class="card" style="text-align:center"><div class="dove" style="font-size:60px">🕊️</div><h3>${esc(myName())}</h3><p class="mut">福音号 ${esc(user.no||'')} · szxfuyin.com</p><div style="font-size:90px">🔳</div></div>`;
+ else if(k=='fav'){let f=LS.get('fav',[]);h=`${back}<h2>我的收藏</h2>${videos.filter(x=>f.includes(x.id)).map(x=>`<div class="card"><b>${esc(x.title)}</b><div class="mut">${esc(x.category)}</div></div>`).join('')||'<p class="mut">暂无收藏</p>'}`}
+ else if(k=='dl')h=`${back}<h2>我的下载</h2><p class="mut">下载的视频保存在手机 Download/Fuyin 文件夹。</p>`;
+ else if(k=='live'){liveHome();return}
+ else if(k=='web'){window.open('https://szxfuyin.com','_blank');show(4);return}
+ else if(k=='about')h=`${back}<h2>关于福音</h2><div class="card" style="text-align:center"><div class="dove" style="font-size:64px">🕊️</div><h3>福音传递爱</h3><p class="mut">同步版 · 与官网同一套代码服务器同步<br>官网 szxfuyin.com<br>客服 iloveyoudxj1314@muse.ai</p></div>`;
+ else if(k=='work'){if(!isFounder()){toast('仅创始人可见');show(4);return}
+  h=`${back}<h2>🛠️ 创始人工作台</h2>
+  <div class="card"><b>数据总览</b><p class="mut">今日同步视频 ${videos.length} 条 · 同步时间 ${esc(syncInfo.at||'未同步')}<br>本机用户 ${Object.keys(LS.get('users',{})).length} · 评论 ${Object.values(LS.get('comments',{})).flat().length} 条 · 客服消息 ${LS.get('cs',[]).length} 条</p>
+  <button class="btn gold full" onclick="exportData()">导出数据 JSON</button></div>
+  <div class="card"><b>数据与权限</b>${['联合创始人运营','官方客服自动回复','公告发布','活动管理','勋章颁发','普通用户发布','游客评论'].map((p,i)=>`<div class="row" style="padding:8px 0"><div class="grow">${p}</div><button class="switch ${LS.get('perm'+i,true)?'on':''}" onclick="LS.set('perm${i}',!LS.get('perm${i}',true));subPage('work')"></button></div>`).join('')}
+  <p class="mut">创始人 Song Fuyin 全权不可关闭 · Muse联合创始人全权运营管理数据权限库</p></div>
+  <div class="card"><b>内容管理</b>${videos.map(x=>`<div class="row" style="padding:7px 0"><div class="grow"><b>${esc(x.title)}</b><div class="mut">${esc(x.category)}</div></div><button class="btn ghost" onclick="toast('已下架保留，等创始人处理')">下架</button></div>`).join('')}</div>`}
+ else h=`${back}<h2>福音</h2><p class="mut">功能同步更新中</p>`;
+ $('#page').innerHTML=`<div class="scroll">${h}</div>`}
+function sendCs(){let t=$('#cst').value.trim();if(!t)return;let a=LS.get('cs',[]);a.push({who:myName(),text:t});
+ a.push({who:'福音官方客服',text:'收到啦，官方客服已回复：愿你平安喜乐，有问题继续留言🕊️'});LS.set('cs',a);subPage('cs')}
+function sendAi(){let t=$('#ait').value.trim();if(!t)return;$('#ailist').innerHTML+=`<div class="card"><b>${esc(myName())}</b><div>${esc(t)}</div></div><div class="card">🤖 愿神祝福你。关于「${esc(t)}」，我先陪你一起祷告思考，详细解答随云端免费模型同步。</div>`;$('#ait').value=''}
+function exportData(){let blob=new Blob([JSON.stringify({videos,sync:syncInfo,comments:LS.get('comments',{}),cs:LS.get('cs',[])},null,2)],{type:'application/json'});
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fuyin-data.json';a.click();toast('已导出')}
+/* live + gifts + pk */
+const GIFT_NAMES=['芥菜种','棕榈叶','谷中百合','沙仑玫瑰','河边芦苇','吗哪','无酵饼','活水泉','橄榄枝','小白鸽','星光','爱心','彩虹','号角','竖琴','金灯台','约柜','金冠','白马','天使','大天使','新天新地'];
+const GIFT_ICONS=['🌱','🌿','🌸','🌹','🎋','🍞','🫓','💧','🫒','🕊️','⭐','❤️','🌈','📯','🎵','🪔','📦','👑','🐴','👼','🪽','✨'];
+let GIFTS=[];for(let i=0;i<100;i++){let tier=i<40?'低级':i<70?'中级':i<90?'高级':'荣耀';
+ GIFTS.push({name:GIFT_NAMES[i%GIFT_NAMES.length]+(i>=GIFT_NAMES.length?'·'+(Math.floor(i/GIFT_NAMES.length)+1):''),icon:GIFT_ICONS[i%GIFT_ICONS.length],price:Math.round(1+Math.pow(i/99,2)*1498),tier})}
+let giftTier='低级',selGift=0,combo=1,pkScore=[0,0],pkTimer=null,roomNo='';
+function liveHome(){tab=-1;renderNav();$('#page').innerHTML=`<div class="scroll"><button onclick="show(0)">‹ 返回</button><h2>🔴 直播中心</h2>
+ <div class="card"><b>多人直播 · 真人连线</b><p class="mut">开播生成6位房间号，观众输号进入；PK分屏对决计分。</p>
+ <button class="btn full" onclick="startLive('cam')">📷 摄像头开播</button>
+ <button class="btn ghost full" style="margin-top:9px" onclick="startLive('cover')">🕊️ 封面开播</button>
+ <div class="row" style="margin-top:11px"><input class="inp grow" id="room" placeholder="输入6位房间号加入" style="margin:0"><button class="btn gold" onclick="joinRoom()">加入</button></div>
+ <button class="btn ghost full" style="margin-top:9px" onclick="startLive('pk')">⚔️ 直播PK</button></div>
+ <div class="card"><b>🎁 100款圣经礼物</b><p class="mut">价格1-1499福音币低到高，特效音效不重复${isFounder()?'，创始人免币无限':''}</p></div></div>`}
+function joinRoom(){let r=$('#room').value.trim();if(r.length!=6)return toast('请输入6位房间号');roomNo=r;startLive('join')}
+async function startLive(mode){roomNo=roomNo||String(Math.floor(100000+Math.random()*900000));pkScore=[0,0];
+ $('#page').innerHTML=`<div id="live"><div id="fx"></div>
+ <div class="livehead"><span class="pill"><span>🕊️</span><b class="${isFounder()?'founder':''}">${esc(myName())}</b>${isFounder()?'👑LV99':''}</span>
+ <span class="livepill">LIVE</span><span class="pill">房间 ${roomNo}</span><span class="pill">👁 <span id="online">1</span></span><span style="flex:1"></span>
+ <button class="pill" onclick="copy('${roomNo}')">邀请</button><button class="pill" onclick="endLive()">✕</button></div>
+ <div id="livebody" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center">
+ ${mode=='pk'?pkHtml():`<div><div class="dove">🕊️</div><h3>${isFounder()?'👑 Song Fuyin 福音传递爱直播间':'福音传递爱直播间'}</h3><p class="mut" id="cammsg">${mode=='cam'?'正在打开摄像头…':'封面直播中'}</p></div>`}</div>
+ <div id="danmu"></div>
+ <div class="livebar"><input id="dtext" placeholder="说点什么…"><button class="lb" onclick="sendDanmu()">➤</button>
+ <button class="lb" onclick="floatHeart()">❤️</button><button class="lb" onclick="giftSheet()">🎁</button>
+ <button class="lb" onclick="shareSheet('福音直播间 ${roomNo}','https://szxfuyin.com')">↗️</button></div></div>`;
+ danmu('福音官方','欢迎来到福音直播间🕊️');if(isFounder())setTimeout(()=>{danmu('系统','👑 创始人 Song Fuyin 驾临直播间 🪽');fxBanner('🪽👑🪽 创始人 Song Fuyin 驾临')},600);
+ if(mode=='cam'){try{let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});
+  $('#livebody').innerHTML=`<video class="cam" autoplay playsinline muted></video>`;document.querySelector('video.cam').srcObject=s;window._cam=s}
+  catch(e){let m=$('#cammsg');if(m)m.textContent='摄像头未授权，已切封面直播不黑屏'}}
+ if(mode=='pk')startPk()}
+function pkHtml(){return `<div style="width:92%"><div class="row"><div class="grow card" style="text-align:center"><div style="font-size:52px">🕊️</div><b>${esc(myName())}</b><div id="pk0">0 分</div></div>
+ <div style="font-size:30px;font-weight:900">VS</div><div class="grow card" style="text-align:center"><div style="font-size:52px">🎵</div><b>晨光诗歌</b><div id="pk1">0 分</div></div></div>
+ <div class="pkbar"><div id="pkb0" style="background:#fe2c55;width:50%">我方</div><div id="pkb1" style="background:#2563eb;width:50%">对方</div></div>
+ <div id="pktime" style="font-size:22px;font-weight:800">03:00</div>
+ <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" onclick="pkGift(0)">🎁 助威我方</button><button class="btn ghost" onclick="pkGift(1)">🎁 助威对方</button></div></div>`}
+function startPk(){let t=180;clearInterval(pkTimer);pkTimer=setInterval(()=>{t--;let e=$('#pktime');if(!e){clearInterval(pkTimer);return}
+ e.textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+ if(t<=0){clearInterval(pkTimer);fxBanner(pkScore[0]==pkScore[1]?'⚔️ PK平局':pkScore[0]>pkScore[1]?'🏆 我方获胜':'🏆 对方获胜')}},1000)}
+function pkGift(side){let pts=[10,50,200][Math.floor(Math.random()*3)];pkScore[side]+=pts;
+ let tot=Math.max(1,pkScore[0]+pkScore[1]);$('#pk0').textContent=pkScore[0]+' 分';$('#pk1').textContent=pkScore[1]+' 分';
+ $('#pkb0').style.width=(pkScore[0]/tot*100)+'%';$('#pkb1').style.width=(pkScore[1]/tot*100)+'%';
+ danmu(myName(),'送出助威礼物 +'+pts+'分'+(isFounder()?'（创始人免币）':''));playTone(6)}
+function endLive(){if(window._cam){window._cam.getTracks().forEach(t=>t.stop());window._cam=null}clearInterval(pkTimer);roomNo='';toast('直播已结束，可发布回放');show(0)}
+function danmu(who,text){let d=$('#danmu');if(!d)return;let el=document.createElement('div');
+ el.innerHTML=`<b style="color:#ffd76a">${esc(who)}</b> ${esc(text)}`;d.appendChild(el);while(d.children.length>6)d.firstChild.remove()}
+function sendDanmu(){let t=$('#dtext').value.trim();if(!t)return;danmu(myName(),t);$('#dtext').value='';
+ setTimeout(()=>danmu('福音官方客服','收到，愿你平安喜乐🕊️'),700)}
+function floatHeart(){let l=$('#live');if(!l)return;for(let i=0;i<5;i++){let h=document.createElement('div');h.className='heart';
+ h.textContent=['❤️','💛','🕊️','✨'][i%4];h.style.setProperty('--hx',(Math.random()*70-35)+'px');h.style.animationDelay=(i*.12)+'s';
+ l.appendChild(h);setTimeout(()=>h.remove(),2800)}}
+function giftSheet(){let list=GIFTS.map((g,i)=>({...g,i})).filter(g=>g.tier==giftTier);
+ openSheet(`<div class="row"><h3 class="grow" style="margin:0">🎁 礼物</h3><span class="mut">${isFounder()?'👑 创始人免币 · 无限送':'余额 🪙'+coins}</span>
+ <button onclick="closeSheet()" style="font-size:20px">✕</button></div>
+ <div class="gt" style="margin-top:11px">${['低级','中级','高级','荣耀'].map(t=>`<button class="${giftTier==t?'on':''}" onclick="giftTier='${t}';giftSheet()">${t}</button>`).join('')}</div>
+ <div class="giftgrid">${list.map(g=>`<button class="gift ${selGift==g.i?'sel':''}" onclick="selGift=${g.i};giftSheet()"><span class="gi">${g.icon}</span>${g.name}<div class="gp">🪙${g.price}</div></button>`).join('')}</div>
+ <div class="row" style="margin-top:13px"><span class="mut grow">已选 ${GIFTS[selGift].icon} ${GIFTS[selGift].name} ×${combo}</span>
+ ${[1,10,66,99].map(n=>`<button class="btn ghost" style="padding:8px 11px" onclick="combo=${n};giftSheet()">×${n}</button>`).join('')}
+ <button class="btn" onclick="sendGift()">送出</button></div>`)}
+function playTone(seed){if(!LS.get('snd',true))return;try{let ctx=window._ac||(window._ac=new(window.AudioContext||window.webkitAudioContext)());
+ let base=440+seed*18;[0,4,7,12].forEach((n,i)=>{let o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';
+ o.frequency.value=base*Math.pow(2,n/12);g.gain.setValueAtTime(.16,ctx.currentTime+i*.13);
+ g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.13+.5);o.connect(g).connect(ctx.destination);
+ o.start(ctx.currentTime+i*.13);o.stop(ctx.currentTime+i*.13+.55)})}catch(e){}}
+function fxBanner(t){let fx=$('#fx');if(!fx)return;let b=document.createElement('div');b.className='fxbanner';b.textContent=t;fx.appendChild(b);setTimeout(()=>b.remove(),2900)}
+function sendGift(){let g=GIFTS[selGift],cost=g.price*combo;
+ if(!isFounder()){if(coins<cost)return toast('福音币不足，签到发布赚币');coins-=cost;LS.set('coins',coins)}
+ closeSheet();let fx=$('#fx');if(!fx)return;
+ let el=document.createElement('div');el.className='fxgift';el.textContent=g.icon;fx.appendChild(el);setTimeout(()=>el.remove(),2900);
+ let n=g.tier=='荣耀'?60:g.tier=='高级'?42:g.tier=='中级'?28:18;
+ for(let i=0;i<n;i++){let p=document.createElement('div');p.className='particle';p.textContent=['✨','🕊️','💛','🌸','⭐'][i%5];
+  p.style.left='50%';p.style.top='50%';let a=i*2.399,r=90+Math.random()*190;
+  p.style.setProperty('--dx',Math.cos(a)*r+'px');p.style.setProperty('--dy',Math.sin(a)*r-70+'px');fx.appendChild(p);setTimeout(()=>p.remove(),2300)}
+ fxBanner(`${g.tier=='荣耀'?'🪽👑🪽 荣耀降临 · ':''}${myName()} 送出 ${g.name} ×${combo}${isFounder()?'（创始人免币）':''}`);
+ danmu(myName(),`送出 ${g.icon}${g.name} ×${combo}`);playTone(selGift);floatHeart();
+ if(LS.get('tts',false)&&window.speechSynthesis){let u=new SpeechSynthesisUtterance('感谢'+myName()+'送出'+g.name+'，愿神祝福你');u.lang='zh-CN';speechSynthesis.speak(u)}}
+renderNav();syncDaily(false);
+</script></body></html>
