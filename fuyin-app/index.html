@@ -735,4 +735,65 @@ mePage=function(){let mine=LS.get('mine',[]),favN=LS.get('fav',[]).length,f=isFo
   while(n=w.nextNode()){let t=n.nodeValue,o=t;for(let k in map)t=t.split(k).join(map[k]);if(t!==o)n.nodeValue=t}}
  new MutationObserver(()=>fix()).observe(document.body,{childList:true,subtree:true});fix()})();
 </script>
+
+<style id="fy-live68">
+/* layered dove: wings flap independently */
+.fylogo .wingL,.fylogo .wingR{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none}
+.fylogo .wingL img,.fylogo .wingR img{width:100%;height:100%;object-fit:cover;border:0;box-shadow:none;animation:none}
+.fylogo .wingL{clip-path:polygon(0 0,52% 0,46% 62%,0 78%);transform-origin:52% 58%;animation:flapL 1.15s ease-in-out infinite}
+.fylogo .wingR{clip-path:polygon(52% 0,100% 0,100% 70%,58% 60%);transform-origin:54% 58%;animation:flapR 1.15s ease-in-out infinite}
+@keyframes flapL{0%,100%{transform:rotate(0) skewY(0)}50%{transform:rotate(-7deg) skewY(-5deg) translateY(-3%)}}
+@keyframes flapR{0%,100%{transform:rotate(0) skewY(0)}50%{transform:rotate(6deg) skewY(5deg) translateY(-4%)}}
+.fylogo .feather{position:absolute;color:#fff3c4;text-shadow:0 0 8px gold;animation:featherFall 3.6s ease-in infinite;pointer-events:none}
+@keyframes featherFall{0%{transform:translateY(-30%) rotate(0);opacity:0}25%{opacity:1}100%{transform:translateY(190%) translateX(14px) rotate(160deg);opacity:0}}
+/* live room 6.8 */
+.hostcard{position:absolute;top:calc(52px + env(safe-area-inset-top));left:10px;z-index:8;display:flex;gap:8px;align-items:center;background:rgba(5,8,24,.62);backdrop-filter:blur(10px);border:1px solid rgba(255,215,106,.45);border-radius:26px;padding:5px 12px 5px 5px;max-width:78vw}
+.hostcard .hn{font-weight:900;white-space:nowrap}.hostcard .hb{font-size:11px;color:#ffd76a;white-space:nowrap}
+.fanclub{position:absolute;top:calc(52px + env(safe-area-inset-top));right:10px;z-index:8;background:linear-gradient(90deg,#b8860b,#ffd76a);color:#000;font-weight:800;border-radius:16px;padding:7px 11px;font-size:12px}
+.rankbar{position:absolute;top:calc(104px + env(safe-area-inset-top));left:10px;z-index:8;display:flex;gap:5px}
+.rankbar span{background:rgba(0,0,0,.55);border-radius:13px;padding:4px 9px;font-size:12px}
+.pkbar68{position:absolute;top:calc(104px + env(safe-area-inset-top));left:10px;right:10px;z-index:8;height:24px;border-radius:13px;overflow:hidden;display:flex;font-size:12px;font-weight:800}
+.pkbar68 .a{background:linear-gradient(90deg,#fe2c55,#ff7a59);transition:width .5s}.pkbar68 .b{background:linear-gradient(90deg,#2563eb,#25f4ee);transition:width .5s}
+.pkbar68 span{padding:4px 10px;white-space:nowrap}
+#danmu{position:absolute;left:10px;bottom:132px;z-index:8;max-width:76vw;display:flex;flex-direction:column;gap:6px}
+.dm{display:flex;gap:6px;align-items:center;background:rgba(0,0,0,.5);border-radius:16px;padding:5px 11px 5px 5px;animation:dmIn .35s ease;width:fit-content;max-width:100%}
+.dm img{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:none}
+.dm .lv{background:linear-gradient(90deg,#b8860b,#ffd76a);color:#000;font-size:10px;font-weight:900;border-radius:7px;padding:2px 5px;flex:none}
+.dm .who{font-weight:800;white-space:nowrap}.dm .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes dmIn{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
+.entrance{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 38%,rgba(255,215,106,.5),rgba(5,8,24,.88) 68%);animation:entIn 3.6s ease forwards;pointer-events:none;text-align:center}
+.entrance .ew{display:flex;align-items:center;gap:4px}.entrance h2{margin:12px 8px 4px;font-size:26px}
+@keyframes entIn{0%{opacity:0;transform:scale(1.12)}15%{opacity:1;transform:scale(1)}82%{opacity:1}100%{opacity:0;visibility:hidden}}
+.gift .gi{font-size:44px!important}
+.fxscene .person{position:absolute;left:50%;top:26%;transform:translateX(-50%);font-size:86px;filter:drop-shadow(0 0 30px gold);animation:giftBig 3.4s ease forwards}
+</style>
+<script>
+/* ===== live/gift/logo 6.8 layered upgrade ===== */
+logoHtml=function(size){size=size||96;let sp='';for(let i=0;i<9;i++){sp+='<span class="sp" style="left:'+(6+(i*31)%88)+'%;bottom:'+(4+(i*17)%55)+'%;font-size:'+(10+(i%3)*6)+'px;animation-delay:'+(i*.31).toFixed(2)+'s">'+['✦','✧','·'][i%3]+'</span>'}
+ let fe='';for(let i=0;i<4;i++)fe+='<span class="feather" style="left:'+(14+i*22)+'%;top:6%;font-size:'+(11+i*3)+'px;animation-delay:'+(i*.9)+'s">🪶</span>';
+ return '<span class="fylogo" style="width:'+size+'px;height:'+size+'px"><span class="rays"></span><span class="halo"></span><img src="'+FY_LOGO+'" alt="福音白鸽金光标志"><span class="wingL"><img src="'+FY_LOGO+'" alt=""></span><span class="wingR"><img src="'+FY_LOGO+'" alt=""></span><span class="sweep"></span>'+sp+fe+'</span>'};
+document.querySelectorAll('.fylogo').forEach(el=>{let sz=parseInt(el.style.width)||96;el.outerHTML=logoHtml(sz)});
+function horn(){if(!LS.get('snd',true))return;try{let ctx=window._ac||(window._ac=new(window.AudioContext||window.webkitAudioContext)());[392,523,659,784].forEach((f,i)=>{let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.18;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.8);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.85)})}catch(e){}}
+const _startLive=startLive;
+startLive=function(mode){_startLive(mode);let l=document.querySelector('#live');if(!l)return;
+ let hc=document.createElement('div');hc.className='hostcard';
+ hc.innerHTML=logoHtml(42)+'<div><div class="hn '+(isFounder()?'founder':'')+'">'+esc(myName())+'</div><div class="hb">'+(isFounder()?'👑 创始人·主官方 LV99荣耀 · 88888888':'福音主播 LV1')+'</div></div><button class="btn gold" style="padding:7px 13px" onclick="toast(\'已关注主播\')">关注</button>';
+ l.appendChild(hc);
+ let fc=document.createElement('button');fc.className='fanclub';fc.textContent='💛 粉丝团 Lv.8';fc.onclick=()=>toast('已加入粉丝团，点亮灯牌');l.appendChild(fc);
+ if(mode=='pk'){let pk=document.createElement('div');pk.className='pkbar68';pk.id='pkbar68';
+  pk.innerHTML='<div class="a" style="width:50%"><span>🔴 '+esc(myName())+' <b id="pka">0</b></span></div><div class="b" style="width:50%"><span>🔵 对手 <b id="pkb">0</b></span></div>';l.appendChild(pk)}
+ else{let r=document.createElement('div');r.className='rankbar';r.innerHTML='<span>🏆 贡献榜</span><span>🥇 福音官方</span><span>🥈 晨光诗歌</span><span>🥉 平安喜乐</span>';l.appendChild(r)}
+ let on=document.querySelector('#online');if(on){let n=1;on.textContent=n;setInterval(()=>{if(!document.body.contains(on))return;n=Math.max(1,n+Math.round(Math.random()*6-2));on.textContent=n},4000)}
+ if(isFounder()){let e=document.createElement('div');e.className='entrance';
+  e.innerHTML='<div class="ew">'+wingHtml()+logoHtml(120)+'<span class="wing r"></span><span class="wing r"></span><span class="wing r"></span></div><h2 class="founder">👑 创始人 Song Fuyin 驾临直播间</h2><div style="color:#ffe9a8;font-weight:800">六翼天使列队 · 福音号角吹响 · 88888888</div>';
+  l.appendChild(e);horn();setTimeout(()=>e.remove(),3700)}
+ setTimeout(()=>floatHeart(),1200)};
+danmu=function(who,text){let d=document.querySelector('#danmu');if(!d)return;let el=document.createElement('div');el.className='dm';
+ let hue=[...who].reduce((a,c)=>a+c.charCodeAt(0),0)%360,f=who.includes('Song Fuyin')||who.includes('创始人');
+ el.innerHTML='<img src="'+FY_LOGO+'" alt=""><span class="lv">'+(f?'LV99':'LV'+(1+hue%20))+'</span><span class="who" style="color:hsl('+hue+' 95% 78%)">'+esc(who)+'</span><span class="tx">'+esc(text)+'</span>';
+ d.appendChild(el);while(d.children.length>7)d.firstChild.remove();setTimeout(()=>{el.style.opacity=.55},9000)};
+const _sendGift=sendGift;
+sendGift=function(){let g=GIFTS[selGift];_sendGift();let fx=document.querySelector('#fx');if(!fx||!g)return;
+ if(g.tier=='高级'||g.tier=='荣耀'){let sc=fx.querySelector('.fxscene');if(sc){let p=document.createElement('div');p.className='person';p.textContent=g.tier=='荣耀'?'👑✨👼':'👼';sc.appendChild(p)}}};
+</script>
 </body></html>
