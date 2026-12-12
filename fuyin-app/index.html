@@ -1286,4 +1286,141 @@ renderCard(false);
 if(ls('autoUpdate',true)){setTimeout(function(){fyCheckUpdate(false);if(typeof syncDaily==='function')syncDaily(false)},600)}
 })();
 </script>
+
+<style>
+.fy-imgthumb{max-width:150px;max-height:150px;border-radius:12px;display:block;margin-top:6px;cursor:zoom-in;border:1px solid #ffd76a66;object-fit:cover}
+.fy-clickable{cursor:pointer}.fy-ctext{cursor:pointer;user-select:text;-webkit-user-select:text}
+#fy-imgview{position:fixed;inset:0;z-index:999;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+#fy-imgview img{max-width:100%;max-height:78dvh;object-fit:contain;border-radius:12px}
+#fy-imgview .bar{display:flex;gap:10px;margin-top:16px}
+#fy-imgview button{background:#262d49;color:#fff;border-radius:12px;padding:11px 20px;font-weight:700}
+#fy-imgview .gold{background:linear-gradient(90deg,#b8860b,#ffd76a);color:#000}
+.fy-profava{width:92px;height:92px;border-radius:50%;margin:6px auto;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;background:linear-gradient(135deg,#ffd76a,#b8860b);color:#000;border:3px solid #ffd76a;overflow:hidden}
+.fy-profava img{width:100%;height:100%;object-fit:cover}
+</style>
+<script>
+/* ===== 图片大图/点头像主页/评论文字复制 2026-12-12 ===== */
+(function(){
+function isFounderName(n){return /Song Fuyin|创始人/.test(n||'')}
+function isOfficialName(n){return /福音官方|官方客服|福音小助手/.test(n||'')}
+window.fyOpenImage=function(src){
+ var old=document.getElementById('fy-imgview');if(old)old.remove();
+ var v=document.createElement('div');v.id='fy-imgview';
+ v.innerHTML='<img src="'+src.replace(/"/g,'&quot;')+'" alt="图片大图"><div class="bar"><button class="gold" id="fy-imgsave">⬇ 保存图片</button><button id="fy-imgclose">✕ 关闭</button></div>';
+ document.body.appendChild(v);
+ v.addEventListener('click',function(e){if(e.target===v||e.target.id=='fy-imgclose')v.remove()});
+ v.querySelector('#fy-imgsave').onclick=async function(){
+   try{
+     if(src.startsWith('data:')){var a=document.createElement('a');a.href=src;a.download='fuyin-image.png';a.click();toast('图片已保存');return}
+     var r=await fetch(src);var b=await r.blob();var u=URL.createObjectURL(b);
+     var a2=document.createElement('a');a2.href=u;a2.download='fuyin-image.jpg';a2.click();
+     setTimeout(function(){URL.revokeObjectURL(u)},4000);toast('图片已保存');
+   }catch(e){window.open(src,'_blank');toast('已打开大图，长按保存')}
+ };
+};
+window.fyCopyText=function(t){
+ t=(t||'').trim();if(!t)return;
+ function done(){toast('已复制文字')}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(function(){fallback()})}else fallback();
+ function fallback(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){toast('复制失败，请长按文字复制')}ta.remove()}
+};
+window.fyProfile=function(name){
+ name=(name||'游客').replace(/^@/,'').trim()||'游客';
+ var f=isFounderName(name),off=isOfficialName(name),me=(typeof myName=='function'&&name==myName());
+ var no=f?'88888888':off?'100001':(me&&window.user&&user.no?user.no:String(100000+([...name].reduce(function(a,c){return a+c.charCodeAt(0)},0)%9000)));
+ var lv=f?'LV99荣耀':off?'官方':'LV'+(1+([...name].reduce(function(a,c){return a+c.charCodeAt(0)},0)%20));
+ var bio=f?'👑 创始人 · 主官方\n福音传递爱 · szxfuyin.com\n愿神祝福你，平安喜乐 🕊️':
+   off?'福音官方账号 · 每日更新\n官方客服在线必回，离线留言补回复\n官网 szxfuyin.com':
+   name=='游客'?'游客浏览中\n登录后拥有专属福音号、等级与主页':
+   '福音用户 · 福音传递爱\n分享生活，见证恩典 🕊️';
+ var works=(window.videos||[]).filter(function(x){return x.author==name});
+ var ava=(f||off)&&typeof FY_LOGO!=='undefined'?'<img src="'+FY_LOGO+'" alt="">':esc(name[0]||'福');
+ openSheet('<div style="text-align:center"><div class="fy-profava">'+ava+'</div>'
+  +'<h3 style="margin:4px 0">'+(f?'<span class="founder">👑 Song Fuyin</span>':esc(name))+'</h3>'
+  +'<div class="mut">福音号 '+esc(no)+' · '+lv+(f?' · 🏅👑✝️🕊️':'')+'</div>'
+  +'<p style="white-space:pre-line;line-height:1.7;margin:12px 0">'+esc(bio)+'</p>'
+  +'<div class="row" style="justify-content:center;gap:22px;margin:10px 0"><span><b>'+works.length+'</b><br><span class="mut">作品</span></span><span><b>'+(f?'∞':'128')+'</b><br><span class="mut">获赞</span></span><span><b>'+(f?'∞':'66')+'</b><br><span class="mut">粉丝</span></span></div>'
+  +(me?'<button class="btn gold full" onclick="closeSheet();show(4)">进入我的主页</button>'
+       :'<div class="row"><button class="btn gold grow" onclick="toast(\'已关注 '+esc(name)+'\')">＋ 关注</button><button class="btn ghost grow" onclick="closeSheet();subPage(\'cs\')">私信/客服</button></div>')
+  +(works.length?'<div style="text-align:left;margin-top:14px"><b>作品</b>'+works.map(function(x){return '<div class="card" style="margin-top:8px"><b>'+esc(x.title)+'</b><div class="mut">'+esc(x.category||'')+'</div></div>'}).join('')+'</div>':'')
+  +'</div>');
+};
+window.authorSheet=function(a){fyProfile(a)};
+
+/* 评论：头像名字进主页、文字点击复制、图片点开大图、可发图片 */
+var pendingCommentImg='';
+window.commentSheet=function(id){
+ var all=LS.get('comments',{}),list=all[id]||[];pendingCommentImg='';
+ openSheet('<h3>评论 '+list.length+'</h3><div id="clist">'
+  +(list.map(function(c){
+     var ava=(c.founder||isOfficialName(c.name))&&typeof FY_LOGO!=='undefined'?'<img src="'+FY_LOGO+'" style="width:38px;height:38px;border-radius:50%;object-fit:cover">':'<span style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#ffd76a,#b8860b);color:#000;display:flex;align-items:center;justify-content:center;font-weight:900;flex:none">'+esc((c.name||'福')[0])+'</span>';
+     return '<div class="card"><div class="row"><span class="fy-clickable" data-fy-profile="'+esc(c.name)+'">'+ava+'</span>'
+      +'<div class="grow"><b class="fy-clickable '+(c.founder?'founder':'')+'" data-fy-profile="'+esc(c.name)+'">'+esc(c.name)+'</b> <span class="mut">'+esc(c.at||'')+'</span>'
+      +'<div class="fy-ctext" title="点击复制">'+esc(c.text||'')+'</div>'
+      +(c.img?'<img class="fy-imgthumb" src="'+c.img+'" alt="评论图片">':'')
+      +'</div></div></div>'}).join('')||'<p class="mut">暂无评论，来第一条</p>')
+  +'</div><div id="cimgprev"></div><div class="row"><button class="btn ghost" id="cimgbtn" style="padding:11px 13px">🖼️</button>'
+  +'<input type="file" id="cimgfile" accept="image/*" style="display:none">'
+  +'<input class="inp grow" id="ctext" placeholder="说点什么…" style="margin:0"><button class="btn" onclick="sendComment(\''+id+'\')">发送</button></div>'
+  +'<p class="mut" style="margin-top:8px">点头像/名字看主页 · 点文字复制 · 点图片看大图</p>');
+ var btn=document.getElementById('cimgbtn'),file=document.getElementById('cimgfile');
+ btn.onclick=function(){file.click()};
+ file.onchange=function(){var f=file.files[0];if(!f)return;var r=new FileReader();r.onload=function(){pendingCommentImg=r.result;document.getElementById('cimgprev').innerHTML='<img class="fy-imgthumb" src="'+pendingCommentImg+'">'};r.readAsDataURL(f)};
+};
+window.sendComment=function(id){
+ var t=document.getElementById('ctext').value.trim();if(!t&&!pendingCommentImg)return toast('请输入评论或选图片');
+ var all=LS.get('comments',{});(all[id]=all[id]||[]).push({name:myName(),founder:isFounder(),text:t,img:pendingCommentImg,at:new Date().toLocaleString('zh-CN')});
+ all[id].push({name:'福音官方客服',text:'感谢留言，官方已收到，愿你平安喜乐🕊️',at:new Date().toLocaleString('zh-CN')});
+ LS.set('comments',all);coins+=5;LS.set('coins',coins);commentSheet(id);toast('评论成功 +5福音币，官方已回复');
+};
+
+/* 直播弹幕增强 + 发图片 */
+var _danmu=window.danmu;
+if(typeof _danmu=='function'){
+ window.danmu=function(who,text){
+  _danmu(who,text);
+  var d=document.querySelector('#danmu');if(!d||!d.lastChild)return;
+  var el=d.lastChild;
+  el.querySelectorAll('.who').forEach(function(w){w.classList.add('fy-clickable');w.dataset.fyProfile=who});
+  el.querySelectorAll('img').forEach(function(im){if(!im.classList.contains('fy-imgthumb')){im.classList.add('fy-clickable');im.dataset.fyProfile=who}});
+  var tx=el.querySelector('.tx');
+  if(tx){
+    var m=(text||'').match(/(data:image\/[a-zA-Z]+;base64,[A-Za-z0-9+/=]+|https?:\/\/[^\s]+\.(?:jpg|jpeg|png|gif|webp)(?:\?[^\s]*)?)/i);
+    if(m){tx.innerHTML=esc(text.replace(m[0],'').trim())+'<img class="fy-imgthumb" src="'+m[0]+'" alt="直播图片">'}
+    else{tx.classList.add('fy-ctext');tx.title='点击复制'}
+  }
+ };
+}
+function injectLiveImgBtn(){
+ var bar=document.querySelector('.livebar');if(!bar||bar.querySelector('#fy-liveimg'))return;
+ var b=document.createElement('button');b.className='lb';b.id='fy-liveimg';b.textContent='🖼️';b.title='发图片';
+ var file=document.createElement('input');file.type='file';file.accept='image/*';file.style.display='none';
+ b.onclick=function(){file.click()};
+ file.onchange=function(){var f=file.files[0];if(!f)return;var r=new FileReader();r.onload=function(){danmu(myName(),r.result)};r.readAsDataURL(f)};
+ bar.insertBefore(b,bar.children[1]||null);bar.appendChild(file);
+}
+
+/* 全站委托：头像/名字进主页、图片大图、文字复制 */
+document.addEventListener('click',function(e){
+ var prof=e.target.closest('[data-fy-profile]');
+ if(prof){e.preventDefault();e.stopPropagation();fyProfile(prof.dataset.fyProfile);return}
+ var img=e.target.closest('img.fy-imgthumb');
+ if(img){e.preventDefault();e.stopPropagation();fyOpenImage(img.src);return}
+ var author=e.target.closest('.meta .author');
+ if(author){e.preventDefault();fyProfile(author.textContent);return}
+ var ava=e.target.closest('.rail .ava');
+ if(ava){var slide=ava.closest('.slide');var a=slide&&slide.querySelector('.meta .author');if(a){e.preventDefault();e.stopPropagation();fyProfile(a.textContent)}return}
+ var who=e.target.closest('.dm .who,.livehead .hn');
+ if(who){e.preventDefault();fyProfile(who.textContent);return}
+ var ctext=e.target.closest('.fy-ctext');
+ if(ctext){fyCopyText(ctext.textContent);return}
+ /* 评论/直播/客服里的普通内容图点开大图（排除logo头像二维码） */
+ var cimg=e.target.closest('#clist img,#danmu img,.dm img');
+ if(cimg&&!cimg.dataset.fyProfile){e.preventDefault();fyOpenImage(cimg.src);return}
+},true);
+
+new MutationObserver(function(){injectLiveImgBtn()}).observe(document.body,{childList:true,subtree:true});
+injectLiveImgBtn();
+})();
+</script>
 </body></html>
