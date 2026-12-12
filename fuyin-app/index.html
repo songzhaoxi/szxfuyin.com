@@ -1818,4 +1818,270 @@ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fu
  .observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<style id="fy-1950-fix">
+/* ===== 19:50 screenshot fix: founder restore / profile upload / official / gift parity ===== */
+.fy-restore{margin:14px 0;padding:16px;border-radius:20px;background:linear-gradient(135deg,#3a2703,#8a5a08 45%,#ffd76a);color:#1d1200;box-shadow:0 12px 34px #ffd76a55;border:2px solid #fff3c4;text-align:center}
+.fy-restore b{font-size:19px;display:block}.fy-restore p{margin:6px 0 12px;font-weight:700;font-size:13px}
+.fy-restore button{width:100%;padding:14px;border-radius:16px;background:#120b00;color:#ffd76a;font-size:17px;font-weight:1000;box-shadow:0 8px 22px #0008}
+#fy-profile{position:fixed;inset:0;z-index:9000;background:#050816;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#fy-profile .cover{position:relative;height:248px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#3550c8,#070b26 72%)}
+#fy-profile .cover img.bg,#fy-profile .cover video.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#fy-profile .cover .shade2{position:absolute;inset:0;background:linear-gradient(180deg,#0006,transparent 45%,#050816)}
+#fy-profile .cover .logoC{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%)}
+#fy-profile .topbtns{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:8px;z-index:3}
+#fy-profile .topbtns button{background:#000a;color:#ffe9a8;border:1px solid #ffd76a88;border-radius:18px;padding:8px 13px;font-weight:800;backdrop-filter:blur(8px)}
+#fy-profile .body{padding:0 18px calc(96px + env(safe-area-inset-bottom))}
+#fy-profile .avaWrap{position:relative;width:104px;height:104px;margin:-52px 0 8px;z-index:4}
+#fy-profile .avaBig{width:104px;height:104px;border-radius:50%;overflow:hidden;border:4px solid #ffd76a;background:linear-gradient(135deg,#ffd76a,#7dd3fc);display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:1000;color:#231600;box-shadow:0 12px 34px #000c,0 0 28px #ffd76a66}
+#fy-profile .avaBig img{width:100%;height:100%;object-fit:cover}
+#fy-profile .cam{position:absolute;right:-2px;bottom:-2px;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#b8860b,#ffd76a);font-size:17px;box-shadow:0 6px 16px #000a}
+#fy-profile h2{margin:4px 0;font-size:27px}
+#fy-profile .badgeGold{display:inline-block;background:linear-gradient(90deg,#8a5a08,#ffd76a,#fff3c4);color:#2a1800;font-weight:1000;border-radius:14px;padding:5px 12px;margin:4px 4px 4px 0;box-shadow:0 0 18px #ffd76a66}
+#fy-profile .stats{display:flex;gap:12px;margin:16px 0}
+#fy-profile .stats div{flex:1;text-align:center;background:#121936;border:1px solid #ffd76a33;border-radius:16px;padding:12px 4px}
+#fy-profile .stats b{font-size:19px;display:block;color:#ffd76a}
+#fy-profile .acts{display:flex;gap:10px;margin:14px 0}
+#fy-profile .acts button{flex:1;padding:13px;border-radius:16px;font-weight:1000;font-size:15px}
+#fy-profile .goldBtn{background:linear-gradient(90deg,#b8860b,#ffd76a);color:#1d1200}
+#fy-profile .ghostBtn{background:#1a2145;color:#fff;border:1px solid #ffd76a55}
+#fy-profile .workCard{background:#101736;border:1px solid #ffffff1c;border-radius:16px;padding:13px;margin:9px 0}
+.mecover .fy-custombg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mecover{position:relative;overflow:hidden}.mecover .metop{position:relative;z-index:3}.mecover .fylogo{position:relative;z-index:2}
+.meava{overflow:hidden;cursor:pointer}.meava img.custom{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.mename{cursor:pointer}
+/* gift parity 6.8.4: scene depth, not bare emoji */
+.fxbanner{max-width:94vw!important;white-space:normal!important;text-align:center;line-height:1.45;font-size:14px;bottom:158px!important;padding:10px 16px!important}
+.fy-modelwrap .arch{position:absolute;left:50%;top:6px;width:196px;height:218px;transform:translateX(-50%);border:4px solid hsla(var(--hue),100%,78%,.85);border-bottom:0;border-radius:110px 110px 18px 18px;box-shadow:0 0 34px hsla(var(--hue),100%,65%,.75),inset 0 0 44px hsla(var(--hue),100%,70%,.35);background:linear-gradient(180deg,hsla(var(--hue),95%,75%,.20),transparent 70%)}
+.fy-modelwrap .orbit{position:absolute;left:50%;top:47%;width:218px;height:218px;transform:translate(-50%,-50%);animation:fyOrbit 5s linear infinite;pointer-events:none}
+.fy-modelwrap .orbit span{position:absolute;font-size:25px;filter:drop-shadow(0 0 10px gold)}
+.fy-modelwrap .orbit span:nth-child(1){left:50%;top:-12px}.fy-modelwrap .orbit span:nth-child(2){right:-8px;top:46%}.fy-modelwrap .orbit span:nth-child(3){left:-8px;top:46%}.fy-modelwrap .orbit span:nth-child(4){left:50%;bottom:-12px}
+@keyframes fyOrbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.fy-modelwrap .plate{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);z-index:9;background:linear-gradient(90deg,#5c3a02,#ffd76a,#fff3c4,#ffd76a,#5c3a02);color:#2a1800;font-weight:1000;font-size:13px;padding:6px 14px;border-radius:16px;white-space:nowrap;box-shadow:0 10px 26px #000a,0 0 22px #ffd76a88}
+.fy-modelwrap .depth{position:absolute;left:50%;top:47%;font-size:138px;line-height:1;transform:translate(-44%,-44%);opacity:.28;filter:blur(1px) saturate(1.6);pointer-events:none}
+.gift .gm{display:block;font-size:10px;font-weight:1000;color:#7dd3fc;margin-top:2px}
+.gift.t-荣耀 .gm{color:#ffd76a}.gift.t-高级 .gm{color:#e9d5ff}
+</style>
+<script>
+/* ===== 19:50 screenshot fix final ===== */
+(function(){
+function profiles(){return LS.get('profiles',{})}
+function saveProfile(name,patch){var all=profiles();all[name]=Object.assign({},all[name]||{},patch);LS.set('profiles',all);return all[name]}
+function profOf(name){return profiles()[name]||{}}
+function roleOf(name){
+ if(/Song Fuyin|创始人/.test(name))return{role:'创始人 · 主官方',lv:'LV99荣耀',no:'88888888',badge:'👑 创始人·主官方 LV99荣耀',official:true,founder:true};
+ if(/福音官方客服/.test(name))return{role:'官方客服',lv:'官方',no:'100002',badge:'🎧 福音官方客服 · 在线必回',official:true};
+ if(/福音官方|福音小助手/.test(name))return{role:'官方账号',lv:'官方认证',no:'100001',badge:'🕊️ 福音官方 · 官方认证',official:true};
+ if(name=='游客')return{role:'游客',lv:'LV1',no:'游客',badge:'游客 · LV1'};
+ if(/客户/.test(name))return{role:'客户',lv:'LV20',no:String(200000+hash(name)%90000),badge:'客户 · LV20'};
+ if(/粉丝/.test(name))return{role:'粉丝',lv:'LV15',no:String(300000+hash(name)%90000),badge:'粉丝 · LV15'};
+ return{role:'福音用户',lv:'LV'+(1+hash(name)%20),no:String(100000+hash(name)%90000),badge:'福音用户 · LV'+(1+hash(name)%20)};
+}
+function hash(s){return [...String(s)].reduce(function(a,c){return a+c.charCodeAt(0)},0)}
+function isMe(name){return name==myName()||(name=='游客'&&user&&user.guest)}
+function canEdit(name){var r=roleOf(name);return isMe(name)||(isFounder()&&(r.official||r.founder))}
+function avatarHtml(name,size){
+ var p=profOf(name),r=roleOf(name);
+ if(p.avatar)return '<img src="'+p.avatar+'" alt="'+esc(name)+'头像">';
+ if(r.official||r.founder)return typeof logoHtml=='function'?logoHtml(size||92):'<img src="'+FY_LOGO+'" alt="">';
+ return esc((name||'福')[0]);
+}
+window.fyFounderRestore=function(){
+ var saved=LS.get('founder_pw','');
+ var p=prompt(saved?'👑 创始人恢复登录\n输入创始人管理密码':'👑 创始人 Song Fuyin 恢复登录\n重装后首次绑定：设置创始人管理密码（至少6位），以后打开自动保持登录');
+ if(p===null)return;
+ if(!saved){if(p.length<6)return toast('密码至少6位');var p2=prompt('再输入一次确认创始人密码');if(p2!==p)return toast('两次密码不一致');LS.set('founder_pw',p)}
+ else if(p!==saved)return toast('创始人密码不正确');
+ user={name:'Song Fuyin',founder:true,no:'88888888'};LS.set('user',user);LS.set('founder_bound',true);
+ toast('👑 已恢复创始人 Song Fuyin · LV99荣耀 · 88888888');
+ var pf=document.getElementById('fy-profile');if(pf)pf.remove();
+ show(4);setTimeout(function(){if(window.founderEntrance)founderEntrance()},350);
+};
+function restoreCard(){
+ return '<div class="fy-restore" id="fy-restore-card"><b>👑 创始人 Song Fuyin 恢复登录</b>'
+ +'<p>重装后变游客点这里恢复 · 福音号 88888888 · LV99荣耀 · 绑定后保持登录</p>'
+ +'<button onclick="fyFounderRestore()">恢复创始人登录</button></div>';
+}
+function compressImage(file,max,cb){
+ var r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){
+  var s=Math.min(1,max/Math.max(img.width,img.height));
+  var c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  cb(c.toDataURL('image/jpeg',.84));
+ };img.src=r.result};r.readAsDataURL(file);
+}
+window.fyUploadAvatar=function(name){
+ if(!canEdit(name))return toast('只能换自己的头像');
+ var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+ inp.onchange=function(){var f=inp.files[0];if(!f)return;compressImage(f,420,function(url){
+  saveProfile(name,{avatar:url});toast('头像已更新');fyProfile(name);if(typeof tab!=='undefined'&&tab==4)mePage();
+ })};inp.click();
+};
+window.fyUploadBg=function(name){
+ if(!canEdit(name))return toast('只能换自己的背景墙');
+ var inp=document.createElement('input');inp.type='file';inp.accept='image/*,video/*';
+ inp.onchange=function(){var f=inp.files[0];if(!f)return;
+  if(f.type.indexOf('video')==0){
+   if(f.size>2800000){window._fyBgVideo=URL.createObjectURL(f);saveProfile(name,{bg:'',bgType:'video-session'});toast('动态视频背景已设置（大文件本次打开有效）');fyProfile(name);return}
+   var r=new FileReader();r.onload=function(){saveProfile(name,{bg:r.result,bgType:'video'});toast('动态视频背景墙已更新');fyProfile(name);if(tab==4)mePage()};r.readAsDataURL(f);
+  }else compressImage(f,1000,function(url){saveProfile(name,{bg:url,bgType:'image'});toast('背景墙已更新');fyProfile(name);if(tab==4)mePage()});
+ };inp.click();
+};
+window.fyEditBio=function(name){
+ if(!canEdit(name))return toast('只能编辑自己的资料');
+ var p=profOf(name),bio=prompt('个人简介',p.bio||'福音传递爱 · 平安喜乐 🕊️');
+ if(bio===null)return;saveProfile(name,{bio:bio});toast('简介已保存');fyProfile(name);
+};
+window.fyProfile=function(name){
+ name=String(name||'游客').replace(/^@/,'').trim()||'游客';
+ if(name.indexOf('送出')>-1)name=name.split('送出')[0].trim();
+ var r=roleOf(name),p=profOf(name),me=isMe(name),edit=canEdit(name);
+ var works=(window.videos||[]).filter(function(x){return x.author==name});
+ var bio=p.bio||(r.founder?'👑 创始人 · 主官方\n福音传递爱 · szxfuyin.com\n愿神祝福你，平安喜乐 🕊️':
+  r.official?'🕊️ 福音传递爱 · 官方账号\n每日更新 · 官方客服在线必回，离线留言补回复\n官网 szxfuyin.com · 客服 iloveyoudxj1314@muse.ai':
+  name=='游客'?'游客浏览中\n点头像可换头像、换背景墙\n登录/恢复创始人后拥有专属福音号与等级':
+  r.role+' · 福音传递爱\n分享生活，见证恩典 🕊️');
+ var bg='';
+ if(p.bg&&p.bgType=='video')bg='<video class="bg" src="'+p.bg+'" autoplay muted loop playsinline></video>';
+ else if(p.bg)bg='<img class="bg" src="'+p.bg+'" alt="背景墙">';
+ else if(window._fyBgVideo&&me)bg='<video class="bg" src="'+window._fyBgVideo+'" autoplay muted loop playsinline></video>';
+ var old=document.getElementById('fy-profile');if(old)old.remove();
+ var el=document.createElement('div');el.id='fy-profile';
+ el.innerHTML='<div class="cover">'+bg
+  +(!bg&&typeof logoHtml=='function'?'<div class="logoC">'+logoHtml(r.official||r.founder?150:118)+'</div>':'')
+  +'<div class="shade2"></div><div class="topbtns"><button onclick="document.getElementById(\'fy-profile\').remove()">‹ 返回</button><span style="flex:1"></span>'
+  +(edit?'<button onclick="fyUploadBg(\''+esc(name)+'\')">换背景墙</button>':'')
+  +'<button onclick="shareSheet(\''+esc(name)+' 福音主页\',\'https://szxfuyin.com\')">分享</button></div></div>'
+  +'<div class="body"><div class="avaWrap"><div class="avaBig" '+(edit?'onclick="fyUploadAvatar(\''+esc(name)+'\')" title="点换头像"':'')+'>'+avatarHtml(name,92)+'</div>'
+  +(edit?'<button class="cam" onclick="fyUploadAvatar(\''+esc(name)+'\')" title="换头像">📷</button>':'')+'</div>'
+  +'<h2>'+(r.founder?'<span class="founder">👑 Song Fuyin</span>':esc(name))+(r.official?' <span style="color:#ffd76a">✦</span>':'')+'</h2>'
+  +'<span class="badgeGold">'+r.badge+'</span>'
+  +(r.founder?'<span class="badgeGold">六翼环绕 88888888</span>':'')
+  +'<div class="mut" style="margin-top:6px">福音号 '+esc(r.no)+' · '+r.role+' · '+r.lv+' <button onclick="copy(\''+esc(r.no)+'\')">复制</button></div>'
+  +'<p style="white-space:pre-line;line-height:1.75;margin:14px 0">'+esc(bio)+'</p>'
+  +'<div class="stats"><div><b>'+works.length+'</b><span class="mut">作品</span></div><div><b>'+(r.official?'128万':r.founder?'∞':'128')+'</b><span class="mut">获赞</span></div><div><b>'+(r.official?'88万':r.founder?'8888':'66')+'</b><span class="mut">粉丝</span></div><div><b>'+(r.official?'官方':'在线')+'</b><span class="mut">状态</span></div></div>'
+  +(name=='游客'&&!isFounder()?restoreCard():'')
+  +'<div class="acts">'
+  +(edit?'<button class="goldBtn" onclick="fyUploadAvatar(\''+esc(name)+'\')">换头像</button><button class="ghostBtn" onclick="fyUploadBg(\''+esc(name)+'\')">换背景墙</button><button class="ghostBtn" onclick="fyEditBio(\''+esc(name)+'\')">编辑简介</button>'
+        :'<button class="goldBtn" onclick="toast(\'已关注 '+esc(name)+'\')">＋ 关注</button><button class="ghostBtn" onclick="document.getElementById(\'fy-profile\').remove();subPage(\'cs\')">私信/客服</button>')
+  +'</div>'
+  +(r.official?'<div class="workCard"><b>📌 官方公告</b><div class="mut">福音每日更新 · 网络版与手机版同步 · 客服在线必回</div></div>':'')
+  +'<h3>作品</h3>'+(works.length?works.map(function(x){return '<div class="workCard"><b>'+esc(x.title)+'</b><div class="mut">'+esc(x.category||'')+' · '+esc(x.language||'中文')+'</div></div>'}).join(''):'<p class="mut">暂无作品</p>')
+  +'</div>';
+ document.body.appendChild(el);
+};
+window.authorSheet=function(a){fyProfile(a)};
+
+/* 全站点头像/名字进主页（捕获阶段，压过旧sheet） */
+document.addEventListener('click',function(e){
+ if(e.target.closest('#fy-profile'))return;
+ var prof=e.target.closest('[data-fy-profile]');
+ if(prof){e.preventDefault();e.stopImmediatePropagation();fyProfile(prof.dataset.fyProfile);return}
+ var name=null;
+ var dm=e.target.closest('.dm');
+ if(dm&&(e.target.closest('.who')||e.target.closest('img')||e.target.closest('.fylogo'))){var w=dm.querySelector('.who');name=w?w.textContent:null}
+ var host=e.target.closest('.hostcard');
+ if(!name&&host&&(e.target.closest('.hn')||e.target.closest('img')||e.target.closest('.fylogo')))name=(host.querySelector('.hn')||{}).textContent;
+ var slide=e.target.closest('.slide');
+ if(!name&&slide&&(e.target.closest('.meta .author')||e.target.closest('.rail .ava')||e.target.closest('.rail button:first-child'))){var a=slide.querySelector('.meta .author');name=a?a.textContent:null}
+ if(!name&&(e.target.closest('.meava')||e.target.closest('.mename')))name=myName();
+ if(!name){var card=e.target.closest('.card.row');if(card&&(e.target.closest('.ava')||e.target.closest('b'))){var b=card.querySelector('b');if(b&&/福音官方|官方客服|福音小助手/.test(b.textContent))name=b.textContent}}
+ if(name){e.preventDefault();e.stopImmediatePropagation();fyProfile(String(name).trim())}
+},true);
+
+/* 登录页/个人中心显眼恢复入口 + 自定义头像背景应用到个人中心 */
+function enhance(){
+ /* login */
+ document.querySelectorAll('button').forEach(function(b){
+  if(b.textContent.indexOf('创始人 Song Fuyin 进入')>-1&&!b.dataset.fyRestore){
+   b.dataset.fyRestore=1;b.style.display='block';b.textContent='👑 创始人 Song Fuyin 恢复登录';
+   b.onclick=function(){fyFounderRestore()};
+  }
+ });
+ var page=document.getElementById('page');if(!page)return;
+ var scroll=page.querySelector('.scroll');
+ if(scroll&&/游客浏览/.test(scroll.textContent)&&!scroll.querySelector('#fy-restore-card')&&!isFounder()){
+  scroll.insertAdjacentHTML('afterbegin',restoreCard());
+ }
+ /* me page */
+ var cover=page.querySelector('.mecover');
+ if(cover){
+  var me=myName(),p=profOf(me);
+  if(p.bg&&!cover.querySelector('.fy-custombg')){
+   var bgEl=document.createElement(p.bgType=='video'?'video':'img');
+   bgEl.className='fy-custombg';bgEl.src=p.bg;
+   if(p.bgType=='video'){bgEl.autoplay=true;bgEl.muted=true;bgEl.loop=true;bgEl.playsInline=true}
+   cover.insertBefore(bgEl,cover.firstChild);
+  }
+  var ava=page.querySelector('.meava');
+  if(ava&&p.avatar&&!ava.querySelector('img.custom'))ava.innerHTML='<img class="custom" src="'+p.avatar+'" alt="我的头像">';
+  if(ava&&!ava.dataset.fyProf){ava.dataset.fyProf=1;ava.title='点头像看主页/换头像'}
+  var badge=page.querySelector('.mebadge');
+  if(badge&&user&&user.guest)badge.textContent='游客 · LV1';
+  if(!isFounder()&&!page.querySelector('#fy-restore-card')){
+   var head=page.querySelector('.mehead');
+   if(head)head.insertAdjacentHTML('afterend',restoreCard());
+  }
+  page.querySelectorAll('button').forEach(function(b){
+   if(b.textContent.trim()=='编辑资料'&&!b.dataset.fyEdit){b.dataset.fyEdit=1;b.onclick=function(){fyProfile(myName())}}
+  });
+ }
+ /* gift sheet parity labels */
+ document.querySelectorAll('.gift').forEach(function(card){
+  if(card.querySelector('.gm'))return;
+  var tier=card.classList.contains('t-荣耀')?'荣耀':card.classList.contains('t-高级')?'高级':card.classList.contains('t-中级')?'中级':'低级';
+  var mode=tier=='低级'?'2D动画':tier=='中级'?'2.5D立体':'真3D模型';
+  var s=document.createElement('span');s.className='gm';s.textContent=mode+' · '+tier;
+  card.appendChild(s);
+ });
+ var sheet=document.getElementById('sheet');
+ if(sheet&&sheet.classList.contains('open')&&/🎁 礼物/.test(sheet.textContent)&&!sheet.querySelector('.fy-parity')){
+  var h=sheet.querySelector('h3');
+  if(h)h.insertAdjacentHTML('afterend','<div class="fy-parity mut" style="margin:4px 0 8px">与网络版 6.8.4 同步 · 100款 · 66卷主题 · 低级2D/中级2.5D/高级荣耀真3D</div>');
+ }
+}
+new MutationObserver(function(){enhance()}).observe(document.body,{childList:true,subtree:true});
+enhance();
+
+/* 礼物特效质感：拱门/轨道/名牌/景深层 + 气泡与礼物对齐 */
+function bubbleFor(g){
+ var n=g.name||'';
+ if(/羔羊|好牧人/.test(n))return '🐑 主是牧者';
+ if(/香柏|生命树|玫瑰|麦穗|葡萄|果子/.test(n))return '🌿 信心坚固';
+ if(/白鸽|鸽/.test(n))return '🕊️ 平安降临';
+ if(/狮/.test(n))return '🦁 得胜有余';
+ if(/鹰/.test(n))return '🦅 如鹰展翅';
+ if(/天使|撒拉弗|基路伯|米迦勒/.test(n))return '👼 天使报喜';
+ if(/宝座|天门|新天新地|荣耀|冠冕/.test(n))return '👑 荣耀归神';
+ if(/火焰|圣灵/.test(n))return '🔥 圣灵充满';
+ if(/彩虹/.test(n))return '🌈 彩虹之约';
+ if(/鱼|活水|泉|河|海/.test(n))return '💧 活水涌流';
+ if(/星|光|晨/.test(n))return '🌟 闪闪发光';
+ if(/爱心|恩典|怜悯/.test(n))return '💖 恩典够用';
+ return '✨ 蒙福啦';
+}
+function enhanceFx(scene){
+ if(!scene||scene.dataset.fy1950)return;scene.dataset.fy1950=1;
+ var g=(typeof GIFTS!=='undefined'&&GIFTS[selGift])||null;if(!g)return;
+ var tries=0;
+ (function wait(){
+  var wrap=scene.querySelector('.fy-modelwrap');
+  if(!wrap){if(scene.isConnected&&tries++<24)setTimeout(wait,60);return}
+  if(wrap.querySelector('.plate'))return;
+  var mode=g.tier=='低级'?'2D':g.tier=='中级'?'2.5D':'真3D';
+  wrap.insertAdjacentHTML('afterbegin','<div class="arch"></div><div class="depth">'+g.icon+'</div>'
+   +'<div class="orbit"><span>✨</span><span>💛</span><span>⭐</span><span>🕊️</span></div>');
+  var bub=wrap.querySelector('.bubble');if(bub)bub.textContent=bubbleFor(g);
+  wrap.insertAdjacentHTML('beforeend','<div class="plate">'+mode+' · 《'+esc(g.book||'圣经')+'》'+esc(g.name)+' · '+g.tier+'</div>');
+ })();
+}
+new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){
+ if(n.nodeType==1){if(n.classList&&n.classList.contains('fxscene'))enhanceFx(n);
+  if(n.querySelectorAll)n.querySelectorAll('.fxscene').forEach(enhanceFx)}})})})
+ .observe(document.body,{childList:true,subtree:true});
+window.fy1950Info=function(){return{gifts:GIFTS.length,
+ tiers:['低级','中级','高级','荣耀'].map(function(t){return t+':'+GIFTS.filter(function(g){return g.tier==t}).length}),
+ books:new Set(GIFTS.slice(0,66).map(function(g){return g.book})).size,
+ founderRestore:typeof fyFounderRestore=='function',profile:typeof fyProfile=='function'}};
+})();
+</script>
 </body></html>
