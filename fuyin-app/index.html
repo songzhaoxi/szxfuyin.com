@@ -1257,7 +1257,7 @@ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
 <script>
 /* ===== 自动更新：网络版更新后手机自动同步 ===== */
 (function(){
-var CUR_WEB='6.8.1',CUR_APK='1.7.3';
+var CUR_WEB='6.8.6',CUR_APK='1.7.4';
 function ls(k,d){try{var v=localStorage.getItem('fy_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function setls(k,v){try{localStorage.setItem('fy_'+k,JSON.stringify(v))}catch(e){}}
 if(ls('autoUpdate',null)==null)setls('autoUpdate',true);
@@ -2036,7 +2036,7 @@ function enhance(){
  var sheet=document.getElementById('sheet');
  if(sheet&&sheet.classList.contains('open')&&/🎁 礼物/.test(sheet.textContent)&&!sheet.querySelector('.fy-parity')){
   var h=sheet.querySelector('h3');
-  if(h)h.insertAdjacentHTML('afterend','<div class="fy-parity mut" style="margin:4px 0 8px">与网络版 6.8.4 同步 · 100款 · 66卷主题 · 低级2D/中级2.5D/高级荣耀真3D</div>');
+  if(h)h.insertAdjacentHTML('afterend','<div class="fy-parity mut" style="margin:4px 0 8px">与网络版 6.8.6 同步 · 100款 · 66卷主题 · 低级2D/中级2.5D/高级荣耀真3D</div>');
  }
 }
 new MutationObserver(function(){enhance()}).observe(document.body,{childList:true,subtree:true});
@@ -2180,6 +2180,86 @@ setInterval(function(){
   });
 },2500);
 window.fy2009Info=function(){return{upload:typeof fyUploadAvatar,nav:Object.keys(NAV).length}};
+})();
+</script>
+
+<style id="fy-686-sync">
+/* ===== 6.8.6 parity: topbar / compact menu / profile buttons / gift banner ===== */
+.topbar .tabs{gap:8px!important;padding-left:6px!important;align-items:center!important}
+.topbar .brand{display:inline-flex!important;align-items:center!important;gap:4px!important;font-size:15px!important;flex:none!important;white-space:nowrap!important}
+.topbar .brand .fylogo{width:28px!important;height:28px!important;flex:none!important}
+.topbar .brand .fylogo .rays{inset:-16%!important;opacity:.55}
+.topbar .brand .fylogo .halo{inset:-6%!important}
+.topbar .tabs button{font-size:15px!important;white-space:nowrap!important;flex:none!important;padding:4px 2px!important}
+.topbar .tabs .ic{font-size:16px!important;width:28px!important;height:28px!important;padding:0!important}
+.cats{margin-top:2px!important}
+#sheet .fy-menu-head{display:flex;align-items:center;gap:10px;padding:2px 2px 10px}
+#sheet .fy-menu-head .mava{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;border:2px solid #ffd76a;background:linear-gradient(135deg,#ffd76a,#7dd3fc);display:flex;align-items:center;justify-content:center;font-weight:1000;color:#231600;font-size:19px}
+#sheet .fy-menu-head .mava img{width:100%;height:100%;object-fit:cover}
+#sheet .fy-menu-head b{font-size:16px;display:block}
+#sheet .fy-menu-head .mut{font-size:12px}
+#sheet .fy-menu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#sheet .fy-menu-grid .cell{padding:10px 2px!important;font-size:12px!important;border-radius:14px!important;line-height:1.25!important;min-height:64px}
+#sheet .fy-menu-grid .cell .ci{font-size:21px!important;display:block;margin-bottom:3px}
+#fy-profile .topbtns button,#fy-profile .acts button{font-size:13px!important;padding:9px 10px!important;white-space:nowrap!important;line-height:1.2!important}
+#fy-profile .acts{gap:8px!important}
+.fxbanner{max-width:76vw!important;font-size:12px!important;line-height:1.35!important;padding:6px 11px!important;bottom:236px!important;border-radius:16px!important}
+.fxbanner img{width:20px!important;height:20px!important}
+.fy-modelwrap .plate{font-size:11px!important;padding:4px 10px!important;bottom:-4px!important}
+.fy-modelwrap{transform:scale(.86)}
+</style>
+<script>
+/* ===== 6.8.6 sync final ===== */
+(function(){
+window.FY_WEB_VERSION='6.8.6';
+function fixBrand(){document.querySelectorAll('.topbar .brand .fylogo').forEach(function(el){el.style.width='28px';el.style.height='28px'})}
+new MutationObserver(fixBrand).observe(document.body,{childList:true,subtree:true});fixBrand();
+/* compact 19-item menu with avatar + guest number, clickable */
+window.menuSheet=function(){
+ var items=MENU19.slice(); if(isFounder())items.splice(1,0,['🛠️','创始人工作台','work']);
+ var name=myName(), no=isFounder()?'88888888':(user&&user.no?user.no:'游客');
+ var prof={}; try{prof=(LS.get('profiles',{})||{})[name]||{}}catch(e){}
+ var ava=prof.avatar?'<img src="'+prof.avatar+'" alt="">':(isFounder()&&typeof logoHtml=='function'?logoHtml(44):esc((name||'福')[0]));
+ openSheet('<div class="fy-menu-head"><span class="mava">'+ava+'</span><span style="flex:1;min-width:0"><b>'+(isFounder()?'👑 <span class="founder">Song Fuyin</span> LV99荣耀':esc(name))+'</b><span class="mut">福音号 '+esc(no)+(user&&user.guest?' · 游客 · LV1':'')+' · 网络版 6.8.6 同步</span></span><button onclick="closeSheet()" style="font-size:18px;padding:4px 8px">✕</button></div>'
+  +'<div class="fy-menu-grid">'+items.map(function(i){return '<button class="cell" onclick="closeSheet();'+(typeof i[2]=='number'?'show('+i[2]+')':"subPage('"+i[2]+"')")+'"><span class="ci">'+i[0]+'</span>'+i[1]+'</button>'}).join('')+'</div>');
+};
+/* upload: single synchronous click on DOM input (Android WebView user-gesture safe) */
+function pick(accept,cb){
+ var old=document.getElementById('fy-filepick686'); if(old)old.remove();
+ var inp=document.createElement('input');
+ inp.id='fy-filepick686'; inp.type='file'; inp.accept=accept;
+ inp.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;z-index:99999';
+ document.body.appendChild(inp);
+ inp.addEventListener('change',function(){var f=inp.files&&inp.files[0];inp.remove();if(f)cb(f);else if(typeof toast=='function')toast('未选择文件')});
+ inp.click();
+}
+function compress(file,max,cb){
+ var r=new FileReader();
+ r.onload=function(){var img=new Image();
+  img.onload=function(){var sc=Math.min(1,max/Math.max(img.width,img.height));
+   var c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.84))};
+  img.onerror=function(){cb(r.result)};img.src=r.result};
+ r.readAsDataURL(file);
+}
+function saveP(name,patch){try{var all=LS.get('profiles',{});all[name]=Object.assign({},all[name]||{},patch);LS.set('profiles',all)}catch(e){}}
+window.fyUploadAvatar=function(name){
+ pick('image/*',function(f){toast('正在上传头像…');
+  compress(f,420,function(url){saveP(name,{avatar:url});toast('头像已更新');fyProfile(name);
+   if(typeof tab!=='undefined'&&tab==4&&typeof mePage=='function')mePage()})});
+};
+window.fyUploadBg=function(name){
+ pick('image/*,video/*',function(f){toast('正在上传背景墙…');
+  if(f.type.indexOf('video')==0){
+   if(f.size>2800000){window._fyBgVideo=URL.createObjectURL(f);saveP(name,{bg:'',bgType:'video-session'});
+    toast('动态视频背景已设置');fyProfile(name);return}
+   var r=new FileReader();r.onload=function(){saveP(name,{bg:r.result,bgType:'video'});
+    toast('动态视频背景墙已更新');fyProfile(name);
+    if(typeof tab!=='undefined'&&tab==4&&typeof mePage=='function')mePage()};r.readAsDataURL(f);
+  }else compress(f,1000,function(url){saveP(name,{bg:url,bgType:'image'});toast('背景墙已更新');fyProfile(name);
+   if(typeof tab!=='undefined'&&tab==4&&typeof mePage=='function')mePage()})});
+};
+window.fy686Info=function(){return{version:window.FY_WEB_VERSION,menuItems:MENU19.length,upload:typeof fyUploadAvatar,menu:typeof menuSheet}};
 })();
 </script>
 </body></html>
