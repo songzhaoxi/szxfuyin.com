@@ -1081,4 +1081,176 @@ new MutationObserver(bind).observe(document.body,{childList:true,subtree:true});
 if(tab==0)homePage();
 })();
 </script>
+
+<script>
+/* fy-play-controls: play/pause/stop/fullscreen/progress/volume/seek/speed + multi-node auto switch */
+(function(){
+var st=document.createElement('style');st.textContent=`
+.pctl{position:absolute;left:10px;right:78px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:6;background:rgba(5,8,22,.72);backdrop-filter:blur(8px);border:1px solid rgba(255,215,106,.35);border-radius:14px;padding:7px 9px;color:#fff}
+.pctl .prow{display:flex;align-items:center;gap:6px}
+.pctl button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:9px;padding:6px 8px;font-size:14px;min-width:34px}
+.pctl button:active{background:#ffd76a;color:#231600}
+.pctl input[type=range]{accent-color:#ffd76a}
+.pctl .prog{flex:1;min-width:40px}
+.pctl .vol{width:54px}
+.pctl .tm{font-size:11px;opacity:.9;white-space:nowrap}
+.pctl .node{font-size:11px;padding:6px 7px;white-space:nowrap}
+.slide:fullscreen{background:#000}.slide:fullscreen video{object-fit:contain}
+`;document.head.appendChild(st);
+function fmt(t){if(!isFinite(t))return'0:00';t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function metaFor(slide){
+  var idx=+slide.dataset.i; var list=(typeof videos!=='undefined'?videos:[]);
+  // slide index is within filtered list; match by title text fallback
+  var t=(slide.querySelector('.title')||{}).textContent||'';
+  return list.find(function(x){return x.title===t})||list[idx]||{};
+}
+async function biliNodes(bvid){
+  var nodes=[];
+  try{
+    var pl=await(await fetch('https://api.bilibili.com/x/player/pagelist?bvid='+bvid)).json();
+    var cid=pl.data[0].cid;
+    for(var qn of [64,32,16]){
+      try{
+        var pu=await(await fetch('https://api.bilibili.com/x/player/playurl?bvid='+bvid+'&cid='+cid+'&qn='+qn+'&fnval=1&platform=html5')).json();
+        var d=(pu.data&&pu.data.durl&&pu.data.durl[0])||{};
+        if(d.url)nodes.push({name:'B站直链'+qn,src:d.url});
+        (d.backup_url||[]).forEach(function(u,i){nodes.push({name:'B站备源'+qn+'-'+(i+1),src:u})});
+      }catch(e){}
+    }
+  }catch(e){}
+  nodes.push({name:'B站嵌入',embed:'https://player.bilibili.com/player.html?bvid='+bvid+'&autoplay=1&danmaku=0'});
+  return nodes;
+}
+function buildNodes(slide,x){
+  var u=(x.pageUrl||'')+' '+(x.playUrl||'');
+  var nodes=[];
+  if(x.playUrl)nodes.push({name:'直链节点',src:x.playUrl});
+  var m=u.match(/BV[0-9A-Za-z]+/);
+  if(m)nodes.push({name:'B站API节点',bvid:m[0]});
+  var a=u.match(/ac\d+/); if(a)nodes.push({name:'AcFun嵌入',embed:'https://www.acfun.cn/player/'+a[0]});
+  var y=u.match(/id_([A-Za-z0-9=]+)/); if(/youku/.test(u)&&y)nodes.push({name:'优酷嵌入',embed:'https://player.youku.com/embed/'+y[1]});
+  if(x.pageUrl)nodes.push({name:'原平台',page:x.pageUrl});
+  if(!nodes.length)nodes.push({name:'原平台',page:x.pageUrl||''});
+  return nodes;
+}
+function ensureVideo(slide){
+  var v=slide.querySelector('video');
+  if(v)return v;
+  v=document.createElement('video');v.loop=true;v.playsInline=true;v.preload='metadata';
+  v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000';
+  slide.insertBefore(v,slide.firstChild);return v;
+}
+async function applyNode(slide,state,idx,auto){
+  var nodes=state.nodes;
+  if(idx>=nodes.length){ if(typeof toast!=='undefined')toast('全部节点都播不了，已保留封面，可原平台观看'); return; }
+  state.idx=idx; var n=nodes[idx];
+  state.nodeBtn.textContent='节点'+(idx+1)+'/'+nodes.length+' '+n.name+' ⟳';
+  if(auto&&typeof toast!=='undefined')toast('播放失败，自动换节点：'+n.name);
+  var old=slide.querySelector('iframe.fyemb'); if(old)old.remove();
+  var v=ensureVideo(slide); state.v=v; bindVideo(slide,state);
+  var t=v.currentTime||0;
+  if(n.bvid && !state.biliExpanded){
+    state.biliExpanded=true;
+    var bn=await biliNodes(n.bvid);
+    // replace placeholder with expanded nodes
+    state.nodes.splice(idx,1,...bn);
+    return applyNode(slide,state,idx,auto);
+  }
+  if(n.embed){
+    v.pause(); v.style.display='none';
+    var f=document.createElement('iframe');f.className='fyemb';f.src=n.embed;
+    f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:0';
+    f.allow='autoplay;fullscreen';f.allowFullscreen=true;
+    slide.insertBefore(f,slide.firstChild);
+    var cov=slide.querySelector('.vcover'); if(cov)cov.style.display='none';
+    return;
+  }
+  if(n.page){ if(!auto)window.open(n.page,'_blank'); return; }
+  if(n.src){
+    v.style.display=''; v.src=n.src; v.muted=false;
+    v.addEventListener('loadedmetadata',function(){ if(t&&t<v.duration)v.currentTime=t; },{once:true});
+    v.play().catch(function(){});
+    armFail(slide,state);
+  }
+}
+function armFail(slide,state){
+  clearTimeout(state.failT);
+  state.failT=setTimeout(function(){
+    var v=state.v;
+    if(v&&v.readyState<2&&!v.paused===false){}
+    if(v&&v.readyState<2){ applyNode(slide,state,state.idx+1,true); }
+  },9000);
+}
+function bindVideo(slide,state){
+  var v=state.v; if(!v||v.dataset.pctl)return; v.dataset.pctl=1;
+  v.addEventListener('timeupdate',function(){
+    if(state.dragging)return;
+    if(v.duration){state.prog.value=Math.round(v.currentTime/v.duration*1000)}
+    state.tm.textContent=fmt(v.currentTime)+' / '+fmt(v.duration);
+  });
+  v.addEventListener('loadedmetadata',function(){state.tm.textContent=fmt(v.currentTime)+' / '+fmt(v.duration)});
+  v.addEventListener('play',function(){state.playBtn.textContent='⏸';var cov=slide.querySelector('.vcover');if(cov)cov.style.display='none'});
+  v.addEventListener('pause',function(){state.playBtn.textContent='▶'});
+  v.addEventListener('error',function(){ if(v.src)applyNode(slide,state,state.idx+1,true); });
+  v.addEventListener('click',function(){ v.muted=false; });
+}
+function addControls(slide){
+  if(slide.querySelector('.pctl'))return;
+  var x=metaFor(slide);
+  var bar=document.createElement('div');bar.className='pctl';
+  bar.innerHTML='<div class="prow">'
+   +'<button class="pp" title="播放/暂停">▶</button>'
+   +'<button class="stop" title="停止">⏹</button>'
+   +'<button class="back" title="快退10秒">⏪10</button>'
+   +'<button class="fwd" title="快进10秒">10⏩</button>'
+   +'<input class="prog" type="range" min="0" max="1000" value="0" title="进度拖动">'
+   +'<span class="tm">0:00 / 0:00</span></div>'
+   +'<div class="prow" style="margin-top:5px">'
+   +'<button class="mute" title="静音/声音">🔊</button>'
+   +'<input class="vol" type="range" min="0" max="100" value="90" title="音量">'
+   +'<button class="speed" title="倍速">1x</button>'
+   +'<button class="node" title="换播放节点">节点 ⟳</button>'
+   +'<span style="flex:1"></span>'
+   +'<button class="full" title="全屏">⛶ 全屏</button></div>';
+  slide.appendChild(bar);
+  var state={nodes:buildNodes(slide,x),idx:0,v:slide.querySelector('video'),
+    playBtn:bar.querySelector('.pp'),prog:bar.querySelector('.prog'),tm:bar.querySelector('.tm'),
+    nodeBtn:bar.querySelector('.node'),dragging:false};
+  slide._fyState=state;
+  state.nodeBtn.textContent='节点1/'+state.nodes.length+' '+state.nodes[0].name+' ⟳';
+  if(state.v)bindVideo(slide,state);
+  bar.addEventListener('click',function(e){e.stopPropagation()});
+  bar.addEventListener('touchstart',function(e){e.stopPropagation()},{passive:true});
+  function vid(){return ensureVideo(slide)}
+  state.playBtn.onclick=function(){var v=vid();state.v=v;bindVideo(slide,state);v.muted=false;
+    if(v.paused){ if(!v.src&&!slide.querySelector('iframe.fyemb'))applyNode(slide,state,state.idx,false); else v.play().catch(function(){applyNode(slide,state,state.idx+1,true)}); }
+    else v.pause();};
+  bar.querySelector('.stop').onclick=function(){var v=vid();v.pause();try{v.currentTime=0}catch(e){} state.prog.value=0;state.tm.textContent='0:00 / '+fmt(v.duration)};
+  bar.querySelector('.back').onclick=function(){var v=vid();v.currentTime=Math.max(0,(v.currentTime||0)-10)};
+  bar.querySelector('.fwd').onclick=function(){var v=vid();v.currentTime=Math.min(v.duration||1e9,(v.currentTime||0)+10)};
+  var speeds=[0.5,0.75,1,1.25,1.5,2],si=2;
+  bar.querySelector('.speed').onclick=function(){si=(si+1)%speeds.length;vid().playbackRate=speeds[si];this.textContent=speeds[si]+'x';if(typeof toast!=='undefined')toast('倍速 '+speeds[si]+'x')};
+  state.prog.addEventListener('input',function(){state.dragging=true;var v=vid();if(v.duration)state.tm.textContent=fmt(this.value/1000*v.duration)+' / '+fmt(v.duration)});
+  state.prog.addEventListener('change',function(){var v=vid();if(v.duration)v.currentTime=this.value/1000*v.duration;state.dragging=false});
+  bar.querySelector('.vol').addEventListener('input',function(){var v=vid();v.volume=this.value/100;v.muted=this.value==0});
+  bar.querySelector('.mute').onclick=function(){var v=vid();v.muted=!v.muted;this.textContent=v.muted?'🔇':'🔊'};
+  state.nodeBtn.onclick=function(){applyNode(slide,state,(state.idx+1)%state.nodes.length,false)};
+  bar.querySelector('.full').onclick=function(){
+    var el=slide.querySelector('iframe.fyemb')||vid();
+    var target=slide;
+    try{
+      if(document.fullscreenElement)document.exitFullscreen();
+      else if(target.requestFullscreen)target.requestFullscreen();
+      else if(el.webkitEnterFullscreen)el.webkitEnterFullscreen();
+      else if(target.webkitRequestFullscreen)target.webkitRequestFullscreen();
+    }catch(e){ try{el.webkitEnterFullscreen&&el.webkitEnterFullscreen()}catch(_){} }
+  };
+  // auto node switch if current video errors / stalls long
+  if(state.v){ armFail(slide,state); }
+}
+function scan(){document.querySelectorAll('#feed .slide').forEach(addControls)}
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
+})();
+</script>
+
 </body></html>
