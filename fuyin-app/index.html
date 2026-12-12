@@ -1746,4 +1746,76 @@ window.fyGift3DInfo=function(){return GIFTS.map(function(g){var r=rng(g.idx+7);
   kind:kindOf(g),hue:g.hue,ornaments:6+(g.idx%9),spin:+(1.1+r()*.9).toFixed(2)}})};
 })();
 </script>
+<style id="fy-gift-books">
+.gift .gb{display:block;font-size:10px;color:#ffe9a8;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<script>
+/* ===== 100 gifts by Bible book theme: 66 books covered + 34 glory extensions ===== */
+(function(){
+var DATA=[
+/* 旧约39卷 */
+'创世纪|羔羊|🐑','出埃及记|吗哪|🍞','利未记|金香炉|🪔','民数记|云柱|☁️','申命记|磐石|🪨',
+'约书亚记|耶利哥号角|📯','士师记|狮口蜂蜜|🍯','路得记|金麦穗|🌾','撒母耳记上|大卫竖琴|🎵','撒母耳记下|金冠冕|👑',
+'列王纪上|香柏木|🌲','列王纪下|火车火马|🐴','历代志上|约柜|📦','历代志下|圣殿金门|🚪','以斯拉记|重建祭坛|🔥',
+'尼希米记|尼希米城墙|🧱','以斯帖记|王后金杖|🪄','约伯记|旋风|🌪️','诗篇|金竖琴|🎼','箴言|智慧珍珠|💎',
+'传道书|三股绳子|🪢','雅歌|沙仑玫瑰|🌹','以赛亚书|和平君王冠|👑','耶利米书|陶匠泥瓶|🏺','耶利米哀歌|晨光怜悯|🌅',
+'以西结书|四活物轮|🎡','但以理书|但以理金狮|🦁','何西阿书|何西阿爱心|❤️','约珥书|圣灵火焰|🔥','阿摩司书|公义天平|⚖️',
+'俄巴底亚书|俄巴底亚鹰|🦅','约拿书|大鱼|🐋','弥迦书|伯利恒星|⭐','那鸿书|旋风战车|🛞','哈巴谷书|守望塔|🗼',
+'西番雅书|欢呼歌|🎶','哈该书|圣殿荣耀光|✨','撒迦利亚书|金灯台|🕯️','玛拉基书|公义日头|☀️',
+/* 新约27卷 */
+'马太福音|白鸽|🕊️','马可福音|渔网|🎣','路加福音|摇篮|🛏️','约翰福音|活水泉|⛲','使徒行传|五旬节火焰|🔥',
+'罗马书|罗马恩典|🎀','哥林多前书|哥林多爱心|💗','哥林多后书|宝贝瓦器|🏺','加拉太书|圣灵果子|🍇','以弗所书|以弗所盾牌|🛡️',
+'腓立比书|喜乐花环|🌸','歌罗西书|丰盛宝藏|💰','帖撒罗尼迦前书|天使号筒|📯','帖撒罗尼迦后书|忍耐灯台|🕯️','提摩太前书|提摩太信心|🙏',
+'提摩太后书|得胜冠冕|🏆','提多书|提多恩典油|🫒','腓利门书|和好书信|💌','希伯来书|信望锚|⚓','雅各书|信心明镜|🪞',
+'彼得前书|活石|🪨','彼得后书|晨星|🌟','约翰一书|光明行|💡','约翰二书|真理爱心|💖','约翰三书|款待灯|🏮',
+'犹大书|犹大怜悯|🤲','启示录|宝座|👑',
+/* 34荣耀延伸 */
+'创世纪|彩虹之约|🌈','出埃及记|红海之路|🌊','利未记|禧年号角|📯','民数记|铜蛇|🐍','申命记|鹰翅|🦅',
+'约书亚记|日头停住|☀️','士师记|基甸火把|🔦','路得记|救赎麦场|🌾','撒母耳记上|伯利恒膏油|🫒','列王纪上|所罗门宝座|👑',
+'诗篇|诗篇哈利路亚|🙌','以赛亚书|撒拉弗|👼','以西结书|基路伯|👼','但以理书|但以理宝座|👑','马太福音|东方博士金礼|🎁',
+'马可福音|五饼二鱼|🧺','路加福音|好牧人|🐑','约翰福音|生命粮|🍞','使徒行传|天使开监门|👼','罗马书|得胜者|🏆',
+'哥林多前书|复活号筒|📯','以弗所书|天上基业|💎','腓立比书|天上公民冠|👑','希伯来书|大祭司|👼','雅各书|生命冠冕|👑',
+'彼得前书|荣耀冠冕|👑','约翰一书|永生之光|🌞','犹大书|大天使米迦勒|👼','启示录|白衣圣徒|🤍','启示录|棕榈枝|🌿',
+'启示录|羔羊宝座|🐑','启示录|天门|🚪','启示录|新天新地|✨','启示录|生命树|🌴'];
+var PHRASE=['愿神赐福给你','愿你平安喜乐','愿恩典常与你同在','愿主的爱充满你','愿你如鹰展翅上腾','愿福音传遍地极','愿你蒙恩得力','愿天上的祝福倾倒下来','愿你喜乐满溢','愿主看顾保守你','愿你信心坚固','愿盼望如锚稳固','愿慈爱环绕你','愿你行走有力量','愿平安如江河','愿喜乐如泉源','愿恩典够你用','愿主与你同行','愿你得胜有余','愿祝福追随你'];
+var SOUND={'低级':'竖琴','中级':'钢琴','高级':'号角','荣耀':'钟声'};
+GIFTS=DATA.map(function(s,i){var p=s.split('|'),tier=i<40?'低级':i<70?'中级':i<90?'高级':'荣耀';
+ return {book:p[0],name:p[1],icon:p[2],price:Math.round(1+Math.pow(i/99,2)*1498),tier:tier,
+  hue:(i*47)%360,idx:i,sound:SOUND[tier],series:i<66?'66卷主题':'荣耀延伸',
+  bless:'出自《'+p[0]+'》·'+PHRASE[i%PHRASE.length]}});
+window.fyGiftBookInfo=function(){return GIFTS.map(function(g){
+ return {idx:g.idx,book:g.book,name:g.name,tier:g.tier,series:g.series,
+  mode:g.tier=='低级'?'2D':g.tier=='中级'?'2.5D':'真3D'}})};
+if(window.fyGift3DInfo){var _info=window.fyGift3DInfo;
+ window.fyGift3DInfo=function(){return _info().map(function(x,i){
+  x.book=GIFTS[i].book;x.series=GIFTS[i].series;return x})};}
+/* gift sheet with book source on every card + detail */
+giftSheet=function(){var list=GIFTS.map(function(g,i){return Object.assign({},g,{i:i})})
+  .filter(function(g){return g.tier==giftTier});var g=GIFTS[selGift];
+ openSheet('<div class="row"><h3 class="grow" style="margin:0">🎁 礼物 · '+giftTier+'</h3>'
+ +'<span class="mut">'+(isFounder()?'👑 创始人免币 · 无限送':'余额 🪙'+coins)+'</span>'
+ +'<button onclick="closeSheet()" style="font-size:20px">✕</button></div>'
+ +'<div class="row" style="margin:10px 0"><span style="font-size:44px;filter:drop-shadow(0 0 14px hsl('+g.hue+' 95% 70%))">'+g.icon+'</span>'
+ +'<div class="grow"><b>《'+g.book+'》'+g.name+'</b><div class="mut">'+g.series+' · '+g.tier+' · 🪙'+g.price+' · '+g.sound+'音效 · '+g.bless+'</div></div></div>'
+ +'<div class="giftctl"><label>音效 <input type="checkbox" '+(LS.get('snd',true)?'checked':'')+' onchange="LS.set(\'snd\',this.checked)"></label>'
+ +'<label>语音播报 <input type="checkbox" '+(LS.get('tts',true)?'checked':'')+' onchange="LS.set(\'tts\',this.checked)"></label>'
+ +'<label>音量 <input type="range" min="0" max="100" value="'+LS.get('vol',80)+'" oninput="LS.set(\'vol\',+this.value)"></label>'
+ +'<button class="btn ghost giftprev" style="padding:7px 13px" onclick="previewGift()">▶ 预览特效</button></div>'
+ +'<div class="gt">'+['低级','中级','高级','荣耀'].map(function(t){
+   return '<button class="'+(giftTier==t?'on':'')+'" onclick="giftTier=\''+t+'\';selGift=GIFTS.findIndex(function(x){return x.tier==\''+t+'\'});giftSheet()">'+t+'</button>'}).join('')+'</div>'
+ +'<div class="giftgrid">'+list.map(function(x){
+   return '<button class="gift t-'+x.tier+' '+(selGift==x.i?'sel':'')+'" style="--hue:'+x.hue+'" onclick="selGift='+x.i+';giftSheet()">'
+   +'<span class="gi">'+x.icon+'</span><span class="gn">'+x.name+'</span>'
+   +'<span class="gb">《'+x.book+'》</span><div class="gp">🪙'+x.price+'</div></button>'}).join('')+'</div>'
+ +'<div class="row" style="margin-top:13px;position:sticky;bottom:0;background:rgba(8,10,28,.94);padding:8px 0">'
+ +'<span class="mut grow">已选 《'+g.book+'》'+g.name+' ×'+combo+(isFounder()?'（免币）':' · 🪙'+g.price*combo)+'</span>'
+ +[1,10,66,99].map(function(n){return '<button class="btn ghost" style="padding:8px 11px" onclick="combo='+n+';giftSheet()">×'+n+'</button>'}).join('')
+ +'<button class="btn gold" onclick="sendGift()">送出</button></div>')};
+/* 3D tag shows book source too */
+new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){
+ if(n.nodeType==1&&n.classList&&n.classList.contains('fy3dtag')){
+  var g=GIFTS[selGift];if(g)n.textContent='真3D · 《'+g.book+'》'+g.name;}})})})
+ .observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body></html>
