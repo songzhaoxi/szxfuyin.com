@@ -1450,6 +1450,19 @@ injectLiveImgBtn();
 @keyframes fySway{0%,100%{transform:translate(-50%,-50%) rotate(-9deg)}50%{transform:translate(-50%,-56%) rotate(9deg) scale(1.05)}}
 @keyframes fyBow{0%,100%{transform:translate(-50%,-50%) rotate(0)}35%{transform:translate(-50%,-42%) rotate(-10deg) scale(1.04)}70%{transform:translate(-50%,-66%) rotate(6deg)}}
 .gift .gi{animation:fyFloatM 2.6s ease-in-out infinite}
+
+/* tier depth: low 2D / mid 2.5D parallax / high+glory 3D perspective */
+.fy-modelwrap{perspective:900px}
+.fy-modelwrap.tier-低级 .model{filter:drop-shadow(0 10px 12px #000a) saturate(1.15)}
+.fy-modelwrap.tier-中级 .halo{transform:translateZ(-60px) scale(1.05)}
+.fy-modelwrap.tier-中级 .model{transform-style:preserve-3d;text-shadow:0 18px 24px #0009}
+.fy-modelwrap.tier-中级 .bubble{transform:translateZ(70px)}
+.fy-modelwrap.tier-高级 .model,.fy-modelwrap.tier-荣耀 .model{transform-style:preserve-3d;animation-name:fy3dSpin!important}
+.fy-modelwrap.tier-荣耀{width:300px;height:300px}
+.fy-modelwrap.tier-荣耀 .model{font-size:168px}
+@keyframes fy3dSpin{0%{transform:translate(-50%,-50%) rotateY(0) rotateX(8deg) scale(.82)}35%{transform:translate(-50%,-68%) rotateY(260deg) rotateX(-8deg) scale(1.16)}70%{transform:translate(-50%,-54%) rotateY(560deg) rotateX(6deg) scale(1.05)}100%{transform:translate(-50%,-50%) rotateY(720deg) rotateX(0) scale(1)}}
+.fy-modelwrap.tier-中级 .spark{animation-name:fyParallax}
+@keyframes fyParallax{0%,100%{transform:translate3d(-8px,10px,-40px) scale(.75);opacity:.4}50%{transform:translate3d(10px,-18px,60px) scale(1.3);opacity:1}}
 </style>
 <script>
 /* ===== 100 gift animated models final ===== */
@@ -1486,7 +1499,7 @@ function animalSound(g){
 function enhance(scene){
  if(!scene||scene.dataset.fyModel)return;scene.dataset.fyModel=1;
  let g=GIFTS[selGift]||GIFTS[0],big=scene.querySelector('.big');if(!big)return;
- let wrap=document.createElement('div');wrap.className='fy-modelwrap';wrap.style.setProperty('--hue',g.hue);
+ let wrap=document.createElement('div');wrap.className='fy-modelwrap tier-'+g.tier;wrap.style.setProperty('--hue',g.hue);
  let dur=(1.05+(g.idx%9)*.09).toFixed(2);
  wrap.innerHTML='<div class="halo"></div><div class="ring3d"></div><div class="ground"></div>'
   +'<div class="model" style="animation:'+motion(g)+' '+dur+'s ease-in-out infinite">'+g.icon+'</div>'
