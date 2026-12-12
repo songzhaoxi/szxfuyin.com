@@ -656,4 +656,83 @@ sendGift=function(){let g=GIFTS[selGift],cost=g.price*combo;
  danmu(myName(),'送出 '+g.icon+g.name+' ×'+combo);playTone(selGift,g.tier);floatHeart();
  if(LS.get('tts',true)&&window.speechSynthesis){try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance('感谢'+myName()+'送出'+g.name+'，'+g.bless);u.lang='zh-CN';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}};
 </script>
+
+<style id="fy-me-fix">
+/* personal centre fix per founder screenshot 2026-12-12 */
+.mecover{position:relative;height:178px;border-radius:0 0 22px 22px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#3550c8 0%,#14205e 52%,#050816 100%);display:flex;align-items:center;justify-content:center;margin:-14px -14px 0}
+.mecover:before{content:"";position:absolute;inset:-70%;background:repeating-conic-gradient(from 0deg,rgba(255,215,106,.15) 0 5deg,transparent 5deg 15deg);animation:spin 30s linear infinite}
+.mecover .fylogo{position:relative;z-index:1}
+.mecover .fylogo img{object-fit:contain!important;background:#0a1030}
+.metop{position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;z-index:3;display:flex;align-items:center;gap:7px}
+.metop .sp{flex:1}
+.metop button{background:rgba(5,8,24,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,215,106,.4);color:#fff;border-radius:18px;padding:7px 11px;font-size:13px;white-space:nowrap}
+.mehead{display:flex;gap:13px;align-items:center;margin-top:16px;min-width:0}
+.meava{flex:none;width:86px;height:86px;border-radius:50%;padding:3px;background:conic-gradient(from 0deg,#b8860b,#ffd76a,#fff3c4,#25f4ee,#ffd76a,#b8860b);box-shadow:0 0 24px #ffd76a77;animation:haloPulse 2.6s ease-in-out infinite}
+.meava .fylogo{width:100%!important;height:100%!important}
+.meava .fylogo img{object-fit:contain!important;background:#0a1030}
+.meid{min-width:0;flex:1}
+.mename{font-size:25px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.mebadge{margin-top:5px;font-size:14px;font-weight:800;color:#ffd76a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meno{margin-top:6px;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+.wing{display:inline-block;width:30px;height:15px;flex:none;background:linear-gradient(135deg,#fff3c4,#ffd76a 55%,#b8860b);clip-path:polygon(0 78%,28% 62%,12% 44%,40% 44%,26% 20%,58% 34%,52% 6%,82% 34%,100% 30%,76% 58%,100% 72%,62% 82%,70% 100%,34% 90%);filter:drop-shadow(0 0 6px #ffd76a)}
+.wing.r{transform:scaleX(-1)}
+.meno .num{font-weight:1000;letter-spacing:1px;background:linear-gradient(90deg,#b8860b,#ffd76a,#fff,#ffd76a);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shineMove 2.2s linear infinite}
+.meno button{font-size:12px;color:#ffd76a;border:1px solid #ffd76a55;border-radius:12px;padding:3px 9px;background:rgba(255,215,106,.08);white-space:nowrap}
+.meactions{display:flex;gap:10px;margin-top:15px}
+.meactions button{flex:1;padding:13px 0;border-radius:13px;font-size:15px;font-weight:700;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);color:#fff;white-space:nowrap}
+.mestats{display:flex;margin:17px 0 4px;text-align:center}
+.mestats>div{flex:1;min-width:0}.mestats b{font-size:19px;display:block}.mestats span{font-size:13px;color:#aab}
+.mecheck{width:100%;margin-top:13px;padding:15px 0;border-radius:15px;background:linear-gradient(90deg,#fe2c55,#ff5a3c);color:#fff;font-size:16px;font-weight:800;white-space:nowrap;box-shadow:0 8px 24px #fe2c5555}
+.mebanner{margin-top:13px;padding:13px 14px;border-radius:14px;background:linear-gradient(90deg,rgba(184,134,11,.28),rgba(255,215,106,.12));border:1px solid #ffd76a44;color:#ffe9a8;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* page audit: no tofu / no squeeze / no occlusion */
+.tabs{gap:13px!important}.tabs button{white-space:nowrap;flex:none}
+.brand{flex:none}.topbar .ic{flex:none}
+.cats button{white-space:nowrap;flex:none}
+.grid .cell{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.tabs2 button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.listrow{min-width:0}.listrow .grow{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.row{min-width:0}.grow{min-width:0}
+.meta{max-width:calc(100vw - 96px)}
+.giftgrid .gn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#sheet .row{flex-wrap:wrap}
+.livehead{max-width:100%}
+.scroll{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+@media(max-width:380px){.mename{font-size:22px}.mebadge{font-size:12.5px}.metop button{padding:6px 8px;font-size:12px}.meava{width:74px;height:74px}}
+</style>
+<script>
+/* ===== personal centre screenshot fix + tofu emoji purge ===== */
+function wingHtml(){return '<span class="wing"></span><span class="wing"></span><span class="wing"></span>'}
+sixWing=function(){return '<span class="meno" style="display:inline-flex">'+wingHtml()+'<span class="num">88888888</span><span class="wing r"></span><span class="wing r"></span><span class="wing r"></span></span>'};
+mePage=function(){let mine=LS.get('mine',[]),favN=LS.get('fav',[]).length,f=isFounder();
+ let tabContent={'作品':mine.map(m=>`<div class="wcell"><b>${esc(m.title)}</b><div class="mut">${esc(m.cat)}</div></div>`).join('')||'<p class="mut">暂无作品，点＋发布</p>',
+ '喜欢':videos.filter(x=>LS.get('liked',[]).includes(x.id)).map(x=>`<div class="wcell"><b>${esc(x.title)}</b></div>`).join('')||'<p class="mut">暂无喜欢</p>',
+ '收藏':videos.filter(x=>LS.get('fav',[]).includes(x.id)).map(x=>`<div class="wcell"><b>${esc(x.title)}</b></div>`).join('')||'<p class="mut">暂无收藏</p>',
+ '看过':videos.slice(0,6).map(x=>`<div class="wcell"><b>${esc(x.title)}</b></div>`).join('')||'<p class="mut">暂无看过</p>',
+ '合集':'<p class="mut">暂无合集</p>','直播回放':'<p class="mut">暂无回放，开播结束后可发布</p>'}[meTab];
+ $('#page').innerHTML=`<div class="scroll">
+ <div class="mecover"><div class="metop"><button onclick="show(0)">‹</button><span class="sp"></span>
+ <button onclick="subPage('scan')">添加朋友</button><button onclick="subPage('scan')">扫一扫</button>
+ <button onclick="shareSheet('福音名片','https://szxfuyin.com')">分享</button><button onclick="openDrawer()">☰</button></div>
+ ${logoHtml(132)}</div>
+ <div class="mehead"><div class="meava">${f?logoHtml(80):'<span style="font-size:52px;display:flex;align-items:center;justify-content:center;height:100%">👤</span>'}</div>
+ <div class="meid"><div class="mename">${f?'<span class="founder">Song Fuyin</span>':esc(myName())}</div>
+ <div class="mebadge">${f?'👑 创始人·主官方 LV99荣耀':'福音用户 · LV1'}</div>
+ <div class="meno">${f?wingHtml()+'<span class="num">88888888</span><span class="wing r"></span><span class="wing r"></span><span class="wing r"></span>':'<span>福音号 '+esc(user.no||'')+'</span>'}<button onclick="copy('${f?'88888888':esc(user.no||'')}')">复制</button><button onclick="subPage('qr')">二维码</button></div>
+ </div></div>
+ <p class="mut" style="margin:12px 0 0">传递爱与盼望 · 福音传递爱<br>中国 · 保密 · 生日 未设置 · 在线</p>
+ <div class="meactions"><button onclick="toast('编辑资料：昵称/简介/地区在本机保存')">编辑资料</button><button onclick="shareSheet('福音主页','https://szxfuyin.com')">分享主页</button></div>
+ ${f?'<div class="mebanner">👑 创始人终极会员 · 座驾：六翼天堂战车</div>':''}
+ <div class="mestats"><div><b>${f?'1.2万':LS.get('liked',[]).length}</b><span>获赞</span></div><div><b>${f?'128':LS.get('follows',[]).length}</b><span>关注</span></div><div><b>${f?'8888':'0'}</b><span>粉丝</span></div><div><b>${f?'128':coins}</b><span>${f?'互关':'福音币'}</span></div></div>
+ <button class="mecheck" onclick="checkin()">每日签到 +50福音币</button>
+ <h3 style="margin:20px 0 11px">全部功能</h3>
+ <div class="grid" style="grid-template-columns:repeat(5,1fr);gap:9px">${ME30.map(i=>`<button class="cell" onclick="subPage('${i[2]}')"><span class="ci">${i[0]}</span>${i[1]}</button>`).join('')}
+ ${f?'<button class="cell" onclick="subPage(\'work\')"><span class="ci">🛠️</span>创始人工作台</button>':''}</div>
+ <div class="tabs2" style="margin-top:16px">${['作品','喜欢','收藏','看过','合集','直播回放'].map(t=>`<button class="${meTab==t?'on':''}" onclick="meTab='${t}';mePage()">${t}</button>`).join('')}</div>
+ <div class="wgrid">${tabContent}</div></div>`};
+/* purge tofu-prone emoji everywhere (Samsung old font): wing/olive/flatbread/jar/unicorn/lamp */
+(function(){const map={'🪽':'✦','🫒':'🌿','🫓':'🍞','🫙':'🏺','🦄':'👑','🪔':'🕯️','🧒':'👦','🗂️':'📁'};
+ function fix(root){let w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){let t=n.nodeValue,o=t;for(let k in map)t=t.split(k).join(map[k]);if(t!==o)n.nodeValue=t}}
+ new MutationObserver(()=>fix()).observe(document.body,{childList:true,subtree:true});fix()})();
+</script>
 </body></html>
