@@ -2084,4 +2084,102 @@ window.fy1950Info=function(){return{gifts:GIFTS.length,
  founderRestore:typeof fyFounderRestore=='function',profile:typeof fyProfile=='function'}};
 })();
 </script>
+
+<style id="fy-2009-fix">
+#fy-profile .topbtns button{font-size:13px!important;padding:7px 12px!important;white-space:nowrap!important;flex:none!important;line-height:1.2!important;border-radius:16px!important}
+#fy-profile .topbtns{align-items:flex-start}
+#sheet{z-index:500!important;pointer-events:auto!important}
+#mask{z-index:490!important}
+#sheet .cell,#sheet button,.drawer .ditem,.grid .cell{pointer-events:auto!important;position:relative;z-index:2}
+#fx,.entrance,.fyent{pointer-events:none!important}
+.vcover{z-index:3!important}
+label.fy-up{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+</style>
+<script>
+/* ===== 20:09 screenshot emergency fix ===== */
+(function(){
+function pickFile(accept,cb){
+  var old=document.getElementById('fy-filepick'); if(old)old.remove();
+  var wrap=document.createElement('div');
+  wrap.innerHTML='<label id="fy-filelabel" for="fy-filepick" style="position:fixed;left:-9999px;top:0">选择文件</label>'
+    +'<input id="fy-filepick" type="file" accept="'+accept+'" style="position:fixed;left:-9999px;top:0;opacity:0">';
+  document.body.appendChild(wrap);
+  var inp=wrap.querySelector('#fy-filepick'),lab=wrap.querySelector('#fy-filelabel');
+  inp.addEventListener('change',function(){var f=inp.files&&inp.files[0];wrap.remove();if(f)cb(f);else if(typeof toast=='function')toast('未选择文件')});
+  /* label关联触发 + 直接click双保险（安卓WebView需input在DOM中） */
+  try{lab.click()}catch(e){}
+  setTimeout(function(){try{inp.click()}catch(e){}},60);
+}
+function compress(file,max,cb){
+  var r=new FileReader();
+  r.onload=function(){var img=new Image();
+    img.onload=function(){var sc=Math.min(1,max/Math.max(img.width,img.height));
+      var c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.84))};
+    img.onerror=function(){cb(r.result)};img.src=r.result};
+  r.readAsDataURL(file);
+}
+function saveP(name,patch){try{var all=LS.get('profiles',{});all[name]=Object.assign({},all[name]||{},patch);LS.set('profiles',all)}catch(e){}}
+window.fyUploadAvatar=function(name){
+  pickFile('image/*',function(f){
+    if(typeof toast=='function')toast('正在上传头像…');
+    compress(f,420,function(url){saveP(name,{avatar:url});if(typeof toast=='function')toast('头像已更新');
+      if(typeof fyProfile=='function')fyProfile(name); if(typeof tab!=='undefined'&&tab==4&&typeof mePage=='function')mePage();});
+  });
+};
+window.fyUploadBg=function(name){
+  pickFile('image/*,video/*',function(f){
+    if(typeof toast=='function')toast('正在上传背景墙…');
+    if(f.type.indexOf('video')==0){
+      if(f.size>2800000){window._fyBgVideo=URL.createObjectURL(f);saveP(name,{bg:'',bgType:'video-session'});
+        if(typeof toast=='function')toast('动态视频背景已设置');if(typeof fyProfile=='function')fyProfile(name);return}
+      var r=new FileReader();r.onload=function(){saveP(name,{bg:r.result,bgType:'video'});
+        if(typeof toast=='function')toast('动态视频背景墙已更新');if(typeof fyProfile=='function')fyProfile(name);
+        if(typeof tab!=='undefined'&&tab==4&&typeof mePage=='function')mePage()};r.readAsDataURL(f);
+    }else compress(f,1000,function(url){saveP(name,{bg:url,bgType:'image'});
+      if(typeof toast=='function')toast('背景墙已更新');if(typeof fyProfile=='function')fyProfile(name);
+      if(typeof tab!=='undefined'&&tab==4&&typeof mePage=='function')mePage()});
+  });
+};
+/* 菜单逐项可进：捕获阶段按文字映射导航，绕过被拦截的inline onclick */
+var NAV={'个人中心':function(){show(4)},'账号设置':function(){subPage('set')},'设置':function(){subPage('set')},
+'创作者中心':function(){subPage('creator')},'创作者服务':function(){subPage('creator')},'AI大模型':function(){subPage('ai')},
+'我的下载':function(){subPage('dl')},'离线下载':function(){subPage('dl')},'观看历史':function(){subPage('history')},
+'会员中心':function(){subPage('vip')},'福音币钱包':function(){subPage('wallet')},'座驾中心':function(){subPage('mount')},
+'粉丝团':function(){subPage('fanclub')},'官方活动':function(){subPage('activity')},'活动中心':function(){subPage('activity')},
+'圣经66卷':function(){subPage('bible')},'官方客服':function(){subPage('cs')},'官方公告':function(){subPage('notice')},
+'帮助与反馈':function(){subPage('help')},'二维码名片':function(){subPage('qr')},'扫一扫':function(){subPage('scan')},
+'扫一扫加好友':function(){subPage('scan')},'安装到手机':function(){subPage('install')},'关于福音':function(){subPage('about')},
+'创始人工作台':function(){subPage('work')},'我的收藏':function(){subPage('fav')},'直播中心':function(){subPage('live')},
+'数据中心':function(){subPage('data')},'我的点赞':function(){subPage('likes')},'我的评论':function(){subPage('mycomments')},
+'@我的':function(){subPage('atme')},'稍后再看':function(){subPage('later')},'草稿箱':function(){subPage('drafts')},
+'我的合集':function(){subPage('collections')},'勋章墙':function(){subPage('badges')},'我的订单':function(){subPage('orders')},
+'法律与声明':function(){subPage('legal')},'法律中心':function(){subPage('legal')},'福音官方':function(){subPage('official')},
+'官方网站':function(){subPage('web')},'我的关注':function(){subPage('following')},'青少年模式':function(){subPage('youth')}};
+document.addEventListener('click',function(e){
+  var cell=e.target.closest('#sheet .cell,.drawer .ditem,#page .grid .cell');
+  if(!cell)return;
+  var txt=(cell.textContent||'').replace(/\s+/g,'');
+  for(var k in NAV){ if(txt.indexOf(k)>-1){
+    e.preventDefault();e.stopImmediatePropagation();
+    try{closeSheet()}catch(_){}
+    try{closeDrawer()}catch(_){}
+    var pf=document.getElementById('fy-profile');if(pf)pf.remove();
+    NAV[k](); return;
+  }}
+},true);
+/* 播放失败封面兜底：黑屏时显示封面 */
+setInterval(function(){
+  document.querySelectorAll('#feed .slide').forEach(function(s){
+    var v=s.querySelector('video'),cov=s.querySelector('.vcover'),emb=s.querySelector('iframe.fyemb');
+    if(!cov)return;
+    if(emb){cov.style.display='none';return}
+    if(v&&v.readyState>=2&&!v.paused){cov.style.display='none';return}
+    if(v&&v.readyState<2){cov.style.display='flex';
+      var m=cov.querySelector('.mut');if(m&&/正在加载/.test(m.textContent))m.textContent='加载中/已换节点，点播放或原平台观看';}
+  });
+},2500);
+window.fy2009Info=function(){return{upload:typeof fyUploadAvatar,nav:Object.keys(NAV).length}};
+})();
+</script>
 </body></html>
