@@ -6,7 +6,10 @@
   "latestVersionCode": 11,
   "latestVersionName": "1.7.3",
   "minSupportedVersionCode": 1,
-  "note": "APK默认网页同步模式，与公开网页版fuyin-app同一套代码；设置可切换原生/网页同步。",
+  "note": "APK默认网页同步+自动更新：设置自动更新默认开，打开自动拉最新网页版；检查更新读本文件。",
   "package": "com.songfuyin.fuyin",
-  "releasedAt": "2026-12-12"
+  "releasedAt": "2026-12-12",
+  "webVersion": "6.8.1",
+  "autoUpdate": true,
+  "downloadUrl": ""
 }

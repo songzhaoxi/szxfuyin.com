@@ -1253,4 +1253,37 @@ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 
+
+<script>
+/* ===== 自动更新：网络版更新后手机自动同步 ===== */
+(function(){
+var CUR_WEB='6.8.1',CUR_APK='1.7.3';
+function ls(k,d){try{var v=localStorage.getItem('fy_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function setls(k,v){try{localStorage.setItem('fy_'+k,JSON.stringify(v))}catch(e){}}
+if(ls('autoUpdate',null)==null)setls('autoUpdate',true);
+window.fyToggleAutoUpdate=function(){setls('autoUpdate',!ls('autoUpdate',true));if(typeof toast!=='undefined')toast(ls('autoUpdate',true)?'自动更新已开启：打开自动拉最新版':'自动更新已关闭');renderCard(true)};
+window.fyCheckUpdate=async function(manual){
+ var urls=['https://cdn.jsdelivr.net/gh/songzhaoxi/szxfuyin.com@main/fuyin/version.json','https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/fuyin/version.json','https://szxfuyin.com/fuyin/version.json'];
+ for(var u of urls){try{var ctl=new AbortController();setTimeout(function(){ctl.abort()},8000);
+  var r=await fetch(u,{cache:'no-store',signal:ctl.signal});var d=await r.json();
+  if(d&&(d.latestVersionName||d.latestVersionCode)){d._checkedAt=new Date().toLocaleString('zh-CN');setls('latestVersion',d);
+   if(manual&&typeof toast!=='undefined')toast('最新版 APK '+(d.latestVersionName||'')+' · 当前 '+CUR_APK);
+   renderCard(true);return d}}catch(e){}}
+ if(manual&&typeof toast!=='undefined')toast('检查更新失败，请检查网络后重试');return null};
+window.fyDownloadApk=function(){var d=ls('latestVersion',{})||{};var url=d.downloadUrl||d.apkDownloadUrl||d.apkUrl||d.url;
+ if(url){window.open(url,'_blank')}else if(typeof toast!=='undefined')toast('最新APK由创始人官方渠道发布；网页版已自动同步最新，无需重装')};
+function cardHtml(){var d=ls('latestVersion',{})||{};var on=ls('autoUpdate',true);
+ return '<b>⬆️ 自动更新</b><p class="mut">网络版福音更新后，手机版自动同步最新版。<br>当前版本：网页版 '+CUR_WEB+' · APK '+CUR_APK+'<br>最新版本：'+(d.latestVersionName?('APK '+d.latestVersionName+(d.releasedAt?'（'+d.releasedAt+'）':'')):'点检查更新获取')+(d._checkedAt?'<br>上次检查 '+d._checkedAt:'')+'</p>'
+ +'<div class="row"><div class="grow"><b>自动更新</b><div class="mut">打开App自动拉最新网页版与每日内容</div></div><button class="switch '+(on?'on':'')+'" onclick="fyToggleAutoUpdate()"></button></div>'
+ +'<button class="btn gold full" style="margin-top:8px" onclick="fyCheckUpdate(true)">检查更新</button>'
+ +'<button class="btn ghost full" style="margin-top:8px" onclick="fyDownloadApk()">下载最新APK</button>'}
+function renderCard(force){var heads=document.querySelectorAll('h2');for(var h of heads){if(h.textContent.trim()=='设置'){
+ var old=document.getElementById('fy-autoupdate');if(old){if(force)old.innerHTML=cardHtml();return}
+ var c=document.createElement('div');c.className='card';c.id='fy-autoupdate';c.innerHTML=cardHtml();
+ h.parentNode.insertBefore(c,h.nextSibling);return}}}
+new MutationObserver(function(){renderCard(false)}).observe(document.body,{childList:true,subtree:true});
+renderCard(false);
+if(ls('autoUpdate',true)){setTimeout(function(){fyCheckUpdate(false);if(typeof syncDaily==='function')syncDaily(false)},600)}
+})();
+</script>
 </body></html>
