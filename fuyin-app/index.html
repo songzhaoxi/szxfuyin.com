@@ -796,4 +796,124 @@ const _sendGift=sendGift;
 sendGift=function(){let g=GIFTS[selGift];_sendGift();let fx=document.querySelector('#fx');if(!fx||!g)return;
  if(g.tier=='高级'||g.tier=='荣耀'){let sc=fx.querySelector('.fxscene');if(sc){let p=document.createElement('div');p.className='person';p.textContent=g.tier=='荣耀'?'👑✨👼':'👼';sc.appendChild(p)}}};
 </script>
+<style id="fy-gift68">
+/* ===== gift fx/sound/voice 6.8 parity final ===== */
+.giftctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 2px;font-size:13px;color:#cfd6ff}
+.giftctl label{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.giftctl input[type=range]{width:104px;accent-color:#ffd76a}
+.giftprev{margin-left:auto}
+.fxscene .pillar{position:absolute;top:0;bottom:0;width:64px;background:linear-gradient(90deg,transparent,rgba(255,215,106,.5),rgba(255,255,255,.85),rgba(255,215,106,.5),transparent);filter:blur(3px);animation:pillarIn 3.4s ease forwards}
+.fxscene .pillar.l{left:14%}.fxscene .pillar.r{right:14%}
+@keyframes pillarIn{0%{opacity:0;transform:scaleY(.2)}25%,80%{opacity:1;transform:scaleY(1)}100%{opacity:0}}
+.fxscene .personS{position:absolute;left:50%;top:25%;transform:translateX(-50%);font-size:52px;filter:drop-shadow(0 0 20px #7dd3fc);animation:giftBig 3.2s ease forwards}
+.fxscene .angelbanner{position:absolute;left:50%;top:15%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,rgba(88,28,135,.85),rgba(255,215,106,.92),rgba(88,28,135,.85));color:#1a1000;font-weight:900;padding:8px 18px;border-radius:24px;white-space:nowrap;max-width:94vw;box-shadow:0 0 34px #c084fc99;animation:gateIn 3.4s ease forwards;z-index:4}
+.fxscene .angelbanner .ab-ic{font-size:40px}
+.fxscene .glorybanner{position:absolute;left:50%;top:12%;transform:translateX(-50%);text-align:center;background:linear-gradient(180deg,rgba(255,243,196,.96),rgba(255,215,106,.94));color:#4a2c00;font-weight:1000;padding:10px 22px;border-radius:26px;max-width:94vw;box-shadow:0 0 48px #ffd76acc;animation:gateIn 3.8s ease forwards;z-index:4}
+.fxscene .glorybanner .gb-t{font-size:21px;letter-spacing:2px}
+.fxscene .glorybanner .gb-s{font-size:13px;font-weight:800}
+.fxscene .streak{position:absolute;right:7%;top:46%;font-size:30px;font-weight:1000;font-style:italic;color:#ffd76a;text-shadow:0 0 18px #ff5c8a,0 2px 0 #7c4a03;animation:comboPop .5s cubic-bezier(.2,2,.4,1) both}
+.fxbanner{display:flex;align-items:center;gap:8px;justify-content:center}
+.fxbanner img{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #fff3c4}
+.fxbanner .fb-lv{background:#000;color:#ffd76a;font-size:10px;font-weight:900;border-radius:7px;padding:2px 6px;flex:none}
+@media (max-height:640px){.fxscene .angelbanner{top:10%}.fxscene .glorybanner{top:7%}.fxscene .personS{top:20%}}
+</style>
+<script>
+/* ===== gift fx/sound/voice 6.8 parity final ===== */
+(function(){
+const NAMES='芥菜种,棕榈叶,谷中百合,沙仑玫瑰,河边芦苇,吗哪,无酵饼,活水泉,橄榄枝,小白鸽,星光,爱心,彩虹,小号角,竖琴,金灯台,约柜,金冠冕,白马,小天使,葡萄树,无花果,石榴,香柏木,金苹果,银网子,珍珠门,碧玉墙,蓝宝石,红宝石,翡翠,玛瑙,水晶河,生命树,生命水,晨星,太阳,月亮,云柱,火柱,吗哪罐,亚伦杖,金香炉,铜蛇,磐石,活水井,伯利恒星,东方博士,金乳香,没药,摇篮,渔网,五饼二鱼,好牧人,羔羊,犹大狮,鹰,鸽子,橄榄油,新酒,蜂蜜,奶,盐,光,圣城,圣山,海,风,雨,雪,露,霜,雷,闪电,赞美诗,哈利路亚,阿们,平安,喜乐,恩典,怜悯,公义,圣洁,荣耀,尊贵,权能,智慧,知识,信心,盼望,大天使,撒拉弗,基路伯,天门,宝座,白衣圣徒,棕榈枝,得胜者,羔羊宝座,新天新地'.split(',');
+const ICONS=['🌱','🌿','🌸','🌹','🎋','🍞','🍪','💧','🌿','🕊️','⭐','❤️','🌈','📯','🎵','🕯️','📦','👑','🐴','👼','🍇','🌳','🍎','🌲','🍏','🥈','💎','🧱','🔷','♦️','💚','🟠','🌊','🌴','🏺','🌟','☀️','🌙','☁️','🔥','🏆','🪵','🕯️','🐍','🪨','⛲','💫','🧙','🎁','🌺','🛏️','🛶','🎣','🧺','🐑','🦁','🦅','🐦','🏺','🍷','🍯','🥛','🧂','💡','🏰','⛰️','🌅','🌬️','🌧️','❄️','💦','🌫️','⚡','🌩️','🎼','🙌','🙏','🕊️','😊','🎀','🤲','⚖️','🤍','🌞','💪','🧠','📚','🛡️','🌈','💗','🌷','🧘','⏳','💛','🕊️','👼','🚪','👑','🤍','🌿','🏆','✨'];
+const PHRASE=['愿神赐福给你','愿你平安喜乐','愿恩典常与你同在','愿主的爱充满你','愿你如鹰展翅上腾','愿福音传遍地极','愿你蒙恩得力','愿天上的祝福倾倒下来','愿你喜乐满溢','愿主看顾保守你','愿你信心坚固','愿盼望如锚稳固','愿慈爱环绕你','愿你行走有力量','愿平安如江河','愿喜乐如泉源','愿恩典够你用','愿主与你同行','愿你得胜有余','愿祝福追随你'];
+const SOUND={'低级':'竖琴','中级':'钢琴','高级':'号角','荣耀':'钟声'};
+GIFTS=NAMES.slice(0,100).map((name,i)=>{let tier=i<40?'低级':i<70?'中级':i<90?'高级':'荣耀';
+ return {name,icon:ICONS[i%ICONS.length],price:Math.round(1+Math.pow(i/99,2)*1498),tier,hue:(i*47)%360,
+  bless:PHRASE[i%PHRASE.length]+'，如'+name+'般蒙福',sound:SOUND[tier],idx:i}});
+function vol(){return Math.max(0,Math.min(1,(LS.get('vol',80))/100))}
+function audioCtx(){let ctx=window._ac||(window._ac=new(window.AudioContext||window.webkitAudioContext)());
+ if(ctx.state=='suspended')ctx.resume();return ctx}
+function note(ctx,dest,f,t,dur,type,peak,partials){
+ (partials||[1]).forEach((p,j)=>{let o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type;o.frequency.setValueAtTime(f*p,t);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak/(j+1),t+.015);
+  g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(dest);o.start(t);o.stop(t+dur+.05)})}
+window.playGiftSound=function(g){if(!LS.get('snd',true))return;
+ try{let ctx=audioCtx(),master=ctx.createGain();master.gain.value=vol();master.connect(ctx.destination);
+ let scale=[0,2,4,7,9,12,14,16,19,24],seed=g.idx,base=349*Math.pow(2,(seed%12)/12);
+ let count=g.tier=='荣耀'?8:g.tier=='高级'?6:g.tier=='中级'?5:4;
+ let mel=[];for(let i=0;i<count;i++)mel.push(scale[(seed+i*3+((seed>>2)%3))%scale.length]);
+ if(g.tier=='荣耀')mel=[0,4,7,12,16,19,24,28];
+ mel.forEach((n,i)=>{let f=base*Math.pow(2,n/12),t=ctx.currentTime+i*(g.tier=='荣耀'?.17:.13);
+  if(g.tier=='低级')note(ctx,master,f*2,t,.9,'triangle',.14);                 /* 竖琴:清亮拨弦 */
+  else if(g.tier=='中级')note(ctx,master,f,t,1.1,'sine',.2,[1,2,3]);          /* 钢琴:泛音衰减 */
+  else if(g.tier=='高级'){let fl=ctx.createBiquadFilter();fl.type='lowpass';fl.frequency.value=1400;fl.connect(master);
+   note(ctx,fl,f/2,t,.85,'sawtooth',.16,[1,2])}                                /* 号角:铜管滑音感 */
+  else note(ctx,master,f,t,1.8,'sine',.22,[1,2.76,5.4])});                    /* 钟声:非谐泛音 */
+ if(g.tier=='荣耀'||g.tier=='高级'){let o=ctx.createOscillator(),gn=ctx.createGain(),t=ctx.currentTime;
+  o.type='triangle';o.frequency.setValueAtTime(196,t);o.frequency.exponentialRampToValueAtTime(784,t+.9);
+  gn.gain.setValueAtTime(.1,t);gn.gain.exponentialRampToValueAtTime(.001,t+1.3);
+  o.connect(gn).connect(master);o.start(t);o.stop(t+1.35)}
+ }catch(e){}};
+playTone=function(seed,tier){playGiftSound(GIFTS[seed]||GIFTS[0])};
+window.speakGift=function(g){if(!LS.get('tts',true)||!window.speechSynthesis)return;
+ try{speechSynthesis.cancel();
+  let u=new SpeechSynthesisUtterance(myName()+' 送出'+g.name+'，'+g.bless);
+  u.lang='zh-CN';u.rate=.95;u.volume=vol();
+  let v=speechSynthesis.getVoices().find(x=>/zh|Chinese|中文/i.test(x.lang+x.name));
+  if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
+function giftFx(g,streak,preview){
+ let fx=$('#fx');if(!fx)return false;
+ let scene=document.createElement('div');
+ scene.className='fxscene'+(g.tier=='荣耀'?' glory':'');scene.style.setProperty('--hue',g.hue);
+ let h='<div class="veil"></div>';
+ if(g.tier=='低级')h+='<div class="ring"></div>';
+ if(g.tier=='中级')h+='<div class="ring"></div><div class="ring r2"></div><div class="personS">👼</div>';
+ if(g.tier=='高级')h+='<div class="pillar l"></div><div class="pillar r"></div><div class="ring"></div><div class="ring r2"></div>'
+   +'<div class="angelbanner"><span class="ab-ic">👼</span><span>天使报喜 · '+g.name+'</span><span class="ab-ic">👼</span></div>';
+ if(g.tier=='荣耀')h+='<div class="pillar l"></div><div class="pillar r"></div><div class="gate">✨🚪✨</div>'
+   +'<div class="glorybanner"><div class="gb-t">✝️ 👑 荣耀降临 · '+g.name+'</div>'
+   +'<div class="gb-s">六翼天使列队 · 天门大开 · '+g.bless+'</div></div>'
+   +'<div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div>';
+ h+='<div class="big">'+g.icon+'</div>';
+ if(combo>1)h+='<div class="comboN">×'+combo+'</div>';
+ if(streak>1)h+='<div class="streak">连送 ×'+streak+'</div>';
+ scene.innerHTML=h;fx.appendChild(scene);setTimeout(()=>scene.remove(),3800);
+ let n=g.tier=='荣耀'?80:g.tier=='高级'?56:g.tier=='中级'?36:22;
+ for(let i=0;i<n;i++){let p=document.createElement('div');p.className='particle';
+  p.textContent=['✨','🕊️','💛','🌸','⭐','✦'][i%6];
+  p.style.left='50%';p.style.top='47%';p.style.color='hsl('+((g.hue+i*23)%360)+' 95% 75%)';
+  let a=i*2.399,r=100+Math.random()*220;
+  p.style.setProperty('--dx',Math.cos(a)*r+'px');p.style.setProperty('--dy',Math.sin(a)*r-90+'px');
+  p.style.animationDelay=(Math.random()*.35)+'s';fx.appendChild(p);setTimeout(()=>p.remove(),2800)}
+ let b=document.createElement('div');b.className='fxbanner';
+ b.innerHTML='<img src="'+FY_LOGO+'" alt=""><span class="fb-lv">'+(isFounder()?'LV99 创始人':'LV1')+'</span><span>'
+  +(preview?'预览 · ':'')+esc(myName())+' 送出 '+g.icon+g.name+' ×'+combo+' · '+esc(g.bless)
+  +(isFounder()&&!preview?'（创始人免币）':'')+'</span>';
+ fx.appendChild(b);setTimeout(()=>b.remove(),3400);
+ return true}
+window.previewGift=function(){let g=GIFTS[selGift];closeSheet();
+ if(!giftFx(g,1,true)){toast('请在直播间预览特效');return}
+ playGiftSound(g);floatHeart()};
+let streakN=0,streakIdx=-1,streakT=0;
+sendGift=function(){let g=GIFTS[selGift],cost=g.price*combo;
+ if(!isFounder()){if(coins<cost)return toast('福音币不足，签到发布赚币');coins-=cost;LS.set('coins',coins)}
+ closeSheet();
+ let now=Date.now();
+ streakN=(streakIdx==selGift&&now-streakT<5000)?streakN+1:1;streakIdx=selGift;streakT=now;
+ if(!giftFx(g,streakN,false)){toast('请在直播间送礼');return}
+ danmu(myName(),'送出 '+g.icon+g.name+' ×'+combo+(streakN>1?' 连送×'+streakN:''));
+ playGiftSound(g);speakGift(g);floatHeart()};
+giftSheet=function(){let list=GIFTS.map((g,i)=>({...g,i})).filter(g=>g.tier==giftTier);let g=GIFTS[selGift];
+ openSheet(`<div class="row"><h3 class="grow" style="margin:0">🎁 礼物 · ${giftTier}</h3><span class="mut">${isFounder()?'👑 创始人免币 · 无限送':'余额 🪙'+coins}</span><button onclick="closeSheet()" style="font-size:20px">✕</button></div>
+ <div class="row" style="margin:10px 0"><span style="font-size:44px;filter:drop-shadow(0 0 14px hsl(${g.hue} 95% 70%))">${g.icon}</span><div class="grow"><b>${g.name}</b><div class="mut">${g.tier} · 🪙${g.price} · ${g.sound}音效 · ${g.bless}</div></div></div>
+ <div class="giftctl"><label>音效 <input type="checkbox" ${LS.get('snd',true)?'checked':''} onchange="LS.set('snd',this.checked)"></label>
+ <label>语音播报 <input type="checkbox" ${LS.get('tts',true)?'checked':''} onchange="LS.set('tts',this.checked)"></label>
+ <label>音量 <input type="range" min="0" max="100" value="${LS.get('vol',80)}" oninput="LS.set('vol',+this.value)"></label>
+ <button class="btn ghost giftprev" style="padding:7px 13px" onclick="previewGift()">▶ 预览特效</button></div>
+ <div class="gt">${['低级','中级','高级','荣耀'].map(t=>`<button class="${giftTier==t?'on':''}" onclick="giftTier='${t}';selGift=GIFTS.findIndex(x=>x.tier=='${t}');giftSheet()">${t}</button>`).join('')}</div>
+ <div class="giftgrid">${list.map(x=>`<button class="gift t-${x.tier} ${selGift==x.i?'sel':''}" style="--hue:${x.hue}" onclick="selGift=${x.i};giftSheet()"><span class="gi">${x.icon}</span><span class="gn">${x.name}</span><div class="gp">🪙${x.price}</div></button>`).join('')}</div>
+ <div class="row" style="margin-top:13px;position:sticky;bottom:0;background:rgba(8,10,28,.94);padding:8px 0"><span class="mut grow">已选 ${g.icon} ${g.name} ×${combo}${isFounder()?'（免币）':' · 🪙'+g.price*combo}</span>
+ ${[1,10,66,99].map(n=>`<button class="btn ghost" style="padding:8px 11px" onclick="combo=${n};giftSheet()">×${n}</button>`).join('')}
+ <button class="btn gold" onclick="sendGift()">送出</button></div>`)};
+})();
+</script>
 </body></html>
