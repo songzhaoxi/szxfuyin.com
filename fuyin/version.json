@@ -1,10 +1,10 @@
 {
   "app": "福音",
-  "changelog": "APK 1.7.2：默认网页同步模式，打开自动加载官网仓库最新 fuyin-app（个人中心修复、logo分层动态、直播间礼物特效音效语音祝福），与网页版同一套代码同步更新。",
+  "changelog": "APK 1.7.3：默认网页同步模式，打开自动加载官网仓库最新 fuyin-app（创始人登录全屏出场、直播身份排面、礼物特效音效语音播报、顶部logo放大动态），与网页版同一套代码同步更新。",
   "downloadNote": "新版APK由创始人Song Fuyin通过官方渠道发布，下载后直接覆盖安装，本地数据保留。请勿从不明来源下载。",
   "forceUpdate": false,
-  "latestVersionCode": 10,
-  "latestVersionName": "1.7.2",
+  "latestVersionCode": 11,
+  "latestVersionName": "1.7.3",
   "minSupportedVersionCode": 1,
   "note": "APK默认网页同步模式，与公开网页版fuyin-app同一套代码；设置可切换原生/网页同步。",
   "package": "com.songfuyin.fuyin",
