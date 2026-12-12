@@ -2262,4 +2262,142 @@ window.fyUploadBg=function(name){
 window.fy686Info=function(){return{version:window.FY_WEB_VERSION,menuItems:MENU19.length,upload:typeof fyUploadAvatar,menu:typeof menuSheet}};
 })();
 </script>
+
+<style id="fy-2056-live">
+.fy-welcome{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;background:radial-gradient(ellipse at 50% 36%,rgba(255,215,106,.55),rgba(5,8,24,.86) 68%);animation:fyWel 4.2s ease forwards;padding:20px}
+.fy-welcome .skip{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;pointer-events:auto;background:#0009;color:#ffe9a8;border:1px solid #ffd76a;border-radius:18px;padding:7px 14px;font-weight:800}
+.fy-welcome h2{margin:12px 6px 4px;font-size:27px;text-shadow:0 2px 16px #000}
+.fy-welcome .sub{color:#ffe9a8;font-weight:900;text-shadow:0 0 12px gold}
+.fy-welcome .dan2{position:absolute;left:0;right:0;bottom:20%;color:#ffe9a8;font-weight:900;white-space:nowrap;animation:fyDan 3.8s linear both;text-shadow:0 0 14px gold}
+@keyframes fyWel{0%{opacity:0;transform:scale(1.1)}12%,84%{opacity:1;transform:scale(1)}100%{opacity:0;visibility:hidden}}
+#danmu .dm img.fy-live-thumb{width:92px!important;height:92px!important;border-radius:12px!important;object-fit:cover;flex:none;border:2px solid #ffd76a;cursor:pointer}
+#fy-bigimg{position:fixed;inset:0;z-index:99999;background:#000e;display:flex;align-items:center;justify-content:center}
+#fy-bigimg img{max-width:96vw;max-height:92vh;border-radius:12px}
+</style>
+<script>
+/* ===== 20:56 live welcome voice / live image / gift voice parity ===== */
+(function(){
+try{LS.set('snd',true);LS.set('tts',true);if(!(LS.get('vol',0)>=50))LS.set('vol',90)}catch(e){}
+function unlock(){try{var c=window._ac||(window._ac=new(window.AudioContext||window.webkitAudioContext)());if(c.state=='suspended')c.resume()}catch(e){}
+ try{if(window.speechSynthesis)speechSynthesis.getVoices()}catch(e){}}
+addEventListener('pointerdown',unlock,true);addEventListener('click',unlock,true);
+try{if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){speechSynthesis.getVoices()}}}catch(e){}
+function speakNow(t){
+ if(!window.speechSynthesis)return false;
+ try{unlock();var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.95;u.pitch=1;u.volume=1;
+  var vs=speechSynthesis.getVoices()||[];
+  var v=vs.find(function(x){return /zh[-_]?CN|Chinese|中文|普通话/i.test(x.lang+' '+x.name)})||vs.find(function(x){return /^zh/i.test(x.lang)});
+  if(v)u.voice=v;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+  /* WebView sometimes drops first utterance before voices load: retry once if not speaking */
+  setTimeout(function(){try{if(!speechSynthesis.speaking&&!speechSynthesis.pending){var u2=new SpeechSynthesisUtterance(t);u2.lang='zh-CN';u2.rate=.95;u2.volume=1;if(v)u2.voice=v;speechSynthesis.speak(u2)}}catch(e){}},450);
+  return true}catch(e){return false}}
+window.fySpeak=speakNow;
+
+/* 1) entering live: welcome fx + horn + voice for founder AND guest/user */
+var _startLive=startLive;
+startLive=function(mode){
+ unlock();LS.set('snd',true);LS.set('tts',true);
+ var r=_startLive(mode);
+ setTimeout(function(){
+  var l=document.querySelector('#live');if(!l)return;
+  l.querySelectorAll('.entrance,.fy-welcome').forEach(function(e){e.remove()});
+  var f=isFounder(),name=myName();
+  var e=document.createElement('div');e.className='fy-welcome';
+  e.innerHTML='<button class="skip" onclick="this.parentNode.remove()">跳过</button>'
+   +(f?'<div style="font-size:46px">🐎✨👑</div>':'<div style="font-size:40px">🕊️✨💛</div>')
+   +(typeof logoHtml=='function'?logoHtml(f?132:104):'')
+   +'<h2 class="'+(f?'founder':'')+'">'+(f?'👑 欢迎创始人 Song Fuyin 驾临直播间':'🎉 欢迎 '+esc(name)+' 进入直播间')+'</h2>'
+   +'<div class="sub">'+(f?'创始人 · 主官方 · LV99荣耀 · 六翼 88888888 · 天堂战车':'福音传递爱 · 愿你平安喜乐 · 福音号 '+esc((user&&user.no)||'游客'))+'</div>'
+   +'<div class="dan2">🎉 欢迎 '+(f?'创始人 Song Fuyin':esc(name))+' 🎉 福音传递爱 🎉 平安喜乐 🎉</div>';
+  l.appendChild(e);
+  try{if(typeof horn=='function')horn()}catch(err){}
+  speakNow(f?'欢迎创始人 Song Fuyin 驾临直播间，福音传递爱':'欢迎'+name+'进入福音直播间，愿你平安喜乐');
+  try{danmu('福音官方',f?'👑 欢迎创始人 Song Fuyin 驾临直播间 🪽':'🎉 欢迎 '+name+' 进入直播间')}catch(err){}
+  setTimeout(function(){e.remove()},4300);
+ },80);
+ return r;
+};
+
+/* 2) live image: DOM input single click (APK 1.7.5 file chooser), compress, thumb in danmu, tap big */
+function pickImage(cb){
+ var old=document.getElementById('fy-livefile');if(old)old.remove();
+ var inp=document.createElement('input');inp.id='fy-livefile';inp.type='file';inp.accept='image/*';
+ inp.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;z-index:99999';
+ document.body.appendChild(inp);
+ inp.addEventListener('change',function(){var f=inp.files&&inp.files[0];inp.remove();if(f)cb(f);else toast('未选择图片')});
+ inp.click();
+}
+function compress(file,max,cb){
+ var r=new FileReader();
+ r.onload=function(){var img=new Image();
+  img.onload=function(){var sc=Math.min(1,max/Math.max(img.width,img.height));
+   var c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.85))};
+  img.onerror=function(){cb(r.result)};img.src=r.result};
+ r.readAsDataURL(file);
+}
+window.fyLiveSendImage=function(){
+ unlock();
+ pickImage(function(f){
+  toast('正在发送图片…');
+  compress(f,900,function(url){
+   var d=document.querySelector('#danmu');if(!d){toast('请先进入直播间');return}
+   var el=document.createElement('div');el.className='dm';
+   var fnd=isFounder();
+   el.innerHTML=(typeof logoHtml=='function'?logoHtml(26):'')+'<span class="lv">'+(fnd?'LV99荣耀':'LV1')+'</span>'
+    +'<span class="who '+(fnd?'founder':'')+'">'+esc(myName())+'</span>'
+    +'<img class="fy-live-thumb" src="'+url+'" alt="直播图片">';
+   d.appendChild(el);while(d.children.length>7)d.firstChild.remove();
+   toast('图片已发到直播信息栏，点图看大图');
+   setTimeout(function(){try{danmu('福音官方客服','收到图片，愿你平安喜乐🕊️')}catch(e){}},800);
+  });
+ });
+};
+function ensureLiveImgBtn(){
+ var bar=document.querySelector('.livebar');if(!bar)return;
+ var b=bar.querySelector('#fy-liveimg');
+ if(!b){b=document.createElement('button');b.className='lb';b.id='fy-liveimg';b.textContent='🖼️';b.title='发图片到直播信息栏';
+  bar.insertBefore(b,bar.children[1]||null)}
+ b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();fyLiveSendImage()};
+ /* remove old hidden file inputs in bar */
+ bar.querySelectorAll('input[type=file]').forEach(function(x){x.remove()});
+}
+new MutationObserver(ensureLiveImgBtn).observe(document.body,{childList:true,subtree:true});
+ensureLiveImgBtn();
+document.addEventListener('click',function(e){
+ var img=e.target.closest&&e.target.closest('img.fy-live-thumb');if(!img)return;
+ e.preventDefault();e.stopPropagation();
+ var o=document.createElement('div');o.id='fy-bigimg';
+ o.innerHTML='<img src="'+img.src+'" alt="大图">';
+ o.onclick=function(){o.remove()};document.body.appendChild(o);
+},true);
+
+/* 3) gift: tier scene already in giftFx; force sound+voice announcement */
+var _sendGift=sendGift;
+sendGift=function(){
+ unlock();LS.set('snd',true);LS.set('tts',true);if(!(LS.get('vol',0)>=50))LS.set('vol',90);
+ var g=GIFTS[selGift];
+ var r=_sendGift();
+ setTimeout(function(){
+  var scene=document.querySelector('#fx .fxscene');
+  if(!scene||!g)return; /* insufficient coins / not in live: no false announcement */
+  scene.classList.add('tier-'+g.tier);
+  speakNow(myName()+'送出'+g.name+(g.book?'，出自'+g.book:'')+'，'+(g.bless||'愿神祝福你'));
+ },420);
+ return r;
+};
+var _preview=window.previewGift;
+window.previewGift=function(){
+ unlock();LS.set('snd',true);LS.set('tts',true);
+ var g=GIFTS[selGift];var r=_preview&&_preview();
+ setTimeout(function(){if(document.querySelector('#fx .fxscene')&&g)
+  speakNow('预览礼物'+g.name+(g.book?'，出自'+g.book:'')+'，'+(g.bless||''))},420);
+ return r;
+};
+window.fy2056Info=function(){return{welcome:typeof startLive,liveImage:typeof fyLiveSendImage,
+ speak:typeof fySpeak,tts:LS.get('tts',true),snd:LS.get('snd',true),
+ gifts:GIFTS.length,tiers:['低级','中级','高级','荣耀'].map(function(t){return t+':'+GIFTS.filter(function(g){return g.tier==t}).length})}};
+})();
+</script>
 </body></html>
