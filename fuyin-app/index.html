@@ -965,4 +965,78 @@ function bigBrand(){document.querySelectorAll('.brand .fylogo').forEach(el=>{el.
 new MutationObserver(bigBrand).observe(document.body,{childList:true,subtree:true});bigBrand();
 })();
 </script>
+
+<script>
+/* ===== domestic no-VPN playback fix 2026-12-12 ===== */
+(function(){
+var st=document.createElement('style');st.textContent=`
+.brand .fylogo{width:40px!important;height:40px!important}
+.brand{display:inline-flex;align-items:center;gap:5px;flex:none}
+.topbar .tabs{gap:9px!important;padding-left:8px!important}
+.poster{padding:90px 22px 150px!important;background:radial-gradient(ellipse at 50% 32%,#3550c8,#0a0f2e 68%)!important}
+.poster .dove{display:none!important}
+.vcover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 30%,#2a3f9e,#050816 72%);z-index:1;text-align:center;padding:90px 26px 170px}
+.vcover .ct{font-size:21px;font-weight:900;line-height:1.45;text-shadow:0 2px 14px #000}
+.vcover .play{width:58px;height:58px;border-radius:50%;background:rgba(255,215,106,.92);color:#231600;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px #ffd76a66}
+.vcover .row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.slide video{object-fit:contain!important;background:#050816}
+`;document.head.appendChild(st);
+function domestic(x){var u=(x.pageUrl||'')+(x.playUrl||'');return /bilibili|acfun|youku|iqiyi|qq\.com|douyin|kuaishou|xiaohongshu/.test(u)?0:(/archive\.org|youtube/.test(u)?2:1)}
+function reorder(){if(Array.isArray(videos))videos=videos.map((x,i)=>[domestic(x),i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(a=>a[2])}
+reorder();
+var _sync=syncDaily;
+syncDaily=async function(manual){
+ var urls=['https://cdn.jsdelivr.net/gh/songzhaoxi/szxfuyin.com@main/fuyin/daily.json','https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/fuyin/daily.json','https://szxfuyin.com/fuyin/daily.json'];
+ for(var u of urls){try{var ctl=new AbortController();setTimeout(()=>ctl.abort(),9000);
+  var r=await fetch(u,{cache:'no-store',signal:ctl.signal});var d=await r.json();
+  if(d&&d.videos&&d.videos.length){videos=d.videos;reorder();LS.set('videos',videos);
+   syncInfo={at:new Date().toLocaleString('zh-CN'),count:videos.length,date:d.date,src:u.includes('jsdelivr')?'jsDelivr国内镜像':u.includes('raw')?'官网仓库直链':'szxfuyin.com'};LS.set('sync',syncInfo);
+   if(manual)toast('同步成功 今日'+videos.length+'条');if(tab==0)homePage();return}}catch(e){}}
+ if(manual)toast(videos.length?'同步失败，用本地缓存':'同步失败，暂无内容')};
+function coverHtml(x,msg){return '<div class="vcover">'+logoHtml(74)+'<div class="ct">'+esc(x.title||'福音短视频')+'</div><div class="play">▶</div><div class="mut">'+(msg||'点播放 · 国内国外有网就能看')+'</div><div class="row2">'
+ +(x.pageUrl?'<button class="btn gold" onclick="event.stopPropagation();window.open(\''+esc(x.pageUrl)+'\',\'_blank\')">原平台观看</button>':'')
+ +'<button class="btn" onclick="event.stopPropagation();nextSlide(this)">下一条</button></div></div>'}
+window.nextSlide=function(b){var s=b.closest('.slide');if(s&&s.nextElementSibling)s.nextElementSibling.scrollIntoView({behavior:'smooth'});else toast('已经是最后一条，点右上⟳同步')};
+var _slide=slideHtml;
+slideHtml=function(x,i){var h=_slide(x,i);
+ if(!x.playUrl){h=h.replace(/<div class="poster">[\s\S]*?<\/div>/,coverHtml(x,'原平台完整观看 · 保留署名水印'))}
+ else{h=h.replace('</video>','</video>'+coverHtml(x,'正在加载视频…'))}
+ return h};
+function bindCovers(){document.querySelectorAll('#feed .slide').forEach(function(s){
+  var v=s.querySelector('video'),cov=s.querySelector('.vcover');if(!v||!cov||cov.dataset.b)return;cov.dataset.b=1;
+  var hide=function(){cov.style.display='none'};
+  v.addEventListener('canplay',hide);v.addEventListener('playing',hide);
+  var fail=function(){cov.style.display='flex';var m=cov.querySelector('.mut');if(m)m.textContent='此源加载慢，已切换封面，可原平台观看或下一条'};
+  v.addEventListener('error',fail);
+  setTimeout(function(){if(v.readyState<2)fail()},7000);
+  cov.addEventListener('click',function(){v.muted=false;v.play().then(hide).catch(fail)});
+ })}
+new MutationObserver(bindCovers).observe(document.body,{childList:true,subtree:true});bindCovers();
+/* Bible multi-source */
+var BUILTIN={"0_1": ["起初， 神创造天地。", "地是空虚混沌，渊面黑暗； 神的灵运行在水面上。", "神说：「要有光」，就有了光。", "神看光是好的，就把光暗分开了。", "神称光为「昼」，称暗为「夜」。有晚上，有早晨，这是头一日。", "神说：「诸水之间要有空气，将水分为上下。」", "神就造出空气，将空气以下的水、空气以上的水分开了。事就这样成了。", "神称空气为「天」。有晚上，有早晨，是第二日。", "神说：「天下的水要聚在一处，使旱地露出来。」事就这样成了。", "神称旱地为「地」，称水的聚处为「海」。 神看着是好的。", "神说：「地要发生青草和结种子的菜蔬，并结果子的树木，各从其类，果子都包着核。」事就这样成了。", "于是地发生了青草和结种子的菜蔬，各从其类；并结果子的树木，各从其类；果子都包着核。 神看着是好的。", "有晚上，有早晨，是第三日。", "神说：「天上要有光体，可以分昼夜，作记号，定节令、日子、年岁，", "并要发光在天空，普照在地上。」事就这样成了。", "于是 神造了两个大光，大的管昼，小的管夜，又造众星，", "就把这些光摆列在天空，普照在地上，", "管理昼夜，分别明暗。 神看着是好的。", "有晚上，有早晨，是第四日。", "神说：「水要多多滋生有生命的物；要有雀鸟飞在地面以上，天空之中。」", "神就造出大鱼和水中所滋生各样有生命的动物，各从其类；又造出各样飞鸟，各从其类。 神看着是好的。", "神就赐福给这一切，说：「滋生繁多，充满海中的水；雀鸟也要多生在地上。」", "有晚上，有早晨，是第五日。", "神说：「地要生出活物来，各从其类；牲畜、昆虫、野兽，各从其类。」事就这样成了。", "于是 神造出野兽，各从其类；牲畜，各从其类；地上一切昆虫，各从其类。 神看着是好的。", "神说：「我们要照着我们的形象、按着我们的样式造人，使他们管理海里的鱼、空中的鸟、地上的牲畜，和全地，并地上所爬的一切昆虫。」", "神就照着自己的形象造人，乃是照着他的形象造男造女。", "神就赐福给他们，又对他们说：「要生养众多，遍满地面，治理这地，也要管理海里的鱼、空中的鸟，和地上各样行动的活物。」", "神说：「看哪，我将遍地上一切结种子的菜蔬和一切树上所结有核的果子全赐给你们作食物。", "至于地上的走兽和空中的飞鸟，并各样爬在地上有生命的物，我将青草赐给它们作食物。」事就这样成了。", "神看着一切所造的都甚好。有晚上，有早晨，是第六日。"], "0_2": ["天地万物都造齐了。", "到第七日， 神造物的工已经完毕，就在第七日歇了他一切的工，安息了。", "神赐福给第七日，定为圣日；因为在这日， 神歇了他一切创造的工，就安息了。", "创造天地的来历，在耶和华 神造天地的日子，乃是这样，", "野地还没有草木，田间的菜蔬还没有长起来；因为耶和华 神还没有降雨在地上，也没有人耕地，", "但有雾气从地上腾，滋润遍地。", "耶和华 神用地上的尘土造人，将生气吹在他鼻孔里，他就成了有灵的活人，名叫亚当。", "耶和华 神在东方的伊甸立了一个园子，把所造的人安置在那里。", "耶和华 神使各样的树从地里长出来，可以悦人的眼目，其上的果子好作食物。园子当中又有生命树和分别善恶的树。", "有河从伊甸流出来，滋润那园子，从那里分为四道：", "第一道名叫比逊，就是环绕哈腓拉全地的。在那里有金子，", "并且那地的金子是好的；在那里又有珍珠和红玛瑙。", "第二道河名叫基训，就是环绕古实全地的。", "第三道河名叫底格里斯，流在亚述的东边。第四道河就是幼发拉底河。", "耶和华 神将那人安置在伊甸园，使他修理，看守。", "耶和华 神吩咐他说：「园中各样树上的果子，你可以随意吃，", "只是分别善恶树上的果子，你不可吃，因为你吃的日子必定死！」", "耶和华 神说：「那人独居不好，我要为他造一个配偶帮助他。」", "耶和华 神用土所造成的野地各样走兽和空中各样飞鸟都带到那人面前，看他叫什么。那人怎样叫各样的活物，那就是它的名字。", "那人便给一切牲畜和空中飞鸟、野地走兽都起了名；只是那人没有遇见配偶帮助他。", "耶和华 神使他沉睡，他就睡了；于是取下他的一条肋骨，又把肉合起来。", "耶和华 神就用那人身上所取的肋骨造成一个女人，领她到那人跟前。", "那人说： 这是我骨中的骨， 肉中的肉， 可以称她为「女人」， 因为她是从「男人」身上取出来的。", "因此，人要离开父母，与妻子连合，二人成为一体。", "当时夫妻二人赤身露体，并不羞耻。"], "18_23": ["耶和华是我的牧者， 我必不致缺乏。", "他使我躺卧在青草地上， 领我在可安歇的水边。", "他使我的灵魂苏醒， 为自己的名引导我走义路。", "我虽然行过死荫的幽谷， 也不怕遭害， 因为你与我同在； 你的杖，你的竿，都安慰我。", "在我敌人面前，你为我摆设筵席； 你用油膏了我的头，使我的福杯满溢。", "我一生一世必有恩惠慈爱随着我； 我且要住在耶和华的殿中，直到永远。"], "42_1": ["太初有道，道与 神同在，道就是 神。", "这道太初与 神同在。", "万物是藉着他造的；凡被造的，没有一样不是藉着他造的。", "生命在他里头，这生命就是人的光。", "光照在黑暗里，黑暗却不接受光。", "有一个人，是从 神那里差来的，名叫约翰。", "这人来，为要作见证，就是为光作见证，叫众人因他可以信。", "他不是那光，乃是要为光作见证。", "那光是真光，照亮一切生在世上的人。", "他在世界，世界也是藉着他造的，世界却不认识他。", "他到自己的地方来，自己的人倒不接待他。", "凡接待他的，就是信他名的人，他就赐他们权柄作 神的儿女。", "这等人不是从血气生的，不是从情欲生的，也不是从人意生的，乃是从 神生的。", "道成了肉身，住在我们中间，充充满满地有恩典有真理。我们也见过他的荣光，正是父独生子的荣光。", "约翰为他作见证，喊着说：「这就是我曾说：『那在我以后来的，反成了在我以前的，因他本来在我以前。』」", "从他丰满的恩典里，我们都领受了，而且恩上加恩。", "律法本是藉着摩西传的；恩典和真理都是由耶稣基督来的。", "从来没有人看见 神，只有在父怀里的独生子将他表明出来。", "约翰所作的见证记在下面：犹太人从耶路撒冷差祭司和利未人到约翰那里，问他说：「你是谁？」", "他就明说，并不隐瞒，明说：「我不是基督。」", "他们又问他说：「这样，你是谁呢？是以利亚吗？」他说：「我不是。」「是那先知吗？」他回答说：「不是。」", "于是他们说：「你到底是谁，叫我们好回复差我们来的人。你自己说，你是谁？」", "他说：「我就是那在旷野有人声喊着说：『修直主的道路』，正如先知以赛亚所说的。」", "那些人是法利赛人差来的 ；", "他们就问他说：「你既不是基督，不是以利亚，也不是那先知，为什么施洗呢？」", "约翰回答说：「我是用水施洗，但有一位站在你们中间，是你们不认识的，", "就是那在我以后来的，我给他解鞋带也不配。」", "这是在约旦河外伯大尼 ，约翰施洗的地方作的见证。", "次日，约翰看见耶稣来到他那里，就说：「看哪， 神的羔羊，除去 世人罪孽的！", "这就是我曾说：『有一位在我以后来、反成了在我以前的，因他本来在我以前。』", "我先前不认识他，如今我来用水施洗，为要叫他显明给以色列人。」", "约翰又作见证说：「我曾看见圣灵，仿佛鸽子从天降下，住在他的身上。", "我先前不认识他，只是那差我来用水施洗的、对我说：『你看见圣灵降下来，住在谁的身上，谁就是用圣灵施洗的。』", "我看见了，就证明这是 神的儿子。」", "再次日，约翰同两个门徒站在那里。", "他见耶稣行走，就说：「看哪，这是 神的羔羊！」", "两个门徒听见他的话，就跟从了耶稣。", "耶稣转过身来，看见他们跟着，就问他们说：「你们要什么？」他们说：「拉比，在哪里住？」（拉比翻出来就是夫子。）", "耶稣说：「你们来看。」他们就去看他在哪里住，这一天便与他同住；那时约有申正了。", "听见约翰的话跟从耶稣的那两个人，一个是西门‧彼得的兄弟安得烈。", "他先找着自己的哥哥西门，对他说：「我们遇见弥赛亚了。」（弥赛亚翻出来就是基督。）", "于是领他去见耶稣。耶稣看着他，说：「你是约翰的儿子西门 ，你要称为矶法。」（矶法翻出来就是彼得。）", "又次日，耶稣想要往加利利去，遇见腓力，就对他说：「来跟从我吧。」", "这腓力是伯赛大人，和安得烈、彼得同城。", "腓力找着拿但业，对他说：「摩西在律法上所写的和众先知所记的那一位，我们遇见了，就是约瑟的儿子拿撒勒人耶稣。」", "拿但业对他说：「拿撒勒还能出什么好的吗？」腓力说：「你来看！」", "耶稣看见拿但业来，就指着他说：「看哪，这是个真以色列人，他心里是没有诡诈的。」", "拿但业对耶稣说：「你从哪里知道我呢？」耶稣回答说：「腓力还没有招呼你，你在无花果树底下，我就看见你了。」", "拿但业说：「拉比，你是 神的儿子，你是以色列的王！」", "耶稣对他说：「因为我说『在无花果树底下看见你』，你就信吗？你将要看见比这更大的事」；", "又说：「我实实在在地告诉你们，你们将要看见天开了， 神的使者上去下来在人子身上。」"]};
+var bibleData=null;
+async function loadBible(){
+ if(bibleData)return bibleData;
+ var urls=['https://cdn.jsdelivr.net/gh/thiagobodruk/bible@master/json/zh_cunpss-shen.json','https://raw.githubusercontent.com/thiagobodruk/bible/master/json/zh_cunpss-shen.json'];
+ for(var u of urls){try{var ctl=new AbortController();setTimeout(()=>ctl.abort(),20000);
+  var r=await fetch(u,{signal:ctl.signal});var d=await r.json();
+  if(Array.isArray(d)&&d.length>=66){bibleData=d;return d}}catch(e){}}
+ return null}
+bibleChapter=async function(i,c){tab=-1;renderNav();var key='bible_'+i+'_'+c,cached=LS.get(key,null);
+ var show=function(html,src){$('#page').innerHTML='<div class="scroll"><button onclick="bibleBook('+i+')" style="font-size:16px;margin-bottom:10px">‹ '+BIBLE_ALL[i]+'</button><h2>'+BIBLE_ALL[i]+' 第'+c+'章</h2><p class="mut">'+src+'</p><div class="card" style="line-height:2">'+html+'</div><div class="row">'
+  +(c>1?'<button class="btn ghost grow" onclick="bibleChapter('+i+','+(c-1)+')">上一章</button>':'')
+  +(c<BIBLE_CH[i]?'<button class="btn gold grow" onclick="bibleChapter('+i+','+(c+1)+')">下一章</button>':'')+'</div></div>'};
+ var render=function(verses,src){var html=verses.map(function(t,n){return '<p><b style="color:#ffd76a">'+(n+1)+'</b> '+esc(String(t).trim())+'</p>'}).join('');LS.set(key,html);show(html,src)};
+ if(cached){show(cached,'本地缓存 · 和合本');return}
+ show('正在拉取经文（多源重试中）…','在线同步中');
+ var d=await loadBible();
+ if(d&&d[i]&&d[i].chapters[c-1]){render(d[i].chapters[c-1],'和合本全文 · jsDelivr镜像已缓存');return}
+ try{var r=await fetch('https://bible-api.com/'+encodeURIComponent(BIBLE_EN[i]+' '+c)+'?translation=cuv');var j=await r.json();
+  if(j&&j.verses&&j.verses.length){render(j.verses.map(v=>v.text),'和合本全文 · 在线拉取已缓存');return}}catch(e){}
+ var bk=i+'_'+c;
+ if(BUILTIN[bk]){render(BUILTIN[bk],'内置常用章节 · 离线可读');return}
+ show('网络暂时拉不到本章，请点下一章或稍后重试；创世记1-2章、诗篇23篇、约翰福音1章已内置离线可读。','多源重试后提示')};
+if(tab==0)homePage();
+})();
+</script>
 </body></html>
