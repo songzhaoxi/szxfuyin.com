@@ -1423,4 +1423,85 @@ new MutationObserver(function(){injectLiveImgBtn()}).observe(document.body,{chil
 injectLiveImgBtn();
 })();
 </script>
+
+<style id="fy-gift-model">
+/* ===== 100 gift animated models: animal/person/item motion, expression, texture ===== */
+.fxscene .big{transform-origin:50% 80%}
+.fxscene .big.fy-model{animation:none!important}
+.fy-modelwrap{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:240px;height:240px;pointer-events:none;z-index:5}
+.fy-modelwrap .halo{position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle at 50% 38%,hsla(var(--hue),100%,82%,.95),hsla(var(--hue),95%,55%,.35) 42%,transparent 68%);filter:blur(2px);animation:fyHalo 1.6s ease-in-out infinite alternate}
+.fy-modelwrap .ring3d{position:absolute;left:50%;bottom:28px;width:190px;height:54px;transform:translateX(-50%) rotateX(68deg);border:5px solid hsla(var(--hue),100%,75%,.9);border-radius:50%;box-shadow:0 0 28px hsla(var(--hue),100%,65%,.9),inset 0 0 22px #fff8;animation:fyRing 2.2s linear infinite}
+.fy-modelwrap .ground{position:absolute;left:50%;bottom:24px;width:150px;height:30px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,#000c,transparent 70%);animation:fyShadow 1s ease-in-out infinite alternate}
+.fy-modelwrap .model{position:absolute;left:50%;top:44%;font-size:138px;line-height:1;transform:translate(-50%,-50%);filter:drop-shadow(0 18px 16px #000b) drop-shadow(0 0 34px hsla(var(--hue),100%,72%,.95)) saturate(1.25) contrast(1.08)}
+.fy-modelwrap .model:before{content:"";position:absolute;inset:8% 12%;border-radius:50%;background:linear-gradient(145deg,#fff9,transparent 42%);mix-blend-mode:screen;pointer-events:none}
+.fy-modelwrap .bubble{position:absolute;right:2px;top:8px;background:linear-gradient(145deg,#fff,#ffe9a8);color:#442b00;font-weight:1000;font-size:17px;padding:8px 12px;border-radius:18px 18px 18px 4px;box-shadow:0 10px 24px #0009;animation:fyBubble .55s cubic-bezier(.2,1.8,.3,1) both .35s;white-space:nowrap}
+.fy-modelwrap .spark{position:absolute;font-size:24px;animation:fySpark 1.5s ease-in-out infinite}
+@keyframes fyHalo{from{transform:scale(.92);opacity:.65}to{transform:scale(1.08);opacity:1}}
+@keyframes fyRing{to{transform:translateX(-50%) rotateX(68deg) rotateZ(360deg)}}
+@keyframes fyShadow{from{transform:translateX(-50%) scale(.78);opacity:.55}to{transform:translateX(-50%) scale(1.08);opacity:.95}}
+@keyframes fyBubble{from{transform:scale(.2) rotate(-12deg);opacity:0}to{transform:scale(1) rotate(3deg);opacity:1}}
+@keyframes fySpark{0%,100%{transform:translateY(8px) scale(.7);opacity:.35}50%{transform:translateY(-14px) scale(1.25) rotate(24deg);opacity:1}}
+@keyframes fyHop{0%,100%{transform:translate(-50%,-50%) scale(1,1)}30%{transform:translate(-50%,-78%) scale(.96,1.08) rotate(-4deg)}55%{transform:translate(-50%,-46%) scale(1.08,.9)}75%{transform:translate(-50%,-66%) scale(1,1.04) rotate(4deg)}}
+@keyframes fyFlap{0%,100%{transform:translate(-50%,-52%) rotate(-7deg) scale(1)}50%{transform:translate(-50%,-72%) rotate(8deg) scale(1.08,.94)}}
+@keyframes fySwim{0%,100%{transform:translate(-68%,-50%) rotate(-8deg)}50%{transform:translate(-32%,-58%) rotate(8deg)}}
+@keyframes fyRun{0%{transform:translate(-95%,-50%) scaleX(1)}45%{transform:translate(-50%,-62%) scaleX(1.06)}55%{transform:translate(-50%,-62%) scaleX(-1.06)}100%{transform:translate(-5%,-50%) scaleX(-1)}}
+@keyframes fySpin3d{0%{transform:translate(-50%,-50%) rotateY(0) scale(.8)}55%{transform:translate(-50%,-64%) rotateY(540deg) scale(1.15)}100%{transform:translate(-50%,-50%) rotateY(720deg) scale(1)}}
+@keyframes fyFloatM{0%,100%{transform:translate(-50%,-48%) rotate(-3deg)}50%{transform:translate(-50%,-68%) rotate(3deg) scale(1.05)}}
+@keyframes fySway{0%,100%{transform:translate(-50%,-50%) rotate(-9deg)}50%{transform:translate(-50%,-56%) rotate(9deg) scale(1.05)}}
+@keyframes fyBow{0%,100%{transform:translate(-50%,-50%) rotate(0)}35%{transform:translate(-50%,-42%) rotate(-10deg) scale(1.04)}70%{transform:translate(-50%,-66%) rotate(6deg)}}
+.gift .gi{animation:fyFloatM 2.6s ease-in-out infinite}
+</style>
+<script>
+/* ===== 100 gift animated models final ===== */
+(function(){
+const EXPR=['😻 喵~祝福你','🥰 爱你哦','😇 平安喜乐','🤗 抱抱祝福','😄 喜乐满满','🙏 阿们','💛 恩典够用','🌟 闪闪发光','🎉 哈利路亚','😘 亲亲祝福','🐾 活泼可爱','🕊️ 平安降临','👑 荣耀归神','✨ 蒙福啦','🌈 彩虹之约','🔥 圣灵充满','💖 心想事成','🦁 得胜有余','🐑 主是牧者','🦅 如鹰展翅'];
+const ANIMAL=/鸽|马|羔羊|狮|鹰|蛇|鱼|猫|狗|兔|鹿|牛|羊|鸟|蝶|蜂|熊|虎|龙|鲸|海豚/;
+const PERSON=/天使|博士|牧人|圣徒|得胜者|撒拉弗|基路伯|耶稣|圣母|先知|使徒/;
+const WATER=/鱼|河|泉|水|海|雨|露|井|网/;
+const FLY=/鸽|鹰|天使|撒拉弗|基路伯|星|云|风|蝶|蜂|鸟/;
+function kind(g){if(ANIMAL.test(g.name))return'animal';if(PERSON.test(g.name))return'person';if(WATER.test(g.name))return'water';return'item'}
+function motion(g){let k=kind(g);
+ if(k=='animal'&&FLY.test(g.name))return'fyFlap';
+ if(k=='animal'&&WATER.test(g.name))return'fySwim';
+ if(k=='animal'&&/马|狮|鹿|虎|龙/.test(g.name))return'fyRun';
+ if(k=='animal')return'fyHop';
+ if(k=='person')return'fyBow';
+ if(k=='water')return'fySwim';
+ return ['fySpin3d','fyFloatM','fySway','fyHop'][g.idx%4]}
+function animalSound(g){
+ if(!LS.get('snd',true))return;
+ try{let ctx=window._ac||(window._ac=new(window.AudioContext||window.webkitAudioContext)());if(ctx.state=='suspended')ctx.resume();
+ let t=ctx.currentTime,master=ctx.createGain();master.gain.value=Math.min(1,(LS.get('vol',90))/100);master.connect(ctx.destination);
+ let k=kind(g),base=k=='animal'?620+(g.idx%7)*55:k=='person'?392:523;
+ let seq=k=='animal'?[1,1.35,1.1,1.6]:k=='person'?[1,1.25,1.5,2]:[1,1.5,2];
+ seq.forEach((m,i)=>{let o=ctx.createOscillator(),gn=ctx.createGain(),st=t+i*.16;
+  o.type=k=='animal'?'sine':'triangle';
+  o.frequency.setValueAtTime(base*m,st);
+  o.frequency.exponentialRampToValueAtTime(base*m*(k=='animal'?1.45:1.12),st+.11);
+  o.frequency.exponentialRampToValueAtTime(base*m*.82,st+.15);
+  gn.gain.setValueAtTime(0,st);gn.gain.linearRampToValueAtTime(.16,st+.025);
+  gn.gain.exponentialRampToValueAtTime(.001,st+.18);
+  o.connect(gn).connect(master);o.start(st);o.stop(st+.22)});
+ }catch(e){}}
+function enhance(scene){
+ if(!scene||scene.dataset.fyModel)return;scene.dataset.fyModel=1;
+ let g=GIFTS[selGift]||GIFTS[0],big=scene.querySelector('.big');if(!big)return;
+ let wrap=document.createElement('div');wrap.className='fy-modelwrap';wrap.style.setProperty('--hue',g.hue);
+ let dur=(1.05+(g.idx%9)*.09).toFixed(2);
+ wrap.innerHTML='<div class="halo"></div><div class="ring3d"></div><div class="ground"></div>'
+  +'<div class="model" style="animation:'+motion(g)+' '+dur+'s ease-in-out infinite">'+g.icon+'</div>'
+  +'<div class="bubble">'+EXPR[g.idx%EXPR.length]+'</div>'
+  +'<span class="spark" style="left:18px;top:42px">✨</span><span class="spark" style="right:24px;bottom:52px;animation-delay:.4s">💛</span><span class="spark" style="left:34px;bottom:38px;animation-delay:.8s">⭐</span>';
+ big.replaceWith(wrap);
+ setTimeout(()=>wrap.remove(),3800);
+}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{
+ if(n.nodeType==1){if(n.classList&&n.classList.contains('fxscene'))enhance(n);
+  n.querySelectorAll&&n.querySelectorAll('.fxscene').forEach(enhance)}})))
+ .observe(document.body,{childList:true,subtree:true});
+const _send=sendGift;sendGift=function(){let g=GIFTS[selGift];_send();setTimeout(()=>animalSound(g),180)};
+const _prev=window.previewGift;window.previewGift=function(){let g=GIFTS[selGift];_prev&&_prev();setTimeout(()=>animalSound(g),180)};
+window.fyGiftModelInfo=function(){return GIFTS.map(g=>({name:g.name,kind:kind(g),motion:motion(g),expr:EXPR[g.idx%EXPR.length]}))};
+})();
+</script>
 </body></html>
