@@ -1517,4 +1517,233 @@ const _prev=window.previewGift;window.previewGift=function(){let g=GIFTS[selGift
 window.fyGiftModelInfo=function(){return GIFTS.map(g=>({name:g.name,kind:kind(g),motion:motion(g),expr:EXPR[g.idx%EXPR.length]}))};
 })();
 </script>
+<style id="fy-gift-3d">
+/* ===== true 3D gifts (Three.js): high/glory WebGL, mid 2.5D, low 2D ===== */
+.fy-modelwrap .fy3d{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:320px;height:320px;pointer-events:none;z-index:6}
+.fy-modelwrap.tier-荣耀 .fy3d{width:360px;height:360px}
+.fy-modelwrap.has3d .model{opacity:0!important}
+.fy-modelwrap.has3d .bubble{z-index:8}
+.fy-modelwrap .fy3dtag{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);z-index:8;background:linear-gradient(90deg,#7c4a03,#ffd76a,#7c4a03);color:#2a1800;font-size:11px;font-weight:1000;letter-spacing:1px;padding:3px 12px;border-radius:12px;box-shadow:0 0 16px #ffd76a99;white-space:nowrap}
+</style>
+<script>
+/* ===== 100 gifts true-3D upgrade: procedural Three.js models, unique params per gift ===== */
+(function(){
+var CDNS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+ 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js',
+ 'https://unpkg.com/three@0.149.0/build/three.min.js'];
+var loading=null;
+function loadThree(){
+ if(window.THREE)return Promise.resolve(window.THREE);
+ if(loading)return loading;
+ loading=new Promise(function(res,rej){
+  var i=0;
+  (function next(){
+   if(i>=CDNS.length)return rej(new Error('three cdn failed'));
+   var s=document.createElement('script');s.src=CDNS[i++];s.async=true;
+   s.onload=function(){window.THREE?res(window.THREE):next()};
+   s.onerror=next;document.head.appendChild(s);
+  })();
+ });
+ return loading;
+}
+loadThree().catch(function(){}); /* preload; failure keeps existing 2D/2.5D animation */
+function rng(seed){var a=seed*2654435761>>>0;return function(){a^=a<<13;a^=a>>>17;a^=a<<5;a>>>=0;return a/4294967296}}
+var ANIMAL=/鸽|马|羔羊|狮|鹰|蛇|鱼|猫|狗|兔|鹿|牛|羊|鸟|蝶|蜂|熊|虎|龙|鲸|海豚/;
+var PERSON=/天使|博士|牧人|圣徒|得胜者|撒拉弗|基路伯|耶稣|圣母|先知|使徒/;
+function kindOf(g){if(ANIMAL.test(g.name))return'animal';if(PERSON.test(g.name))return'person';return'item'}
+function buildModel(THREE,g){
+ var r=rng(g.idx+7),hue=g.hue/360,hue2=((g.hue+70+g.idx*13)%360)/360;
+ function mat(h,s,l,metal,rough){var c=new THREE.Color().setHSL(h,s,l);
+  return new THREE.MeshStandardMaterial({color:c,metalness:metal==null?.35:metal,roughness:rough==null?.32:rough,emissive:new THREE.Color().setHSL(h,.9,.12)})}
+ var main=mat(hue,.85,.58),accent=mat(hue2,.9,.62),gold=mat(.12,1,.58,.9,.22),
+     white=mat(hue,.25,.94,.05,.5),dark=mat(hue,.6,.2,.2,.5);
+ var root=new THREE.Group(),anim={wings:[],spin:1.1+r()*.9,bob:1.6+r()*1.4,flap:5+r()*4,sway:r()*.5};
+ function add(geo,m,x,y,z,sx,sy,sz,rx,ry,rz,parent){
+  var mesh=new THREE.Mesh(geo,m);mesh.position.set(x||0,y||0,z||0);
+  mesh.scale.set(sx||1,sy||1,sz||1);mesh.rotation.set(rx||0,ry||0,rz||0);
+  (parent||root).add(mesh);return mesh}
+ function wing(side,y,scale,m){
+  var w=new THREE.Group();w.position.set(side*.34,y,-.12);root.add(w);
+  for(var i=0;i<4;i++)add(new THREE.SphereGeometry(.42,20,14),m||white,
+    side*(.28+i*.2),.16-i*.13,-i*.05,1.25-i*.13,.34,.16,0,0,side*(.55-i*.16),w);
+  w.scale.setScalar(scale);anim.wings.push({g:w,side:side});return w}
+ var k=kindOf(g),n=g.name;
+ if(k=='animal'){
+  var fly=/鸽|鹰|鸟|蝶|蜂/.test(n),fish=/鱼|鲸|海豚/.test(n),snake=/蛇/.test(n);
+  if(snake){for(var i=0;i<9;i++)add(new THREE.SphereGeometry(.3-i*.018,20,16),i%2?accent:main,
+    Math.sin(i*.85)*.55,-.75+i*.19,Math.cos(i*.85)*.2,1,.82,1);
+   add(new THREE.SphereGeometry(.09,12,10),dark,-.14,.92,.28);add(new THREE.SphereGeometry(.09,12,10),dark,.14,.92,.28);
+   add(new THREE.ConeGeometry(.09,.42,10),mat(0,.95,.55),0,.72,.42,1,1,1,Math.PI/2.4);}
+  else{
+   add(new THREE.SphereGeometry(.78,36,28),main,0,-.08,0,1.12,.86,.92);               /* body */
+   add(new THREE.SphereGeometry(.5,32,24),white,0,-.3,.42,1,.82,.6);                  /* belly */
+   add(new THREE.SphereGeometry(.48,36,28),main,0,.62,.34);                           /* head */
+   add(new THREE.SphereGeometry(.2,20,16),white,0,.46,.76,1.15,.75,.8);               /* muzzle */
+   add(new THREE.SphereGeometry(.075,14,12),dark,-.18,.74,.76);                       /* eyes */
+   add(new THREE.SphereGeometry(.075,14,12),dark,.18,.74,.76);
+   add(new THREE.SphereGeometry(.035,10,8),white,-.16,.78,.83);
+   add(new THREE.SphereGeometry(.035,10,8),white,.2,.78,.83);
+   if(fly){add(new THREE.ConeGeometry(.14,.42,14),gold,0,.56,.98,1,1,1,Math.PI/2);wing(-1,.34,1.15);wing(1,.34,1.15);
+    for(var f=0;f<5;f++)add(new THREE.SphereGeometry(.34,16,12),accent,(f-2)*.18,-.52,-.72,1.15,.28,.16,0,0,(f-2)*.22);}
+   else if(fish){add(new THREE.ConeGeometry(.5,.85,4),accent,0,0,-1.05,1.5,1,.18,-Math.PI/2,0,Math.PI/4);
+    wing(-1,-.1,.72,accent);wing(1,-.1,.72,accent);}
+   else{ /* ears / horns / mane, unique by idx */
+    if(/狮/.test(n))for(var mI=0;mI<12;mI++){var a=mI/12*Math.PI*2;
+      add(new THREE.ConeGeometry(.16,.5,10),gold,Math.cos(a)*.52,.62+Math.sin(a)*.52,.2,1,1,1,0,0,a-Math.PI/2);}
+    else if(/羔羊|羊/.test(n)){for(var wI=0;wI<10;wI++)add(new THREE.SphereGeometry(.2,16,12),white,
+      (r()-.5)*1.25,.28+r()*.55,(r()-.5)*.8);
+     add(new THREE.TorusGeometry(.17,.06,10,22),gold,-.48,.88,.3);add(new THREE.TorusGeometry(.17,.06,10,22),gold,.48,.88,.3);}
+    else{add(new THREE.ConeGeometry(.17,.46,12),accent,-.3,1.08,.3,1,1,1,0,0,.25);
+         add(new THREE.ConeGeometry(.17,.46,12),accent,.3,1.08,.3,1,1,1,0,0,-.25);}
+    [[-.42,-.78,.32],[.42,-.78,.32],[-.42,-.78,-.38],[.42,-.78,-.38]].forEach(function(p){
+      add(new THREE.CylinderGeometry(.13,.16,.62,14),main,p[0],p[1],p[2]);
+      add(new THREE.SphereGeometry(.16,14,10),dark,p[0],p[1]-.32,p[2]+.04,1,.6,1.2);});
+    add(new THREE.TorusGeometry(.42,.09,10,24,Math.PI*1.2),accent,.72,.05,-.55,1,1,1,.4,.7,1.2); /* tail */
+   }
+  }
+  add(new THREE.TorusGeometry(.3,.055,10,32),gold,0,1.34,.25,1,1,1,Math.PI/2.25);     /* halo */
+ }else if(k=='person'){
+  var wings=/撒拉弗|基路伯/.test(n)?3:1;
+  add(new THREE.ConeGeometry(.78,1.85,36),main,0,-.32,0);                              /* robe */
+  add(new THREE.TorusGeometry(.5,.09,12,36),gold,0,.28,0,1,1,1,Math.PI/2);             /* belt */
+  add(new THREE.SphereGeometry(.42,36,28),mat(.08,.55,.78,.05,.55),0,.92,.05);         /* head */
+  add(new THREE.SphereGeometry(.45,32,20),gold,0,1.06,-.06,1,.72,1);                   /* hair */
+  add(new THREE.SphereGeometry(.06,12,10),dark,-.15,.96,.44);
+  add(new THREE.SphereGeometry(.06,12,10),dark,.15,.96,.44);
+  add(new THREE.TorusGeometry(.34,.06,10,36),gold,0,1.52,0,1,1,1,Math.PI/2.2);         /* halo */
+  for(var wi=0;wi<wings;wi++){wing(-1,.62-wi*.42,1.25-wi*.18);wing(1,.62-wi*.42,1.25-wi*.18);}
+  add(new THREE.CylinderGeometry(.11,.13,.95,14),main,-.62,.18,.3,1,1,1,0,0,.85);       /* arms */
+  add(new THREE.CylinderGeometry(.11,.13,.95,14),main,.62,.18,.3,1,1,1,0,0,-.85);
+  add(new THREE.SphereGeometry(.15,16,12),mat(.08,.55,.78),-.98,.52,.42);
+  add(new THREE.SphereGeometry(.15,16,12),mat(.08,.55,.78),.98,.52,.42);
+  add(new THREE.OctahedronGeometry(.24,0),accent,0,.42,.72);                            /* held gem */
+  add(new THREE.CylinderGeometry(.035,.035,2.1,10),gold,1.05,.1,.35);                   /* staff */
+  add(new THREE.OctahedronGeometry(.2,0),gold,1.05,1.28,.35);
+ }else{
+  if(/树|葡萄|无花果|香柏/.test(n)){
+   add(new THREE.CylinderGeometry(.17,.28,1.25,16),mat(.07,.6,.3),0,-.55,0);
+   for(var ti=0;ti<9;ti++)add(new THREE.SphereGeometry(.42+r()*.25,24,18),ti%3?main:accent,
+     (r()-.5)*1.35,.35+r()*.95,(r()-.5)*.9);
+   for(var fr=0;fr<8;fr++)add(new THREE.SphereGeometry(.11,14,10),gold,(r()-.5)*1.5,r()*1.1,(r()-.5)*1);
+  }else if(/冠|宝座|得胜/.test(n)){
+   add(new THREE.CylinderGeometry(.72,.82,.5,36,1,true),gold,0,-.15,0);
+   add(new THREE.TorusGeometry(.76,.09,12,40),gold,0,.1,0,1,1,1,Math.PI/2);
+   for(var ci=0;ci<7;ci++){var ca=ci/7*Math.PI*2;
+    add(new THREE.ConeGeometry(.17,.68,12),gold,Math.cos(ca)*.72,.42,Math.sin(ca)*.72);
+    add(new THREE.SphereGeometry(.13,16,12),ci%2?accent:main,Math.cos(ca)*.78,-.12,Math.sin(ca)*.78);}
+   add(new THREE.OctahedronGeometry(.34,0),accent,0,.72,0);
+  }else if(/门|城|墙|山|磐石/.test(n)){
+   add(new THREE.BoxGeometry(.42,1.9,.5),main,-.72,-.1,0);add(new THREE.BoxGeometry(.42,1.9,.5),main,.72,-.1,0);
+   add(new THREE.TorusGeometry(.72,.2,14,36,Math.PI),gold,0,.82,0);
+   add(new THREE.BoxGeometry(.08,1.55,.1),accent,-.3,-.28,.08);add(new THREE.BoxGeometry(.08,1.55,.1),accent,.3,-.28,.08);
+   add(new THREE.OctahedronGeometry(.26,0),accent,0,1.62,0);
+   for(var si=0;si<6;si++)add(new THREE.SphereGeometry(.09,12,10),gold,-.72+(si%2)*1.44,-.7+Math.floor(si/2)*.65,.3);
+  }else if(/星|晨星|太阳|月亮|光|闪电|雷/.test(n)){
+   add(new THREE.OctahedronGeometry(.62,0),gold,0,.1,0,1,1.35,.55);
+   for(var ri=0;ri<8+g.idx%5;ri++){var ra=ri/(8+g.idx%5)*Math.PI*2;
+    add(new THREE.ConeGeometry(.13,.78,10),ri%2?accent:gold,Math.cos(ra)*.92,.1+Math.sin(ra)*.92,0,1,1,1,0,0,ra-Math.PI/2);}
+   add(new THREE.SphereGeometry(.3,28,22),white,0,.1,.18);
+  }else if(/心|爱|恩典|怜悯|喜乐|平安|盼望|信心|荣耀|智慧|圣洁|公义|尊贵|权能|知识/.test(n)){
+   add(new THREE.SphereGeometry(.5,32,24),main,-.34,.42,0);add(new THREE.SphereGeometry(.5,32,24),main,.34,.42,0);
+   add(new THREE.ConeGeometry(.72,1.25,36),main,0,-.35,0,1,1,.62,Math.PI);
+   add(new THREE.TorusGeometry(.95,.06,10,44),gold,0,.05,-.15,1,1,1,.35,.3);
+   add(new THREE.OctahedronGeometry(.2,0),accent,0,.28,.55);
+  }else if(/河|泉|水|海|井|雨|露|雪|霜|风|云|彩虹/.test(n)){
+   var cols=[0,.08,.16,.33,.55,.75];
+   cols.forEach(function(h,i){add(new THREE.TorusGeometry(1.02-i*.14,.075,12,44,Math.PI),
+     mat(h,.95,.6,.1,.35),0,-.25,-i*.03);});
+   add(new THREE.SphereGeometry(.42,26,20),white,-.95,-.3,.1,1.3,.7,.9);
+   add(new THREE.SphereGeometry(.42,26,20),white,.95,-.3,.1,1.3,.7,.9);
+   add(new THREE.OctahedronGeometry(.24,0),accent,0,.62,.2);
+  }else if(/号角|竖琴|赞美|哈利路亚|阿们|诗/.test(n)){
+   add(new THREE.TorusGeometry(.72,.09,12,40,Math.PI*1.25),gold,0,0,0,1,1.15,1,0,0,-.5);
+   for(var hi=0;hi<6;hi++)add(new THREE.CylinderGeometry(.018,.018,1.25-hi*.13,6),white,-.42+hi*.17,.02,.05);
+   add(new THREE.OctahedronGeometry(.2,0),accent,.62,.72,.1);
+  }else if(/灯|火|柱|香炉|杖|约柜|罐|饼|吗哪|盐|蜂蜜|奶|酒|油|没药|乳香|摇篮|网|船|博士/.test(n)){
+   add(new THREE.CylinderGeometry(.52,.3,.85,32),gold,0,-.35,0);
+   add(new THREE.TorusGeometry(.54,.08,12,36),accent,0,.1,0,1,1,1,Math.PI/2);
+   add(new THREE.SphereGeometry(.34,28,22),accent,0,.48,0,1,1.25,1);
+   add(new THREE.ConeGeometry(.2,.72,20),mat(.08,1,.58,.1,.3),0,1.02,0,1,1,.7);
+   add(new THREE.TorusGeometry(.3,.06,10,28),gold,-.62,-.1,0,1,1.25,1,0,Math.PI/2);
+   add(new THREE.TorusGeometry(.3,.06,10,28),gold,.62,-.1,0,1,1.25,1,0,Math.PI/2);
+  }else{ /* gem / crystal, geometry varies per gift */
+   var geos=[new THREE.OctahedronGeometry(.85,0),new THREE.IcosahedronGeometry(.8,0),
+     new THREE.DodecahedronGeometry(.78,0),new THREE.TetrahedronGeometry(1,0),
+     new THREE.ConeGeometry(.68,1.6,6+g.idx%5)];
+   add(geos[g.idx%geos.length],main,0,.05,0);
+   add(new THREE.TorusGeometry(1.02,.055,10,48),gold,0,.02,0,1,1,1,Math.PI/2.4,.4);
+   add(new THREE.TorusGeometry(1.18,.04,10,48),accent,0,.02,0,1,1,1,Math.PI/1.7,-.5);
+  }
+ }
+ /* unique ornament ring: count/size/colour differ for every one of the 100 */
+ var orn=6+(g.idx%9);
+ for(var oi=0;oi<orn;oi++){var oa=oi/orn*Math.PI*2+g.idx;
+  add(new THREE.OctahedronGeometry(.07+(g.idx%4)*.025,0),oi%2?gold:accent,
+   Math.cos(oa)*1.32,Math.sin(oa*2)*.5,Math.sin(oa)*1.32);}
+ root.userData.anim=anim;root.userData.params={kind:k,ornaments:orn,spin:+anim.spin.toFixed(2),hue:g.hue};
+ return root;
+}
+function render3D(wrap,g){
+ loadThree().then(function(THREE){
+  if(!wrap.isConnected||wrap.dataset.fy3d)return;
+  try{
+   var size=g.tier=='荣耀'?360:320;
+   var renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+   renderer.setSize(size,size);renderer.domElement.className='fy3d';
+   var scene=new THREE.Scene();
+   var cam=new THREE.PerspectiveCamera(42,1,.1,50);cam.position.set(0,.55,6.4);cam.lookAt(0,0,0);
+   scene.add(new THREE.AmbientLight(0xffffff,.75));
+   var key=new THREE.DirectionalLight(0xfff2cc,1.35);key.position.set(3,5,4);scene.add(key);
+   var rim=new THREE.PointLight(new THREE.Color().setHSL(g.hue/360,.95,.65),1.6,18);
+   rim.position.set(-3.5,1.5,-2.5);scene.add(rim);
+   var model=buildModel(THREE,g);scene.add(model);
+   var ring=new THREE.Mesh(new THREE.TorusGeometry(1.45,.045,10,64),
+     new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(.12,1,.6),metalness:.9,roughness:.2,emissive:0x664400}));
+   ring.rotation.x=Math.PI/2.15;ring.position.y=-1.28;scene.add(ring);
+   var pn=90+(g.idx%40),pos=new Float32Array(pn*3),pr=rng(g.idx+99);
+   for(var i=0;i<pn;i++){var a=pr()*Math.PI*2,rad=1.5+pr()*1.1;
+    pos[i*3]=Math.cos(a)*rad;pos[i*3+1]=(pr()-.5)*3.2;pos[i*3+2]=Math.sin(a)*rad;}
+   var pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+   var pts=new THREE.Points(pg,new THREE.PointsMaterial({color:new THREE.Color().setHSL(g.hue/360,.95,.78),size:.055,transparent:true,opacity:.95}));
+   scene.add(pts);
+   wrap.appendChild(renderer.domElement);
+   var tag=document.createElement('div');tag.className='fy3dtag';
+   tag.textContent='真3D · '+g.name;wrap.appendChild(tag);
+   wrap.classList.add('has3d');wrap.dataset.fy3d=1;
+   var t0=performance.now(),anim=model.userData.anim;
+   (function frame(now){
+    if(!wrap.isConnected){renderer.dispose();return}
+    var t=(now-t0)/1000;
+    model.rotation.y=t*anim.spin;model.rotation.x=Math.sin(t*1.3)*.14;
+    model.position.y=Math.sin(t*anim.bob)*.17;
+    var s=Math.min(1,t*2.2);s=1-Math.pow(1-s,3);model.scale.setScalar(.55+.5*s);
+    anim.wings.forEach(function(w){w.g.rotation.z=w.side*Math.sin(t*anim.flap)*.42});
+    ring.rotation.z=t*.9;pts.rotation.y=-t*.55;pts.position.y=Math.sin(t*1.8)*.12;
+    renderer.render(scene,cam);requestAnimationFrame(frame);
+   })(t0);
+  }catch(e){/* WebGL unavailable: existing animated model stays */}
+ }).catch(function(){/* CDN unavailable: existing animated model stays */});
+}
+function enhance(scene){
+ if(!scene||scene.dataset.fy3dScene)return;scene.dataset.fy3dScene=1;
+ var g=(typeof GIFTS!=='undefined'&&GIFTS[selGift])||null;
+ if(!g||(g.tier!='高级'&&g.tier!='荣耀'))return; /* low=2D, mid=2.5D, high/glory=true 3D */
+ var tries=0;
+ (function wait(){
+  var wrap=scene.querySelector('.fy-modelwrap');
+  if(wrap)return render3D(wrap,g);
+  if(scene.isConnected&&tries++<30)setTimeout(wait,60);
+ })();
+}
+new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){
+ if(n.nodeType==1){if(n.classList&&n.classList.contains('fxscene'))enhance(n);
+  if(n.querySelectorAll)n.querySelectorAll('.fxscene').forEach(enhance)}})})})
+ .observe(document.body,{childList:true,subtree:true});
+window.fyBuildGift3D=buildModel;
+window.fyGift3DInfo=function(){return GIFTS.map(function(g){var r=rng(g.idx+7);
+ return {name:g.name,tier:g.tier,mode:g.tier=='低级'?'2D':g.tier=='中级'?'2.5D':'真3D',
+  kind:kindOf(g),hue:g.hue,ornaments:6+(g.idx%9),spin:+(1.1+r()*.9).toFixed(2)}})};
+})();
+</script>
 </body></html>
