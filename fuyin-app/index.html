@@ -1039,4 +1039,18 @@ bibleChapter=async function(i,c){tab=-1;renderNav();var key='bible_'+i+'_'+c,cac
 if(tab==0)homePage();
 })();
 </script>
+
+<script>
+/* domestic embed player: real picture in-app */
+(function(){
+var _s=slideHtml;
+slideHtml=function(x,i){var h=_s(x,i);var u=x.pageUrl||x.playUrl||'',emb='';
+ var m=u.match(/BV[0-9A-Za-z]+/);if(m)emb='https://player.bilibili.com/player.html?bvid='+m[0]+'&autoplay=0&danmaku=0';
+ else if(/acfun/.test(u)){var a=u.match(/ac\d+/);if(a)emb='https://www.acfun.cn/player/'+a[0]}
+ else if(/youku/.test(u)){var y=u.match(/id_([A-Za-z0-9=]+)/);if(y)emb='https://player.youku.com/embed/'+y[1]}
+ if(emb){h=h.replace(/<div class="vcover"[\s\S]*?<\/div><\/div>/,'<iframe src="'+emb+'" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#000" allowfullscreen allow="autoplay;fullscreen" referrerpolicy="no-referrer"></iframe>')}
+ return h};
+if(tab==0)homePage();
+})();
+</script>
 </body></html>
