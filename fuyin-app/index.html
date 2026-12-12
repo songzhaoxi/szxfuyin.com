@@ -1053,4 +1053,32 @@ slideHtml=function(x,i){var h=_s(x,i);var u=x.pageUrl||x.playUrl||'',emb='';
 if(tab==0)homePage();
 })();
 </script>
+
+<script>
+/* API direct play: bilibili pagelist+playurl mp4, embed fallback */
+(function(){
+var _s=slideHtml;
+slideHtml=function(x,i){var h=_s(x,i);var u=x.pageUrl||'',m=u.match(/BV[0-9A-Za-z]+/);
+ if(m){h=h.replace(/<iframe[^>]*><\/iframe>/,'<video class="apiv" data-bvid="'+m[0]+'" loop playsinline muted preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000" onclick="this.muted=false;this.paused?this.play():this.pause()"></video><div class="vcover apicover">'+logoHtml(64)+'<div class="ct">'+esc(x.title)+'</div><div class="play">▶</div><div class="mut">API直链加载中…</div></div>')}
+ return h};
+async function loadApi(v){if(v.dataset.done)return;v.dataset.done=1;var bvid=v.dataset.bvid,cov=v.parentNode.querySelector('.apicover');
+ try{var pl=await(await fetch('https://api.bilibili.com/x/player/pagelist?bvid='+bvid)).json();
+  var cid=pl.data[0].cid;if(pl.data[0].first_frame)v.poster=pl.data[0].first_frame.replace('http:','https:');
+  var pu=await(await fetch('https://api.bilibili.com/x/player/playurl?bvid='+bvid+'&cid='+cid+'&qn=64&fnval=1&platform=html5')).json();
+  v.src=pu.data.durl[0].url;
+  v.addEventListener('canplay',function(){if(cov)cov.style.display='none';v.play().catch(function(){})},{once:true});
+  v.addEventListener('error',function(){fallback(v,bvid)},{once:true});
+  setTimeout(function(){if(v.readyState<2)fallback(v,bvid)},8000);
+ }catch(e){fallback(v,bvid)}}
+function fallback(v,bvid){if(v.dataset.fb)return;v.dataset.fb=1;
+ var f=document.createElement('iframe');f.src='https://player.bilibili.com/player.html?bvid='+bvid+'&autoplay=1&danmaku=0';
+ f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:#000';f.allow='autoplay;fullscreen';f.allowFullscreen=true;
+ v.replaceWith(f);var cov=f.parentNode.querySelector('.apicover');if(cov)cov.remove()}
+function bind(){document.querySelectorAll('video.apiv').forEach(function(v){
+ new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)loadApi(v);else if(v.pause)v.pause()})},{threshold:.5}).observe(v);
+ var cov=v.parentNode.querySelector('.apicover');if(cov)cov.onclick=function(){v.muted=false;loadApi(v);v.play().catch(function(){})}})}
+new MutationObserver(bind).observe(document.body,{childList:true,subtree:true});bind();
+if(tab==0)homePage();
+})();
+</script>
 </body></html>
