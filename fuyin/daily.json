@@ -13,9 +13,9 @@
   "最新热门"
  ],
  "date": "2026-12-12",
- "note": "2026-12-12国内无VPN整改：不能播放的全部删除一个不留（archive.org/YouTube等国内播不出已删），只保留国内平台视频逐条验证（AcFun/优酷200，B站为国内平台原链）；原平台完整观看保留署名水印；分类缺口显示今日暂缺自动重试，不留死视频。",
+ "note": "2026-12-12扩充：各类型国内API直链站内播放，B站API直链+嵌入兜底，逐条验证，不能播删除，避开archive/YouTube风控源。",
  "syncDomain": "szxfuyin.com",
- "updatedAt": "2026-12-12T09:13:00+08:00",
+ "updatedAt": "2026-12-12T12:40:00+08:00",
  "videos": [
   {
    "author": "展望圣约",
@@ -172,6 +172,110 @@
    "source": "哔哩哔哩",
    "tags": "#最新热门",
    "title": "《崩坏：星穹铁道》无名底片PV：「终点站：第1场」"
+  },
+  {
+   "author": "妞宝资源分享",
+   "category": "动漫动画",
+   "date": "2026-12-12",
+   "desc": "来自哔哩哔哩的动漫动画，API直链站内播放，保留署名水印。",
+   "id": "20261212-fill-BV1ce4y1k76n",
+   "language": "中文",
+   "pageUrl": "https://www.bilibili.com/video/BV1ce4y1k76n",
+   "playUrl": "",
+   "source": "哔哩哔哩",
+   "tags": "#动漫动画",
+   "title": "1-6季全 汽车世界之工程车 益趣园 警车-货车-挖掘机-巴士-消防车-救护车-出租车-挖掘机-压路机-翻斗车-搅拌机-起重车-推土机-拖拉机-水罐车等"
+  },
+  {
+   "author": "晚羽和平精英",
+   "category": "最新热门",
+   "date": "2026-12-12",
+   "desc": "来自哔哩哔哩的最新热门，API直链站内播放，保留署名水印。",
+   "id": "20261212-fill-BV1xfCEzoEzT",
+   "language": "中文",
+   "pageUrl": "https://www.bilibili.com/video/BV1xfCEzoEzT",
+   "playUrl": "",
+   "source": "哔哩哔哩",
+   "tags": "#最新热门",
+   "title": "盘点一下最近刷到的热门视频belike…"
+  },
+  {
+   "author": "English2024",
+   "category": "讲道",
+   "date": "2026-12-12",
+   "desc": "来自哔哩哔哩的讲道，API直链站内播放，保留署名水印。",
+   "id": "20261212-fill-BV1QyG3zNEMD",
+   "language": "中文",
+   "pageUrl": "https://www.bilibili.com/video/BV1QyG3zNEMD",
+   "playUrl": "",
+   "source": "哔哩哔哩",
+   "tags": "#讲道",
+   "title": "加里牧师复活节讲道：认识耶稣，得享平安"
+  },
+  {
+   "author": "ReasonforHim",
+   "category": "见证",
+   "date": "2026-12-12",
+   "desc": "来自哔哩哔哩的见证，API直链站内播放，保留署名水印。",
+   "id": "20261212-fill-BV1Sz4y1V7Mw",
+   "language": "中文",
+   "pageUrl": "https://www.bilibili.com/video/BV1Sz4y1V7Mw",
+   "playUrl": "",
+   "source": "哔哩哔哩",
+   "tags": "#见证",
+   "title": "犹太科学家最重要的发现：我遇见了弥赛亚"
+  },
+  {
+   "author": "杨哥英语",
+   "category": "见证",
+   "date": "2026-12-12",
+   "desc": "来自哔哩哔哩的见证，API直链站内播放，保留署名水印。",
+   "id": "20261212-fill-BV14UsB6nE5Q",
+   "language": "中文",
+   "pageUrl": "https://www.bilibili.com/video/BV14UsB6nE5Q",
+   "playUrl": "",
+   "source": "哔哩哔哩",
+   "tags": "#见证",
+   "title": "上帝救了我脱离色情+手淫瘾 ｜ 女基督徒的见证 英语口语听力"
+  },
+  {
+   "author": "拱火追剧",
+   "category": "AI短视频",
+   "date": "2026-12-12",
+   "desc": "来自哔哩哔哩的AI短视频，API直链站内播放，保留署名水印。",
+   "id": "20261212-fill-BV1e5CwzXE36",
+   "language": "中文",
+   "pageUrl": "https://www.bilibili.com/video/BV1e5CwzXE36",
+   "playUrl": "",
+   "source": "哔哩哔哩",
+   "tags": "#AI短视频",
+   "title": "黑马预定！刷了一堆 AI 短剧，唯独这部脱颖而出，氛围感剧情直接拉满！"
+  },
+  {
+   "author": "姜丝剧场",
+   "category": "AI漫剧",
+   "date": "2026-12-12",
+   "desc": "来自哔哩哔哩的AI漫剧，API直链站内播放，保留署名水印。",
+   "id": "20261212-fill-BV1iQkDzZEhH",
+   "language": "中文",
+   "pageUrl": "https://www.bilibili.com/video/BV1iQkDzZEhH",
+   "playUrl": "",
+   "source": "哔哩哔哩",
+   "tags": "#AI漫剧",
+   "title": "【AI漫剧】《三年不爱》楚禾穿成星际兽人文的恶毒女配，为保命苦追高冷指挥官秦夜整整一年，好不容易捂热他冰封的心"
+  },
+  {
+   "author": "哔哩哔哩",
+   "category": "讲道",
+   "date": "2026-12-12",
+   "desc": "来自哔哩哔哩的讲道，API直链站内播放，保留署名水印。",
+   "id": "20261212-fill-BV1K7411j7kZ",
+   "language": "中文",
+   "pageUrl": "https://www.bilibili.com/video/BV1K7411j7kZ",
+   "playUrl": "",
+   "source": "哔哩哔哩",
+   "tags": "#讲道",
+   "title": "保罗兄弟的讲道"
   }
  ]
 }

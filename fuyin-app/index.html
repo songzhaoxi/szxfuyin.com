@@ -395,8 +395,8 @@ publishPage=function(){$('#page').innerHTML=`<div class="scroll"><h2>发布</h2>
  <label class="mut"><input type="checkbox" checked> 福音水印（自己作品）</label>
  <button class="btn full" style="margin-top:10px" onclick="doPublish()">发布 +30福音币</button>
  <button class="btn ghost full" style="margin-top:8px" onclick="let d=LS.get('drafts',[]);d.unshift({title:$('#pt').value||'草稿',at:Date.now()});LS.set('drafts',d);toast('已存草稿箱')">存草稿</button></div>
- <div class="card"><b>🔗 链接导入</b><p class="mut">抖音/快手/西瓜/小红书/B站/腾讯/爱奇艺/优酷/YouTube分享链接或直链/API，保留原链接水印</p>
- <input class="inp" id="pl" placeholder="粘贴分享链接"><button class="btn ghost full" onclick="importLink()">导入链接</button></div></div>`};
+ <div class="card" style="border:2px solid gold"><b style="font-size:19px">🔗 各大平台链接导入</b><p class="mut">抖音 · 快手 · 西瓜 · 小红书 · B站 · 腾讯视频 · 爱奇艺 · 优酷 官方分享链接，站内封面+原平台观看，保留署名水印，不下载不去水印</p>
+ <input class="inp" id="pl" placeholder="粘贴抖音/快手等分享链接或整段分享文字"><button class="btn full" onclick="importLink()">导入链接发布</button></div></div>`};
 msgPage=function(){$('#page').innerHTML=`<div class="scroll"><h2>消息</h2>
  <div class="grid" style="margin-bottom:12px">${[['👥','新朋友'],['❤️','互动通知'],['🔔','系统通知'],['@','@我的'],['📢','官方公告'],['💬','我的评论']].map(m=>`<button class="cell" onclick="toast('${m[1]}：暂无新消息')"><span class="ci">${m[0]}</span>${m[1]}</button>`).join('')}</div>
  ${[['🕊️','福音官方','福音号100001 · 每日更新与公告','official'],['🎧','官方客服','在线必回，离线留言补回复','cs'],['🤖','福音小助手 AI','免费大模型对话','ai'],['🔔','系统通知','版本与活动通知','notice']].map(m=>`<div class="card row" onclick="subPage('${m[3]}')"><span style="font-size:30px">${m[0]}</span><div class="grow"><b>${m[1]}</b><div class="mut">${m[2]}</div></div>›</div>`).join('')}
