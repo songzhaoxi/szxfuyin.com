@@ -1257,7 +1257,7 @@ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
 <script>
 /* ===== 自动更新：网络版更新后手机自动同步 ===== */
 (function(){
-var CUR_WEB='6.8.8',CUR_APK='1.7.8';
+var CUR_WEB='6.8.9',CUR_APK='1.7.8';
 function ls(k,d){try{var v=localStorage.getItem('fy_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function setls(k,v){try{localStorage.setItem('fy_'+k,JSON.stringify(v))}catch(e){}}
 if(ls('autoUpdate',null)==null)setls('autoUpdate',true);
@@ -2039,7 +2039,7 @@ function enhance(){
  var sheet=document.getElementById('sheet');
  if(sheet&&sheet.classList.contains('open')&&/🎁 礼物/.test(sheet.textContent)&&!sheet.querySelector('.fy-parity')){
   var h=sheet.querySelector('h3');
-  if(h)h.insertAdjacentHTML('afterend','<div class="fy-parity mut" style="margin:4px 0 8px">与网络版 6.8.8 同步 · 100款 · 66卷主题 · 低级2D/中级2.5D/高级荣耀真3D</div>');
+  if(h)h.insertAdjacentHTML('afterend','<div class="fy-parity mut" style="margin:4px 0 8px">与网络版 6.8.9 同步 · 100款 · 66卷主题 · 低级2D/中级2.5D/高级荣耀真3D</div>');
  }
 }
 new MutationObserver(function(){enhance()}).observe(document.body,{childList:true,subtree:true});
@@ -2214,7 +2214,7 @@ window.fy2009Info=function(){return{upload:typeof fyUploadAvatar,nav:Object.keys
 <script>
 /* ===== 6.8.6 sync final ===== */
 (function(){
-window.FY_WEB_VERSION='6.8.8';
+window.FY_WEB_VERSION='6.8.9';
 function fixBrand(){document.querySelectorAll('.topbar .brand .fylogo').forEach(function(el){el.style.width='28px';el.style.height='28px'})}
 new MutationObserver(fixBrand).observe(document.body,{childList:true,subtree:true});fixBrand();
 /* compact 19-item menu with avatar + guest number, clickable */
@@ -2223,7 +2223,7 @@ window.menuSheet=function(){
  var name=myName(), no=isFounder()?'88888888':(user&&user.no?user.no:'游客');
  var prof={}; try{prof=(LS.get('profiles',{})||{})[name]||{}}catch(e){}
  var ava=prof.avatar?'<img src="'+prof.avatar+'" alt="">':(isFounder()&&typeof logoHtml=='function'?logoHtml(44):esc((name||'福')[0]));
- openSheet('<div class="fy-menu-head"><span class="mava">'+ava+'</span><span style="flex:1;min-width:0"><b>'+(isFounder()?'👑 <span class="founder">Song Fuyin</span> LV99荣耀':esc(name))+'</b><span class="mut">福音号 '+esc(no)+(user&&user.guest?' · 游客 · LV1':'')+' · 网络版 6.8.8 同步</span></span><button onclick="closeSheet()" style="font-size:18px;padding:4px 8px">✕</button></div>'
+ openSheet('<div class="fy-menu-head"><span class="mava">'+ava+'</span><span style="flex:1;min-width:0"><b>'+(isFounder()?'👑 <span class="founder">Song Fuyin</span> LV99荣耀':esc(name))+'</b><span class="mut">福音号 '+esc(no)+(user&&user.guest?' · 游客 · LV1':'')+' · 网络版 6.8.9 同步</span></span><button onclick="closeSheet()" style="font-size:18px;padding:4px 8px">✕</button></div>'
   +'<div class="fy-menu-grid">'+items.map(function(i){return '<button class="cell" onclick="closeSheet();'+(typeof i[2]=='number'?'show('+i[2]+')':"subPage('"+i[2]+"')")+'"><span class="ci">'+i[0]+'</span>'+i[1]+'</button>'}).join('')+'</div>');
 };
 /* upload: single synchronous click on DOM input (Android WebView user-gesture safe) */
@@ -2405,7 +2405,7 @@ window.fy2056Info=function(){return{welcome:typeof startLive,liveImage:typeof fy
 </script>
 
 <style id="fy-687-fix">
-/* ===== 6.8.8: danmu text visible / gift centered / people lists ===== */
+/* ===== 6.8.9: danmu text visible / gift centered / people lists ===== */
 #danmu{max-width:94vw!important;right:8px!important}
 .dm{flex-wrap:wrap!important;row-gap:2px}
 .dm .tx{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-word;flex:1 1 100%;font-size:14px;color:#fff;font-weight:700;padding-left:2px}
@@ -2430,7 +2430,7 @@ window.fy2056Info=function(){return{welcome:typeof startLive,liveImage:typeof fy
 #fy-people .ptabs button.on{background:linear-gradient(90deg,#b8860b,#ffd76a);color:#231600}
 </style>
 <script>
-/* ===== 6.8.8 fix: live text / voice fallback audio / gift center / people lists ===== */
+/* ===== 6.8.9 fix: live text / voice fallback audio / gift center / people lists ===== */
 (function(){
 try{LS.set('snd',true);LS.set('tts',true);if(!(LS.get('vol',0)>=50))LS.set('vol',90)}catch(e){}
 function unlock(){try{var c=window._ac||(window._ac=new(window.AudioContext||window.webkitAudioContext)());if(c.state=='suspended')c.resume()}catch(e){}}
@@ -2447,7 +2447,7 @@ function synth(t){if(!window.speechSynthesis)return false;
   var vs=speechSynthesis.getVoices()||[];
   var v=vs.find(function(x){return /zh|Chinese|中文/i.test(x.lang+' '+x.name)});
   if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){return false}}
-/* voice 6.8.8: domestic first Baidu -> Youdao(chunks) -> Google -> system TTS, auto-switch; chime always */
+/* voice 6.8.9: domestic first Baidu -> Youdao(chunks) -> Google -> system TTS, auto-switch; chime always */
 var _voiceEl=null,_voiceSeq=0;
 window.fyVoice=function(t){
  unlock();chime();
@@ -2566,13 +2566,13 @@ document.addEventListener('click',function(e){
   var kind=/粉丝/.test(tx)?'fans':/关注/.test(tx)&&!/互关/.test(tx)?'following':/互关/.test(tx)?'mutual':/获赞/.test(tx)?'likes':null;
   if(kind){e.preventDefault();e.stopPropagation();fyPeople(kind)}}
 },true);
-window.fy688Info=function(){return{version:'6.8.8',voice:typeof fyVoice,people:typeof fyPeople,
+window.fy688Info=function(){return{version:'6.8.9',voice:typeof fyVoice,people:typeof fyPeople,
  sendDanmu:typeof sendDanmu,roster:ROSTER.length}};
 })();
 </script>
 
 <script>
-/* ===== 6.8.8 voice fix2: no-referrer audio + gesture unlock + native TTS bridge ===== */
+/* ===== 6.8.9 voice fix2: no-referrer audio + gesture unlock + native TTS bridge ===== */
 (function(){
 try{LS.set('snd',true);LS.set('tts',true)}catch(e){}
 var el=document.createElement('audio');
@@ -2649,7 +2649,7 @@ window.fyVoiceFixInfo=function(){return{channel:window._fyVoiceChannel||'idle',
  native:!!(window.AndroidBridge&&AndroidBridge.speak),unlocked:unlocked}};
 })();
 </script>
-<style>/* gift parity 6.8.8: full-screen centered real effect */
+<style>/* gift parity 6.8.9: full-screen centered real effect */
 #fx{position:fixed!important;inset:0!important;z-index:400!important;pointer-events:none!important;overflow:hidden!important}
 #fx .fxscene{position:absolute!important;inset:0!important;overflow:hidden!important}
 #fx .fy-modelwrap{left:50%!important;top:46%!important;transform:translate(-50%,-50%) scale(.92)!important}
@@ -3771,7 +3771,7 @@ window.fyAuditInfo=function(){
 </script>
 <script>/* fy-force-refresh build stamp */
 window.FY_BUILD='20261213-1412';
-(function(){function tag(){if(document.getElementById('fyBuildTag'))return;var d=document.createElement('div');d.id='fyBuildTag';d.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;d.style.cssText='position:fixed;right:8px;bottom:74px;z-index:9998;font-size:10px;color:#ffd76a;background:rgba(0,0,0,.45);padding:2px 7px;border-radius:9px;pointer-events:none';document.body.appendChild(d);}
+(function(){function tag(){if(document.getElementById('fyBuildTag'))return;var d=document.createElement('div');d.id='fyBuildTag';d.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;d.style.cssText='position:fixed;right:8px;bottom:74px;z-index:9998;font-size:10px;color:#ffd76a;background:rgba(0,0,0,.45);padding:2px 7px;border-radius:9px;pointer-events:none';document.body.appendChild(d);}
 if(document.body)tag();else document.addEventListener('DOMContentLoaded',tag);})();
 </script>
 <script>
@@ -3988,7 +3988,7 @@ window.fyHomeFixInfo=function(){return{muted:!!window.__fyMuted,
 if(typeof tab!=='undefined'&&tab==0&&typeof homePage=='function')homePage();
 window.FY_BUILD='20261213-1412';
 var tag=document.getElementById('fyBuildTag');
-if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
+if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
 })();
 </script>
 
@@ -4137,7 +4137,7 @@ window.fyAngelCheckInfo=function(){
   preload:'pointerdown/startLive/liveHome/giftSheet',hide:'after-load+4.8s(glory5.6s),max12s'}};
 window.FY_BUILD='20261213-1420';
 var tag=document.getElementById('fyBuildTag');
-if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
+if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
 })();
 </script>
 <style id="fy-angel-100-unique">
@@ -4301,7 +4301,7 @@ window.fyAngel100Info=function(){
 };
 window.FY_BUILD='20261213-1428';
 var tag=document.getElementById('fyBuildTag');
-if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
+if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
 })();
 </script>
 <style id="fy-sendbar-fix">
@@ -4339,7 +4339,7 @@ new MutationObserver(mark).observe(sheet,{childList:true,subtree:false});
 mark();
 window.FY_BUILD='20261213-1645';
 var tag=document.getElementById('fyBuildTag');
-if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
+if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
 })();
 </script>
 
@@ -4418,7 +4418,7 @@ document.addEventListener('visibilitychange',function(){
 });
 window.FY_BUILD='20261213-1650';
 var tag=document.getElementById('fyBuildTag');
-if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
+if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
 window.fyPerfInfo=function(){return{build:window.FY_BUILD,lightGiftSelect:true,particleCap:24,sheetBackdrop:'off',offscreenCards:'content-visibility'}};
 })();
 </script>
@@ -4562,7 +4562,7 @@ new MutationObserver(function(){
 render();
 window.FY_BUILD='20261213-2325';
 var tag=document.getElementById('fyBuildTag');
-if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
+if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
 window.fyLiveInfo=function(){
  var c=counts();
  return{build:window.FY_BUILD,viewers:c.view,roomPeople:c.room,
@@ -4572,7 +4572,7 @@ window.fyLiveInfo=function(){
 </script>
 
 <style id="fy-card-sync-css">
-/* 卡片福音6.8.8视觉同步:深蓝金·圆角卡·金下划线(轻量无毛玻璃防卡) */
+/* 卡片福音6.8.9视觉同步:深蓝金·圆角卡·金下划线(轻量无毛玻璃防卡) */
 body{background:linear-gradient(180deg,#071a3a,#0a1f45 45%,#06122b)!important;color:#fff}
 .card{background:linear-gradient(145deg,rgba(23,52,110,.92),rgba(10,28,64,.94))!important;border:1px solid rgba(255,215,106,.28)!important;border-radius:18px!important;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .cell{background:linear-gradient(145deg,rgba(23,52,110,.9),rgba(10,28,64,.92))!important;border:1px solid rgba(255,215,106,.22)!important;border-radius:16px!important;color:#fff!important}
@@ -4587,16 +4587,65 @@ h2,h3{color:#ffd76a}
 .chip,.cat{border-radius:999px!important}
 </style>
 <script>
-/* 卡片福音短视频6.8.8 → 手机版全同步层 20261213-2340 */
+/* 卡片福音短视频6.8.9 → 手机版全同步层 20261213-2340 */
 (function(){
 window.FY_BUILD='20261213-2340';
 var tag=document.getElementById('fyBuildTag');
-if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
+if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
 window.fyCardSyncInfo=function(){
  var need=['直播','关注','推荐','精选','首页','朋友','消息','个人中心','创作者中心','AI大模型','我的下载','观看历史','会员中心','福音币钱包','座驾中心','粉丝团','官方活动','圣经66卷','官方客服','官方公告','帮助与反馈','二维码名片','扫一扫','安装到手机','关于福音','观看人数','直播间人数','送出'];
  var txt=document.body?document.body.innerHTML:'';
- return{build:window.FY_BUILD,cardVersion:'6.8.8',present:need.filter(function(t){return txt.indexOf(t)>-1}),missing:need.filter(function(t){return txt.indexOf(t)<0})};
+ return{build:window.FY_BUILD,cardVersion:'6.8.9',present:need.filter(function(t){return txt.indexOf(t)>-1}),missing:need.filter(function(t){return txt.indexOf(t)<0})};
 };
+})();
+</script>
+
+<style id="fy-card689-css">
+/* 卡片6.8.9原色:bg#0a0908 surface#161310 text#f7f2e9 accent#f0b64a heart#fe2c55 圆角14 */
+body{background:#0a0908!important;color:#f7f2e9!important}
+.card,.cell{background:#161310!important;border:1px solid rgba(240,182,74,.25)!important;border-radius:14px!important;color:#f7f2e9!important;box-shadow:none!important}
+.btn{background:#fe2c55!important;border-radius:999px!important}
+.btn.gold{background:linear-gradient(90deg,#b8860b,#f0b64a,#b8860b)!important;color:#231600!important}
+.btn.ghost{background:transparent!important;border:1px solid rgba(240,182,74,.5)!important;color:#f0b64a!important}
+.inp{background:#161310!important;border:1px solid rgba(240,182,74,.3)!important;border-radius:14px!important;color:#f7f2e9!important}
+#sheet{background:#161310!important;border-top:2px solid rgba(240,182,74,.55)!important;border-radius:20px 20px 0 0!important}
+#nav{background:#0a0908!important;border-top:1px solid rgba(240,182,74,.3)!important}
+h2,h3{color:#f0b64a}.mut{color:#c9bda6!important}
+body.fy-light{background:#f7f5f1!important;color:#1c1710!important}
+body.fy-light .card,body.fy-light .cell,body.fy-light #sheet,body.fy-light .inp{background:#fff!important;color:#1c1710!important}
+body.fy-light #nav{background:#f7f5f1!important}
+.fy-extra-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.fy-extra-row button{background:#161310;border:1px solid rgba(240,182,74,.4);color:#f0b64a;border-radius:999px;padding:8px 14px;font-weight:700}
+#fyCombo{position:fixed;right:14px;bottom:150px;z-index:9999;background:linear-gradient(90deg,#fe2c55,#f0b64a);color:#fff;font-weight:900;border-radius:999px;padding:8px 16px;display:none}
+#fyLock{position:fixed;inset:0;z-index:10000;background:#081226;color:#f0b64a;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;font-size:20px;font-weight:800}
+</style>
+<div id="fyCombo"></div><div id="fyLock">🕊️ 福音已锁屏<button class="btn gold" onclick="document.getElementById('fyLock').style.display='none'">解锁进入</button></div>
+<script>
+/* 卡片6.8.9补齐层 20261213-2345:全部消息/热门搜索/可能认识/荣誉/黑名单/外观/锁屏/绑邮箱/试听/同步核查/礼物连击礼物墙 */
+(function(){
+window.FY_BUILD='20261213-2345';
+var tag=document.getElementById('fyBuildTag');if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+function page(){return document.querySelector('#page')}
+function appendExtra(html){var pg=page();if(pg&&!pg.querySelector('.fy689')){var d=document.createElement('div');d.className='fy689';d.innerHTML=html;var sc=pg.querySelector('.scroll')||pg;sc.appendChild(d)}}
+var _msg=window.msgPage;if(typeof _msg==='function')window.msgPage=function(){var r=_msg();appendExtra('<div class="fy-extra-row"><button onclick="subPage(\'allmsg\')">全部消息</button><button onclick="subPage(\'atme\')">@我的</button><button onclick="subPage(\'notice\')">官方公告</button></div>');return r};
+var _fr=window.friendsPage;if(typeof _fr==='function')window.friendsPage=function(){var r=_fr();appendExtra('<h3>可能认识的人</h3><p class="mut">关注作者后在这里显示共同好友与推荐作者，点头像进主页。</p>');return r};
+var _me=window.mePage;if(typeof _me==='function')window.mePage=function(){var r=_me();appendExtra('<div class="fy-extra-row"><button onclick="subPage(\'honor\')">🏅 荣誉</button><button onclick="subPage(\'blacklist\')">🚫 黑名单</button><button onclick="subPage(\'allmsg\')">💬 全部消息</button></div>');return r};
+var _search=window.searchSheet;if(typeof _search==='function')window.searchSheet=function(){var r=_search();var sh=document.querySelector('#sheet');if(sh&&!sh.querySelector('.fy689')){var d=document.createElement('div');d.className='fy689';d.innerHTML='<h3>热门搜索</h3><div class="fy-extra-row">'+['每日更新','AI漫剧','AI短视频','电影','电视剧','动漫','讲道','诗歌','见证','最新热门','福音短视频'].map(function(t){return '<button onclick="doSearch(\''+t+'\')">'+t+'</button>'}).join('')+'</div>';sh.appendChild(d)}return r};
+var _sub=window.subPage;if(typeof _sub==='function')window.subPage=function(k){
+ if(k==='allmsg'){var pg=page();if(pg)pg.innerHTML='<div class="scroll"><button onclick="show(3)">‹ 返回</button><h2>全部消息</h2><p class="mut">互动通知 · 系统通知 · @我的 · 官方公告 · 我的评论，点开自动标已读。</p><div class="fy-extra-row"><button onclick="subPage(\'atme\')">@我的</button><button onclick="subPage(\'notice\')">官方公告</button><button onclick="subPage(\'mycomments\')">我的评论</button></div></div>';return}
+ if(k==='honor')return _sub('badges');
+ if(k==='blacklist'){var pg2=page();if(pg2)pg2.innerHTML='<div class="scroll"><button onclick="show(4)">‹ 返回</button><h2>黑名单</h2><p class="mut">暂无拉黑用户。拉黑后对方作品不再推荐。</p></div>';return}
+ var r=_sub(k);
+ if(k==='set')appendExtra('<h3>外观与同步</h3><div class="fy-extra-row"><button onclick="fyTheme(\'dark\')">深色</button><button onclick="fyTheme(\'light\')">浅色</button><button onclick="fyTheme(\'system\')">跟随系统</button><button onclick="document.getElementById(\'fyLock\').style.display=\'flex\'">锁屏</button><button onclick="fyBindEmail()">绑邮箱</button><button onclick="fyAudition()">国内语音试听</button><button onclick="fySyncCheck()">同步核查清单</button></div>');
+ return r};
+window.fyTheme=function(m){try{localStorage.setItem('fy_theme',m)}catch(e){}var light=m==='light'||(m==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);document.body.classList.toggle('fy-light',!!light);if(typeof toast==='function')toast('外观:'+(m==='dark'?'深色':m==='light'?'浅色':'跟随系统'))};
+try{var th=localStorage.getItem('fy_theme');if(th)window.fyTheme(th)}catch(e){}
+window.fyBindEmail=function(){var e=prompt('输入要绑定的邮箱');if(e&&/@/.test(e)){try{localStorage.setItem('fy_bind_email',e)}catch(x){}if(typeof toast==='function')toast('邮箱已绑定:'+e)}else if(e&&typeof toast==='function')toast('邮箱格式不对')};
+window.fyAudition=function(){var t='欢迎来到福音，福音传递爱';if(typeof fyVoice==='function')fyVoice(t);else if(typeof speak==='function')speak(t);else if(typeof toast==='function')toast(t)};
+window.fySyncCheck=function(){var i=window.fyCardSyncInfo?fyCardSyncInfo():{};if(typeof toast==='function')toast('卡片6.8.9同步核查:'+(i.missing&&i.missing.length?'缺'+i.missing.join(','):'功能齐全'))};
+var combo=0,comboTimer=null,wall=[];
+var _send=window.sendGift;if(typeof _send==='function')window.sendGift=function(){var r=_send.apply(this,arguments);combo++;var c=document.getElementById('fyCombo');if(c){c.textContent='🎁 连击 ×'+combo+' · 礼物墙 '+combo+'件';c.style.display='block'}clearTimeout(comboTimer);comboTimer=setTimeout(function(){combo=0;if(c)c.style.display='none'},4000);return r};
+window.fyCard689Info=function(){return{build:window.FY_BUILD,version:'6.8.9',combo:combo}};
 })();
 </script>
 </body></html>
