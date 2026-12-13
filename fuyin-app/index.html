@@ -3015,4 +3015,81 @@ if(typeof founderEntrance=='function'){founderEntrance=function(){fyWelcome2('me
 window.fyWelcome2Info=function(){return{angels:3,goldCard:true,tapEnter:true,voice:typeof fyVoice}};
 })();
 </script>
+
+<style id="fy-gift-angels">
+/* ===== 礼物天使吹号角陪衬:100款不重复姿态配色,真实质感光影 ===== */
+.fxscene .fy-trumpets{position:absolute;inset:0;pointer-events:none;z-index:7}
+.fxscene .fy-tangel{position:absolute;width:92px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(255,215,106,.75));animation:fyTAFloat 2.2s ease-in-out infinite;transform-origin:50% 80%}
+.fxscene .fy-tangel svg{width:100%;height:auto;display:block;overflow:visible}
+.fxscene .fy-tangel .wing{transform-origin:88% 42%;animation:fyTAWing 1.1s ease-in-out infinite alternate}
+.fxscene .fy-tangel .trumpet{transform-origin:62% 34%;animation:fyTATrumpet .9s ease-in-out infinite alternate}
+.fxscene .fy-tangel .haloA{animation:fyTAHalo 1.6s ease-in-out infinite}
+.fxscene .fy-tangel .note{animation:fyTANote 1.8s ease-out infinite;opacity:0}
+@keyframes fyTAFloat{0%,100%{transform:translateY(8px) rotate(var(--tilt,0deg)) scale(var(--sc,1))}50%{transform:translateY(-14px) rotate(calc(var(--tilt,0deg)*-1)) scale(calc(var(--sc,1)*1.05))}}
+@keyframes fyTAWing{from{transform:rotate(-7deg)}to{transform:rotate(11deg)}}
+@keyframes fyTATrumpet{from{transform:rotate(-3deg)}to{transform:rotate(5deg) translateX(2px)}}
+@keyframes fyTAHalo{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes fyTANote{0%{transform:translate(0,0) scale(.6);opacity:0}25%{opacity:1}100%{transform:translate(26px,-46px) scale(1.25);opacity:0}}
+.fxscene .fy-modelwrap{filter:drop-shadow(0 24px 34px rgba(0,0,0,.6))}
+.fxscene .fy-modelwrap .model{text-shadow:0 6px 0 rgba(0,0,0,.18),0 18px 34px rgba(0,0,0,.55),0 0 44px hsl(var(--hue,45) 100% 68%/.95)!important}
+.fxscene .fy-reflect{position:absolute;left:50%;top:66%;width:230px;height:54px;transform:translateX(-50%);background:radial-gradient(ellipse at center,hsl(var(--hue,45) 100% 72%/.75),rgba(255,215,106,.28) 42%,transparent 72%);filter:blur(7px);z-index:2;pointer-events:none;animation:fyTAHalo 1.5s ease-in-out infinite}
+.fxscene .fy-rays{position:absolute;left:50%;top:46%;width:560px;height:560px;transform:translate(-50%,-50%);background:conic-gradient(from 0deg,transparent 0 10deg,rgba(255,226,150,.20) 12deg 18deg,transparent 20deg 42deg,rgba(255,226,150,.16) 44deg 50deg,transparent 52deg 84deg,rgba(255,226,150,.20) 86deg 92deg,transparent 94deg 130deg,rgba(255,226,150,.14) 132deg 138deg,transparent 140deg 180deg,rgba(255,226,150,.20) 182deg 188deg,transparent 190deg 226deg,rgba(255,226,150,.16) 228deg 234deg,transparent 236deg 274deg,rgba(255,226,150,.20) 276deg 282deg,transparent 284deg 320deg,rgba(255,226,150,.15) 322deg 328deg,transparent 330deg);border-radius:50%;z-index:1;pointer-events:none;animation:fyTARays 9s linear infinite}
+@keyframes fyTARays{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media(max-width:480px){.fxscene .fy-tangel{width:74px}}
+</style>
+<script>
+/* ===== 100款礼物天使吹号角陪衬:姿态/绶带/发色/号角角度按idx不重复 ===== */
+(function(){
+var SASH=['#7b2ff7','#e07b2a','#0ea5a4','#e11d63','#2563eb','#ca8a04','#16a34a','#9333ea','#dc2626','#0891b2'];
+var HAIR=['#5b3a1e','#2b2118','#8a5a2b','#c98a2d','#3f2a1d','#6d4c2f','#1f2937','#7c4a21'];
+function angelSVG(g,k,flip){
+ var seed=(g.idx||0)*7+k*13, sash=SASH[seed%SASH.length], hair=HAIR[(seed>>2)%HAIR.length];
+ var tilt=((seed%9)-4)*2.2, horn=-14+(seed%7)*5, robe=['#ffffff','#fff7e0','#eef6ff','#fff1f2'][(seed>>3)%4];
+ return '<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" aria-label="天使吹号角" style="transform:scaleX('+(flip?-1:1)+')">'
+ +'<defs><linearGradient id="fyR'+seed+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="'+robe+'"/><stop offset="1" stop-color="#d9c9a8"/></linearGradient>'
+ +'<linearGradient id="fyG'+seed+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f5c542"/><stop offset="1" stop-color="#b45309"/></linearGradient>'
+ +'<radialGradient id="fyS'+seed+'" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#ffe9d6"/><stop offset="1" stop-color="#f2b98a"/></radialGradient></defs>'
+ +'<ellipse class="haloA" cx="100" cy="34" rx="34" ry="10" fill="none" stroke="url(#fyG'+seed+')" stroke-width="7"/>'
+ +'<g class="wing"><path d="M92 108 C40 62 8 66 4 96 C30 100 22 122 44 128 C24 140 34 162 62 158 C50 176 76 186 94 168 Z" fill="#ffffff" stroke="#e5d3a3" stroke-width="3"/><path d="M90 118 C56 92 34 92 24 106 M88 140 C60 124 42 126 34 140" stroke="#d9c9a8" fill="none" stroke-width="3"/></g>'
+ +'<path d="M100 92 C78 118 70 190 58 262 L142 262 C130 190 122 118 100 92Z" fill="url(#fyR'+seed+')" stroke="#d9c9a8" stroke-width="3"/>'
+ +'<path d="M78 128 L126 218 L112 228 L66 140Z" fill="'+sash+'" opacity=".92"/>'
+ +'<circle cx="100" cy="72" r="30" fill="url(#fyS'+seed+')"/>'
+ +'<path d="M70 70 C70 40 130 40 130 70 C130 54 116 50 100 54 C84 50 70 54 70 70Z" fill="'+hair+'"/>'
+ +'<circle cx="90" cy="74" r="3.4" fill="#332211"/><circle cx="110" cy="74" r="3.4" fill="#332211"/>'
+ +'<ellipse cx="82" cy="86" rx="7" ry="4" fill="#ffb6a3" opacity=".8"/><ellipse cx="118" cy="86" rx="7" ry="4" fill="#ffb6a3" opacity=".8"/>'
+ +'<g class="trumpet" transform="rotate('+horn+' 112 88)"><path d="M112 88 L178 70 L182 96 L114 98Z" fill="url(#fyG'+seed+')" stroke="#92400e" stroke-width="2"/><ellipse cx="182" cy="83" rx="9" ry="17" fill="#ffe27a" stroke="#92400e" stroke-width="2"/><circle cx="140" cy="80" r="5" fill="#fff3b0"/><circle cx="154" cy="78" r="5" fill="#fff3b0"/></g>'
+ +'<path d="M116 112 C132 104 140 96 146 86" stroke="#f2b98a" stroke-width="13" stroke-linecap="round" fill="none"/>'
+ +'<text class="note" x="168" y="58" font-size="26" fill="#ffd76a">♪</text><text class="note" x="150" y="40" font-size="20" fill="#fff3b0" style="animation-delay:.7s">♫</text>'
+ +'</svg>';
+}
+function positions(tier){
+ if(tier=='荣耀')return [[6,16,1.05,-6,0],[80,14,1.05,6,1],[14,52,.82,-4,0],[74,52,.82,4,1],[42,6,.9,0,0]];
+ if(tier=='高级')return [[7,20,1,-5,0],[79,18,1,5,1],[43,5,.85,0,0]];
+ if(tier=='中级')return [[8,24,.92,-5,0],[78,22,.92,5,1]];
+ return [[76,26,.85,5,1]];
+}
+function enhance(scene){
+ if(!scene||scene.dataset.fyTrumpet)return;scene.dataset.fyTrumpet=1;
+ var g=(typeof GIFTS!=='undefined'&&GIFTS[selGift])||{idx:0,tier:'低级',hue:45};
+ var rays=document.createElement('div');rays.className='fy-rays';scene.appendChild(rays);
+ var ref=document.createElement('div');ref.className='fy-reflect';ref.style.setProperty('--hue',g.hue||45);scene.appendChild(ref);
+ var box=document.createElement('div');box.className='fy-trumpets';
+ positions(g.tier).forEach(function(p,k){
+  var d=document.createElement('div');d.className='fy-tangel';
+  d.style.left=p[0]+'%';d.style.top=p[1]+'%';d.style.setProperty('--sc',p[2]);d.style.setProperty('--tilt',p[3]+'deg');
+  d.style.animationDelay=(k*.28)+'s';d.innerHTML=angelSVG(g,k,p[4]);box.appendChild(d);
+ });
+ scene.appendChild(box);
+}
+new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){
+ if(n.nodeType==1){if(n.classList&&n.classList.contains('fxscene'))enhance(n);
+  n.querySelectorAll&&n.querySelectorAll('.fxscene').forEach(enhance)}})})})
+ .observe(document.body,{childList:true,subtree:true});
+window.fyGiftAngelInfo=function(){return GIFTS.map(function(g){
+ var n=positions(g.tier).length,seed=(g.idx||0)*7;
+ return {name:g.name,tier:g.tier,dim:g.tier=='低级'?'2D':g.tier=='中级'?'2.5D':'真3D',angels:n,
+  sash:SASH[seed%SASH.length],hair:HAIR[(seed>>2)%HAIR.length],horn:-14+(seed%7)*5,
+  signature:g.idx+'-'+n+'-'+SASH[seed%SASH.length]+'-'+((seed>>2)%HAIR.length)+'-'+(seed%7)}})};
+})();
+</script>
 </body></html>
