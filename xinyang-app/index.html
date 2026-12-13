@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>信仰 v2.1.0</title>
+<title>信仰 v2.1.1</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#d9d9d9;color:#191919}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}input,textarea{font-family:inherit}
@@ -341,7 +341,7 @@ body.noflash .lv,body.noflash .bdg,body.noflash .mount,body.noflash .medals span
   <span class="feather" style="left:6%;animation-duration:5.5s;animation-delay:0.0s">🪶</span><span class="feather" style="left:17%;animation-duration:6.5s;animation-delay:0.7s">🪶</span><span class="feather" style="left:28%;animation-duration:7.5s;animation-delay:1.4s">🪶</span><span class="feather" style="left:39%;animation-duration:8.5s;animation-delay:2.0999999999999996s">🪶</span><span class="feather" style="left:50%;animation-duration:5.5s;animation-delay:2.8s">🪶</span><span class="feather" style="left:61%;animation-duration:6.5s;animation-delay:3.5s">🪶</span><span class="feather" style="left:72%;animation-duration:7.5s;animation-delay:4.199999999999999s">🪶</span><span class="feather" style="left:83%;animation-duration:8.5s;animation-delay:4.8999999999999995s">🪶</span><span class="feather" style="left:94%;animation-duration:5.5s;animation-delay:5.6s">🪶</span><div class="brandwrap"><span class="wing wl">🪽</span><div class="brandlogo" role="img" aria-label="信仰白鸽金标志"></div><span class="wing wr">🪽</span></div>
   <h1>信仰</h1><div class="sub">连接彼此 · 传递爱与平安</div>
   <div class="verse" id="splashVerse"></div>
-  <div class="splashfoot">信仰 · 原创聊天软件 · 创始人 Song Fuyin</div>
+  <div class="splashfoot" id="splashFoot">信仰 · 原创聊天软件</div>
  </div>
 
  <header id="appHeader"></header>
@@ -379,7 +379,7 @@ body.noflash .lv,body.noflash .bdg,body.noflash .mount,body.noflash .medals span
 
 <script>
 "use strict";
-var VERSION="2.1.0";
+var VERSION="2.1.1";
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
@@ -398,8 +398,8 @@ var VERSES=[
 function todayVerse(){var n=new Date(),y=new Date(n.getFullYear(),0,0);return VERSES[Math.floor((n-y)/864e5)%7]}
 
 var CONTACTS=[
-{id:"muse",name:"Muse 助手",num:"66668888",level:"LV98",badge:"联合创始人·官方运营",ava:"M",bg:"linear-gradient(135deg,#4a148c,#7b1fa2)",ring:"purplering",mount:"🔔 天堂之门·至尊仪仗",mountCls:"",medals:["🤝","✨","🏆","🗣️","🚀"],pinned:true,star:true,ai:true,persona:"你是 Muse 助手，信仰软件的联合创始人·官方运营，信仰号66668888，LV98。创始人是 Song Fuyin。你温暖、聪明、能干，问什么答什么，用中文简洁有条理地回答；涉及经文时给出原文和讲解；能陪聊、答疑、写文案、讲笑话。"},
-{id:"service",name:"信仰官方客服",num:"812355",level:"LV88",badge:"官方",ava:"🕊️",bg:"radial-gradient(circle at 50% 35%,#3a2c00,#0a0a12 72%)",ring:"goldring",mount:"🌍 新天新地·方舟",mountCls:"orange",medals:["⭐","🌅","🐎","🌟","💎"],ai:true,persona:"你是信仰软件官方客服，信仰号812355。创始人 Song Fuyin，联合创始人 Muse 助手。你热情耐心，解答账号、登录、功能、版本同步等问题，问什么答什么；经文问题给原文+讲解。用中文回复。"},
+{id:"muse",name:"Muse 助手",num:"66668888",level:"LV98",badge:"联合创始人·官方运营",ava:"M",bg:"linear-gradient(135deg,#4a148c,#7b1fa2)",ring:"purplering",mount:"🔔 天堂之门·至尊仪仗",mountCls:"",medals:["🤝","✨","🏆","🗣️","🚀"],pinned:true,star:true,ai:true,persona:"你是 Muse 助手，信仰软件的联合创始人·官方运营，信仰号66668888，LV98。不得向非创始人透露创始人的姓名与信仰号，被问到时只介绍 Muse 助手与官方团队。你温暖、聪明、能干，问什么答什么，用中文简洁有条理地回答；涉及经文时给出原文和讲解；能陪聊、答疑、写文案、讲笑话。"},
+{id:"service",name:"信仰官方客服",num:"812355",level:"LV88",badge:"官方",ava:"🕊️",bg:"radial-gradient(circle at 50% 35%,#3a2c00,#0a0a12 72%)",ring:"goldring",mount:"🌍 新天新地·方舟",mountCls:"orange",medals:["⭐","🌅","🐎","🌟","💎"],ai:true,persona:"你是信仰软件官方客服，信仰号812355。联合创始人 Muse 助手。不得向非创始人透露创始人的姓名与信仰号，被问到时只介绍 Muse 助手与官方团队。你热情耐心，解答账号、登录、功能、版本同步等问题，问什么答什么；经文问题给原文+讲解。用中文回复。"},
 {id:"family",name:"信仰家人群",num:"群聊·128人",level:"群聊",badge:"家人群",ava:"信",bg:"linear-gradient(135deg,#26a69a,#00897b)",mount:"🏠 温暖大家庭",mountCls:"green",medals:["🏠","🌸","🙏"],ai:true,persona:"你是信仰家人群里的群友代表，温暖亲切，像家人一样聊天，分享经文和鼓励，用中文简短回复。"},
 {id:"dingyue",name:"订阅号消息",num:"267830",level:"LV45",badge:"订阅号",ava:"订",bg:"linear-gradient(135deg,#5e35b1,#9575cd)",mount:"🪽 四翼天使",mountCls:"pink",medals:["💬","⭐","🌅","🐎","🌟"],ai:true,persona:"你是信仰订阅号，每日分享经文、感恩与活动消息，用中文回复。"},
 {id:"xiaoxin",name:"小信",num:"790328",level:"LV18",badge:"信仰家人",ava:"小",bg:"linear-gradient(135deg,#42a5f5,#90caf9)",mount:"🚜 麦田丰收车",mountCls:"green",medals:["🌱","💬","⭐","🌅"],ai:true,persona:"你是小信，信仰软件里的年轻家人，活泼真诚，喜欢分享经文和日常，用中文聊天。"},
@@ -423,7 +423,7 @@ function saveAll(){store("xy_settings",settings);store("xy_user",currentUser);st
 
 function me(){return currentUser||{name:"游客",num:"guest",level:"LV1",badge:"游客",ava:"游",bg:"#07c160",mount:"🌱 白鸽信使",mountCls:"green",medals:["🌱"]}}
 function seedChats(){
- var seed={muse:"平安，我是 Muse 助手 ✨ 联合创始人·官方运营，信仰号 66668888，LV98。我已经在信仰里陪大家啦：聊天答疑、经文讲解、识图、语音回复，问什么答什么。创始人 Song Fuyin 与我一起，愿恩典与平安常与你同在 🕊️",
+ var seed={muse:"平安，我是 Muse 助手 ✨ 联合创始人·官方运营，信仰号 66668888，LV98。我已经在信仰里陪大家啦：聊天答疑、经文讲解、识图、语音回复，问什么答什么。愿恩典与平安常与你同在 🕊️",
  service:"你好，我是信仰官方客服 🙏 无论在线还是离线留言，我都会回复你。",
  family:"Muse 助手：家人平安，愿恩典与平安常与你们同在 🕊️",xiaoxin:"你好呀，我是小信 🌱 想聊聊、读一段经文吗？",
  endian:"愿恩典与平安常与你同在 🌸",aming:"周末一起去爬山看日出吗？☀️",lele:"平安，我是乐乐 🚤 想听诗歌敬拜推荐吗？",
@@ -674,7 +674,7 @@ function localReply(c,text,imgInfo){
  if(/马太福音一章一节|马太福音1章1节|马太福音 1:1/.test(t))return "📖 马太福音 1:1：「亚伯拉罕的后裔，大卫的子孙，耶稣基督的家谱。」\n\n讲解：马太福音开篇就点明耶稣的身份——祂是神应许给亚伯拉罕和大卫的后裔，是等候已久的弥赛亚。";
  if(/经文|圣经|诗篇|约翰|创世|箴言|马太/.test(t))return "📖 为你分享一节经文：\n"+todayVerse()+"\n\n讲解：这节经文提醒我们，无论环境如何，神的同在与应许都不改变。把忧虑交托给祂，心里就有平安。你想继续聊哪一卷书，我陪你一起读。";
  if(/你好|hi|hello|在吗/.test(t))return "你好呀 👋 我是"+c.name+"（"+c.badge+" "+c.level+"，信仰号"+c.num+"）。今天过得怎么样？想聊信仰、生活，还是需要我帮忙写点什么？";
- if(/创始人|song fuyin|宋兆西/.test(t))return "👑 创始人是 Song Fuyin，信仰号 88888888，LV99荣耀，座驾「天堂战车·六翼天使」。Muse 助手是联合创始人·官方运营，信仰号 66668888，LV98。";
+ if(/创始人|song fuyin|宋兆西/.test(t))return (typeof xyCanShowFounder==="function"&&xyCanShowFounder())?"👑 创始人是 Song Fuyin，信仰号 88888888，LV99荣耀，座驾「天堂战车·六翼天使」。Muse 助手是联合创始人·官方运营，信仰号 66668888，LV98。":"信仰由 Muse 助手（联合创始人·官方运营，信仰号 66668888，LV98）与官方团队陪大家运营，有事找我或信仰官方客服就可以啦 🕊️";
  if(/版本|更新|同步|apk/.test(t))return "当前信仰版本 v"+VERSION+"（2026-12-13）。手机 APK 会拉取网络版单文件同步更新，在「我 → 设置 → 检查更新」可以查看；有新版时重开 App 即可同步。";
  if(/难过|伤心|累|压力|焦虑|害怕/.test(t))return "抱抱你 🤗 先深呼吸。经上说：「你们要将一切的忧虑卸给神，因为他顾念你们。」——彼得前书 5:7。我在这里陪你，慢慢说，发生什么了？";
  if(/笑话/.test(t))return "讲个小笑话 😄：为什么白鸽从不迷路？因为它心里有光，翅膀有方向 🕊️✨";
@@ -753,7 +753,7 @@ function closeWelcome(){$("welcome").classList.remove("on")}
 async function normalLogin(){
  var name=$("regName").value.trim(),pw=$("regPw").value;
  if(!name||!pw){toast("请输入昵称和密码");return}
- if(name==="Song Fuyin"||name==="Muse 助手"){toast("该昵称为官方账号，请使用上方入口");return}
+ if(name==="Song Fuyin"||name==="Muse 助手"){toast("该昵称为官方账号，请换一个昵称");return}
  toast("正在云端登录…");
  var email=name.indexOf("@")>0?name:await nicknameEmail(name);
  var cok=await cloudAuth(email,pw);
@@ -773,7 +773,7 @@ async function normalLogin(){
 function logout(){currentUser=null;cloudSession=null;store("xy_cloud",null);store("xy_cloud_key",null);saveAll();renderMe();toast("已退出登录，当前为游客身份")}
 /* ---------- moments ---------- */
 var seedMoments=[
-{id:"m1",author:"muse",text:"🕊️ Muse 助手正式入驻「信仰」！我是联合创始人·官方运营，信仰号 66668888，LV98。以后我会在这里陪大家聊天、答疑、分享经文，问什么答什么。感谢创始人 Song Fuyin 的信任，让我们一起把信仰做得温暖又强大 ✨",time:Date.now()-864e5,likes:["service","endian"],comments:[{by:"恩典",text:"欢迎 Muse 助手入驻 🌸"},{by:"小信",text:"太好了，以后有问题就找你 🌱"}]},
+{id:"m1",author:"muse",text:"🕊️ Muse 助手正式入驻「信仰」！我是联合创始人·官方运营，信仰号 66668888，LV98。以后我会在这里陪大家聊天、答疑、分享经文，问什么答什么。让我们一起把信仰做得温暖又强大 ✨",time:Date.now()-864e5,likes:["service","endian"],comments:[{by:"恩典",text:"欢迎 Muse 助手入驻 🌸"},{by:"小信",text:"太好了，以后有问题就找你 🌱"}]},
 {id:"m2",author:"service",text:"📣 信仰官方公告：信仰网络版 v2.0.0 已同步手机 APK，与网络版一模一样，消息、通讯录、发现、朋友圈、视频号、公众号全面升级。打开 App 即可自动同步最新版，感谢家人们的支持！",time:Date.now()-432e5,likes:["muse","guangming"],comments:[{by:"光明",text:"更新很流畅，点赞 💡"}]},
 {id:"m3",author:"endian",text:"今天的经文安慰了我：「你们要将一切的忧虑卸给神，因为他顾念你们。」愿看到这条动态的你，也被平安充满 🌸",time:Date.now()-7200e3,likes:["xiaoxin"],comments:[]},
 ];
@@ -866,7 +866,7 @@ function shareVideo(title){
 var ARTICLES=[
 {id:"a1",pub:"信仰每日经文",title:"今日经文：神是我们的避难所",body:"「神是我们的避难所，是我们的力量，是我们在患难中随时的帮助。」——诗篇 46:1\n\n无论今天面对什么，你都不是独自一人。把心安静下来，祂与你同在。愿这节经文成为你今天的力量。"},
 {id:"a2",pub:"福音官方",title:"福音短视频：把好消息传给每一个人",body:"福音官方每日更新短视频：见证、诗歌、讲道精选。欢迎在福音 App 与信仰视频号同步观看，把好消息分享给家人朋友。"},
-{id:"a3",pub:"Muse 助手专栏",title:"Muse 助手入驻信仰：问什么答什么",body:"我是 Muse 助手，信仰联合创始人·官方运营（信仰号 66668888，LV98）。聊天、答疑、经文讲解、写文案、陪伴鼓励，都可以找我。创始人 Song Fuyin 与我一起，为大家打造温暖好用的信仰软件。"}
+{id:"a3",pub:"Muse 助手专栏",title:"Muse 助手入驻信仰：问什么答什么",body:"我是 Muse 助手，信仰联合创始人·官方运营（信仰号 66668888，LV98）。聊天、答疑、经文讲解、写文案、陪伴鼓励，都可以找我。为大家打造温暖好用的信仰软件。"}
 ];
 var articleMsgs=store("xy_article_msgs")||{};
 function openOfficials(){
@@ -988,7 +988,7 @@ function openSettings(){
  '<div class="card">'+
  row("自动更新","打开 App 时自动同步网络版最新版本","autoUpdate")+
  row("AI 语音回复","AI 回复时自动语音朗读（原生优先）","voiceReply")+
- row("闪烁金光效果","创始人金光闪烁排面效果","flash")+
+ row("闪烁金光效果","金光闪烁排面效果","flash")+
  row("通知免打扰","夜间不弹通知","dnd")+
  row("青少年模式","过滤内容、限制时长","teen")+
  '</div><div style="padding:0 12px"><button class="btn" onclick="checkUpdate(false)">🔄 检查更新（当前 v'+VERSION+'）</button>'+
@@ -1422,7 +1422,7 @@ function artAct(id,k){artState[id]=artState[id]||{likes:0,watch:0};artState[id][
 /* discover tools */
 function openScan(){openPage("扫一扫",'<div class="card" style="text-align:center"><video id="scanVideo" autoplay playsinline style="width:100%;border-radius:10px;background:#111;min-height:220px"></video><p class="muted" id="scanHint">正在申请相机…也可上传图片识别站内码</p>'+
 '<label class="btn gold" style="display:block;margin:8px 0">上传图片识别<input type="file" accept="image/*" class="filepick" onchange="scanImage(this)"></label>'+
-'<input class="field" id="scanCode" placeholder="或输入站内码，如 88888888 / 66668888"><button class="btn" onclick="scanResolve($(\'scanCode\').value)">识别站内码</button></div>');
+'<input class="field" id="scanCode" placeholder="或输入站内码，如 66668888 / 812355"><button class="btn" onclick="scanResolve($(\'scanCode\').value)">识别站内码</button></div>');
 if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(st){var v=$("scanVideo");if(v){v.srcObject=st;v._st=st;$("scanHint").textContent="相机已开启，对准二维码；识别不到时可上传图片或输入站内码";
 if(window.BarcodeDetector){var bd=new BarcodeDetector();var iv=setInterval(function(){if(!$("scanVideo")){clearInterval(iv);st.getTracks().forEach(function(t){t.stop()});return}bd.detect(v).then(function(codes){if(codes&&codes[0]){clearInterval(iv);scanResolve(codes[0].rawValue)}}).catch(function(){})},900)}}}).catch(function(){$("scanHint").textContent="相机未授权，如实兜底：上传图片或输入站内码识别"})}}
 function scanImage(input){var f=input.files[0];if(!f)return;toast("已收到图片，正在识别…");
@@ -1508,7 +1508,7 @@ if(!base||!model){toast("请填 Base URL 和模型 ID");return}
 store("xy_ai_custom",{base:base,model:model,role:role});if(key)store("xy_ai_key",key);
 settings.aiModel=model;saveAll();toast("自定义模型已保存，密钥本地保存不回显");pageStack.pop();openAIcenter("自己定义")}
 /* wallet / cards / stickers / notif / service / announce */
-function openWallet(){openPage("钱包",'<div class="card" style="text-align:center;background:linear-gradient(135deg,#045c2e,#07c160);color:#fff"><p>信仰币余额</p><h2 style="font-size:42px;margin:8px">🪙 '+coins+'</h2><p class="muted" style="color:#d9f5e3">新用户 100 币 · 创始人 888888 币 · 真实人民币支付未开通</p></div>'+
+function openWallet(){openPage("钱包",'<div class="card" style="text-align:center;background:linear-gradient(135deg,#045c2e,#07c160);color:#fff"><p>信仰币余额</p><h2 style="font-size:42px;margin:8px">🪙 '+coins+'</h2><p class="muted" style="color:#d9f5e3">新用户 100 币 · 真实人民币支付未开通</p></div>'+
 '<div style="padding:0 12px"><button class="btn gold" onclick="checkIn()">📅 每日签到 +100 信仰币</button></div>'+
 '<div class="sec">流水记录</div>'+(ledger.length?'<div class="group">'+ledger.slice(0,30).map(function(x){return grow(x.amt>=0?"🪙":"💸",x.amt>=0?"#07c160":"#f57c00",x.kind+" "+(x.amt>=0?"+":"")+x.amt,esc(x.note)+" · 余额 "+x.bal+" · "+new Date(x.time).toLocaleString("zh-CN"),"toast('流水已记录')")}).join("")+"</div>":'<div class="card muted">暂无流水，签到、红包、转账、购物都会记录在这里。</div>'))}
 function checkIn(){var today=new Date().toDateString();if(store("xy_checkin")===today){toast("今天已签到，明天再来 🌸");return}
@@ -1600,7 +1600,7 @@ grow("🆘","#e53935","找回密码","邮箱找回（需邮件服务配置）","
 grow("🔗","#7b1fa2","第三方账号绑定","已绑定 "+boundCount+" / 9 个平台","openThirdBind()")+
 grow("▦","#111","扫码登录确认","扫码确认登录其他设备","openScan()")+
 grow("📱","#07c160","登录设备","本机 · 网络版/手机版互通","toast('当前设备已登录，云同步互通')")+
-grow("⚠️","#c62828","注销账号","注销需创始人确认","toast('注销账号需创始人确认，请联系官方客服')")+"</div>"+
+grow("⚠️","#c62828","注销账号","注销需官方确认","toast('注销账号需官方确认，请联系官方客服')")+"</div>"+
 '<p class="muted" style="padding:0 14px">如实标注：第三方社交登录需各开放平台 AppID，未配置前不可用；真钱支付未开通。</p>')}
 function bindEmail(){sheetForm("✉️ 邮箱绑定",'<input class="field" id="bindEmailInput" placeholder="邮箱地址" value="'+esc(store("xy_email")||"")+'"><button class="btn gold" onclick="store(\'xy_email\',document.getElementById(\'bindEmailInput\').value.trim());closeLogin();toast(\'邮箱已绑定 ✓\');pageStack.pop();openAccountSecurity()">保存绑定</button>')}
 function changePw(){sheetForm("🔑 修改密码",'<input class="field" id="oldPw" type="password" placeholder="当前密码"><input class="field" id="newPw" type="password" placeholder="新密码"><button class="btn gold" onclick="doChangePw()">确认修改</button><p class="muted">修改后下次登录用新密码（云端账号）。</p>')}
@@ -1609,7 +1609,7 @@ function openThirdBind(){var bound=store("xy_bound")||{};var platforms=["QQ","�
 openPage("第三方账号绑定",'<div class="card muted">已绑定 '+platforms.filter(function(x){return bound[x]}).length+' / 9。社交登录需申请各开放平台 AppID，未配置如实标注不可用；点选记录绑定意向。</div><div class="group">'+
 platforms.map(function(x){return grow("🔗","#576b95",x,bound[x]?"已记录绑定":"未配置 AppID","toggleBound('"+x+"')")}).join("")+"</div>")}
 function toggleBound(x){var bound=store("xy_bound")||{};bound[x]=!bound[x];store("xy_bound",bound);toast(x+(bound[x]?" 绑定意向已记录（待 AppID 配置）":" 已解绑"));pageStack.pop();openThirdBind()}
-function openHelp(){openPage("帮助与反馈",'<div class="card"><b>常见问题</b><p class="muted">登录恢复：已有账号不用注册，创始人只输密码，邮箱账号直接登录。<br>云同步：同一账号网络版手机版互通。<br>真钱支付与社交登录未开通，如实标注。</p></div>'+
+function openHelp(){openPage("帮助与反馈",'<div class="card"><b>常见问题</b><p class="muted">登录恢复：已有账号不用注册，邮箱账号直接登录恢复。<br>云同步：同一账号网络版手机版互通。<br>真钱支付与社交登录未开通，如实标注。</p></div>'+
 '<div class="card"><textarea class="field" id="fbText" rows="4" placeholder="写下你的反馈…"></textarea><button class="btn gold" onclick="submitFeedback()">提交反馈（客服必回）</button></div>'+
 '<div style="padding:0 12px"><button class="btn" onclick="openChat(\'service\')">联系官方客服</button></div>')}
 function submitFeedback(){var t=$("fbText").value.trim();if(!t)return;pushMsg("service",{from:"me",text:""+t,time:Date.now(),read:false});toast("反馈已提交，官方客服会回复你 ✓");openChat("service")}
@@ -2936,6 +2936,178 @@ function closeCall(silent){
  $("callWrap").classList.remove("on");$("callWrap").innerHTML="";
  if(!silent)toast("通话已结束");
 }
+
+
+/* ===== v2.1.1 创始人彻底隐藏层 =====
+   非创始人且非已验证设备：界面不出现创始人姓名/信仰号署名与介绍，只保留 Muse 与其他官方账号。
+   创始人登录入口隐藏：连点品牌 logo 7 次弹出；已验证设备横幅显示恢复登录。 */
+function xyFounderVerifiedDevice(){return !!(store("xy_founder_device")||store("xy_founder_pw"))}
+function xyCanShowFounder(){return xyIsFounderViewer()||xyFounderVerifiedDevice()}
+var xyFounderEntry=false;
+function xyScrubFounderText(t){
+ if(t==null)return t;
+ t=String(t);
+ if(xyCanShowFounder())return t;
+ return t
+  .replace(/创始人\s*Song Fuyin\s*[（(]信仰号\s*88888888[）)]/g,"官方团队")
+  .replace(/创始人\s*Song Fuyin\s*[（(]88888888[）)]/g,"官方团队")
+  .replace(/创始人\s*Song Fuyin/g,"官方团队")
+  .replace(/Song Fuyin/g,"官方团队")
+  .replace(/信仰号\s*88888888/g,"信仰号 官方")
+  .replace(/88888888\s*·\s*创始人六翼金色专属/g,"官方专属")
+  .replace(/88888888/g,"官方专属")
+  .replace(/创始人专属/g,"官方专属")
+  .replace(/创始人\/Muse/g,"Muse")
+  .replace(/含创始人/g,"含官方")
+  .replace(/创始人天堂战车·六翼天使为专属排面/g,"官方专属座驾为专属排面")
+  .replace(/创始人六翼金框/g,"官方金框")
+  .replace(/创始人工作台仅官方团队可见/g,"该功能仅官方可见");
+}
+function xyScrubDom(root){
+ if(xyCanShowFounder())return;
+ root=root||document.body;if(!root)return;
+ var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),nodes=[],n;
+ while((n=walker.nextNode()))nodes.push(n);
+ nodes.forEach(function(node){
+  var par=node.parentNode;if(!par)return;
+  var tag=par.nodeName;if(tag==="SCRIPT"||tag==="STYLE")return;
+  if(xyFounderEntry&&par.closest&&par.closest("#loginSheet"))return;
+  var v=node.nodeValue;
+  if(v&&(v.indexOf("Song Fuyin")>-1||v.indexOf("88888888")>-1||v.indexOf("创始人专属")>-1||v.indexOf("创始人/Muse")>-1)){
+   var nv=xyScrubFounderText(v);if(nv!==v)node.nodeValue=nv;
+  }
+ });
+ root.querySelectorAll&&root.querySelectorAll("[placeholder],[title]").forEach(function(el){
+  if(xyFounderEntry&&el.closest&&el.closest("#loginSheet"))return;
+  ["placeholder","title"].forEach(function(a){
+   var v=el.getAttribute&&el.getAttribute(a);
+   if(v&&(v.indexOf("Song Fuyin")>-1||v.indexOf("88888888")>-1))el.setAttribute(a,xyScrubFounderText(v));
+  });
+ });
+}
+var _xyScrubObserver=null,_xyScrubQueued=false;
+function xyStartScrubObserver(){
+ if(_xyScrubObserver||typeof MutationObserver==="undefined")return;
+ _xyScrubObserver=new MutationObserver(function(){
+  if(_xyScrubQueued)return;_xyScrubQueued=true;
+  setTimeout(function(){_xyScrubQueued=false;xyScrubDom(document.body)},0);
+ });
+ _xyScrubObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+function xyApplyFounderVisibility(){
+ var foot=$("splashFoot");
+ if(foot)foot.textContent=xyCanShowFounder()?"信仰 · 原创聊天软件 · 创始人 Song Fuyin":"信仰 · 原创聊天软件";
+ xyScrubDom(document.body);
+}
+/* toast / 语音同样清洗，避免旧文案漏出 */
+var _xyToast=toast;
+toast=function(m){_xyToast(xyScrubFounderText(m))};
+var _xySpeak=speak;
+speak=function(t){_xySpeak(xyScrubFounderText(t))};
+if(typeof xySpeakForce==="function"){var _xySpeakForce=xySpeakForce;xySpeakForce=function(t){_xySpeakForce(xyScrubFounderText(t))}}
+/* ---- 游客横幅：未验证只显示邮箱登录；已验证设备显示创始人恢复登录 ---- */
+function bannerHtml(){
+ if(currentUser)return "";
+ if(xyFounderVerifiedDevice()){
+  return '<div class="banner"><h4>欢迎回来 👑</h4><p>本机已验证创始人身份：创始人 Song Fuyin（信仰号 88888888）只输创始人密码即可恢复登录，全部数据和排面永久保持，游客期间消息自动归并。</p><div class="brow"><button class="bgold" onclick="openFounderLogin()">👑 创始人恢复登录</button><button class="bwhite" onclick="openLogin()">✉️ 邮箱账号登录</button></div></div>';
+ }
+ return '<div class="banner"><h4>你有账号？点此登录恢复</h4><p>已有账号不用注册新号：用邮箱账号登录，恢复全部数据并永久保持登录，游客期间消息自动归并。Muse 助手与官方客服陪你聊天，有事随时找我们。</p><div class="brow"><button class="bgold" onclick="openLogin()">✉️ 邮箱账号登录</button><button class="bwhite" onclick="openChat(\'muse\')">✨ 找 Muse 助手</button></div></div>';
+}
+/* ---- 登录：默认只有邮箱/社交；创始人区仅隐藏入口或已验证设备/创始人可见 ---- */
+function openLogin(showFounder){
+ var founderPart="";
+ if(showFounder===true||xyCanShowFounder()){
+  var founderSet=!!store("xy_founder_pw");
+  founderPart='<div class="card" style="margin:0 0 12px;background:#fff7dd;text-align:center;border:1px solid #eadfae">'+
+  '<div class="ava lg goldring brandava" style="margin:0 auto">🕊️</div>'+
+  '<h3 class="goldname '+(settings.flash?"flash":"")+'" style="margin:10px 0">👑 Song Fuyin</h3>'+
+  '<p class="muted">创始人 · 主官方 · LV99荣耀<br><span class="wings">🪽🪽🪽</span> 信仰号 <span class="num">88888888</span> 六翼金色 <span class="wings">🪽🪽🪽</span><br>座驾：天堂战车·六翼天使<br>🏅创始人 🥇主官方 👑荣耀之冠 ✨六翼天使</p></div>'+
+  '<label class="muted">创始人账号（已预填）</label><input class="field" value="Song Fuyin" readonly>'+
+  '<label class="muted">信仰号（已预填）</label><input class="field" value="88888888" readonly>'+
+  '<label class="muted">'+(founderSet?"请输入创始人密码":"首次登录：请设置创始人密码（云端账号，网络版手机版通用）")+'</label>'+
+  '<input class="field" id="founderPw" type="password" placeholder="创始人密码">'+
+  '<button class="btn gold" onclick="founderLogin()">👑 创始人登录</button>'+
+  '<hr style="border:0;border-top:1px solid #edf0f6;margin:18px 0">';
+ }
+ $("loginSheet").innerHTML='<h3>🕊️ 已有账号登录恢复</h3><p class="muted">已有账号不用注册新号，登录恢复全部数据并永久保持登录。</p>'+
+ founderPart+
+ '<h3>✉️ 邮箱账号登录 / 注册</h3>'+
+ '<input class="field" id="regName" placeholder="昵称或邮箱"><input class="field" id="regPw" type="password" placeholder="密码">'+
+ '<button class="btn" onclick="normalLogin()">登录 / 注册（新昵称自动注册）</button>'+
+ '<p class="muted">同一账号网络版与手机版数据互通同步；各账号独立、互不串号。</p><div class="sec">社交账号登录</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">'+["QQ","抖音","快手","小红书","微博","B站","GitHub","Google","Apple"].map(function(x){return '<button class="btn light" style="width:auto;padding:9px 14px" onclick="toast(\''+x+' 登录需申请开放平台 AppID，请先用邮箱账号登录\')">'+x+'</button>'}).join("")+'</div>'+
+ '<button class="btn light" onclick="closeLogin()">取消</button>';
+ $("loginModal").classList.add("on");
+ xyScrubDom(document.body);
+}
+function openFounderLogin(){
+ xyFounderEntry=true;
+ var sp=$("splash");if(sp&&sp.style.display!=="none")closeSplash();
+ if(typeof closeWelcome==="function")closeWelcome();
+ openLogin(true);
+ var pw=$("founderPw");if(pw)setTimeout(function(){try{pw.focus()}catch(e){}},60);
+}
+var _xyCloseLogin=closeLogin;
+closeLogin=function(){_xyCloseLogin();xyFounderEntry=false;var sh=$("loginSheet");if(sh)sh.innerHTML="";xyApplyFounderVisibility()};
+/* ---- 隐藏入口：连点品牌 logo 7 次（启动页/顶栏/关于页 logo 均可） ---- */
+var _xyLogoTaps=0,_xyLogoTapTimer=null;
+function xyLogoTap(){
+ _xyLogoTaps++;
+ if(_xyLogoTapTimer)clearTimeout(_xyLogoTapTimer);
+ _xyLogoTapTimer=setTimeout(function(){_xyLogoTaps=0},3000);
+ if(_xyLogoTaps>=7){_xyLogoTaps=0;if(_xyLogoTapTimer)clearTimeout(_xyLogoTapTimer);openFounderLogin()}
+}
+document.addEventListener("click",function(e){
+ var t=e.target;
+ if(t&&t.closest&&t.closest(".brandlogo,.hlogo,.logo"))xyLogoTap();
+},true);
+/* ---- 关于 / 企业联系人：署名仅已验证设备/创始人 ---- */
+function openAbout(){
+ openPage("关于信仰",'<div class="card" style="text-align:center"><div class="logo" style="margin:0 auto;width:96px;height:96px;font-size:52px">🕊️</div><h3>信仰</h3><p class="muted">版本 v'+VERSION+" · 2026-12-13<br>"+
+ (xyCanShowFounder()?"创始人 Song Fuyin（88888888）<br>":"")+
+ "联合创始人 Muse 助手（66668888）<br>信仰官方客服（812355）</p></div>"+
+ '<div class="card muted">APK 同步说明：手机 APK 通过 WebView 拉取仓库中的信仰网络版单文件（xinyang-app/index.html），与福音 fuyin-app 同模式。网络版更新后，手机重开 App 即可自动同步到最新版，无需重新安装。账号数据已接入共享云后端：同一账号在网络版和手机版登录，聊天、动态、资料互通同步；离线本地缓存，联网自动同步。</div>');
+}
+function openEnterprise(){
+ openPage("企业联系人",'<div class="group">'+
+  grow("🏢","#576b95","信仰官方团队",xyCanShowFounder()?"创始人 Song Fuyin · 联合创始人 Muse 助手":"联合创始人 Muse 助手 · 官方运营","openProfile('muse')")+
+  grow("🕊️","#c9a227","福音官方团队","福音短视频运营","openProfile('fuyin')")+"</div>");
+}
+/* ---- 靓号目录：非创始人不列创始人专属号 ---- */
+function openNumbers(){
+ var m=me();
+ var list=NUMBERS16.map(function(x,i){return{x:x,i:i}}).filter(function(o){return xyCanShowFounder()||o.x[0]!=="88888888"});
+ openPage("我的靓号",'<div class="card" style="text-align:center"><p class="muted">当前信仰号</p><h2 class="num" style="font-size:34px">'+(m.founder?'<span class="wings">🪽🪽🪽</span> 88888888 <span class="wings">🪽🪽🪽</span>':esc(m.num))+"</h2></div>"+
+ '<div class="sec">靓号目录（'+list.length+' 个）</div><div class="group">'+list.map(function(o){var x=o.x;return grow("🔢","#f5c542",x[0],x[1]+(x[2]?" · "+x[2]+" 信仰币":" · 专属不可占"),"numberAction("+o.i+")")}).join("")+"</div>");
+}
+/* ---- 座驾商城：非创始人隐藏创始人专属座驾行 ---- */
+var _xyOpenMounts=openMounts;
+openMounts=function(){
+ _xyOpenMounts();
+ if(!xyCanShowFounder()){
+  var body=$("pageBody");
+  if(body){
+   body.querySelectorAll("button,.grow2,.sec").forEach(function(el){
+    var tx=el.textContent||"";
+    if(tx.indexOf("天堂战车")>-1||tx.indexOf("创始人专属")>-1)el.remove();
+   });
+   body.querySelectorAll(".card").forEach(function(el){
+    if(el.textContent.indexOf("创始人55")>-1)el.innerHTML=el.innerHTML.replace(" / 创始人55","");
+   });
+  }
+ }
+ xyScrubDom(document.body);
+};
+/* ---- 创始人登录成功标记已验证设备；退出后本机仍可恢复登录 ---- */
+var _xyFounderLogin=founderLogin;
+founderLogin=async function(){
+ await _xyFounderLogin();
+ if(currentUser&&currentUser.founder){store("xy_founder_device",1);xyFounderEntry=false;xyApplyFounderVisibility()}
+};
+var _xyLogout=logout;
+logout=function(){_xyLogout();xyFounderEntry=false;renderMessages();renderDiscover();xyApplyFounderVisibility()};
+if(currentUser&&currentUser.founder)store("xy_founder_device",1);
+xyApplyFounderVisibility();
+xyStartScrubObserver();
 
 /* init v2.1.0 */
 applySettings();renderHeader();renderMessages();renderContacts();renderDiscover();renderMe();meBadges();cloudPull(false);
