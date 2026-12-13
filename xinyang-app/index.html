@@ -2277,7 +2277,7 @@ function openMomentNotifs(){
  openPage("朋友圈消息",xyMomentNotifs.length?'<div class="group">'+xyMomentNotifs.map(function(n){
    return grow("🔔","#f57c00",esc(n.text),new Date(n.time).toLocaleString("zh-CN")+(n.read?" · 已读":" · 未读"),"xyReadMomentNotif('"+n.id+"')",n.read?0:1);
   }).join("")+'</div><div style="padding:12px"><button class="btn light" onclick="xyReadAllMomentNotifs()">全部标为已读</button></div>'
-  :'<div class="card muted">暂无通知。有人点赞、评论你的动态时，这里会收到消息。</div>');
+  :'<div class="card muted">暂无通知。有人点赞、评论你的动态时，这里会收到消息。</div><div style="padding:12px;display:grid;gap:10px"><button class="btn gold" onclick="pageStack.pop();openMomentNotifs();toast(\'已刷新朋友圈通知 ✓\')">🔄 刷新通知</button><button class="btn light" onclick="openMoments()">🌿 去朋友圈发动态</button></div>');
 }
 function xyReadMomentNotif(id){xyMomentNotifs.forEach(function(n){if(n.id===id)n.read=true});store("xy_moment_notifs",xyMomentNotifs);pageStack.pop();openMomentNotifs()}
 function xyReadAllMomentNotifs(){xyMomentNotifs.forEach(function(n){n.read=true});store("xy_moment_notifs",xyMomentNotifs);pageStack.pop();openMomentNotifs();toast("朋友圈通知全部已读 ✓")}
