@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>信仰 v2.1.1</title>
+<title>信仰 v2.3.0</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#d9d9d9;color:#191919}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}input,textarea{font-family:inherit}
@@ -338,7 +338,7 @@ body.noflash .lv,body.noflash .bdg,body.noflash .mount,body.noflash .medals span
 <div id="app">
  <div id="splash">
   <button class="skip" onclick="closeSplash()">跳过</button>
-  <span class="feather" style="left:6%;animation-duration:5.5s;animation-delay:0.0s">🪶</span><span class="feather" style="left:17%;animation-duration:6.5s;animation-delay:0.7s">🪶</span><span class="feather" style="left:28%;animation-duration:7.5s;animation-delay:1.4s">🪶</span><span class="feather" style="left:39%;animation-duration:8.5s;animation-delay:2.0999999999999996s">🪶</span><span class="feather" style="left:50%;animation-duration:5.5s;animation-delay:2.8s">🪶</span><span class="feather" style="left:61%;animation-duration:6.5s;animation-delay:3.5s">🪶</span><span class="feather" style="left:72%;animation-duration:7.5s;animation-delay:4.199999999999999s">🪶</span><span class="feather" style="left:83%;animation-duration:8.5s;animation-delay:4.8999999999999995s">🪶</span><span class="feather" style="left:94%;animation-duration:5.5s;animation-delay:5.6s">🪶</span><div class="brandwrap"><span class="wing wl">🪽</span><div class="brandlogo" role="img" aria-label="信仰白鸽金标志"></div><span class="wing wr">🪽</span></div>
+  <span class="feather" style="left:6%;animation-duration:5.5s;animation-delay:0.0s">🪶</span><span class="feather" style="left:17%;animation-duration:6.5s;animation-delay:0.7s">🪶</span><span class="feather" style="left:28%;animation-duration:7.5s;animation-delay:1.4s">🪶</span><span class="feather" style="left:39%;animation-duration:8.5s;animation-delay:2.0999999999999996s">🪶</span><span class="feather" style="left:50%;animation-duration:5.5s;animation-delay:2.8s">🪶</span><span class="feather" style="left:61%;animation-duration:6.5s;animation-delay:3.5s">🪶</span><span class="feather" style="left:72%;animation-duration:7.5s;animation-delay:4.199999999999999s">🪶</span><span class="feather" style="left:83%;animation-duration:8.5s;animation-delay:4.8999999999999995s">🪶</span><span class="feather" style="left:94%;animation-duration:5.5s;animation-delay:5.6s">🪶</span><span class="feather" style="left:11%;animation-duration:5.5s;animation-delay:0.0s">🪶</span><span class="feather" style="left:33%;animation-duration:6.5s;animation-delay:0.6s">🪶</span><span class="feather" style="left:55%;animation-duration:7.5s;animation-delay:1.2s">🪶</span><span class="feather" style="left:77%;animation-duration:8.5s;animation-delay:1.8s">🪶</span><span class="feather" style="left:90%;animation-duration:5.5s;animation-delay:2.4s">🪶</span><div class="brandwrap"><span class="wing wl">🪽</span><div class="brandlogo" role="img" aria-label="信仰白鸽金标志"></div><span class="wing wr">🪽</span></div>
   <h1>信仰</h1><div class="sub">连接彼此 · 传递爱与平安</div>
   <div class="verse" id="splashVerse"></div>
   <div class="splashfoot" id="splashFoot">信仰 · 原创聊天软件</div>
@@ -774,7 +774,7 @@ function logout(){currentUser=null;cloudSession=null;store("xy_cloud",null);stor
 /* ---------- moments ---------- */
 var seedMoments=[
 {id:"m1",author:"muse",text:"🕊️ Muse 助手正式入驻「信仰」！我是联合创始人·官方运营，信仰号 66668888，LV98。以后我会在这里陪大家聊天、答疑、分享经文，问什么答什么。让我们一起把信仰做得温暖又强大 ✨",time:Date.now()-864e5,likes:["service","endian"],comments:[{by:"恩典",text:"欢迎 Muse 助手入驻 🌸"},{by:"小信",text:"太好了，以后有问题就找你 🌱"}]},
-{id:"m2",author:"service",text:"📣 信仰官方公告：信仰网络版 v2.0.0 已同步手机 APK，与网络版一模一样，消息、通讯录、发现、朋友圈、视频号、公众号全面升级。打开 App 即可自动同步最新版，感谢家人们的支持！",time:Date.now()-432e5,likes:["muse","guangming"],comments:[{by:"光明",text:"更新很流畅，点赞 💡"}]},
+{id:"m2",author:"service",text:"📣 信仰官方公告：信仰网络版 v2.3.0 已同步手机 APK，与网络版一模一样，消息、通讯录、发现、朋友圈、视频号、公众号全面升级。打开 App 即可自动同步最新版，感谢家人们的支持！",time:Date.now()-432e5,likes:["muse","guangming"],comments:[{by:"光明",text:"更新很流畅，点赞 💡"}]},
 {id:"m3",author:"endian",text:"今天的经文安慰了我：「你们要将一切的忧虑卸给神，因为他顾念你们。」愿看到这条动态的你，也被平安充满 🌸",time:Date.now()-7200e3,likes:["xiaoxin"],comments:[]},
 ];
 var moments=store("xy_moments")||seedMoments;
@@ -1174,13 +1174,13 @@ window.addEventListener("online",function(){cloudPull(false);scheduleCloudPush()
 /* init moved to parity layer */
 
 /* ===== v2.0.0 网络版基准深度整改层（保留云同步/AI识图语音） ===== */
-var MSG_ORDER=["muse","service","family","dingyue","xiaoxin","official","fuyin","lele","guangming","file"];
+var MSG_ORDER=["muse","service","family","xiaoxin","official","fuyin","lele","guangming","file","dingyue"];
 var convState=store("xy_conv")||{}; /* {id:{pin,mute,hidden}} */
 var ledger=store("xy_ledger")||[];
 var reports=store("xy_reports")||[];
-var announcements=store("xy_announce")||[{id:"an1",title:"信仰 v2.0.0 网络版与手机版同步",body:"消息、通讯录、发现、朋友圈、视频号、公众号全面升级，云同步互通。",time:Date.now()-864e5,read:false},{id:"an2",title:"每日经文与 AI 官方账号",body:"Muse 助手、官方客服等 AI 账号问什么答什么，可识图、可语音回复。",time:Date.now()-432e5,read:false}];
+var announcements=store("xy_announce")||[{id:"an1",title:"信仰 v2.3.0 网络版与手机版同步",body:"消息、通讯录、发现、朋友圈、视频号、公众号全面升级，云同步互通。",time:Date.now()-864e5,read:false},{id:"an2",title:"每日经文与 AI 官方账号",body:"Muse 助手、官方客服等 AI 账号问什么答什么，可识图、可语音回复。",time:Date.now()-432e5,read:false}];
 var notifState=store("xy_notif")||null;
-if(!notifState){notifState=[{id:"n1",icon:"🔔",title:"系统通知",sub:"信仰 v2.0.0 已同步，云同步互通开启",read:false},{id:"n2",icon:"💬",title:"消息通知",sub:"Muse 助手、官方客服有新消息",read:false},{id:"n3",icon:"📣",title:"公告通知",sub:"信仰 v2.0.0 网络版与手机版同步",read:false},{id:"n4",icon:"🏅",title:"勋章通知",sub:"你的勋章进度有更新",read:false},{id:"n5",icon:"🪽",title:"座驾通知",sub:"55 款座驾免费体验 5 天",read:false},{id:"n6",icon:"🪙",title:"钱包通知",sub:"每日签到可领信仰币",read:false}];store("xy_notif",notifState)}
+if(!notifState){notifState=[{id:"n1",icon:"🔔",title:"系统通知",sub:"信仰 v2.3.0 已同步，云同步互通开启",read:false},{id:"n2",icon:"💬",title:"消息通知",sub:"Muse 助手、官方客服有新消息",read:false},{id:"n3",icon:"📣",title:"公告通知",sub:"信仰 v2.3.0 网络版与手机版同步",read:false},{id:"n4",icon:"🏅",title:"勋章通知",sub:"你的勋章进度有更新",read:false},{id:"n5",icon:"🪽",title:"座驾通知",sub:"55 款座驾免费体验 5 天",read:false},{id:"n6",icon:"🪙",title:"钱包通知",sub:"每日签到可领信仰币",read:false}];store("xy_notif",notifState)}
 function saveExtra(){store("xy_conv",convState);store("xy_ledger",ledger);store("xy_reports",reports);store("xy_announce",announcements);store("xy_notif",notifState)}
 function addLedger(kind,amt,note){ledger.unshift({kind:kind,amt:amt,note:note,time:Date.now(),bal:coins});saveExtra()}
 function applySettings(){document.body.classList.toggle("noflash",settings.flash===false);document.body.classList.toggle("dark",!!settings.dark);document.body.classList.toggle("bigfont",settings.font==="big");document.body.classList.toggle("smallfont",settings.font==="small");var m=$("main");if(m)m.style.background=settings.bg==="warm"?"#fdf6e3":settings.bg==="sky"?"#e8f2fd":settings.bg==="night"?"#1b2130":""}
@@ -1555,7 +1555,7 @@ grow("🤖","#7b1fa2","AI大模型中心","179 个免费模型 · 自己定义",
 (m.founder?grow("👑","#c9a227","创始人工作台","数据统计 / 自动运营 / 自动审核","openWorkbench()"):"")+
 grow("❓","#42a5f5","帮助与反馈","官方客服消息必回","openHelp()")+
 grow("📣","#e53935","公告","官方公告列表","openAnnouncements()")+
-grow("ℹ️","#f57c00","关于信仰","v2.0.0","openAbout()")+"</div>"+
+grow("ℹ️","#f57c00","关于信仰","Version 2.3.0","openAbout()")+"</div>"+
 '<div style="padding:4px 12px"><button class="btn light" onclick="openLogin()">切换账号</button>'+
 '<button class="btn danger" style="margin-top:10px" onclick="logout();goBack()">退出登录</button></div>')}
 function openCloudSync(){openPage("云同步状态",'<div class="card"><div class="kv"><span>云端账号</span><b>'+(cloudSession?"已登录":"未登录")+'</b></div><div class="kv"><span>同步内容</span><b>聊天 / 动态 / 资料 / 收藏 / 设置</b></div><div class="kv"><span>上次同步</span><b>'+(store("xy_cloud_ts")?new Date(store("xy_cloud_ts")).toLocaleString("zh-CN"):"—")+'</b></div>'+
@@ -3242,7 +3242,7 @@ function xyImgLoad(input){var f=input.files&&input.files[0];input.value="";if(!f
 function xyImgDlShow(){var c=$("xyImgCanvas"),a=$("xyImgDl");if(c&&a&&c.width){a.href=c.toDataURL("image/jpeg",0.85);a.style.display="inline-block"}}
 function xyImgFilter(kind){var c=$("xyImgCanvas");if(!c||!c.width||!window._xyImgOrig){toast("请先选择图片");return}var img=new Image();img.onload=function(){var x=c.getContext("2d");x.filter=kind==="gray"?"grayscale(1)":(kind==="bright"?"brightness(1.25) saturate(1.2)":"none");x.drawImage(img,0,0,c.width,c.height);xyImgDlShow();toast("滤镜已应用 ✓")};img.src=window._xyImgOrig}
 /* 置顶入口：消息列表顶部 / 发现顶部 / 个人中心顶部 / 设置顶部 */
-function xyPlugBanner(){return '<button class="row" data-xy-plugpin="1" onclick="openPlugins()" style="background:linear-gradient(90deg,#fff8e1,#f3e5f5)"><span class="ic" style="background:#7b1fa2">🧩</span><span class="grow"><span class="name">📌 插件中心</span><span class="last" style="display:block">10000个插件排序 · GitHub/全球生态 · 已接入真可用'+XY_PLUG_REAL.length+'个</span></span><span class="chev">›</span></button>'}
+function xyPlugBanner(){return '<button class="row" data-xy-plugpin="1" onclick="openPlugins()" style="background:linear-gradient(90deg,#fff8e1,#f3e5f5)"><span class="ic" style="background:#7b1fa2">🧩</span><span class="grow"><span class="name">📌 插件中心</span><span class="last" style="display:block">10000 · GitHub原插件置顶 · 自动更新 · 已安装'+(typeof xyPlugInstalled==='function'?Object.keys(xyPlugInstalled()).length:0)+'个 · 真可用'+XY_PLUG_REAL.length+'个</span></span><span class="chev">›</span></button>'}
 var _xyRenderMessagesPlug=renderMessages;
 renderMessages=function(){_xyRenderMessagesPlug();var b=$("msgBanner");if(b&&!b.querySelector("[data-xy-plugpin]"))b.insertAdjacentHTML("afterbegin",xyPlugBanner())};
 var _xyRenderDiscoverPlug=renderDiscover;
@@ -3508,5 +3508,123 @@ setTimeout(function(){xyGhSyncApply()},2500);
 
 /* init v2.3.0 */
 applySettings();renderHeader();renderMessages();renderContacts();renderDiscover();renderMe();meBadges();cloudPull(false);
+
+
+/* ===== v2.3.0 卡片信仰同步层（手机网页版与网络版卡片一模一样） ===== */
+(function(){
+var st=document.createElement("style");st.textContent=
+"#splash{background:radial-gradient(circle at 50% 34%,rgba(245,197,66,.38),transparent 42%),repeating-conic-gradient(from 0deg at 50% 34%,rgba(255,232,154,.14) 0 5deg,transparent 5deg 13deg),radial-gradient(circle at 50% 34%,#12305e,#081226 74%)}"+
+".brandlogo{width:min(62vw,252px);height:min(62vw,252px);border-radius:24%}"+
+".hlogo .brandlogo{width:34px;height:34px;border-radius:24%;box-shadow:0 0 0 1px rgba(255,232,154,.8),0 0 14px rgba(245,197,66,.7)}"+
+".vcard video,.vcard img{width:100%;aspect-ratio:9/16;max-height:72dvh;object-fit:cover;background:#000;display:block}"+
+".xy-mcover{height:190px;position:relative}.xy-mcover .ava{width:84px!important;height:84px!important;font-size:40px!important}"+
+".xy-index{position:absolute;right:2px;top:120px;display:flex;flex-direction:column;font-size:11px;color:#576b95;z-index:5}"+
+".xy-index button{padding:1px 4px;color:#576b95}"+
+"#welcome .wingside{font-size:54px;filter:sepia(1) saturate(3) hue-rotate(-14deg) drop-shadow(0 0 12px #f5c542);animation:float 2.2s ease-in-out infinite}"+
+".xy-groupbar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px}.xy-groupbar button{background:#fff;border-radius:99px;padding:7px 12px;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.08)}";
+document.head.appendChild(st);
+function stripPlug(el){if(el)el.querySelectorAll("[data-xy-plugpin]").forEach(function(n){var g=n.closest(".group");(g&&g.children.length===1?g:n).remove()})}
+/* 顶栏：小动态鸽 + 信仰(9) + ＋ + 搜索 */
+var _rh=renderHeader;renderHeader=function(){_rh();if(curTab==="msg"){var h=$("appHeader");var lg=h.querySelector(".hlogo");if(lg)lg.innerHTML='<div class="brandlogo" role="img" aria-label="信仰白鸽金标志"></div>';var r=h.querySelector(".hright");if(r&&!r.querySelector("[data-xy-search]"))r.insertAdjacentHTML("afterbegin",'<button class="iconbtn" data-xy-search="1" onclick="openSearch()" aria-label="搜索">🔍</button>')}};
+/* 关于：112px动态鸽 + Version 2.3.0 */
+openAbout=function(){openPage("关于信仰",'<div class="card" style="text-align:center"><div class="brandlogo" style="margin:0 auto;width:112px;height:112px" role="img" aria-label="信仰白鸽金标志"></div><h3>信仰</h3><p class="muted">Version '+VERSION+"<br>"+(xyCanShowFounder()?"创始人 Song Fuyin（88888888）<br>":"")+"联合创始人 Muse 助手（66668888）<br>信仰官方客服（812355）</p></div>"+
+ '<div class="card muted">手机网页版与卡片信仰（网络版）v2.3.0 一模一样：APK 重开自动同步 xinyang-app/index.html，无需重新安装。同一账号网络版与手机版聊天、动态、资料云同步互通；离线本地缓存，联网自动同步。如实标注：10000 插件为等价运行、GitHub 原插件沙盒运行、通话需双方在线、真钱支付与社交登录未开通。</div>'+
+ '<div class="group">'+grow("📜","#576b95","用户协议","使用信仰即同意本协议","xyAgreement()")+grow("🛡️","#07c160","隐私政策","数据仅用于账号同步与客服回复","xyAgreement()")+"</div>")};
+window.xyAgreement=function(){openPage("协议与隐私",'<div class="card" style="line-height:1.9">用户协议：文明交流、传递爱与平安；不得发布违规内容，官方自动审核。隐私政策：账号数据经加密云同步，密钥不回显；位置、相机、麦克风仅在你授权的功能里使用。真钱支付与第三方社交登录未开通（需支付资质/各开放平台 AppID），如实标注。</div>')};
+/* 插件置顶只在消息/发现（卡片基准），个人中心/设置不重复 */
+var _rm=renderMe;renderMe=function(){_rm();stripPlug($("meBody"));
+ var b=$("meBody");if(b&&!b.querySelector("[data-xy-meextra]")){var d=document.createElement("div");d.setAttribute("data-xy-meextra","1");d.className="group";
+ d.innerHTML=grow("🎺","#f57c00","入场重播","欢迎入场动画再看一次","showWelcome(me())")+grow("📦","#576b95","订单与地址","我的订单 / 收货地址","openOrders()")+grow("📅","#07c160","每日签到","签到领信仰币","openWallet()");
+ b.appendChild(d)}};
+var _os=openSettings;openSettings=function(){_os();stripPlug($("pageBody"));
+ var b=$("pageBody");if(b&&!b.querySelector("[data-xy-setextra]")){var d=document.createElement("div");d.setAttribute("data-xy-setextra","1");d.className="group";
+ d.innerHTML=grow("🧩","#7b1fa2","插件自动更新","GitHub原插件启动自动检查更新","openPlugins()")+grow("📜","#576b95","协议与隐私","用户协议 / 隐私政策","xyAgreement()");
+ b.appendChild(d)}};
+/* 发现：青少年模式 PIN 入口 */
+var _rd=renderDiscover;renderDiscover=function(){_rd();var b=$("discoverBody");
+ if(b&&!b.querySelector("[data-xy-teen]")){var d=document.createElement("div");d.className="group";d.setAttribute("data-xy-teen","1");
+ d.innerHTML=grow("🧒","#66bb6a","青少年模式","PIN 保护 · 过滤内容限制时长","openTeen()");b.appendChild(d)}};
+openTeen=function(){var has=!!store("xy_teen_pin");
+ openPage("青少年模式",'<div class="card"><div class="kv"><span><b>青少年模式</b><br><small class="muted">'+(settings.teen?"已开启：过滤内容、限制时长":"未开启")+'</small></span><button class="switch '+(settings.teen?"on":"")+'" onclick="xyTeenToggle()"></button></div>'+
+ '<p class="muted">开启/关闭需输入 PIN 码'+(has?"":"（首次开启时设置 4-6 位 PIN）")+'。开启后发现页精选更严格，游戏时长提醒。</p>'+
+ '<input class="field" id="xyTeenPin" inputmode="numeric" maxlength="6" placeholder="输入 PIN 码（4-6 位数字）"></div>')};
+window.xyTeenToggle=function(){var pin=($("xyTeenPin")||{}).value||"";var saved=store("xy_teen_pin");
+ if(!/^\d{4,6}$/.test(pin)){toast("请输入 4-6 位数字 PIN");return}
+ if(!settings.teen){if(saved&&saved!==pin){toast("PIN 不正确");return}store("xy_teen_pin",pin);settings.teen=true}
+ else{if(saved!==pin){toast("PIN 不正确，不能关闭");return}settings.teen=false}
+ saveAll();applySettings();toast(settings.teen?"青少年模式已开启 🧒":"青少年模式已关闭");pageStack.pop();openTeen()};
+/* 通讯录字母索引 */
+var _rc=renderContacts;renderContacts=function(){_rc();var t=$("tab-contacts");
+ if(t&&!t.querySelector(".xy-index")){var d=document.createElement("div");d.className="xy-index";
+ d.innerHTML=["⭐","M","信","小","乐","光","恩","明","文","订"].map(function(x){return '<button onclick="xyContactJump(\''+x+'\')">'+x+"</button>"}).join("");t.appendChild(d)}};
+window.xyContactJump=function(x){var rows=document.querySelectorAll("#contactList .row,#contactList .grow2");for(var i=0;i<rows.length;i++){if(rows[i].textContent.indexOf(x)>-1){rows[i].scrollIntoView({block:"start"});return}}toast("该索引下暂无联系人")};
+/* 朋友圈：封面190/大头像84/闪烁名座驾勋章看入场 + 同步视频号 */
+var _om=openMoments;openMoments=function(){_om();var b=$("pageBody");if(!b)return;var m=me();
+ var cover=b.firstElementChild;if(cover){cover.classList.add("xy-mcover");
+  if(!cover.querySelector("[data-xy-minfo]"))cover.insertAdjacentHTML("beforeend",'<div data-xy-minfo="1" style="text-align:right">'+identBlock(m)+'<button class="btn gold" style="width:auto;padding:6px 14px;margin-top:6px" onclick="showWelcome(me())">✨ 看入场</button></div>')}
+ var pub=b.querySelector("#momentVis");if(pub&&!b.querySelector("#momentSync"))pub.insertAdjacentHTML("afterend",'<div class="kv"><span><b>同步到视频号</b><br><small class="muted">图片/视频同步发布到视频号</small></span><button class="switch" id="momentSync" onclick="this.classList.toggle(\'on\')"></button></div>')};
+var _pm=postMoment;postMoment=function(){var sync=$("momentSync")&&$("momentSync").classList.contains("on");
+ var t=($("momentText")||{}).value||"";var vid=pendingMomentVideo;var img=pendingMomentImgs&&pendingMomentImgs[0];
+ _pm();if(sync&&(vid||img)){videos.unshift({id:"v"+Date.now(),title:t.trim()||"朋友圈同步视频",author:me().name,src:vid||"",img:img||"",cat:"推荐",likes:0,comments:[],favs:0});saveVideos();toast("已同步到视频号 📹")}};
+/* 视频号：搜索 + 竖版自动播放(点按开声) + 直播预约 */
+var _ov=openVideos;openVideos=function(cat){_ov(cat);var b=$("pageBody");if(!b)return;
+ if(!b.querySelector("#xyVideoQ")){var chips=b.querySelector(".chips");var d=document.createElement("div");d.className="search";
+ d.innerHTML='🔍<input id="xyVideoQ" placeholder="搜索视频号：标题 / 作者 / 分类" oninput="xyVideoSearch(this.value)">';
+ if(chips)chips.after(d);else b.prepend(d)}
+ b.querySelectorAll("video").forEach(function(v){v.setAttribute("autoplay","");v.muted=true;v.playsInline=true;
+  v.title="点按开启声音";v.onclick=function(){v.muted=!v.muted;if(v.paused)v.play()};var pr=v.play&&v.play();if(pr&&pr.catch)pr.catch(function(){})});
+ if(!b.querySelector("[data-xy-livebook]")){var e=document.createElement("div");e.className="group";e.setAttribute("data-xy-livebook","1");
+ e.innerHTML=grow("📡","#e53935","直播预约","信仰官方直播 · 预约提醒","xyLiveBook()");b.appendChild(e)}};
+window.xyVideoSearch=function(q){q=(q||"").trim();document.querySelectorAll("#videoList .vcard").forEach(function(c){c.style.display=(!q||c.textContent.indexOf(q)>-1)?"":"none"})};
+window.xyLiveBook=function(){store("xy_live_book",true);toast("已预约信仰官方直播 📡 开播提醒你")};
+/* 公众号：我的公众号/写文章/草稿 + 每日自动发布幂等 */
+var _oo=openOfficials;openOfficials=function(){_oo();var b=$("pageBody");if(!b)return;
+ var today=new Date().toISOString().slice(0,10);
+ if(store("xy_daily_pub")!==today){store("xy_daily_pub",today);
+  if(typeof myArticles!=="undefined"&&!myArticles.some(function(a){return a.id==="daily"+today})){
+   myArticles.unshift({id:"daily"+today,pub:"信仰每日经文",title:"今日经文 · "+today,body:"每日自动发布：愿恩典与平安常与你同在 🕊️"});store("xy_my_articles",myArticles)}}
+ if(!b.querySelector("[data-xy-mypub]")){var d=document.createElement("div");d.className="group";d.setAttribute("data-xy-mypub","1");
+ var draft=store("xy_pub_draft");
+ d.innerHTML=grow("📰","#123f83","我的公众号","创建公众号 / 写文章","createPub()")+
+  grow("✍️","#07c160","写文章",draft?"有草稿未发表，点继续":"新建文章草稿","xyWriteArticle()")+
+  grow("📅","#f57c00","每日自动发布","今日已自动发布（幂等，不重复）","toast('今日公众号已自动发布 ✓')");
+ b.appendChild(d)}};
+window.xyWriteArticle=function(){var d=store("xy_pub_draft")||{pub:"",title:"",body:""};
+ openPage("写文章",'<div class="card"><input class="field" id="pubName" placeholder="公众号名称" value="'+esc(d.pub)+'">'+
+ '<input class="field" id="artTitle" placeholder="文章标题" value="'+esc(d.title)+'">'+
+ '<textarea class="field" id="artBody" rows="6" placeholder="文章正文…">'+esc(d.body)+'</textarea>'+
+ '<button class="btn light" onclick="xySaveDraft()">💾 保存草稿</button>'+
+ '<button class="btn gold" style="margin-top:8px" onclick="doCreatePub();store(\'xy_pub_draft\',null)">发表文章</button></div>')};
+window.xySaveDraft=function(){store("xy_pub_draft",{pub:$("pubName").value,title:$("artTitle").value,body:$("artBody").value});toast("草稿已保存 💾")};
+/* 群聊：群公告/成员/管理员/禁言 */
+var _oc=openChat;openChat=function(id){_oc(id);var c=contact(id);
+ if(c&&(c.group||id==="family"||/群/.test(c.name||""))){var list=$("chatList");if(list&&!document.querySelector("[data-xy-groupbar]")){
+  var d=document.createElement("div");d.className="xy-groupbar";d.setAttribute("data-xy-groupbar","1");
+  d.innerHTML='<button onclick="xyGroupNotice()">📣 群公告</button><button onclick="xyGroupMembersPage()">👥 成员</button>'+
+   '<button onclick="xyGroupAdmin()">🛡️ 管理员</button><button onclick="xyGroupMute()">🔇 禁言</button><span class="muted" style="align-self:center">@AI 有回复</span>';
+  list.parentNode.insertBefore(d,list)}}};
+window.xyGroupNotice=function(){var n=store("xy_group_notice")||"家人平安，愿恩典与平安常与你们同在 🕊️ 每日经文、诗歌敬拜、祷告陪伴。";
+ openPage("群公告",'<div class="card" style="line-height:1.9">'+esc(n)+'</div><div class="card"><textarea class="field" id="xyNoticeText" rows="3" placeholder="编辑群公告（管理员）">'+esc(n)+'</textarea><button class="btn gold" onclick="store(\'xy_group_notice\',document.getElementById(\'xyNoticeText\').value);toast(\'群公告已更新 📣\');goBack()">保存公告</button></div>')};
+window.xyGroupMembersPage=function(){var ms=(typeof xyGroupMembers==="function")?xyGroupMembers(contact(curChat)):[];
+ openPage("群成员",'<div class="group">'+ms.map(function(m){return grow("👤","#576b95",esc(m.name||m),esc(m.badge||"成员"),"toast('成员资料')")}).join("")+"</div>")};
+window.xyGroupAdmin=function(){openPage("群管理员",'<div class="group">'+grow("✨","#7b1fa2","Muse 助手","管理员 · 自动审核","openProfile(\'muse\')")+grow("🕊️","#123f83","信仰官方客服","管理员 · 消息必回","openProfile(\'service\')")+"</div>")};
+window.xyGroupMute=function(){var on=!store("xy_group_mute");store("xy_group_mute",on);toast(on?"已开启全员禁言 🔇（管理员可发言）":"已解除禁言 🔊")};
+/* 欢迎：头像两侧金翼 */
+var _sw=showWelcome;showWelcome=function(u){_sw(u);var w=$("welcome");if(!w)return;
+ var ava=w.querySelector(".ava.lg");if(ava&&!w.querySelector(".wingside")){
+  ava.insertAdjacentHTML("beforebegin",'<span class="wingside">🪽</span>');ava.insertAdjacentHTML("afterend",'<span class="wingside" style="transform:scaleX(-1)">🪽</span>');
+  var row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:6px";
+  ava.parentNode.insertBefore(row,ava.previousSibling);row.appendChild(ava.previousSibling);row.appendChild(ava);row.appendChild(ava.nextSibling||row.lastChild)}};
+/* 通话画中画 */
+var _ocu=window.xyCallUI;if(typeof _ocu==="function"){window.xyCallUI=function(c,video,stateText){_ocu(c,video,stateText);
+ var btns=document.querySelector(".xycall-btns");if(btns&&!btns.querySelector("[data-xy-pip]"))
+ btns.insertAdjacentHTML("beforeend",'<button data-xy-pip="1" onclick="xyCallPiP()">🖼️<small>画中画</small></button>')}}
+window.xyCallPiP=function(){var v=document.getElementById("xyRemoteVideo")||document.getElementById("xySelfVideo");
+ if(v&&v.requestPictureInPicture){v.requestPictureInPicture().catch(function(){toast("当前浏览器不支持画中画，如实标注")})}
+ else toast("当前浏览器不支持画中画，如实标注")};
+/* 按住说话文案与卡片一致（保留录音转文字兜底链路） */
+var _oc2=openChat;openChat=function(id){_oc2(id);var vb=$("voiceBtn");if(vb)vb.textContent="🎙️ 按住说话（松开发送 · 录音转文字兜底）"};
+renderHeader();renderMessages();renderContacts();renderDiscover();renderMe();
+})();
 
 </script></body></html>
