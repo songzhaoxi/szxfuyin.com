@@ -2791,7 +2791,7 @@ window.fyRainbowInfo=function(){return{
 @keyframes fyWingRainbow{0%{background-position:0% 50%;filter:drop-shadow(0 0 3px #ff2d55) drop-shadow(0 0 7px #ffd76a)}33%{background-position:60% 50%;filter:drop-shadow(0 0 3px #22e584) drop-shadow(0 0 7px #00cfff)}66%{background-position:120% 50%;filter:drop-shadow(0 0 3px #7a5cff) drop-shadow(0 0 7px #ff3df2)}100%{background-position:200% 50%;filter:drop-shadow(0 0 3px #ff9500) drop-shadow(0 0 7px #ffe600)}}
 @keyframes fyFlapL{0%,100%{transform:rotate(var(--r,0deg)) scaleY(1)}50%{transform:rotate(calc(var(--r,0deg) - 16deg)) scaleY(1.18)}}
 @keyframes fyFlapR{0%,100%{transform:rotate(var(--r,0deg)) scaleY(1)}50%{transform:rotate(calc(var(--r,0deg) + 16deg)) scaleY(1.18)}}
-.fy-sixwing{display:inline-flex!important;align-items:center;justify-content:center;gap:0;max-width:100%;vertical-align:middle;white-space:nowrap;line-height:1;padding:.12em .05em;pointer-events:none}
+.fy-sixwing{position:relative;display:inline-flex!important;align-items:center;justify-content:center;gap:0;max-width:100%;vertical-align:middle;white-space:nowrap;line-height:1;padding:.12em .05em;pointer-events:none}
 .fy-sixwing .fy-wings{display:inline-flex;align-items:center;flex:none}
 .fy-sixwing .fy-wing{flex:none;width:1.5em;height:.85em;margin:0 -.42em;background-image:linear-gradient(100deg,#ff2d55,#ff9500,#ffe600,#fff7cf,#22e584,#00cfff,#7a5cff,#ff3df2,#ffd76a,#ff2d55);background-size:240% 100%;animation:fyWingRainbow 2.2s linear infinite}
 .fy-sixwing .fy-wings.l .fy-wing{transform-origin:100% 55%;clip-path:polygon(0 52%,30% 14%,27% 36%,55% 4%,54% 32%,84% 16%,100% 46%,84% 80%,54% 68%,56% 96%,27% 66%,31% 88%);animation:fyFlapL 1.15s ease-in-out infinite,fyWingRainbow 2.2s linear infinite}
@@ -2803,6 +2803,18 @@ window.fyRainbowInfo=function(){return{
 .fy-sixwing .fy-wings.r .fy-wing:nth-child(2){--r:4deg}
 .fy-sixwing .fy-wings.r .fy-wing:nth-child(3){--r:-13deg}
 .fy-sixwing .fy-sixnum{position:relative;z-index:2;flex:none;font-weight:1000;letter-spacing:.04em;padding:0 .18em;background-image:linear-gradient(90deg,#ff2d55,#ff9500,#ffe600,#22e584,#00cfff,#7a5cff,#ff3df2,#ffd76a,#ff2d55);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:fyRainbowFlow 2s linear infinite,fyRainbowGlow 2s linear infinite;text-shadow:none}
+
+@keyframes fyAngelFloat{0%,100%{transform:translateY(0) rotate(-6deg) scale(1)}50%{transform:translateY(-.28em) rotate(6deg) scale(1.14)}}
+@keyframes fyAngelHalo{0%,100%{box-shadow:0 0 0 .06em rgba(255,215,106,.95),0 0 .45em .12em rgba(255,45,85,.75)}50%{box-shadow:0 0 0 .06em rgba(0,207,255,.95),0 0 .55em .16em rgba(122,92,255,.85)}}
+.fy-sixwing .fy-angel{position:absolute;z-index:3;font-size:.82em;line-height:1;pointer-events:none;animation:fyAngelFloat 1.6s ease-in-out infinite,fyMedalHue 2.2s linear infinite;filter:drop-shadow(0 0 4px gold)}
+.fy-sixwing .fy-angel::after{content:"";position:absolute;left:50%;top:-.22em;width:.62em;height:.2em;transform:translateX(-50%);border:.07em solid #ffd76a;border-radius:50%;animation:fyAngelHalo 1.8s ease-in-out infinite}
+.fy-sixwing .fy-angel.a1{left:-.15em;top:-.78em;animation-delay:0s,0s}
+.fy-sixwing .fy-angel.a2{left:50%;top:-.95em;margin-left:-.4em;animation-delay:.25s,.3s}
+.fy-sixwing .fy-angel.a3{right:-.15em;top:-.78em;animation-delay:.5s,.6s}
+.fy-sixwing .fy-angel.a4{left:22%;bottom:-.72em;animation-delay:.75s,.9s}
+.fy-sixwing .fy-angel.a5{right:22%;bottom:-.72em;animation-delay:1s,1.2s}
+.fy-sixwing{margin:.55em .1em}
+#danmu .fy-sixwing{margin:.45em .05em}
 /* 旧 meno 小翅膀同步升级：彩虹展开扇动 */
 .meno .wing{width:34px!important;height:19px!important;margin:0 -9px;background-image:linear-gradient(100deg,#ff2d55,#ff9500,#ffe600,#fff7cf,#22e584,#00cfff,#7a5cff,#ff3df2,#ffd76a)!important;background-size:240% 100%!important;animation:fyFlapL 1.15s ease-in-out infinite,fyWingRainbow 2.2s linear infinite}
 .meno .wing.r{animation-name:fyFlapR,fyWingRainbow}
@@ -2820,8 +2832,8 @@ window.fyRainbowInfo=function(){return{
 /* ===== 六翼环绕88888888：左右三翼展开，覆盖主页/直播/个人中心/资料页/菜单 ===== */
 (function(){
 function wings(side){return '<span class="fy-wings '+side+'" aria-hidden="true"><i class="fy-wing"></i><i class="fy-wing"></i><i class="fy-wing"></i></span>'}
-function comp(){var s=document.createElement('span');s.className='fy-sixwing';s.setAttribute('aria-label','六翼环绕福音号88888888');s.innerHTML=wings('l')+'<span class="fy-sixnum">88888888</span>'+wings('r');return s}
-try{window.wingHtml=function(){return wings('l')};window.sixWing=function(){return '<span class="fy-sixwing" aria-label="六翼环绕福音号88888888">'+wings('l')+'<span class="fy-sixnum">88888888</span>'+wings('r')+'</span>'}}catch(e){}
+function comp(){var s=document.createElement('span');s.className='fy-sixwing';s.setAttribute('aria-label','六翼天使环绕福音号88888888');s.innerHTML='<span class="fy-angel a1">👼</span><span class="fy-angel a2">👼</span><span class="fy-angel a3">👼</span><span class="fy-angel a4">👼</span><span class="fy-angel a5">👼</span>'+wings('l')+'<span class="fy-sixnum">88888888</span>'+wings('r');return s}
+try{window.wingHtml=function(){return wings('l')};window.sixWing=function(){return '<span class="fy-sixwing" aria-label="六翼天使环绕福音号88888888">'+'<span class="fy-angel a1">👼</span><span class="fy-angel a2">👼</span><span class="fy-angel a3">👼</span><span class="fy-angel a4">👼</span><span class="fy-angel a5">👼</span>'+wings('l')+'<span class="fy-sixnum">88888888</span>'+wings('r')+'</span>'}}catch(e){}
 var busy=false,queued=false;
 function skip(el){return !el||el.closest('script,style,textarea,input,select,option,button,#fy-editform,.fy-sixwing')}
 function decorate(){
