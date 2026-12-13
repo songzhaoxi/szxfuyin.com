@@ -3210,4 +3210,52 @@ document.addEventListener('pointerdown',function(){['tone','howler','confetti','
 })();
 </script>
 
+
+<style id="fy-oss-actors">
+/* OSS dynamic actors: model-viewer Apache-2.0 github.com/google/model-viewer; Fox CC0 model PixelMannen + CC-BY 4.0 rig/animation tomkranis, glTF AsoboStudio/scurest (KhronosGroup/glTF-Sample-Assets); CesiumMan CC-BY 4.0 Cesium; RiggedFigure Khronos sample. Attribution shown in fyActorInfo(). */
+#fyActors{position:fixed;inset:0;pointer-events:none;z-index:9997;opacity:0;transition:opacity .35s}
+#fyActors.on{opacity:1}
+#fyActors model-viewer{position:absolute;bottom:12%;width:34vw;height:38vh;max-width:230px;--poster-color:transparent;background:transparent;filter:drop-shadow(0 16px 20px rgba(0,0,0,.5)) drop-shadow(0 0 22px rgba(255,215,106,.65))}
+#fyActorAnimal{left:2%}#fyActorPerson{right:2%}
+#fyActors .fy-actor-cap{position:absolute;bottom:10.5%;font-size:10px;color:#ffe9a8;background:rgba(20,12,0,.5);padding:3px 8px;border-radius:999px}
+</style>
+<script>
+(function(){
+var MV='https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js';
+var FOX='https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@main/Models/Fox/glTF-Binary/Fox.glb';
+var MAN='https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@main/Models/CesiumMan/glTF-Binary/CesiumMan.glb';
+var FIG='https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@main/Models/RiggedFigure/glTF-Binary/RiggedFigure.glb';
+var loading=null,box,timer;
+function loadMV(){if(customElements.get('model-viewer'))return Promise.resolve(true);
+ if(loading)return loading;loading=new Promise(function(res){var sc=document.createElement('script');
+ sc.src=MV;sc.type='module';sc.onload=function(){res(true)};sc.onerror=function(){res(false)};
+ document.head.appendChild(sc);setTimeout(function(){res(!!customElements.get('model-viewer'))},7000)});return loading}
+window.fyActorInfo=function(){return[
+ {name:'Fox 动物动态模型',actions:'Survey/Walk/Run',license:'CC0 model PixelMannen; CC-BY 4.0 rig/animation tomkranis; glTF AsoboStudio/scurest',source:'github.com/KhronosGroup/glTF-Sample-Assets Models/Fox'},
+ {name:'CesiumMan 人物动态模型',actions:'skinned walk animation',license:'CC-BY 4.0 Cesium (trademark excluded)',source:'github.com/KhronosGroup/glTF-Sample-Assets Models/CesiumMan'},
+ {name:'RiggedFigure 人物骨骼模型',actions:'rigged animation',license:'Khronos sample, see upstream LICENSE',source:'github.com/KhronosGroup/glTF-Sample-Assets Models/RiggedFigure'},
+ {name:'model-viewer',license:'Apache-2.0',source:'github.com/google/model-viewer',use:'GLB动态模型播放'},
+ {name:'Quaternius Animated Animals/Characters',license:'CC0',source:'quaternius.com',use:'动物人物动作风格参考,未复制大文件'}]};
+function ensure(){if(box)return;box=document.createElement('div');box.id='fyActors';
+ box.innerHTML='<model-viewer id="fyActorAnimal" autoplay animation-name="Run" camera-orbit="35deg 78deg 105%" exposure="1.15" shadow-intensity="1" interaction-prompt="none"></model-viewer>'
+ +'<model-viewer id="fyActorPerson" autoplay camera-orbit="-25deg 80deg 105%" exposure="1.15" shadow-intensity="1" interaction-prompt="none"></model-viewer>'
+ +'<span class="fy-actor-cap" style="left:5%">🦊 动物动态模型 · 开源</span>'
+ +'<span class="fy-actor-cap" style="right:5%">🧍 人物动态模型 · 开源</span>';
+ document.body.appendChild(box)}
+window.fyActors=function(tier,seed){ensure();loadMV().then(function(){
+ var a=document.getElementById('fyActorAnimal'),m=document.getElementById('fyActorPerson');
+ if(!a.getAttribute('src'))a.setAttribute('src',FOX);
+ a.setAttribute('animation-name',tier=='荣耀'||tier=='高级'?'Run':tier=='中级'?'Walk':'Survey');
+ var person=(seed%2==0)?MAN:FIG;
+ if(m.getAttribute('src')!=person)m.setAttribute('src',person);
+ try{a.play&&a.play();m.play&&m.play()}catch(e){}
+ box.classList.add('on');clearTimeout(timer);
+ timer=setTimeout(function(){box.classList.remove('on')},tier=='荣耀'?5600:4300)})};
+if(typeof sendGift=='function'){var _sga=sendGift;sendGift=function(){var g=(typeof GIFTS!=='undefined')&&GIFTS[selGift];
+ var r=_sga();if(g)fyActors(g.tier,g.idx||0);return r}}
+if(typeof founderEntrance=='function'){var _fea=founderEntrance;founderEntrance=function(){var r=_fea();fyActors('荣耀',8);return r}}
+document.addEventListener('pointerdown',function(){loadMV()},{once:true});
+})();
+</script>
+
 </body></html>
