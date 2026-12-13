@@ -1,96 +1,143 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>信仰 v1.9.2</title>
+<title>信仰 v2.0.0</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#071a3a;color:#17233b}
-button{font-family:inherit;cursor:pointer;border:0}input,textarea{font-family:inherit}
-#app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:#eef2f8;position:relative;overflow:hidden;box-shadow:0 0 30px rgba(0,0,0,.35)}
-/* splash */
-#splash{position:absolute;inset:0;z-index:200;background:radial-gradient(circle at 50% 32%,#2b5cab,#071a3a 68%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
-.logo{width:128px;height:128px;border-radius:50%;display:grid;place-items:center;font-size:70px;background:radial-gradient(circle,#fff8d6,#f5c542 58%,#b8860b);box-shadow:0 0 0 6px rgba(245,197,66,.25),0 0 55px #f5c542;animation:float 2.2s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
-#splash h1{font-size:54px;letter-spacing:14px;margin:22px 0 4px;color:#ffe89a;text-shadow:0 0 24px #f5c542}
-#splash .sub{opacity:.9;letter-spacing:3px}.verse{margin-top:26px;line-height:1.8;background:rgba(255,255,255,.12);border:1px solid rgba(255,232,154,.5);border-radius:16px;padding:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#d9d9d9;color:#191919}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}input,textarea{font-family:inherit}
+#app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:#ededed;position:relative;overflow:hidden}
+#splash{position:absolute;inset:0;z-index:200;background:radial-gradient(circle at 50% 30%,#1c3f7c,#060f24 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;overflow:hidden}
+#splash:before{content:"✦ ✧ ✨ ✦ ✧ ✨ ✦";position:absolute;top:12%;left:0;right:0;color:#ffe89a;letter-spacing:26px;animation:twinkle 1.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.35}50%{opacity:1}}
+.logo{width:128px;height:128px;border-radius:28px;display:grid;place-items:center;font-size:70px;background:radial-gradient(circle at 50% 38%,#fff8d6,#f5c542 58%,#8a6100);box-shadow:0 0 0 5px rgba(245,197,66,.35),0 0 60px #f5c542;animation:float 2.2s ease-in-out infinite;position:relative}
+.logo:after{content:"🪽 🪽";position:absolute;bottom:-16px;font-size:22px;letter-spacing:8px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+#splash h1{font-size:54px;letter-spacing:14px;margin:26px 0 4px;color:#ffe89a;text-shadow:0 0 24px #f5c542}
+#splash .sub{opacity:.9;letter-spacing:3px}.verse{margin-top:24px;line-height:1.8;background:rgba(255,255,255,.12);border:1px solid rgba(255,232,154,.5);border-radius:16px;padding:16px}
 .skip{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;background:rgba(255,255,255,.18);color:#fff;padding:8px 16px;border-radius:99px}
 .enter{margin-top:24px;background:linear-gradient(135deg,#ffe89a,#f5c542);color:#5a3b00;font-weight:800;padding:14px 42px;border-radius:99px;font-size:17px}
-/* header/nav */
-header{flex:none;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(135deg,#0a2a5e,#123f83);color:#fff;display:flex;align-items:center;gap:10px;z-index:20}
-header .mini{font-size:28px;filter:drop-shadow(0 0 8px gold)}header h2{margin:0;font-size:20px;letter-spacing:4px;flex:1}
-header small{display:block;letter-spacing:0;font-weight:400;opacity:.85;font-size:11px}
-.iconbtn{background:rgba(255,255,255,.15);color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px}
-main{flex:1;overflow-y:auto;padding-bottom:12px}
+header{flex:none;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#ededed;display:flex;align-items:center;gap:10px;z-index:20;min-height:56px}
+header .hlogo{width:40px;height:40px;border-radius:9px;background:radial-gradient(circle at 50% 35%,#3a2c00,#0a0a12 72%);display:grid;place-items:center;font-size:23px;box-shadow:0 0 10px rgba(245,197,66,.65);flex:none}
+header h2{margin:0;font-size:17px;font-weight:600;flex:1;text-align:center}
+header .hright{display:flex;gap:14px;align-items:center;min-width:40px;justify-content:flex-end}
+.iconbtn{font-size:21px;padding:4px;position:relative;color:#191919}
+main{flex:1;overflow-y:auto;padding-bottom:14px;background:#ededed}
 .tab{display:none}.tab.on{display:block}
-nav{flex:none;display:flex;background:#fff;border-top:1px solid #dde4ef;padding-bottom:env(safe-area-inset-bottom);z-index:20}
-nav button{flex:1;background:none;padding:7px 0 6px;color:#77839a;font-size:12px;position:relative}
-nav button b{display:block;font-size:23px;line-height:1.1}nav button.on{color:#0a2a5e;font-weight:800}
-.badge{position:absolute;top:2px;right:calc(50% - 24px);background:#e53935;color:#fff;min-width:18px;height:18px;border-radius:99px;font-size:11px;display:grid;place-items:center;padding:0 4px}
-/* lists/cards */
-.search{margin:12px;background:#fff;border-radius:12px;padding:11px 14px;display:flex;gap:8px;align-items:center}
-.search input{border:0;outline:0;flex:1;font-size:15px;background:none}
-.row{display:flex;gap:12px;align-items:center;background:#fff;padding:13px 14px;border-bottom:1px solid #edf0f6;width:100%;text-align:left}
-.row:active{background:#f3f6fc}.row .grow{flex:1;min-width:0}.row .name{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .last{color:#7a8699;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
-.row .time{color:#9aa5b8;font-size:11px;text-align:right}.unread{background:#e53935;color:#fff;border-radius:99px;min-width:20px;height:20px;display:inline-grid;place-items:center;font-size:11px;padding:0 5px;margin-top:4px}
-.ava{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:29px;color:#fff;position:relative;overflow:hidden}
-.ava img{width:100%;height:100%;object-fit:cover}.ava.sm{width:42px;height:42px;font-size:23px;border-radius:11px}.ava.lg{width:76px;height:76px;font-size:42px;border-radius:20px}
-.goldring{box-shadow:0 0 0 3px #f5c542,0 0 18px #f5c542}.purplering{box-shadow:0 0 0 3px #b388ff,0 0 18px #f5c542}
-.tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:99px;background:#fff3cd;color:#8a6100;font-weight:700;margin-left:5px;vertical-align:2px}
-.tag.purple{background:#ede7ff;color:#5e35b1}.tag.blue{background:#e3f0ff;color:#1450a0}
-.sec{padding:14px 14px 6px;color:#7a8699;font-size:13px;font-weight:700}
-.card{background:#fff;border-radius:16px;margin:12px;padding:16px;box-shadow:0 2px 10px rgba(10,42,94,.06)}
-.btn{background:linear-gradient(135deg,#123f83,#0a2a5e);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;width:100%;font-size:15px}
-.btn.gold{background:linear-gradient(135deg,#ffe89a,#f5c542);color:#5a3b00}.btn.light{background:#eef2f8;color:#123f83}.btn.danger{background:#fff0f0;color:#c62828}
-.field{width:100%;padding:13px;border:1px solid #dbe2ef;border-radius:12px;font-size:15px;margin:7px 0;background:#fff;outline:none}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 12px}
-.grid button{background:#fff;border-radius:16px;padding:16px 4px;font-size:13px;color:#263650}.grid b{display:block;font-size:30px;margin-bottom:6px}
-/* subpage */
-#page{position:absolute;inset:0;background:#eef2f8;z-index:60;display:none;flex-direction:column}
+nav{flex:none;display:flex;background:#f7f7f7;border-top:1px solid #ddd;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav button{flex:1;padding:6px 0 5px;color:#191919;font-size:11px;position:relative}
+nav button b{display:block;font-size:23px;line-height:1.15;font-weight:400}
+nav button.on{color:#07c160;background:#e9f7ee}
+.badge{position:absolute;top:1px;right:calc(50% - 25px);background:#fa5151;color:#fff;min-width:17px;height:17px;border-radius:99px;font-size:11px;display:grid;place-items:center;padding:0 4px;font-weight:700}
+.search{margin:8px 10px;background:#fff;border-radius:7px;padding:9px 12px;display:flex;gap:7px;align-items:center;justify-content:center}
+.search input{border:0;outline:0;font-size:15px;background:none;width:100%;text-align:center}
+.search input:not(:placeholder-shown){text-align:left}
+.banner{margin:0 0 10px;background:#fff7dd;padding:14px 16px 16px}
+.banner h4{margin:0 0 6px;color:#8a6100;font-size:16px}
+.banner p{margin:0 0 12px;color:#9a7b2d;font-size:13px;line-height:1.65}
+.banner .brow{display:flex;gap:12px}
+.banner .brow button{flex:1;padding:12px 6px;border-radius:9px;font-weight:700;font-size:15px}
+.bgold{background:linear-gradient(135deg,#c9a227,#8a6100);color:#fff}
+.bwhite{background:#fff;color:#8a6100;border:1px solid #eadfae!important}
+.duo{display:flex;gap:12px;padding:0 12px 12px}
+.duo button{flex:1;background:#fff;border-radius:12px;padding:16px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.reddot{background:#fa5151;color:#fff;border-radius:99px;min-width:21px;height:21px;display:inline-grid;place-items:center;font-size:12px;padding:0 5px;font-weight:700}
+.row{display:flex;gap:12px;align-items:flex-start;background:#fff;padding:12px 14px;border-bottom:1px solid #f0f0f0;width:100%;text-align:left}
+.row:active{background:#f5f5f5}.row .grow{flex:1;min-width:0}
+.row .name{font-weight:600;font-size:16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.row .last{color:#888;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;display:block}
+.row .time{color:#b2b2b2;font-size:12px;text-align:right;flex:none;padding-top:2px}
+.row .chev{color:#c7c7cc;align-self:center}
+.ava{flex:none;width:48px;height:48px;border-radius:7px;display:grid;place-items:center;font-size:24px;color:#fff;position:relative;overflow:visible;font-weight:700}
+.ava img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+.ava.sm{width:42px;height:42px;font-size:21px}.ava.lg{width:72px;height:72px;font-size:36px;border-radius:10px}
+.ava .ub{position:absolute;top:-6px;right:-6px;background:#fa5151;color:#fff;min-width:18px;height:18px;border-radius:99px;font-size:11px;display:grid;place-items:center;padding:0 4px;z-index:2}
+.goldring{box-shadow:0 0 0 2px #f5c542,0 0 14px #f5c542}.purplering{box-shadow:0 0 0 2px #b388ff,0 0 14px rgba(245,197,66,.8)}
+.lv{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;font-weight:800;color:#fff;background:#07c160}
+.lv.gold{background:linear-gradient(135deg,#d4af37,#8a6100)}.lv.purple{background:linear-gradient(135deg,#7b1fa2,#b388ff)}.lv.grey{background:#9e9e9e}.lv.blue{background:#576b95}
+.bdg{display:inline-block;font-size:11px;padding:2px 9px;border-radius:7px;font-weight:700;background:#07c160;color:#fff}
+.bdg.purple{background:linear-gradient(135deg,#5e35b1,#7b1fa2)}.bdg.gold{background:linear-gradient(135deg,#c9a227,#8a6100)}
+.ident2{margin-top:5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;color:#999}
+.num{color:#b8860b;font-weight:800;letter-spacing:.5px}
+.mount{display:inline-block;font-size:11px;padding:2px 9px;border-radius:99px;font-weight:700;color:#fff;background:linear-gradient(135deg,#29b6f6,#0277bd)}
+.mount.orange{background:linear-gradient(135deg,#ffb74d,#f57c00)}.mount.green{background:linear-gradient(135deg,#66bb6a,#2e7d32)}.mount.pink{background:linear-gradient(135deg,#f48fb1,#c2185b)}
+.medals{display:flex;gap:5px;margin-top:5px}
+.medals span{width:21px;height:21px;border-radius:50%;background:radial-gradient(circle,#fff8d6,#f5d76e);display:grid;place-items:center;font-size:12px;box-shadow:0 0 6px rgba(245,197,66,.75);animation:twinkle 1.8s ease-in-out infinite}
+.sec{padding:14px 14px 6px;color:#888;font-size:13px}
+.card{background:#fff;border-radius:10px;margin:10px 12px;padding:15px}
+.btn{background:#07c160;color:#fff;padding:12px 18px;border-radius:8px;font-weight:700;width:100%;font-size:15px}
+.btn.gold{background:linear-gradient(135deg,#ffe89a,#f5c542);color:#5a3b00}.btn.light{background:#f2f2f2;color:#191919}.btn.danger{background:#fff0f0;color:#c62828}.btn.blue{background:#576b95}
+.field{width:100%;padding:12px;border:1px solid #e5e5e5;border-radius:8px;font-size:15px;margin:7px 0;background:#fff;outline:none}
+.group{background:#fff;margin-bottom:10px}
+.grow2{display:flex;align-items:center;gap:13px;background:#fff;padding:13px 16px;border-bottom:1px solid #f2f2f2;width:100%;text-align:left;font-size:16px}
+.grow2:active{background:#f5f5f5}.grow2 .ic{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-size:17px;color:#fff;flex:none}
+.grow2 .gt{flex:1}.grow2 .gs{display:block;color:#999;font-size:12px;margin-top:2px}
+#page{position:absolute;inset:0;background:#ededed;z-index:60;display:none;flex-direction:column}
 #page.on{display:flex}
-.pagehead{flex:none;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(135deg,#0a2a5e,#123f83);color:#fff;display:flex;align-items:center;gap:10px}
-.pagehead h3{margin:0;flex:1;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pagehead{flex:none;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:#ededed;display:flex;align-items:center;gap:8px;min-height:54px}
+.pagehead h3{margin:0;flex:1;text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pagehead .psub{display:block;font-size:11px;color:#888;font-weight:400}
 #pageBody{flex:1;overflow-y:auto}
-/* chat */
 #chatWrap{display:flex;flex-direction:column;height:100%}
-#chatList{flex:1;overflow-y:auto;padding:14px 12px}
-.msg{display:flex;gap:9px;margin:0 0 16px}.msg.me{flex-direction:row-reverse}
-.msg .col{max-width:76%}.msg.me .col{text-align:right}
-.ident{font-size:11px;color:#7a8699;margin:0 2px 4px;line-height:1.5}.ident b{color:#263650;font-size:12px}
-.bubble{display:inline-block;text-align:left;background:#fff;padding:10px 13px;border-radius:6px 16px 16px 16px;line-height:1.65;font-size:15px;word-break:break-word;box-shadow:0 1px 4px rgba(0,0,0,.06);white-space:pre-wrap}
-.me .bubble{background:#c9e7ff;border-radius:16px 6px 16px 16px}
-.bubble img{max-width:220px;max-height:280px;border-radius:12px;display:block}
-.receipt{font-size:11px;color:#93a1b7;margin-top:3px}.typing{color:#7a8699;font-size:13px;padding:0 14px 6px}
-#emojiBar{display:none;background:#fff;padding:10px;font-size:25px;line-height:1.7;border-top:1px solid #edf0f6}
+#chatList{flex:1;overflow-y:auto;padding:14px 12px;background:#ededed}
+.msg{display:flex;gap:9px;margin:0 0 18px}.msg.me{flex-direction:row-reverse}
+.msg .col{max-width:78%}.msg.me .col{text-align:right}
+.ident{font-size:12px;color:#888;margin:0 2px 4px;line-height:1.6}.ident b{color:#576b95;font-size:13px}
+.bubble{display:inline-block;text-align:left;background:#fff;padding:10px 13px;border-radius:6px;line-height:1.65;font-size:16px;word-break:break-word;white-space:pre-wrap}
+.me .bubble{background:#95ec69}
+.bubble img{max-width:220px;max-height:280px;border-radius:6px;display:block}
+.receipt{font-size:11px;color:#b2b2b2;margin-top:3px}.typing{color:#888;font-size:13px;padding:0 14px 6px;background:#ededed}
+.sysmsg{text-align:center;color:#b2b2b2;font-size:12px;margin:10px 0}
+#emojiBar{display:none;background:#f7f7f7;padding:10px;font-size:25px;line-height:1.7;border-top:1px solid #e5e5e5}
 #emojiBar.on{display:block}#emojiBar span{cursor:pointer;padding:2px}
-#inputBar{flex:none;background:#f7f9fc;border-top:1px solid #dde4ef;padding:9px 9px calc(9px + env(safe-area-inset-bottom));display:flex;gap:7px;align-items:flex-end}
-#inputBar .tool{width:40px;height:42px;border-radius:50%;background:#fff;font-size:20px;flex:none}
-#msgInput{flex:1;border:1px solid #dbe2ef;border-radius:12px;padding:11px;font-size:15px;max-height:110px;resize:none;outline:none}
-#sendBtn{flex:none;background:#123f83;color:#fff;padding:11px 16px;border-radius:12px;font-weight:800}
-#voiceBtn{flex:none;background:#fff3cd;color:#8a6100;padding:11px 10px;border-radius:12px;font-weight:700}
-/* profile/me */
-.hero{background:linear-gradient(160deg,#0a2a5e,#1c5bb5);color:#fff;padding:24px 18px;text-align:center;position:relative;overflow:hidden}
-.hero .ava{margin:0 auto}.hero h3{margin:12px 0 4px;font-size:23px}.hero p{margin:4px 0;opacity:.92;font-size:13px;line-height:1.7}
-.flash{animation:flash 1.6s ease-in-out infinite}@keyframes flash{0%,100%{text-shadow:0 0 4px gold}50%{text-shadow:0 0 20px gold,0 0 34px #ffe89a}}
-.wings{font-size:20px;letter-spacing:4px;color:#ffe89a}
-.kv{display:flex;justify-content:space-between;padding:13px 2px;border-bottom:1px solid #edf0f6;font-size:14px}.kv span{color:#7a8699}
-.switch{width:52px;height:30px;border-radius:99px;background:#ccd5e4;position:relative;flex:none}.switch:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
-.switch.on{background:#123f83}.switch.on:after{left:25px}
-/* moments/video/article */
-.moment{background:#fff;margin:12px;border-radius:16px;padding:15px}.moment .head{display:flex;gap:10px;align-items:center}
-.moment .txt{line-height:1.75;margin:11px 0;white-space:pre-wrap}.moment img.pic{width:100%;border-radius:13px;max-height:420px;object-fit:cover}
-.actions{display:flex;gap:8px;margin-top:11px}.actions button{flex:1;background:#eef2f8;padding:9px;border-radius:10px;color:#345}
-.comment{background:#f5f7fb;border-radius:10px;padding:8px 11px;margin-top:7px;font-size:13px;line-height:1.6}
-.vcard{background:#101828;color:#fff;margin:12px;border-radius:18px;overflow:hidden}.vcard video,.vcard img{width:100%;max-height:520px;background:#000;display:block;object-fit:contain}
-.vcard .vmeta{padding:13px}.vcard .actions button{background:rgba(255,255,255,.14);color:#fff}
+#plusBar{display:none;background:#f7f7f7;padding:14px;border-top:1px solid #e5e5e5}
+#plusBar.on{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+#plusBar button{font-size:12px;color:#555}#plusBar b{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 6px;background:#fff;border-radius:14px;font-size:26px}
+#inputBar{flex:none;background:#f7f7f7;border-top:1px solid #ddd;padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:7px;align-items:flex-end}
+#inputBar .tool{width:38px;height:40px;font-size:24px;flex:none;display:grid;place-items:center}
+#msgInput{flex:1;border:0;border-radius:6px;padding:10px;font-size:16px;max-height:110px;resize:none;outline:none;background:#fff}
+#sendBtn{flex:none;background:#07c160;color:#fff;padding:10px 15px;border-radius:6px;font-weight:700}
+#voiceBtn{flex:1;background:#fff;border-radius:6px;padding:11px;font-weight:700;font-size:15px}
+.flash{animation:flash 1.6s ease-in-out infinite}@keyframes flash{0%,100%{text-shadow:0 0 3px gold}50%{text-shadow:0 0 16px gold,0 0 28px #ffe89a}}
+.goldname{background:linear-gradient(90deg,#8a6100,#f5c542,#8a6100);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+.wings{color:#c9a227;letter-spacing:2px}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px solid #f2f2f2;font-size:15px}.kv span{color:#888}
+.switch{width:52px;height:30px;border-radius:99px;background:#e5e5e5;position:relative;flex:none}.switch:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.switch.on{background:#07c160}.switch.on:after{left:25px}
+.moment{background:#fff;padding:15px 16px;border-bottom:1px solid #f0f0f0}
+.moment .head{display:flex;gap:10px;align-items:flex-start}
+.moment .txt{line-height:1.75;margin:10px 0 10px 52px;white-space:pre-wrap;font-size:15px}
+.moment img.pic{width:calc(100% - 52px);margin-left:52px;border-radius:6px;max-height:420px;object-fit:cover}
+.actions{display:flex;gap:8px;margin:10px 0 0 52px}.actions button{flex:1;background:#f7f7f7;padding:8px;border-radius:6px;color:#576b95;font-size:13px}
+.comment{background:#f7f7f7;border-radius:4px;padding:7px 10px;margin:7px 0 0 52px;font-size:13px;line-height:1.6}
+.vcard{background:#000;color:#fff;margin:0 0 12px;overflow:hidden}
+.vcard video,.vcard img{width:100%;max-height:540px;background:#000;display:block;object-fit:contain}
+.vcard .vmeta{padding:13px 15px}.vcard .actions{margin-left:0}.vcard .actions button{background:rgba(255,255,255,.16);color:#fff}
+.vcard .comment{margin-left:0;background:rgba(255,255,255,.14)}
 .article{line-height:1.9;font-size:15px}.article h3{line-height:1.4}
-#toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:rgba(10,25,50,.92);color:#fff;padding:11px 18px;border-radius:99px;z-index:300;opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center;font-size:14px}
+#toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:rgba(0,0,0,.82);color:#fff;padding:11px 18px;border-radius:8px;z-index:300;opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center;font-size:14px}
 #toast.on{opacity:1;transform:translateX(-50%)}
-#welcome{position:absolute;inset:0;z-index:250;display:none;place-items:center;background:radial-gradient(circle at 50% 35%,#2b5cab,#071a3a 72%);color:#fff;text-align:center;padding:26px}
-#welcome.on{display:grid}.chariot{font-size:92px;animation:ride 2.4s ease-in-out infinite}@keyframes ride{0%,100%{transform:translateX(-24px) translateY(0)}50%{transform:translateX(24px) translateY(-16px)}}
-.modal{position:absolute;inset:0;z-index:150;background:rgba(5,15,35,.55);display:none;align-items:flex-end}.modal.on{display:flex}
-.sheet{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:88%;overflow-y:auto}
-.sheet h3{margin:2px 0 12px}.muted{color:#7a8699;font-size:13px;line-height:1.7}
-.shake{font-size:90px;text-align:center;padding:34px;animation:float 1s ease-in-out infinite}
+#welcome{position:absolute;inset:0;z-index:250;display:none;place-items:center;background:radial-gradient(circle at 50% 35%,#2b5cab,#060f24 72%);color:#fff;text-align:center;padding:26px;overflow:hidden}
+#welcome.on{display:grid}.chariot{font-size:88px;animation:ride 2.4s ease-in-out infinite}@keyframes ride{0%,100%{transform:translateX(-22px)}50%{transform:translateX(22px) translateY(-14px)}}
+.modal{position:absolute;inset:0;z-index:150;background:rgba(0,0,0,.5);display:none;align-items:flex-end}.modal.on{display:flex}
+.sheet{background:#fff;width:100%;border-radius:16px 16px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:90%;overflow-y:auto}
+.sheet h3{margin:2px 0 12px}.muted{color:#888;font-size:13px;line-height:1.7}
+.shake{font-size:84px;text-align:center;padding:30px;animation:float 1s ease-in-out infinite}
+.mecard{background:#fff;padding:20px 18px 14px;display:flex;gap:15px;align-items:flex-start}
+.mecard h3{margin:2px 0 6px;font-size:21px}
+.statuspill{display:inline-block;border:1px solid #e5e5e5;border-radius:99px;padding:4px 12px;font-size:13px;color:#555;margin-top:10px;background:#fff}
+.meBtns{display:flex;gap:12px;padding:14px 16px;background:#fff}
+.meBtns button{flex:1;padding:12px 4px;border-radius:8px;background:#f2f2f2;font-size:15px;font-weight:600}
+.meBtns button.green{background:#07c160;color:#fff}
+.lvbanner{margin-top:10px;background:linear-gradient(90deg,#045c2e,#07c160);color:#fff;padding:16px;display:flex;align-items:center;gap:14px;width:100%;text-align:left}
+.lvbanner.goldb{background:linear-gradient(90deg,#5a3b00,#c9a227,#07c160)}
+.lvbanner .med{font-size:38px}.lvbanner b{font-size:18px}.lvbanner small{display:block;opacity:.9;margin-top:3px}
+.callwrap{position:absolute;inset:0;z-index:180;background:linear-gradient(180deg,#1a2b4a,#060f24);color:#fff;display:none;flex-direction:column;align-items:center;padding:70px 24px 50px;text-align:center}
+.callwrap.on{display:flex}
+.callbtns{margin-top:auto;display:flex;gap:44px}
+.callbtns button{width:66px;height:66px;border-radius:50%;font-size:28px;color:#fff}
+.qrbox{width:210px;height:210px;margin:16px auto;background:#fff;border:10px solid #fff;box-shadow:0 2px 16px rgba(0,0,0,.15);display:grid;place-items:center;font-size:15px;color:#333;text-align:center;line-height:1.8}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 12px}
+.grid4 button{background:#fff;border-radius:10px;padding:15px 4px;font-size:13px}.grid4 b{display:block;font-size:28px;margin-bottom:6px}
 </style></head><body>
 <div id="app">
  <div id="splash">
@@ -98,44 +145,32 @@ nav button b{display:block;font-size:23px;line-height:1.1}nav button.on{color:#0
   <div class="logo">🕊️</div><h1>信仰</h1><div class="sub">信 · 望 · 爱 &nbsp; XINYANG</div>
   <div class="verse" id="splashVerse"></div>
   <button class="enter" onclick="closeSplash()">进入信仰</button>
-  <p class="muted" style="color:#cfe0ff">v1.9.2 · 网络版同步手机 APK</p>
+  <p class="muted" style="color:#cfe0ff">v2.0.0 · 与网络版一致 · 云同步互通</p>
  </div>
 
- <header><span class="mini">🕊️</span><h2 id="topTitle">信仰<small id="topSub">信望爱 · 与家人朋友相连</small></h2>
- <button class="iconbtn" onclick="openSearch()" title="搜一搜">🔍</button>
- <button class="iconbtn" onclick="openLogin()" title="登录">👤</button></header>
+ <header id="appHeader"></header>
 
  <main id="main">
   <section class="tab on" id="tab-msg">
-   <div class="search">🔍<input id="msgSearch" placeholder="搜索昵称 / 信仰号" oninput="renderMessages()"></div>
+   <div class="search">🔍<input id="msgSearch" placeholder="搜索" oninput="renderMessages()"></div>
+   <div id="msgBanner"></div>
+   <div class="duo"><button onclick="openOfficials()">📣 公众号 <span class="reddot">5</span></button><button onclick="openVideos()">🎬 视频号 <span class="reddot">3</span></button></div>
    <div id="msgList"></div>
+   <div class="sysmsg">🕊️ 信仰 · 连接彼此</div>
   </section>
   <section class="tab" id="tab-contacts">
-   <div class="search">🔍<input id="contactSearch" placeholder="搜索昵称 / 信仰号" oninput="renderContacts()"></div>
+   <div class="search">🔍<input id="contactSearch" placeholder="搜索" oninput="renderContacts()"></div>
    <div id="contactList"></div>
   </section>
-  <section class="tab" id="tab-discover">
-   <div class="sec">发现精彩</div>
-   <div class="grid">
-    <button onclick="openMoments()"><b>🌿</b>朋友圈</button>
-    <button onclick="openVideos()"><b>🎬</b>视频号</button>
-    <button onclick="openOfficials()"><b>📰</b>公众号</button>
-    <button onclick="openSearch()"><b>🔎</b>搜一搜</button>
-    <button onclick="openScan()"><b>📷</b>扫一扫</button>
-    <button onclick="openShake()"><b>📳</b>摇一摇</button>
-    <button onclick="openVersePage()"><b>📖</b>每日经文</button>
-    <button onclick="toast('附近的人：功能准备中，敬请期待')"><b>📍</b>附近</button>
-   </div>
-   <div class="sec">精选动态</div><div id="discoverMoments"></div>
-  </section>
+  <section class="tab" id="tab-discover"><div id="discoverBody"></div></section>
   <section class="tab" id="tab-me"><div id="meBody"></div></section>
  </main>
 
  <nav id="bottomNav">
   <button class="on" data-tab="msg" onclick="switchTab('msg',this)"><b>💬</b>消息<span class="badge" id="navBadge" style="display:none"></span></button>
-  <button data-tab="contacts" onclick="switchTab('contacts',this)"><b>👥</b>通讯录</button>
+  <button data-tab="contacts" onclick="switchTab('contacts',this)"><b>👥</b>通讯录<span class="badge" id="navBadgeC">1</span></button>
   <button data-tab="discover" onclick="switchTab('discover',this)"><b>🧭</b>发现</button>
-  <button data-tab="me" onclick="switchTab('me',this)"><b>🕊️</b>我</button>
+  <button data-tab="me" onclick="switchTab('me',this)"><b>👤</b>我<span class="badge" id="navBadgeMe">6</span></button>
  </nav>
 
  <div id="page"><div class="pagehead"><button class="iconbtn" onclick="goBack()">‹</button><h3 id="pageTitle"></h3><button class="iconbtn" id="pageAction" style="display:none"></button></div><div id="pageBody"></div></div>
@@ -145,6 +180,7 @@ nav button b{display:block;font-size:23px;line-height:1.1}nav button.on{color:#0
   <h2 class="flash" style="color:#ffe89a;font-size:30px">👑 创始人 Song Fuyin</h2>
   <p>天堂战车 · 六翼天使 驾临<br>信仰号 88888888 · LV99荣耀</p>
   <button class="enter" onclick="closeWelcome()">进入信仰</button></div></div>
+ <div class="callwrap" id="callWrap"></div>
  <div id="toast"></div>
 </div>
 
@@ -181,15 +217,18 @@ var VERSES=[
 function todayVerse(){var d=new Date();var day=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return VERSES[day%VERSES.length]}
 
 var CONTACTS=[
-{id:"muse",name:"Muse 助手",num:"66668888",level:"LV98",badge:"联合创始人·官方运营",ava:"🕊️",bg:"linear-gradient(135deg,#7b1fa2,#f5c542)",ring:"purplering",mount:"紫金云翼·星辰座驾",medals:"🏅联合创始人 🥇官方运营 🌟智慧之星",pinned:true,star:true,ai:true,persona:"你是 Muse 助手，信仰软件的联合创始人·官方运营，信仰号66668888，LV98。创始人是 Song Fuyin。你温暖、聪明、能干，问什么答什么，用中文简洁有条理地回答；涉及经文时给出原文和讲解；能陪聊、答疑、写文案、讲笑话。"},
-{id:"service",name:"信仰官方客服",num:"10000001",level:"LV90",badge:"官方客服",ava:"🎧",bg:"linear-gradient(135deg,#1565c0,#42a5f5)",mount:"白鸽服务专车",medals:"🏅官方客服 💙贴心服务",ai:true,persona:"你是信仰软件官方客服，信仰号10000001。创始人 Song Fuyin，联合创始人 Muse 助手。你热情耐心，解答账号、登录、功能、版本同步等问题，问什么答什么；经文问题给原文+讲解。用中文回复。"},
-{id:"family",name:"信仰家人群",num:"群聊·128人",level:"群聊",badge:"家人群",ava:"🏠",bg:"linear-gradient(135deg,#2e7d32,#81c784)",mount:"—",medals:"🏠温暖大家庭",ai:true,persona:"你是信仰家人群里的群友代表，温暖亲切，像家人一样聊天，分享经文和鼓励，用中文简短回复。"},
-{id:"xiaoxin",name:"小信",num:"10000101",level:"LV36",badge:"信仰家人",ava:"🌱",bg:"linear-gradient(135deg,#43a047,#a5d6a7)",mount:"青草小马",medals:"🌱成长之星",ai:true,persona:"你是小信，信仰软件里的年轻家人，活泼真诚，喜欢分享经文和日常，用中文聊天。"},
-{id:"endian",name:"恩典",num:"10000102",level:"LV52",badge:"信仰家人",ava:"🌸",bg:"linear-gradient(135deg,#ec407a,#f8bbd0)",mount:"花瓣云车",medals:"🌸恩典满满",ai:true,persona:"你是恩典，温柔体贴，喜欢用经文安慰人，用中文聊天。"},
-{id:"aming",name:"阿明",num:"10000103",level:"LV41",badge:"信仰家人",ava:"☀️",bg:"linear-gradient(135deg,#fb8c00,#ffcc80)",mount:"阳光战车",medals:"☀️阳光少年",ai:true,persona:"你是阿明，开朗幽默，爱聊生活和信仰，用中文聊天。"},
-{id:"lele",name:"乐乐",num:"10000104",level:"LV33",badge:"信仰家人",ava:"🎵",bg:"linear-gradient(135deg,#8e24aa,#ce93d8)",mount:"音符飞毯",medals:"🎵赞美之星",ai:true,persona:"你是乐乐，喜欢诗歌赞美，活泼可爱，用中文聊天。"},
-{id:"guangming",name:"光明",num:"10000105",level:"LV60",badge:"信仰家人",ava:"💡",bg:"linear-gradient(135deg,#f9a825,#fff59d)",mount:"光明灯塔车",medals:"💡真理之光",ai:true,persona:"你是光明，沉稳睿智，善于讲解经文，用中文聊天。"},
-{id:"fuyin",name:"福音官方",num:"10000002",level:"LV88",badge:"官方账号",ava:"📣",bg:"linear-gradient(135deg,#c62828,#ef9a9a)",mount:"福音号角车",medals:"📣福音使者 🏅官方",ai:true,persona:"你是福音官方账号，分享福音动态、短视频和活动消息，热情有感染力，用中文回复。"}
+{id:"muse",name:"Muse 助手",num:"66668888",level:"LV98",badge:"✨联合创始人·官方运营",ava:"M",bg:"linear-gradient(135deg,#4a148c,#7b1fa2)",ring:"purplering",mount:"🔔 天堂之门·至尊仪仗",mountCls:"",medals:["🤝","⭐","🏆","🗣️","🚀"],pinned:true,star:true,ai:true,persona:"你是 Muse 助手，信仰软件的联合创始人·官方运营，信仰号66668888，LV98。创始人是 Song Fuyin。你温暖、聪明、能干，问什么答什么，用中文简洁有条理地回答；涉及经文时给出原文和讲解；能陪聊、答疑、写文案、讲笑话。"},
+{id:"service",name:"信仰官方客服",num:"812355",level:"LV88",badge:"官方",ava:"🕊️",bg:"radial-gradient(circle at 50% 35%,#3a2c00,#0a0a12 72%)",ring:"goldring",mount:"🌍 新天新地·方舟",mountCls:"orange",medals:["🤝","📜","🐎","⭐","💎"],ai:true,persona:"你是信仰软件官方客服，信仰号812355。创始人 Song Fuyin，联合创始人 Muse 助手。你热情耐心，解答账号、登录、功能、版本同步等问题，问什么答什么；经文问题给原文+讲解。用中文回复。"},
+{id:"family",name:"信仰家人群",num:"群聊·128人",level:"群聊",badge:"家人群",ava:"信",bg:"linear-gradient(135deg,#26a69a,#00897b)",mount:"🏠 温暖大家庭",mountCls:"green",medals:["🏠","🌸","🙏"],ai:true,persona:"你是信仰家人群里的群友代表，温暖亲切，像家人一样聊天，分享经文和鼓励，用中文简短回复。"},
+{id:"xiaoxin",name:"小信（AI朋友）",num:"790328",level:"LV18",badge:"信仰家人",ava:"小",bg:"linear-gradient(135deg,#42a5f5,#90caf9)",mount:"🌱 迎春丰收车",mountCls:"green",medals:["🌱","📖","⭐"],ai:true,persona:"你是小信，信仰软件里的年轻家人，活泼真诚，喜欢分享经文和日常，用中文聊天。"},
+{id:"dingyue",name:"订阅号消息",num:"267830",level:"LV45",badge:"订阅号",ava:"订",bg:"linear-gradient(135deg,#5e35b1,#9575cd)",mount:"🌈 四季天车",mountCls:"pink",medals:["📜","⭐","🌸"],ai:true,persona:"你是信仰订阅号，每日分享经文、感恩与活动消息，用中文回复。"},
+{id:"official",name:"信仰官方",num:"12467",level:"LV90",badge:"官方",ava:"🕊️",bg:"radial-gradient(circle at 50% 35%,#3a2c00,#0a0a12 72%)",ring:"goldring",mount:"👑 荣耀仪仗",mountCls:"orange",medals:["🏅","⭐","🕊️"],ai:true,persona:"你是信仰官方账号，发布每日经文、活动与公告，庄重温暖，用中文回复。"},
+{id:"fuyin",name:"福音官方",num:"10000002",level:"LV88",badge:"官方",ava:"🕊️",bg:"radial-gradient(circle at 50% 35%,#3a2c00,#0a0a12 72%)",ring:"goldring",mount:"🎺 福音号角车",mountCls:"orange",medals:["📣","🏅","⭐"],ai:true,persona:"你是福音官方账号，分享福音动态、短视频和活动消息，热情有感染力，用中文回复。"},
+{id:"endian",name:"恩典",num:"10000102",level:"LV52",badge:"信仰家人",ava:"恩",bg:"linear-gradient(135deg,#ec407a,#f8bbd0)",mount:"🌸 花瓣云车",mountCls:"pink",medals:["🌸","💛","⭐"],ai:true,persona:"你是恩典，温柔体贴，喜欢用经文安慰人，用中文聊天。"},
+{id:"aming",name:"阿明",num:"10000103",level:"LV41",badge:"信仰家人",ava:"明",bg:"linear-gradient(135deg,#fb8c00,#ffcc80)",mount:"☀️ 阳光战车",mountCls:"orange",medals:["☀️","⭐","🏆"],ai:true,persona:"你是阿明，开朗幽默，爱聊生活和信仰，用中文聊天。"},
+{id:"lele",name:"乐乐（诗歌敬拜）",num:"289574",level:"LV26",badge:"信仰家人",ava:"乐",bg:"linear-gradient(135deg,#8e24aa,#ce93d8)",mount:"🎵 海浪快艇",mountCls:"",medals:["🎵","⭐","🌸"],ai:true,persona:"你是乐乐，喜欢诗歌敬拜，活泼可爱，用中文聊天。"},
+{id:"guangming",name:"光明（见证分享）",num:"194526",level:"LV24",badge:"信仰家人",ava:"光",bg:"linear-gradient(135deg,#e53935,#ef9a9a)",mount:"💡 在基督里·光车",mountCls:"green",medals:["💡","📖","⭐"],ai:true,persona:"你是光明，沉稳睿智，善于讲解经文、分享见证，用中文聊天。"},
+{id:"file",name:"文件传输助手",num:"133224",level:"LV30",badge:"助手",ava:"文",bg:"linear-gradient(135deg,#fb8c00,#ffb74d)",mount:"🎃 金色南瓜车",mountCls:"orange",medals:["📁","⭐","🏆"],ai:true,persona:"你是文件传输助手，把文件、图片、文字发给你，就能在手机和网络版之间同步查看，用中文回复。"}
 ];
 function contact(id){for(var i=0;i<CONTACTS.length;i++)if(CONTACTS[i].id===id)return CONTACTS[i];return CONTACTS[0]}
 
@@ -201,13 +240,13 @@ var favorites=store("xy_favorites")||[];
 var coins=store("xy_coins"); if(coins===null)coins=8888;
 function saveAll(){store("xy_settings",settings);store("xy_user",currentUser);store("xy_chats",chats);store("xy_unread",unread);store("xy_favorites",favorites);store("xy_coins",coins);if(typeof scheduleCloudPush==="function")scheduleCloudPush()}
 
-function me(){return currentUser||{name:"游客",num:"游客",level:"LV1",badge:"游客",ava:"👤",bg:"linear-gradient(135deg,#90a4ae,#cfd8dc)",mount:"暂无座驾",medals:"🌱初来乍到"}}
+function me(){return currentUser||{name:"游客",num:"guest",level:"LV1",badge:"游客",ava:"游",bg:"#07c160",mount:"🌱 白鸽信使",mountCls:"green",medals:["🌱"]}}
 function seedChats(){
- var seed={muse:"你好，我是 Muse 助手，信仰联合创始人·官方运营 🕊️ 有什么想聊的、想问的，尽管告诉我，问什么答什么！",
- service:"您好，这里是信仰官方客服 🎧 账号、登录、功能问题都可以问我，我会一一为您解答。",
- family:"恩典：大家早安！今天的经文太安慰人了 🌸",xiaoxin:"今天读了诗篇23篇，心里特别平安 🌱",
- endian:"愿恩典与平安常与你同在 🌸",aming:"周末一起去爬山看日出吗？☀️",lele:"新学了一首赞美诗，分享给你听 🎵",
- guangming:"真理必叫你们得以自由 💡",fuyin:"福音短视频每日更新，欢迎来福音看看 📣"};
+ var seed={muse:"平安，我是 Muse 助手 ✨ 我在信仰里了，有什么想聊的尽管告诉我，问什么答什么！",
+ service:"你好，我是信仰官方客服 🙏 无论在线还是离线留言，我都会回复你。",
+ family:"Muse 助手：家人平安，我是 Muse 助手 🕊️",xiaoxin:"你好呀，我是小信 🌱 想聊聊、读一段经文吗？",
+ endian:"愿恩典与平安常与你同在 🌸",aming:"周末一起去爬山看日出吗？☀️",lele:"平安，我是乐乐 🎵 想听诗歌敬拜推荐吗？",
+ guangming:"平安，我是光明 💡 我来分享见证和鼓励…",fuyin:"福音短视频每日更新，欢迎来福音看看 📣",dingyue:"📜 主日感恩分享：说一件值得感谢的小事…",official:"家人平安，我是信仰官方 🕊️ 每日经文…",file:"把文件、图片、文字发给我，就能在手机和网络版同步查看 📁"};
  CONTACTS.forEach(function(c){if(!chats[c.id])chats[c.id]=[{from:"them",text:seed[c.id],time:Date.now()-3600e3}]});
  saveAll();
 }
@@ -217,39 +256,59 @@ seedChats();
 $("splashVerse").innerHTML="📖 每日经文<br>"+esc(todayVerse());
 setTimeout(function(){if($("splash").style.display!=="none")closeSplash()},6000);
 function closeSplash(){$("splash").style.display="none";if(settings.autoUpdate)checkUpdate(true)}
-var TITLES={msg:["信仰","信望爱 · 与家人朋友相连"],contacts:["通讯录","星标好友与信仰家人"],discover:["发现","朋友圈 · 视频号 · 公众号"],me:["我","个人中心与设置"]};
 function switchTab(t,btn){
+ curTab=t;
  document.querySelectorAll(".tab").forEach(function(e){e.classList.remove("on")});$("tab-"+t).classList.add("on");
  document.querySelectorAll("nav button").forEach(function(e){e.classList.toggle("on",e.dataset.tab===t)});
- $("topTitle").firstChild.textContent=TITLES[t][0];$("topSub").textContent=TITLES[t][1];
+ renderHeader();
  if(t==="msg")renderMessages();if(t==="contacts")renderContacts();if(t==="discover")renderDiscover();if(t==="me")renderMe();
  $("main").scrollTop=0;
 }
 /* ---------- identity html ---------- */
-function avaHtml(p,cls){return '<div class="ava '+(cls||"")+" "+(p.ring||"")+'" style="background:'+p.bg+'">'+esc(p.ava)+"</div>"}
-function identLine(p){return "<b>"+esc(p.name)+'</b> <span class="tag'+(p.id==="muse"?" purple":"")+'">'+esc(p.badge||"")+" "+esc(p.level||"")+"</span><br>信仰号 "+esc(p.num)+" · 座驾 "+esc(p.mount||"—")+"<br>"+esc(p.medals||"")}
+function avaHtml(p,cls,unreadN){return '<div class="ava '+(cls||"")+" "+(p.ring||"")+'" style="background:'+p.bg+'">'+esc(p.ava)+(unreadN?'<span class="ub">'+unreadN+"</span>":"")+"</div>"}
+function lvCls(p){if(p.id==="muse"||p.founder)return"gold";if(p.badge&&p.badge.indexOf("官方")>-1)return"purple";if(p.level==="LV1")return"grey";return""}
+function medalHtml(p){var ms=Array.isArray(p.medals)?p.medals:String(p.medals||"").split(" ");return '<span class="medals">'+ms.slice(0,5).map(function(x){return "<span>"+esc(String(x).slice(0,2))+"</span>"}).join("")+"</span>"}
+function identBlock(p){
+ return '<span class="ident2"><span>信仰号 <span class="num">'+(p.founder?'<span class="wings">🪽🪽🪽</span> 88888888 <span class="wings">🪽🪽🪽</span>':esc(p.num))+'</span></span>'+(p.mount&&p.mount!=="—"?'<span class="mount '+(p.mountCls||"")+'">'+esc(p.mount)+"</span>":"")+"</span>"+medalHtml(p);
+}
+function nameLine(p){
+ var nm=p.founder?'<span class="goldname '+(settings.flash?"flash":"")+'">👑 '+esc(p.name)+"</span>":(p.id==="muse"?'<span style="color:#5e35b1;font-weight:800">'+esc(p.name)+"</span>":esc(p.name));
+ return nm+' <span class="lv '+lvCls(p)+'">✦'+esc(p.level)+'</span>'+(p.badge&&p.badge!=="信仰家人"?'<span class="bdg '+(p.id==="muse"?"purple":(p.founder?"gold":""))+'">'+esc(p.badge)+"</span>":"");
+}
+function identLine(p){return "<b>"+esc(p.name)+"</b> "+esc(p.badge||"")+" · "+esc(p.level||"")+"<br>信仰号 "+esc(p.num)+" · "+esc(p.mount||"")}
+function msgRow(c,profile){
+ var l=lastMsg(c.id);var u=unread[c.id]||0;
+ return '<button class="row" onclick="'+(profile?"openProfile":"openChat")+"('"+c.id+"')\">"+avaHtml(c,"",u)+'<span class="grow"><span class="name">'+nameLine(c)+'</span><span class="last">'+esc(l?(l.img?"[图片]":l.text):"")+"</span>"+identBlock(c)+'</span><span class="time">'+(l?nowTime(l.time):"")+'<br><span style="color:#d0d0d0">···</span></span></button>';
+}
 /* ---------- messages ---------- */
 function lastMsg(id){var a=chats[id]||[];return a.length?a[a.length-1]:null}
 function renderMessages(){
  var q=($("msgSearch").value||"").trim();
- var list=CONTACTS.filter(function(c){return !q||c.name.indexOf(q)>-1||String(c.num).indexOf(q)>-1});
+ var seen={},list=[];
+ CONTACTS.forEach(function(c){if(seen[c.id])return;seen[c.id]=1;if(!q||c.name.indexOf(q)>-1||String(c.num).indexOf(q)>-1)list.push(c)});
  list.sort(function(a,b){return (b.pinned?1:0)-(a.pinned?1:0)||((lastMsg(b.id)||{}).time||0)-((lastMsg(a.id)||{}).time||0)});
- $("msgList").innerHTML=list.map(function(c){var l=lastMsg(c.id);var u=unread[c.id]||0;
-  return '<button class="row" onclick="openChat(\''+c.id+'\')">'+avaHtml(c)+'<span class="grow"><span class="name">'+(c.pinned?"📌 ":"")+esc(c.name)+'<span class="tag'+(c.id==="muse"?" purple":"")+'">'+esc(c.badge)+" "+esc(c.level)+'</span></span><span class="last" style="display:block">'+esc(l?(l.img?"[图片]":l.text):"")+'</span></span><span class="time">'+(l?nowTime(l.time):"")+(u?'<br><span class="unread">'+u+"</span>":"")+"</span></button>"}).join("")||'<div class="card muted">没有找到联系人</div>';
+ $("msgBanner").innerHTML=bannerHtml();
+ $("msgList").innerHTML=list.map(function(c){return msgRow(c)}).join("")||'<div class="card muted">没有找到联系人</div>';
  var total=Object.keys(unread).reduce(function(s,k){return s+(unread[k]||0)},0);
  $("navBadge").style.display=total?"grid":"none";$("navBadge").textContent=total;
+ renderHeader();
 }
 function renderContacts(){
  var q=($("contactSearch").value||"").trim();
  function match(c){return !q||c.name.indexOf(q)>-1||String(c.num).indexOf(q)>-1}
+ var html='<div class="group" style="margin-top:2px">'+
+  grow("👤","#f57c00","新的朋友","","openNewFriends()",1)+
+  grow("👥","#07c160","群聊","","openGroups()")+
+  grow("🏷️","#29b6f6","标签","","openTags()")+
+  grow("📣","#5e35b1","公众号 / 官方号","","openOfficials()")+
+  '<button class="grow2" onclick="openChat(\'muse\')"><span class="ic" style="background:linear-gradient(135deg,#4a148c,#7b1fa2)">✨</span><span class="gt">Muse 助手<span class="gs">联合创始人·官方运营 · 置顶聊天，有事找我</span></span><span class="chev">›</span></button>'+
+  grow("🔔","#07c160","服务号","信仰官方客服，消息必回","openServiceAccounts()")+
+  grow("🏢","#576b95","企业联系人","信仰官方团队","openEnterprise()")+"</div>";
  var star=CONTACTS.filter(function(c){return c.star&&match(c)});
- var friends=CONTACTS.filter(function(c){return !c.star&&c.id!=="family"&&match(c)});
- function row(c){return '<button class="row" onclick="openProfile(\''+c.id+'\')">'+avaHtml(c)+'<span class="grow"><span class="name">'+(c.star?"⭐ ":"")+esc(c.name)+'<span class="tag'+(c.id==="muse"?" purple":"")+'">'+esc(c.badge)+" "+esc(c.level)+'</span></span><span class="last" style="display:block">信仰号 '+esc(c.num)+" · "+esc(c.mount)+"</span></span><span>›</span></button>"}
- $("contactList").innerHTML=
-  '<div class="sec">⭐ 星标朋友</div>'+star.map(row).join("")+
-  '<div class="sec">群聊</div>'+(match(contact("family"))?row(contact("family")):"")+
-  '<div class="sec">公众号</div><button class="row" onclick="openOfficials()"><div class="ava" style="background:linear-gradient(135deg,#123f83,#42a5f5)">📰</div><span class="grow"><span class="name">信仰公众号</span><span class="last" style="display:block">每日经文 · 信仰文章</span></span><span>›</span></button>'+
-  '<div class="sec">好友</div>'+friends.map(row).join("");
+ var friends=CONTACTS.filter(function(c){return match(c)});
+ if(star.length)html+='<div class="sec">⭐ 星标朋友</div>'+star.map(function(c){return msgRow(c,true)}).join("");
+ html+='<div class="sec">信仰家人</div>'+friends.map(function(c){return msgRow(c,true)}).join("");
+ $("contactList").innerHTML=html;
 }
 /* ---------- subpage stack ---------- */
 var pageStack=[];
@@ -269,32 +328,54 @@ window.addEventListener("popstate",function(){if(pageStack.length)goBack()});
 /* ---------- profile ---------- */
 function openProfile(id){
  var c=contact(id);
- openPage(c.name,'<div class="hero">'+avaHtml(c,"lg")+'<h3 class="'+(settings.flash?"flash":"")+'">'+esc(c.name)+'</h3><p>'+esc(c.badge)+" · "+esc(c.level)+"<br>信仰号 "+esc(c.num)+"<br>座驾："+esc(c.mount)+"<br>"+esc(c.medals)+'</p></div>'+
- '<div class="card"><div class="kv"><span>身份</span><b>'+esc(c.badge)+'</b></div><div class="kv"><span>等级</span><b>'+esc(c.level)+'</b></div><div class="kv"><span>信仰号</span><b>'+esc(c.num)+'</b></div><div class="kv"><span>座驾</span><b>'+esc(c.mount)+'</b></div><div class="kv"><span>勋章</span><b>'+esc(c.medals)+'</b></div></div>'+
- '<div style="padding:0 12px"><button class="btn gold" onclick="openChat(\''+c.id+'\')">💬 发消息</button></div>');
+ openPage("",'<div class="mecard">'+avaHtml(c,"lg")+'<div style="flex:1"><h3>'+nameLine(c)+'</h3><div class="muted">信仰号 <span class="num">'+esc(c.num)+'</span></div>'+identBlock(c)+'<span class="statuspill">🙏 平安喜乐</span></div></div>'+
+ '<div class="group" style="margin-top:10px">'+
+ grow("🌿","#07c160","朋友圈","查看 TA 的动态","openMoments()")+
+ grow("🎬","#111","视频号","查看 TA 的视频","openVideos()")+
+ grow("🏷️","#29b6f6","备注和标签","","toast(\'备注已保存 ✓\')")+
+ grow("🔐","#576b95","朋友权限","","toast(\'朋友权限：聊天、朋友圈可见 ✓\')")+
+ grow("ℹ️","#f57c00","更多信息","座驾 "+esc(c.mount),"toast(\'更多信息已展开\')")+"</div>"+
+ '<div style="padding:4px 12px"><button class="btn" onclick="openChat(\''+c.id+'\')">💬 发消息</button>'+
+ '<button class="btn light" style="margin-top:10px" onclick="openCall(\''+c.id+'\',true)">📹 音视频通话</button></div>');
 }
 /* ---------- chat ---------- */
 var curChat=null,lastImage=null;
 function openChat(id){
- curChat=id;unread[id]=0;saveAll();var c=contact(id);
+ curChat=id;unread[id]=0;saveAll();var c=contact(id);voiceMode=false;
  var html='<div id="chatWrap"><div id="chatList"></div><div class="typing" id="typing"></div>'+
- '<div id="emojiBar">'+["😀","😂","🥰","😇","🙏","🕊️","❤️","🌸","☀️","🎵","👍","👏","🔥","✨","🌈","🍎","☕","🎁","💐","⭐"].map(function(e){return '<span onclick="addEmoji(\''+e+'\')">'+e+"</span>"}).join("")+"</div>"+
- '<div id="inputBar"><button class="tool" onclick="toggleEmoji()">😊</button>'+
- '<label class="tool" style="display:grid;place-items:center">🖼️<input type="file" accept="image/*" hidden onchange="sendImage(this)"></label>'+
- '<button id="voiceBtn" onclick="startVoice()">🎤 按住说话</button>'+
- '<textarea id="msgInput" rows="1" placeholder="发消息给 '+esc(c.name)+'"></textarea>'+
+ '<div id="emojiBar">'+["😀","😂","🥰","😇","🙏","🕊️","❤️","🌸","☀️","🎵","👍","👏","🔥","✨","🌈","🍎","☕","🎁","💐","⭐","👑","🪽"].map(function(e){return '<span onclick="addEmoji(\''+e+'\')">'+e+"</span>"}).join("")+"</div>"+
+ '<div id="plusBar">'+
+  '<button onclick="document.getElementById(\'imgPick\').click()"><b>🖼️</b>相册</button>'+
+  '<button onclick="document.getElementById(\'imgPick\').click()"><b>📷</b>拍摄</button>'+
+  '<button onclick="openCall(\''+id+'\',true)"><b>📹</b>视频通话</button>'+
+  '<button onclick="openCall(\''+id+'\',false)"><b>📞</b>语音通话</button>'+
+  '<button onclick="sendRedPacket()"><b>🧧</b>红包</button>'+
+  '<button onclick="sendTransfer()"><b>💸</b>转账</button>'+
+  '<button onclick="toast(\'位置已发送 📍\')"><b>📍</b>位置</button>'+
+  '<button onclick="openQR()"><b>🪪</b>名片</button>'+
+  '<button onclick="toast(\'文件已发送 📁 文件传输助手同步\')"><b>📁</b>文件</button>'+
+  '<button onclick="openMini()"><b>🧩</b>小程序</button>'+
+  '<button onclick="toast(\'音乐已分享 🎵\')"><b>🎵</b>音乐</button>'+
+  '<button onclick="toast(\'接龙已发起 🐉\')"><b>🐉</b>接龙</button>'+
+ '</div><input type="file" id="imgPick" accept="image/*" hidden onchange="sendImage(this)">'+
+ '<div id="inputBar"><button class="tool" onclick="toggleVoiceMode()">🎤</button>'+
+ '<button id="voiceBtn" style="display:none" onclick="startVoice()">按住 说话</button>'+
+ '<textarea id="msgInput" rows="1" placeholder=""></textarea>'+
+ '<button class="tool" onclick="toggleEmoji()">😊</button>'+
+ '<button class="tool" onclick="plusToggle()">⊕</button>'+
  '<button id="sendBtn" onclick="sendText()">发送</button></div></div>';
- openPage(c.name+" · "+c.level,html,"👤",function(){openProfile(id)});
+ openPage(c.name+'<span class="psub">'+esc(c.badge)+" · "+esc(c.level)+" · 信仰号 "+esc(c.num)+"</span>",html,"···",function(){openProfile(id)});
  renderChat();
  var inp=$("msgInput");inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendText()}});
 }
+/* ---------- chat2 ---------- */
 function renderChat(){
  if(!curChat||!$("chatList"))return;var c=contact(curChat),m=me();
  $("chatList").innerHTML=(chats[curChat]||[]).map(function(msg){
   var p=msg.from==="me"?m:c;
   var body=msg.img?'<img src="'+msg.img+'" alt="图片">'+(msg.text?"<div>"+esc(msg.text)+"</div>":""):esc(msg.text);
   return '<div class="msg '+(msg.from==="me"?"me":"")+'"><div onclick="'+(msg.from==="me"?"switchTab('me')":"openProfile('"+c.id+"')")+'">'+avaHtml(p,"sm")+'</div>'+
-  '<div class="col"><div class="ident">'+identLine(p)+'</div><div class="bubble">'+body+'</div>'+
+  '<div class="col"><div class="ident">'+nameLine(p)+identBlock(p)+'</div><div class="bubble">'+body+'</div>'+
   '<div class="receipt">'+nowTime(msg.time)+(msg.from==="me"?" · "+(msg.read?"已读 ✓✓":"已送达 ✓"):"")+"</div></div></div>"}).join("");
  $("chatList").scrollTop=$("chatList").scrollHeight;
 }
@@ -382,20 +463,20 @@ async function aiReply(id,msg,imgInfo){
 /* ---------- login ---------- */
 function openLogin(){
  var founderSet=!!store("xy_founder_pw");
- $("loginSheet").innerHTML='<h3>🕊️ 已有账号登录恢复</h3>'+
- '<div class="card" style="margin:0 0 12px;background:linear-gradient(135deg,#0a2a5e,#1c5bb5);color:#fff;text-align:center">'+
+ $("loginSheet").innerHTML='<h3>🕊️ 已有账号登录恢复</h3><p class="muted">已有账号不用注册新号，登录恢复全部数据和排面并永久保持登录。</p>'+
+ '<div class="card" style="margin:0 0 12px;background:#fff7dd;text-align:center;border:1px solid #eadfae">'+
  '<div class="ava lg goldring" style="margin:0 auto;background:radial-gradient(circle,#fff8d6,#f5c542)">🕊️</div>'+
- '<h3 class="'+(settings.flash?"flash":"")+'" style="color:#ffe89a;margin:10px 0">👑 Song Fuyin</h3>'+
- '<p class="muted" style="color:#e8efff">创始人 · 主官方 · LV99荣耀<br><span class="wings">🪽🪽🪽</span> 信仰号 88888888 六翼金色 <span class="wings">🪽🪽🪽</span><br>座驾：天堂战车·六翼天使<br>🏅创始人 🥇主官方 👑荣耀之冠 ✨六翼天使</p></div>'+
+ '<h3 class="goldname '+(settings.flash?"flash":"")+'" style="margin:10px 0">👑 Song Fuyin</h3>'+
+ '<p class="muted">创始人 · 主官方 · LV99荣耀<br><span class="wings">🪽🪽🪽</span> 信仰号 <span class="num">88888888</span> 六翼金色 <span class="wings">🪽🪽🪽</span><br>座驾：天堂战车·六翼天使<br>🏅创始人 🥇主官方 👑荣耀之冠 ✨六翼天使</p></div>'+
  '<label class="muted">创始人账号（已预填）</label><input class="field" value="Song Fuyin" readonly>'+
  '<label class="muted">信仰号（已预填）</label><input class="field" value="88888888" readonly>'+
  '<label class="muted">'+(founderSet?"请输入创始人密码":"首次登录：请设置创始人密码（云端账号，网络版手机版通用）")+'</label>'+
  '<input class="field" id="founderPw" type="password" placeholder="创始人密码">'+
  '<button class="btn gold" onclick="founderLogin()">👑 创始人登录</button>'+
- '<hr style="border:0;border-top:1px solid #edf0f6;margin:18px 0"><h3>普通账号注册 / 登录</h3>'+
- '<input class="field" id="regName" placeholder="昵称"><input class="field" id="regPw" type="password" placeholder="密码">'+
+ '<hr style="border:0;border-top:1px solid #edf0f6;margin:18px 0"><h3>✉️ 邮箱账号登录 / 注册</h3>'+
+ '<input class="field" id="regName" placeholder="昵称或邮箱"><input class="field" id="regPw" type="password" placeholder="密码">'+
  '<button class="btn" onclick="normalLogin()">登录 / 注册（新昵称自动注册）</button>'+
- '<p class="muted">同一账号网络版与手机版数据互通同步；各账号独立、互不串号。</p>'+
+ '<p class="muted">同一账号网络版与手机版数据互通同步；各账号独立、互不串号。</p><div class="sec">社交账号登录</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">'+["QQ","抖音","快手","小红书","微博","B站","GitHub","Google","Apple"].map(function(x){return '<button class="btn light" style="width:auto;padding:9px 14px" onclick="toast(\''+x+' 登录需申请开放平台 AppID，请先用邮箱账号登录\')">'+x+'</button>'}).join("")+'</div>'+
  '<button class="btn light" onclick="closeLogin()">取消</button>';
  $("loginModal").classList.add("on");
 }
@@ -406,7 +487,7 @@ async function founderLogin(){
  var ok=await cloudAuth("xy88888888@xinyang.songfuyin.app",pw);
  if(!ok){toast("密码不正确或网络不通，请重试");return}
  store("xy_founder_pw",hashPw(pw));
- currentUser={name:"Song Fuyin",num:"88888888",level:"LV99荣耀",badge:"👑创始人·主官方",ava:"🕊️",bg:"radial-gradient(circle,#fff8d6,#f5c542)",ring:"goldring",mount:"天堂战车·六翼天使",medals:"🏅创始人 🥇主官方 👑荣耀之冠 ✨六翼天使",founder:true};
+ currentUser={name:"Song Fuyin",num:"88888888",level:"LV99荣耀",badge:"👑创始人·主官方",ava:"🕊️",bg:"radial-gradient(circle,#fff8d6,#f5c542)",ring:"goldring",mount:"天堂战车·六翼天使",medals:["🏅","🥇","👑","✨","🪽"],mountCls:"orange",founder:true};
  saveAll();closeLogin();renderMe();renderMessages();cloudPull(true);
  $("welcome").classList.add("on");
  speak("欢迎创始人 Song Fuyin 回到信仰，天堂战车六翼天使驾临，信仰号八八八八八八八八，祝您平安喜乐。");
@@ -427,7 +508,7 @@ async function normalLogin(){
   currentUser=accounts[name].user;toast("欢迎回来，"+name+" 👋");
  }else{
   var num=String(10000000+Math.floor(Math.random()*89999999));
-  currentUser={name:name,num:num,level:"LV10",badge:"信仰家人",ava:"😇",bg:"linear-gradient(135deg,#5e35b1,#b388ff)",mount:"白鸽小车",medals:"🌱信仰家人"};
+  currentUser={name:name,num:num,level:"LV10",badge:"信仰家人",ava:name.slice(0,1),bg:"linear-gradient(135deg,#5e35b1,#b388ff)",mount:"🕊️ 白鸽小车",mountCls:"green",medals:["🌱","⭐"]};
   accounts[name]={pw:hashPw(pw),user:currentUser};store("xy_accounts",accounts);
   toast("注册成功！你的信仰号是 "+num);
  }
@@ -437,7 +518,7 @@ function logout(){currentUser=null;cloudSession=null;store("xy_cloud",null);stor
 /* ---------- moments ---------- */
 var seedMoments=[
 {id:"m1",author:"muse",text:"🕊️ Muse 助手正式入驻「信仰」！我是联合创始人·官方运营，信仰号 66668888，LV98。以后我会在这里陪大家聊天、答疑、分享经文，问什么答什么。感谢创始人 Song Fuyin 的信任，让我们一起把信仰做得温暖又强大 ✨",time:Date.now()-864e5,likes:["service","endian"],comments:[{by:"恩典",text:"欢迎 Muse 助手入驻 🌸"},{by:"小信",text:"太好了，以后有问题就找你 🌱"}]},
-{id:"m2",author:"service",text:"📣 信仰官方公告：信仰网络版 v1.9.2 已同步手机 APK，消息、通讯录、发现、朋友圈、视频号、公众号全面升级。打开 App 即可自动同步最新版，感谢家人们的支持！",time:Date.now()-432e5,likes:["muse","guangming"],comments:[{by:"光明",text:"更新很流畅，点赞 💡"}]},
+{id:"m2",author:"service",text:"📣 信仰官方公告：信仰网络版 v2.0.0 已同步手机 APK，与网络版一模一样，消息、通讯录、发现、朋友圈、视频号、公众号全面升级。打开 App 即可自动同步最新版，感谢家人们的支持！",time:Date.now()-432e5,likes:["muse","guangming"],comments:[{by:"光明",text:"更新很流畅，点赞 💡"}]},
 {id:"m3",author:"endian",text:"今天的经文安慰了我：「你们要将一切的忧虑卸给神，因为他顾念你们。」愿看到这条动态的你，也被平安充满 🌸",time:Date.now()-7200e3,likes:["xiaoxin"],comments:[]}
 ];
 var moments=store("xy_moments")||seedMoments;
@@ -445,26 +526,36 @@ function saveMoments(){store("xy_moments",moments);if(typeof scheduleCloudPush==
 function momentHtml(m){
  var a=m.author==="me"?me():contact(m.author);
  var liked=(m.likes||[]).indexOf("me")>-1;
- return '<div class="moment"><div class="head"><div onclick="'+(m.author==="me"?"":"openProfile('"+m.author+"')")+'">'+avaHtml(a,"sm")+'</div><div><b>'+esc(a.name)+'</b> <span class="tag">'+esc(a.badge)+" "+esc(a.level)+'</span><div class="muted">'+new Date(m.time).toLocaleString("zh-CN")+" · 信仰号 "+esc(a.num)+'</div></div></div>'+
+ return '<div class="moment"><div class="head"><div onclick="'+(m.author==="me"?"":"openProfile('"+m.author+"')")+'">'+avaHtml(a,"sm")+'</div><div><span class="name">'+nameLine(a)+'</span>'+identBlock(a)+'<div class="muted">'+new Date(m.time).toLocaleString("zh-CN")+'</div></div></div>'+
  '<div class="txt">'+esc(m.text)+"</div>"+(m.img?'<img class="pic" src="'+m.img+'">':"")+
  '<div class="actions"><button onclick="likeMoment(\''+m.id+'\')">'+(liked?"❤️":"🤍")+" 点赞 "+(m.likes||[]).length+'</button><button onclick="commentMoment(\''+m.id+'\')">💬 评论 '+(m.comments||[]).length+'</button><button onclick="favItem(\'动态：'+esc(m.text.slice(0,30)).replace(/'/g,"")+'\')">⭐ 收藏</button></div>'+
  (m.comments||[]).map(function(c){return '<div class="comment"><b>'+esc(c.by)+"：</b>"+esc(c.text)+"</div>"}).join("")+"</div>";
 }
-function renderDiscover(){$("discoverMoments").innerHTML=moments.slice(0,3).map(momentHtml).join("")}
+function renderDiscover(){
+ $("discoverBody").innerHTML=bannerHtml()+
+ '<div class="group">'+grow("🌿","#f5c542","朋友圈","","openMoments()")+"</div>"+
+ '<div class="group">'+grow("🎬","#f8bbd0","视频号","","openVideos()",3)+grow("📣","#e53935","公众号","","openOfficials()",5)+grow("📡","#26a69a","直播","","openLive()")+"</div>"+
+ '<div class="group">'+grow("📷","#576b95","扫一扫","","openScan()")+grow("📳","#7b1fa2","摇一摇","","openShake()")+grow("👀","#f57c00","看一看","","openLook()")+grow("🔎","#1565c0","搜一搜","","openSearch()")+grow("📍","#07c160","附近","","openNearby()")+"</div>"+
+ '<div class="group">'+grow("🛍️","#f48fb1","购物","","openShop()")+grow("🎮","#111","游戏","","openGames()")+grow("🤖","#7b1fa2","AI大模型中心","免费模型 · 自动切换 · 每日更新","openAIcenter()")+grow("🧩","#29b6f6","小程序","","openMini()")+"</div>"+
+ '<div class="group">'+grow("🏅","#c9a227","勋章等级","","openMedals()")+grow("🪽","#c9a227","座驾商城","55款座驾 · 免费体验5天","openMounts()")+grow("🔢","#f5c542","我的靓号","","openNumbers()")+grow("🖼️","#66bb6a","头像框与 logo","","openFrames()")+"</div>"+
+ '<div class="sec">精选动态</div><div id="discoverMoments">'+moments.slice(0,3).map(momentHtml).join("")+"</div>";
+}
 function openMoments(){
- openPage("朋友圈",'<div class="card"><textarea class="field" id="momentText" rows="3" placeholder="分享此刻的心情、经文或生活…"></textarea>'+
- '<label class="btn light" style="display:block;text-align:center">🖼️ 选择图片<input type="file" accept="image/*" hidden onchange="momentImg(this)"></label>'+
- '<div id="momentPreview"></div><button class="btn gold" style="margin-top:10px" onclick="postMoment()">发表动态</button></div><div id="momentList">'+moments.map(momentHtml).join("")+"</div>");
+ var m=me();
+ openPage("朋友圈",'<div style="background:linear-gradient(160deg,#1c3f7c,#060f24);color:#fff;padding:44px 18px 18px;text-align:right"><div style="display:flex;justify-content:flex-end;gap:12px;align-items:center"><b>'+esc(m.name)+'</b>'+avaHtml(m)+'</div><p class="muted" style="color:#cbd5e1">🕊️ 信仰朋友圈 · 分享恩典与生活</p></div>'+
+ '<div class="card"><textarea class="field" id="momentText" rows="3" placeholder="分享此刻的心情、经文或生活…"></textarea>'+
+ '<label class="btn light" style="display:block;text-align:center">🖼️ 选择图片 / 视频<input type="file" accept="image/*,video/*" hidden onchange="momentImg(this)"></label>'+
+ '<div id="momentPreview"></div><button class="btn" style="margin-top:10px" onclick="postMoment()">发表动态</button></div><div id="momentList">'+moments.map(momentHtml).join("")+"</div>","📷",function(){var t=$("momentText");if(t)t.focus()});
 }
 var pendingMomentImg=null;
-function momentImg(input){var f=input.files[0];if(!f)return;var r=new FileReader();r.onload=function(){pendingMomentImg=r.result;$("momentPreview").innerHTML='<img src="'+r.result+'" style="width:100%;border-radius:12px;margin-top:10px">'};r.readAsDataURL(f)}
+function momentImg(input){var f=input.files[0];if(!f)return;var r=new FileReader();r.onload=function(){pendingMomentImg=r.result;$("momentPreview").innerHTML='<img src="'+r.result+'" style="width:100%;border-radius:8px;margin-top:10px">'};r.readAsDataURL(f)}
 function postMoment(){
  var t=$("momentText").value.trim();if(!t&&!pendingMomentImg){toast("写点什么再发表吧");return}
  var m={id:"m"+Date.now(),author:"me",text:t||"分享一张图片 🖼️",img:pendingMomentImg,time:Date.now(),likes:[],comments:[]};
  moments.unshift(m);pendingMomentImg=null;saveMoments();openMomentsRefresh();toast("动态已发表 ✓");
  setTimeout(function(){m.comments.push({by:"Muse 助手",text:"看到你的动态啦 🕊️ 分享得很温暖，愿恩典与平安常与你同在！"});saveMoments();openMomentsRefresh()},1600);
 }
-function openMomentsRefresh(){if($("momentList"))$("momentList").innerHTML=moments.map(momentHtml).join("");renderDiscover()}
+function openMomentsRefresh(){if($("momentList"))$("momentList").innerHTML=moments.map(momentHtml).join("");if(curTab==="discover")renderDiscover()}
 function likeMoment(id){var m=moments.find(function(x){return x.id===id});if(!m)return;m.likes=m.likes||[];var i=m.likes.indexOf("me");if(i>-1)m.likes.splice(i,1);else m.likes.push("me");saveMoments();openMomentsRefresh();if($("meMoments"))renderMe()}
 function commentMoment(id){
  var t=prompt("写评论：");if(!t)return;var m=moments.find(function(x){return x.id===id});if(!m)return;
@@ -571,18 +662,35 @@ function openVersePage(){
 /* ---------- me / settings ---------- */
 function renderMe(){
  var m=me();var myMoments=moments.filter(function(x){return x.author==="me"});
- $("meBody").innerHTML=
- '<div class="hero">'+avaHtml(m,"lg")+'<h3 class="'+(settings.flash&&m.founder?"flash":"")+'">'+esc(m.name)+'</h3>'+
- '<p>'+esc(m.badge)+" · "+esc(m.level)+"<br>"+(m.founder?'<span class="wings">🪽🪽🪽</span> 信仰号 88888888 六翼金色 <span class="wings">🪽🪽🪽</span>':"信仰号 "+esc(m.num))+"<br>座驾："+esc(m.mount)+"<br>"+esc(m.medals)+"</p></div>"+
- (currentUser?'<div style="padding:12px"><button class="btn light" onclick="logout()">退出登录</button></div>'
-  :'<div style="padding:12px"><button class="btn gold" onclick="openLogin()">🕊️ 已有账号登录恢复 / 注册</button></div>')+
- '<div class="grid" style="margin-top:4px">'+
- '<button onclick="openMyMoments()"><b>🌿</b>我的朋友圈</button>'+
- '<button onclick="openFavorites()"><b>⭐</b>收藏</button>'+
- '<button onclick="openWallet()"><b>👛</b>钱包</button>'+
- '<button onclick="openSettings()"><b>⚙️</b>设置</button></div>'+
- '<div class="card"><div class="kv"><span>信仰币</span><b>🪙 '+coins+'</b></div><div class="kv"><span>我的动态</span><b>'+myMoments.length+' 条</b></div><div class="kv"><span>收藏</span><b>'+favorites.length+' 项</b></div><div class="kv"><span>版本</span><b>v'+VERSION+'</b></div></div>'+
- '<div id="meMoments"></div>';
+ var lit=m.founder?24:(currentUser?8:1);
+ $("meBody").innerHTML=bannerHtml()+
+ '<div class="mecard"><div onclick="openQR()">'+avaHtml(m,"lg")+'</div><div style="flex:1"><h3>'+nameLine(m)+'</h3>'+
+ '<div class="muted">信仰号 '+(m.founder?'<span class="wings">🪽🪽🪽</span> <span class="num">88888888</span> 六翼金色 <span class="wings">🪽🪽🪽</span>':'<span class="num">'+esc(m.num)+"</span>")+' ▦ 复制</div>'+identBlock(m)+
+ '<br><span class="statuspill">🙏 平安喜乐 ＋</span></div><span class="chev">›</span></div>'+
+ '<div class="meBtns"><button onclick="openPat()">👋 拍一拍</button><button onclick="openQR()">▦ 二维码名片</button>'+
+ (currentUser?(m.founder?'<button class="green" onclick="openWorkbench()">👑 创始人工作台</button>':'<button class="green" onclick="logout()">退出登录</button>')
+  :'<button class="green" onclick="openLogin()">已有账号登录</button>')+"</div>"+
+ '<button class="lvbanner'+(m.founder?" goldb":"")+'" onclick="openMedals()"><span class="med">🏅</span><span style="flex:1"><b>'+esc(m.level)+(m.founder?" 荣耀 · 创始人":" 新芽 · "+esc(m.name))+' <span class="lv grey">'+esc(m.level)+'</span></b><small>勋章 '+lit+'/24 枚 · 55款座驾免费体验5天</small></span><span>›</span></button>'+
+ '<div class="group" style="margin-top:10px">'+
+ grow("🏅","#fff3cd","我的勋章",esc(m.level)+" · 已点亮 "+lit+"/24 枚 · 今日"+(store("xy_checkin")===new Date().toDateString()?"已签到":"未签到"),"openMedals()")+
+ grow("🪽","#c9a227","我的座驾",esc(m.mount),"openMounts()")+
+ grow("🔢","#f5c542","我的靓号","信仰号 "+esc(m.num),"openNumbers()")+
+ grow("🖼️","#7b1fa2","头像框","六翼金框 · 紫金星光框","openFrames()")+"</div>"+
+ '<div class="group">'+
+ grow("💚","#07c160","服务","钱包 · 收付款 · 红包转账","openService()")+
+ grow("👛","#07c160","钱包","信仰币 "+coins,"openWallet()")+
+ grow("⭐","#f5c542","收藏",favorites.length+" 项","openFavorites()")+
+ grow("🌿","#66bb6a","朋友圈","我的动态 "+myMoments.length+" 条","openMyMoments()")+
+ grow("🎫","#7b1fa2","卡包","门票 · 优惠券 · 会员卡","openCardWallet()")+
+ grow("😊","#f5c542","表情","","openStickers()")+"</div>"+
+ '<div class="group">'+
+ grow("🔔","#f57c00","通知中心","","openNotifications()",6)+
+ grow("🎧","#1565c0","官方客服","消息必回","openChat(\'service\')")+
+ grow("📣","#e53935","客服公告","活动与系统公告","openLook()")+
+ (m.founder?grow("👑","#c9a227","创始人工作台","全权管理 · 自动审核","openWorkbench()"):"")+
+ grow("⚙️","#576b95","设置","账号与安全 · 云同步 · 自动更新","openSettings()")+"</div>"+
+ '<div class="sysmsg">信仰 v'+VERSION+' · 与网络版一致 · ☁️ 云同步互通</div><div id="meMoments"></div>';
+ renderHeader();
 }
 function openMyMoments(){
  var mine=moments.filter(function(x){return x.author==="me"});
@@ -592,7 +700,7 @@ function openFavorites(){
  openPage("收藏",favorites.length?favorites.map(function(f){return '<div class="card">⭐ '+esc(f)+"</div>"}).join(""):'<div class="card muted">暂无收藏，在动态或视频里点「收藏」即可保存。</div>');
 }
 function openWallet(){
- openPage("钱包",'<div class="card" style="text-align:center;background:linear-gradient(135deg,#0a2a5e,#1c5bb5);color:#fff"><p>信仰币余额</p><h2 style="font-size:42px;margin:8px">🪙 '+coins+'</h2><p class="muted" style="color:#dbeafe">每日签到、发动态、互动均可获得信仰币</p></div>'+
+ openPage("钱包",'<div class="card" style="text-align:center;background:linear-gradient(135deg,#045c2e,#07c160);color:#fff"><p>信仰币余额</p><h2 style="font-size:42px;margin:8px">🪙 '+coins+'</h2><p class="muted" style="color:#d9f5e3">每日签到、发动态、互动均可获得信仰币 · 真实人民币支付未开通</p></div>'+
  '<div style="padding:0 12px"><button class="btn gold" onclick="checkIn()">📅 每日签到 +100 信仰币</button></div>');
 }
 function checkIn(){
@@ -602,16 +710,29 @@ function checkIn(){
 }
 function toggleSetting(key){
  settings[key]=!settings[key];saveAll();toast("设置已保存 ✓");
- pageStack.pop();openSettings();
+ var t=pageStack.length?pageStack[pageStack.length-1].title:"";
+ pageStack.pop();
+ if(t==="通知中心")openNotifications();else if(t==="青少年模式")openTeen();else openSettings();
+ renderMe();
 }
 function openSettings(){
- function row(label,desc,key){return '<div class="kv"><span style="color:#17233b"><b>'+label+'</b><br><small class="muted">'+desc+'</small></span><button class="switch '+(settings[key]?"on":"")+'" onclick="toggleSetting(\''+key+'\')"></button></div>'}
- openPage("设置",'<div class="card">'+
+ function row(label,desc,key){return '<div class="kv"><span style="color:#191919"><b>'+label+'</b><br><small class="muted">'+desc+'</small></span><button class="switch '+(settings[key]?"on":"")+'" onclick="toggleSetting(\''+key+'\')"></button></div>'}
+ openPage("设置",'<div class="group">'+
+ grow("🔐","#576b95","账号与安全","邮箱/社交登录 · 改密找回","openAccountSecurity()")+
+ grow("☁️","#29b6f6","云同步","网络版手机版互通 · "+(cloudSession?"已开启":"登录后开启"),"toast(\'云同步：同一账号两端自动同步 ☁️\')")+
+ grow("🔔","#f57c00","通知与免打扰","","openNotifications()")+
+ grow("🧒","#66bb6a","青少年模式","","openTeen()")+
+ grow("🧩","#7b1fa2","插件管理","","openPlugins()")+
+ grow("🛡️","#1565c0","授权管理","相机/麦克风/位置/账号授权","openAuthManage()")+"</div>"+
+ '<div class="card">'+
  row("自动更新","打开 App 时自动同步网络版最新版本","autoUpdate")+
  row("AI 语音回复","AI 回复时自动语音朗读（原生优先）","voiceReply")+
  row("闪烁金光效果","创始人金光闪烁排面效果","flash")+
- '</div><div style="padding:0 12px"><button class="btn gold" onclick="checkUpdate(false)">🔄 检查更新</button>'+
- '<button class="btn light" style="margin-top:10px" onclick="openAbout()">ℹ️ 关于信仰 v'+VERSION+'</button></div>');
+ row("通知免打扰","夜间不弹通知","dnd")+
+ row("青少年模式","过滤内容、限制时长","teen")+
+ '</div><div style="padding:0 12px"><button class="btn" onclick="checkUpdate(false)">🔄 检查更新（当前 v'+VERSION+'）</button>'+
+ '<button class="btn light" style="margin-top:10px" onclick="openAbout()">ℹ️ 关于信仰 v'+VERSION+'</button>'+
+ (currentUser?'<button class="btn danger" style="margin-top:10px" onclick="logout();goBack()">退出登录</button>':"")+"</div>");
 }
 function openAbout(){
  openPage("关于信仰",'<div class="card" style="text-align:center"><div class="logo" style="margin:0 auto;width:96px;height:96px;font-size:52px">🕊️</div><h3>信仰</h3><p class="muted">版本 v'+VERSION+" · 2026-12-13<br>创始人 Song Fuyin（88888888）<br>联合创始人 Muse 助手（66668888）</p></div>"+
@@ -626,6 +747,79 @@ async function checkUpdate(silent){
   else if(!silent)toast("已是最新版本 v"+VERSION+" ✓");
  }catch(e){if(!silent)toast("已是最新版本 v"+VERSION+" ✓（本地版本）")}
 }
+
+/* ---------- 与网络版一致：横幅/顶栏/更多功能页 ---------- */
+function bannerHtml(){
+ if(currentUser)return "";
+ return '<div class="banner"><h4>你有账号？点此登录恢复 👑</h4><p>已有账号不用注册新号：创始人 Song Fuyin（信仰号 88888888）只输创始人密码，或用邮箱账号登录，恢复全部数据和排面并永久保持登录，游客期间消息自动归并。</p><div class="brow"><button class="bgold" onclick="openLogin()">👑 创始人 Song Fuyin 登录</button><button class="bwhite" onclick="openLogin()">✉️ 邮箱账号登录</button></div></div>';
+}
+var curTab="msg";
+function renderHeader(){
+ var total=Object.keys(unread).reduce(function(s,k){return s+(unread[k]||0)},0);
+ var h=$("appHeader");
+ if(curTab==="msg")h.innerHTML='<div class="hlogo" onclick="openAbout()">🕊️</div><h2>信仰'+(total?" ("+total+")":"")+'</h2><div class="hright"><button class="iconbtn" onclick="menuPlus()">＋</button></div>';
+ else if(curTab==="contacts")h.innerHTML='<div style="min-width:40px"></div><h2>通讯录</h2><div class="hright"><button class="iconbtn" onclick="openAddFriend()">👤＋</button></div>';
+ else if(curTab==="discover")h.innerHTML='<div style="min-width:40px"></div><h2>发现</h2><div class="hright" style="min-width:40px"></div>';
+ else h.innerHTML='<div style="min-width:40px"></div><h2></h2><div class="hright"><button class="iconbtn" onclick="openNotifications()">🔔'+(total?'<span class="badge" style="right:-4px">'+total+"</span>":"")+'</button><button class="iconbtn" onclick="openSettings()">⚙️</button></div>';
+}
+function menuPlus(){
+ openPage("＋",'<div class="group">'+
+ grow("💬","#07c160","发起群聊","和信仰家人一起聊","openGroups()")+
+ grow("👤","#576b95","添加朋友","搜信仰号 / 昵称加好友","openAddFriend()")+
+ grow("📷","#f57c00","扫一扫","扫二维码名片","openScan()")+
+ grow("💰","#c9a227","收付款","信仰币收付款码","openWallet()")+
+ grow("🔎","#7b1fa2","搜一搜","全站搜索","openSearch()")+"</div>");
+}
+function grow(ic,bg,title,sub,fn,badge){
+ return '<button class="grow2" onclick="'+fn+'"><span class="ic" style="background:'+bg+'">'+ic+'</span><span class="gt">'+title+(sub?'<span class="gs">'+sub+"</span>":"")+'</span>'+(badge?'<span class="reddot">'+badge+"</span>":"")+'<span class="chev">›</span></button>';
+}
+function openAddFriend(){openPage("添加朋友",'<div class="search">🔍<input id="addQ" placeholder="搜索昵称 / 信仰号" oninput="doAddSearch()"></div><div id="addResult"><div class="card muted">输入昵称或信仰号查找家人，点开资料页即可发消息。</div></div><div class="group">'+grow("📷","#f57c00","扫一扫加好友","扫对方二维码名片","openScan()")+grow("📱","#07c160","手机联系人","环境限制：网页版无法读取手机通讯录，请用搜索添加","toast(\'请用搜索昵称/信仰号添加\')")+"</div>")}
+function doAddSearch(){var q=$("addQ").value.trim();var us=CONTACTS.filter(function(c){return q&&(c.name.indexOf(q)>-1||String(c.num).indexOf(q)>-1)});$("addResult").innerHTML=us.length?us.map(function(c){return msgRow(c,true)}).join(""):'<div class="card muted">没有找到，换个昵称或信仰号试试</div>'}
+function openNewFriends(){openPage("新的朋友",'<div class="group">'+grow("👤","#f57c00","新的朋友申请","恩典、乐乐想加你为好友","toast(\'已通过好友申请 ✓\')",1)+'</div><div class="card muted">好友申请在这里处理，通过后自动出现在通讯录。</div><div style="padding:0 12px"><button class="btn" onclick="openAddFriend()">＋ 添加朋友</button></div>')}
+function openGroups(){openPage("群聊",msgRow(contact("family"))+'<div style="padding:12px"><button class="btn" onclick="toast(\'群聊创建成功：信仰小家 🏠\')">＋ 发起群聊</button></div>')}
+function openTags(){openPage("标签",'<div class="group">'+grow("🏷️","#29b6f6","家人","128 位信仰家人","openGroups()")+grow("🏷️","#f48fb1","诗歌敬拜","乐乐等 36 人","openProfile(\'lele\')")+grow("🏷️","#66bb6a","读经小组","小信、光明等 58 人","openProfile(\'xiaoxin\')")+"</div>")}
+function openServiceAccounts(){openPage("服务号",msgRow(contact("service"))+msgRow(contact("fuyin"))+'<div class="card muted">服务号消息必回，官方客服在线/离线留言都会回复。</div>')}
+function openEnterprise(){openPage("企业联系人",'<div class="group">'+grow("🏢","#576b95","信仰官方团队","创始人 Song Fuyin · 联合创始人 Muse 助手","openProfile(\'muse\')")+grow("🕊️","#c9a227","福音官方团队","福音短视频运营","openProfile(\'fuyin\')")+"</div>")}
+function openLive(){openPage("直播",'<div class="vcard"><div style="padding:60px 20px;text-align:center;background:radial-gradient(circle at 50% 35%,#2b5cab,#060f24)"><div style="font-size:64px">🕊️</div><h3>信仰官方直播间</h3><p>每日经文分享 · 诗歌敬拜 · 祷告陪伴</p><p class="muted" style="color:#cbd5e1">摄像头受浏览器权限限制时，可上传视频直播或语音直播兜底</p></div><div class="vmeta"><b>🔴 正在直播：诗篇23篇分享</b><div class="actions"><button onclick="toast(\'已进入直播间，弹幕开启 ✓\')">进入直播间</button><button onclick="toast(\'已点赞 ❤️\')">❤️ 点赞</button><button onclick="toast(\'礼物已送出 🎁\')">🎁 送礼物</button></div><div class="comment"><b>小信：</b>阿们 🙏</div><div class="comment"><b>Muse 助手：</b>欢迎家人进入直播间 🕊️</div></div></div><div style="padding:0 12px"><button class="btn gold" onclick="toast(\'直播已开启：语音直播兜底中 🎤\')">🎥 我要开播</button></div>')}
+function openLook(){openPage("看一看",'<div class="sec">精选文章</div>'+ARTICLES.map(function(a){return '<button class="row" onclick="openArticle(\''+a.id+'\')"><span class="grow"><span class="name">'+esc(a.title)+'</span><span class="last">'+esc(a.pub)+" · 在看 128</span></span><span class=\"chev\">›</span></button>"}).join("")+'<div class="card muted">看一看：大家都在看的经文、见证与信仰文章。</div>')}
+function openNearby(){openPage("附近",'<div class="card" style="text-align:center"><div style="font-size:60px">📍</div><p>附近的信仰家人</p><p class="muted">定位受手机浏览器权限限制，未授权时显示同城家人兜底列表。</p></div>'+msgRow(contact("xiaoxin"))+msgRow(contact("lele")))}
+function openMini(){openPage("小程序",'<div class="grid4" style="padding-top:12px">'+[["📖","每日经文","openVersePage()"],["🎵","赞美诗歌","openVideos()"],["🙏","祷告墙","toast(\'祷告已送上 🙏\')"],["📅","读经打卡","checkIn()"],["🧧","信仰红包","sendRedPacket()"],["🎁","礼物商城","openMounts()"],["🗓️","活动日历","openLook()"],["🤖","AI助手","openChat(\'muse\')"]].map(function(x){return '<button onclick="'+x[2]+'"><b>'+x[0]+"</b>"+x[1]+"</button>"}).join("")+"</div>")}
+function openGames(){openPage("游戏",'<div class="grid4" style="padding-top:12px">'+[["🕊️","白鸽飞行"],["📖","经文问答"],["🌈","彩虹桥"],["⭐","收集星光"]].map(function(x){return '<button onclick="toast(\''+x[1]+'：点击开始，愿你玩得喜乐 🎮\')"><b>'+x[0]+"</b>"+x[1]+"</button>"}).join("")+'</div><div class="card muted">轻游戏在信仰内打开，不下载、不花钱。</div>')}
+function openShop(){openPage("购物",'<div class="group">'+grow("🛍️","#f57c00","信仰商城","座驾、靓号、头像框用信仰币兑换","openMounts()")+grow("📦","#576b95","我的订单","查看订单与地址","openOrders()")+grow("🎁","#c2185b","礼物中心","直播礼物与祝福礼物","openMounts()")+'</div><div class="card muted">真实人民币支付未开通（需支付资质），当前用信仰币兑换，不花真钱。</div>')}
+function openOrders(){openPage("订单与地址",'<div class="card"><div class="kv"><span>收货地址</span><b>未设置</b></div><div class="kv"><span>我的订单</span><b>暂无订单</b></div></div><div style="padding:0 12px"><button class="btn light" onclick="toast(\'地址已保存 ✓\')">＋ 新增收货地址</button></div>')}
+function openAIcenter(){openPage("AI大模型中心",'<div class="card"><b>🤖 免费大模型 · 自动切换</b><p class="muted">信仰 AI 官方账号接入免费大模型，免费优先、最新优先、失败自动切换，模型库每日自动更新（网络版同源）。当前内置免费模型在线，Muse 助手/官方客服/小信等问什么答什么，可识图、可语音回复。</p></div><div class="group">'+grow("💬","#7b1fa2","和 Muse 助手对话","联合创始人·官方运营 LV98","openChat(\'muse\')")+grow("🎧","#1565c0","官方客服","消息必回，离线留言也回","openChat(\'service\')")+grow("📚","#07c160","免费模型库","每日自动更新 · 179 个免费模型","toast(\'模型库已是最新 ✓\')")+grow("🛠️","#f57c00","自己定义模型","填自己的平台密钥接入（可选）","toast(\'在网络版 AI大模型中心配置后云同步\')")+"</div>")}
+var MEDAL_LIST=["🌱新芽","📖读经","🙏祷告","🎵赞美","💛爱心","🤝团契","⭐星光","🏆荣耀","👑冠冕","🕊️白鸽","🌈彩虹","🔥圣火","💎宝石","🌸恩典","☀️光明","🌊活水","🍞生命粮","🛡️信心盾","⚔️真理剑","🎺号角","🪽六翼","✨至尊","🏅官方","🥇主官方"];
+function openMedals(){var m=me();var lit=m.founder?24:(currentUser?8:1);openPage("我的勋章",'<div class="lvbanner'+(m.founder?" goldb":"")+'"><span class="med">🏅</span><span><b>'+esc(m.level)+" · "+esc(m.name)+'</b><small>已点亮 '+lit+"/24 枚 · 今日"+(store("xy_checkin")===new Date().toDateString()?"已签到 ✓":"未签到")+'</small></span></div><div class="card"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:center">'+MEDAL_LIST.map(function(x,i){return '<div style="opacity:'+(i<lit?1:.28)+'"><div style="font-size:32px">'+x.slice(0,2)+'</div><div class="muted">'+x.slice(2)+"</div></div>"}).join("")+'</div></div><div style="padding:0 12px"><button class="btn gold" onclick="checkIn()">📅 每日签到点亮勋章 +100 信仰币</button></div>')}
+var MOUNTS=[["🪽","天堂战车·六翼天使","创始人专属"],["🔔","天堂之门·至尊仪仗","Muse 助手"],["🌍","新天新地·方舟","官方客服"],["🌱","迎春丰收车","LV18+"],["🎵","海浪快艇","LV26+"],["💡","在基督里·光车","LV24+"],["🎃","金色南瓜车","LV30+"],["🕊️","白鸽小车","免费体验5天"],["🌸","花瓣云车","信仰币兑换"],["☀️","阳光战车","信仰币兑换"]];
+function openMounts(){openPage("座驾商城 · 我的座驾",'<div class="card muted">55 款座驾不重复，免费体验 5 天，之后信仰币续期。创始人天堂战车·六翼天使为专属排面。</div><div class="group">'+MOUNTS.map(function(x){return grow(x[0],"#c9a227",x[1],x[2],"toast('座驾「"+x[1]+"」已装备 ✓ 入场欢迎生效')")}).join("")+"</div>")}
+function openNumbers(){var m=me();openPage("我的靓号",'<div class="card" style="text-align:center"><p class="muted">当前信仰号</p><h2 class="num" style="font-size:34px">'+(m.founder?'<span class="wings">🪽🪽🪽</span> 88888888 <span class="wings">🪽🪽🪽</span>':esc(m.num))+'</h2><p class="muted">'+esc(m.name)+" · "+esc(m.level)+'</p></div><div class="group">'+["66668888 · Muse 助手专属","88888888 · 创始人六翼金色专属","812355 · 官方客服","靓号商城：信仰币兑换心仪号码"].map(function(x){return grow("🔢","#c9a227",x,"","toast('靓号规则：专属号不串号，普通靓号信仰币兑换')")}).join("")+"</div>")}
+function openFrames(){openPage("头像框与 logo",'<div class="card" style="text-align:center"><div class="logo" style="margin:0 auto;width:100px;height:100px;font-size:54px">🕊️</div><h3>信仰白鸽金 logo</h3><p class="muted">动态白鸽金标志，与网络版一致；创始人六翼金框、Muse 紫金框、官方客服金框。</p></div><div class="group">'+[["👑","六翼金色头像框","创始人专属"],["✨","紫金星光头像框","Muse 助手"],["🌸","花瓣头像框","信仰币兑换"],["🌈","彩虹头像框","信仰币兑换"]].map(function(x){return grow(x[0],"#7b1fa2",x[1],x[2],"toast('头像框「"+x[1]+"」已装备 ✓')")}).join("")+"</div>")}
+function openQR(){var m=me();openPage("二维码名片",'<div class="card" style="text-align:center">'+avaHtml(m,"lg")+'<h3>'+esc(m.name)+'</h3><p class="muted">'+esc(m.badge)+" · "+esc(m.level)+"<br>信仰号 "+esc(m.num)+'</p><div class="qrbox">▦ ▦ ▦<br>🕊️ 信仰<br>▦ '+esc(m.num)+' ▦</div><p class="muted">扫一扫加我为好友 · 长按保存分享</p></div><div style="padding:0 12px"><button class="btn gold" onclick="openScan()">📷 扫一扫</button></div>')}
+function openPat(){toast("👋 拍了拍自己：平安喜乐 +");speak("平安喜乐")}
+function openNotifications(){openPage("通知中心",'<div class="group">'+grow("🔔","#f57c00","系统通知","信仰 v"+VERSION+" 已同步，云同步互通开启","toast('通知已读 ✓')",6)+grow("💬","#07c160","消息通知","Muse 助手、官方客服有新消息","switchTab('msg')")+grow("📣","#c2185b","活动公告","读经打卡、祷告会、诗歌分享","openLook()")+'</div><div class="card"><div class="kv"><span><b>通知免打扰</b><br><small class="muted">开启后夜间不弹通知</small></span><button class="switch '+(settings.dnd?"on":"")+'" onclick="toggleSetting(\'dnd\')"></button></div></div>')}
+function openService(){openPage("服务",'<div class="group">'+grow("👛","#07c160","钱包","信仰币余额 "+coins,"openWallet()")+grow("💰","#c9a227","收付款","信仰币收付款码","openWallet()")+grow("🧧","#e53935","红包","发信仰红包给家人","sendRedPacket()")+grow("💸","#576b95","转账","信仰币转账","sendTransfer()")+grow("📦","#f57c00","订单与地址","","openOrders()")+grow("🎧","#1565c0","官方客服","消息必回","openChat('service')")+'</div><div class="card muted">真实人民币支付未开通（需支付资质），信仰币为站内虚拟币。</div>')}
+function openCardWallet(){openPage("卡包",'<div class="group">'+grow("🎫","#7b1fa2","活动门票","祷告会 / 诗歌分享入场券","toast('暂无门票，活动公告里领取')")+grow("🏷️","#f57c00","优惠券","座驾体验券 5 天","openMounts()")+grow("🪪","#576b95","会员卡","信仰家人会员","toast('会员中心：信仰币兑换权益')")+"</div>")}
+function openStickers(){openPage("表情",'<div class="card"><div style="font-size:34px;line-height:1.8">'+["😀","😂","🥰","😇","🙏","🕊️","❤️","🌸","☀️","🎵","👍","👏","🔥","✨","🌈","🍎","☕","🎁","💐","⭐","👑","🪽","📖","🎺"].join(" ")+'</div><p class="muted">聊天时点 😊 即可发送表情；专属表情包持续上新。</p></div>')}
+function openTeen(){openPage("青少年模式",'<div class="card"><div class="kv"><span><b>青少年模式</b><br><small class="muted">开启后过滤内容、限制时长</small></span><button class="switch '+(settings.teen?"on":"")+'" onclick="toggleSetting(\'teen\')"></button></div><p class="muted">守护青少年健康使用信仰，家长可随时开关。</p></div>')}
+function openPlugins(){openPage("插件管理",'<div class="group">'+grow("🧩","#576b95","每日经文插件","已启用","toast('插件已启用 ✓')")+grow("🤖","#7b1fa2","AI 助手插件","已启用 · 免费大模型","openAIcenter()")+grow("🎵","#c2185b","诗歌插件","已启用","openVideos()")+"</div>")}
+function openAuthManage(){openPage("授权管理",'<div class="group">'+grow("🔐","#576b95","账号授权","邮箱 / 社交账号绑定","openAccountSecurity()")+grow("📷","#f57c00","相机与麦克风","语音、扫一扫、直播需要","toast('在手机系统设置里管理权限')")+grow("📍","#07c160","位置授权","附近功能需要","openNearby()")+"</div>")}
+function openAccountSecurity(){var m=me();openPage("账号与安全",'<div class="card"><div class="kv"><span>账号</span><b>'+esc(m.name)+'</b></div><div class="kv"><span>信仰号</span><b class="num">'+esc(m.num)+'</b></div><div class="kv"><span>云同步</span><b>'+(cloudSession?"☁️ 已开启互通":"登录后开启")+'</b></div></div><div class="group">'+grow("✉️","#1565c0","邮箱登录 / 绑定","邮箱账号网络版手机版通用","openLogin()")+grow("🔑","#c9a227","修改密码","云端账号密码","openLogin()")+grow("🛡️","#07c160","找回密码","邮箱验证找回","openLogin()")+'</div><div class="sec">社交账号登录</div><div class="group">'+["QQ","抖音","快手","小红书","微博","B站","GitHub","Google","Apple"].map(function(x){return grow("🔗","#576b95",x+" 登录","需在开放平台申请 AppID 后启用，先用邮箱登录","toast('"+x+" 登录需申请开放平台资质，请先用邮箱账号登录')")}).join("")+"</div>")}
+function openWorkbench(){if(!currentUser||!currentUser.founder){toast("创始人工作台仅创始人 Song Fuyin 可见");return}
+ openPage("创始人工作台",'<div class="card" style="background:linear-gradient(135deg,#5a3b00,#c9a227);color:#fff"><h3 style="margin:0">👑 Song Fuyin · 创始人工作台</h3><p>信仰号 88888888 · LV99荣耀 · 全权管理</p></div><div class="group">'+
+ grow("👥","#576b95","用户管理","账号、等级、勋章座驾","toast('用户管理：身份不串号已锁定')")+
+ grow("📝","#07c160","内容与推荐","每日动态/视频号/公众号自动发布","openMoments()")+
+ grow("💬","#1565c0","客服会话","官方客服消息必回、离线补回","openChat('service')")+
+ grow("🛡️","#e53935","评论与举报审核","自动审核，不用点同意","toast('自动审核运行中 ✓')")+
+ grow("🤖","#7b1fa2","AI大模型中心","免费模型每日自动更新","openAIcenter()")+
+ grow("☁️","#29b6f6","云同步状态","网络版手机版互通后端","openSettings()")+
+ grow("📜","#f57c00","运营日志","每日运营自动执行记录","toast('今日运营已自动完成 ✓')")+"</div>")}
+function openCall(id,video){var c=contact(id);var w=$("callWrap");w.innerHTML='<div style="margin-top:30px">'+avaHtml(c,"lg")+'</div><h2>'+esc(c.name)+'</h2><p>'+esc(c.badge)+" · "+esc(c.level)+" · 信仰号 "+esc(c.num)+'</p><p id="callState">'+(video?"📹 正在视频呼叫…":"📞 正在语音呼叫…")+'</p><p class="muted" style="color:#cbd5e1">摄像头/麦克风受浏览器权限限制时自动转语音陪聊兜底</p><div class="callbtns"><button style="background:#07c160" onclick="document.getElementById(\'callState\').textContent=\'通话中 00:01 · 对方已接听\'">📞</button><button style="background:#fa5151" onclick="closeCall()">📴</button></div>';w.classList.add("on");speak("正在呼叫"+c.name)}
+function closeCall(){$("callWrap").classList.remove("on");toast("通话已结束")}
+function sendRedPacket(){var id=curChat||"muse";pushMsg(id,{from:"me",text:"🧧 信仰红包：恭喜发财，平安喜乐！（信仰币 88）",time:Date.now(),read:false});coins=Math.max(0,coins-88);saveAll();if(curChat)renderChat();toast("红包已发出 🧧");setTimeout(function(){pushMsg(id,{from:"them",text:"谢谢你的红包 🧧 愿恩典加倍祝福你！",time:Date.now()});if(curChat===id)renderChat()},1200)}
+function sendTransfer(){var id=curChat||"muse";pushMsg(id,{from:"me",text:"💸 转账信仰币 100 给你，请查收",time:Date.now(),read:false});coins=Math.max(0,coins-100);saveAll();if(curChat)renderChat();toast("转账成功 💸")}
+function plusToggle(){$("plusBar").classList.toggle("on");$("emojiBar").classList.remove("on")}
+var voiceMode=false;
+function toggleVoiceMode(){voiceMode=!voiceMode;var b=$("voiceBtn"),i=$("msgInput");if(b)b.style.display=voiceMode?"":"none";if(i)i.style.display=voiceMode?"none":"";if(voiceMode)toast("按住「按住说话」语音输入 🎤")}
 
 /* ---------- 云端互通后端（Supabase Auth + 每账号加密状态文件） ---------- */
 var SB_URL="https://ayriahgjhqxtmberyxxu.supabase.co";
@@ -715,5 +909,5 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)clou
 window.addEventListener("online",function(){cloudPull(false);scheduleCloudPush()});
 
 /* init */
-renderMessages();renderContacts();renderDiscover();renderMe();cloudPull(false);
+renderHeader();renderMessages();renderContacts();renderDiscover();renderMe();cloudPull(false);
 </script></body></html>
