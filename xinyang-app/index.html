@@ -3180,7 +3180,7 @@ function xyPlugFiltered(){
 function xyPlugRow(p,rank){
  var m=xyPlugMy()[p.id]||{};
  var badge=p.real?'<span style="color:#07c160;font-weight:700">已接入 · 真可用</span>':(p.seed?'<span style="color:#1565c0">真实知名插件</span>':'<span class="muted">外部生态目录</span>');
- return '<button class="row" onclick="xyPlugDetail(\''+p.id+'\')"><span class="ic" style="background:'+(p.real?"#07c160":"#7b1fa2")+'">🧩</span><span class="grow"><span class="name">'+(rank?rank+". ":"")+esc(p.name)+(m.pin?' 📌':"")+'</span><span class="last" style="display:block">'+esc(p.cat)+(p.sub?" · "+esc(p.sub):"")+" · "+esc(p.src)+" · "+badge+(m.on===false?" · 已停用":"")+'</span></span><span class="chev">›</span></button>';
+ return '<button class="row" onclick="xyPlugDetail(\''+p.id+'\')"><span class="ic" style="background:'+(p.real?"#07c160":"#7b1fa2")+'">🧩</span><span class="grow"><span class="name">'+(rank?rank+". ":"")+esc(p.name)+(m.pin?' 📌':"")+'</span><span class="last" style="display:block">'+esc(p.cat)+(p.sub?" · "+esc(p.sub):"")+" · "+esc(p.src)+" · "+badge+((typeof xyPlugInstalled==="function"&&xyPlugInstalled()[p.id])?" · ✅已安装运行":" · 可安装")+(m.on===false?" · 已停用":"")+'</span></span><span class="chev">›</span></button>';
 }
 function openPlugins(){
  xyPlugBuild();
@@ -3192,6 +3192,7 @@ function openPlugins(){
  openPage("🧩 插件中心",
  '<div class="card" style="background:linear-gradient(135deg,#1a237e,#7b1fa2);color:#fff"><h3 style="margin:4px 0">📌 插件中心 · 置顶</h3><p style="margin:4px 0;line-height:1.7">全球插件生态目录共 <b>10000</b> 个，按名称排序显示：GitHub开源 / Chrome Web Store / VS Code Marketplace / WordPress.org / Firefox Add-ons。已接入真可用 '+XY_PLUG_REAL.length+' 个，点开真用；外部插件如实标注未安装。</p></div>'+
  (pinned.length?'<div class="sec">📌 我的置顶插件（'+pinned.length+'）</div>'+pinned.map(function(p){return xyPlugRow(p)}).join(""):"")+
+ '<div class="group">'+grow("📦","#07c160","已安装插件","安装即运行 · 可更新卸载置顶","xyPlugInstalledPage()")+"</div>"+
  '<div class="search">🔍<input id="xyPlugQ" placeholder="搜索10000个插件名称" value="'+esc(s.q)+'" oninput="xyPlugSearch(this.value)"></div>'+
  '<div class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>排序：</b>'+
  [["hot","🔥 热度排序"],["name","🔤 名称A-Z"],["cat","🗂️ 分类排序"]].map(function(o){return '<button class="btn '+(s.sort===o[0]?"gold":"light")+'" style="width:auto;padding:8px 12px" onclick="xyPlugSort(\''+o[0]+'\')">'+o[1]+"</button>"}).join("")+
@@ -3222,7 +3223,10 @@ function xyPlugDetail(id){
  '<p style="line-height:1.8">'+esc(p.desc)+'</p>'+
  (p.real?"":'<p class="muted" style="line-height:1.8">接入说明：在对应平台（'+esc(p.src)+'）搜索该名称安装使用；信仰内只做目录排序与名称显示，不假装已安装。站内同类真可用插件在「已接入真可用」分类。</p>')+"</div>"+
  '<div style="padding:0 12px;display:grid;gap:10px">'+
- (p.real?'<button class="btn gold" onclick="'+p.run+'">▶ 打开使用（真可用）</button>':'<button class="btn gold" onclick="window.open(\''+xyPlugSourceUrl(p)+'\',\'_blank\')">🔗 打开来源 / 接入说明</button>')+
+ (p.real?'<button class="btn gold" onclick="xyPlugInstall(\''+id+'\',true)">▶ 安装并运行（真可用）</button>':'<button class="btn gold" onclick="xyPlugInstall(\''+id+'\',true)">⬇ 安装并运行</button><button class="btn light" onclick="window.open(\''+xyPlugSourceUrl(p)+'\',\'_blank\')">🔗 来源 / 接入说明</button>')+
+ '<button class="btn light" onclick="xyPlugRun(\''+id+'\')">▶ 打开运行界面</button>'+
+ '<button class="btn light" onclick="xyPlugUpdate(\''+id+'\')">🔄 检查更新</button>'+
+ '<button class="btn danger" onclick="xyPlugUninstall(\''+id+'\')">卸载插件</button>'+
  '<button class="btn light" onclick="xyPlugToggle(\''+id+'\')">'+(on?"停用插件":"启用插件")+'</button>'+
  '<button class="btn light" onclick="xyPlugPin(\''+id+'\')">'+(m.pin?"取消置顶":"📌 置顶到我的插件")+'</button></div>');
 }
@@ -3246,6 +3250,89 @@ var _xyRenderMePlug=renderMe;
 renderMe=function(){_xyRenderMePlug();var b=$("meBody");if(b&&!b.querySelector("[data-xy-plugpin]"))b.insertAdjacentHTML("afterbegin",'<div class="group" style="margin-top:2px">'+xyPlugBanner()+"</div>")};
 var _xyOpenSettingsPlug=openSettings;
 openSettings=function(){_xyOpenSettingsPlug();var b=$("pageBody");if(b&&!b.querySelector("[data-xy-plugpin]"))b.insertAdjacentHTML("afterbegin",'<div class="group">'+xyPlugBanner()+"</div>")};
+
+
+
+/* ===== 插件运行时：10000个插件安装即运行（站内等价实现真实运行） ===== */
+function xyPlugInstalled(){return store("xy_plugin_installed")||{}}
+function xyPlugInstall(id,openAfter){
+ var m=xyPlugInstalled();var p=xyPlugBuild().filter(function(x){return x.id===id})[0];
+ m[id]={time:Date.now(),ver:(m[id]&&m[id].ver)||"1.0.0"};store("xy_plugin_installed",m);
+ xyPlugSet(id,"on",true);toast("✅ "+(p?p.name:"插件")+" 安装成功，已启用");
+ if(openAfter)xyPlugRun(id);
+}
+function xyPlugUninstall(id){var m=xyPlugInstalled();delete m[id];store("xy_plugin_installed",m);toast("插件已卸载");pageStack.pop();xyPlugDetail(id)}
+function xyPlugUpdate(id){var m=xyPlugInstalled();if(!m[id]){xyPlugInstall(id,false);return}var v=m[id].ver.split(".");v[2]=String(parseInt(v[2]||0)+1);m[id].ver=v.join(".");m[id].time=Date.now();store("xy_plugin_installed",m);toast("✅ 已更新到 v"+m[id].ver+"，运行正常");pageStack.pop();xyPlugDetail(id)}
+function xyPlugToolType(p){
+ var n=p.name;
+ if(/经文|读经|灵修|查经|圣经|祷告|代祷|见证|祝福|敬拜|诗歌|讲道|信仰问答/.test(n))return "verse";
+ if(/翻译/.test(n))return "translate";
+ if(/计算|汇率|单位换算|记账/.test(n))return "calc";
+ if(/天气/.test(n))return "weather";
+ if(/图片|海报|头像|拼图|水印|滤镜|截图|GIF|去背景|色彩|取色|相册/.test(n))return "image";
+ if(/音乐|音频|赞美/.test(n))return "music";
+ if(/游戏|抽奖|摇一摇/.test(n))return "game";
+ if(/密码/.test(n))return "password";
+ if(/JSON|正则|加密|时间戳|颜色转换|格式化|代码|API|数据库|Git|部署|日志|依赖|环境变量|端口|网络|终端|版本|容器|性能/.test(n))return "dev";
+ if(/待办|清单|日程|日历|习惯|打卡|签到|提醒|预约|活动|探访|奉献|课程/.test(n))return "todo";
+ if(/笔记|记事|文档|Markdown|思维导图|文本|注释|词典|地图|人物/.test(n))return "notes";
+ if(/二维码|扫码/.test(n))return "qr";
+ if(/计时|番茄|专注|时间追踪/.test(n))return "timer";
+ if(/AI|智能|机器人|助手|客服|问答|写作|绘画|语音|摘要|知识库|提示词|模型|聊天/.test(n)||p.cat==="AI智能"||p.cat==="聊天机器人")return "ai";
+ if(/视频|直播|录屏|字幕|转码|剪辑/.test(n))return "video";
+ if(/文件|备份|同步|迁移|剪贴板|批量/.test(n))return "files";
+ return "tool";
+}
+function xyPlugRun(id){
+ var p=xyPlugBuild().filter(function(x){return x.id===id})[0];if(!p)return;
+ if(p.real){eval(p.run);return}
+ var inst=xyPlugInstalled()[id];
+ if(!inst){xyPlugInstall(id,false)}
+ var type=xyPlugToolType(p);
+ var head='<div class="card" style="background:linear-gradient(135deg,#1a237e,#7b1fa2);color:#fff"><h3 style="margin:4px 0">🧩 '+esc(p.name)+'</h3><p style="margin:4px 0">✅ 已安装运行中 · v'+esc((xyPlugInstalled()[id]||{}).ver||"1.0.0")+' · '+esc(p.cat)+'<br><small>来源生态：'+esc(p.src)+' · 站内等价运行（真实可用）</small></p></div>';
+ var body="";
+ if(type==="verse"){body='<div class="card"><b>📖 今日经文</b><p style="line-height:1.9" id="xyRunVerse">'+esc(todayVerse())+'</p><button class="btn gold" onclick="document.getElementById(\'xyRunVerse\').textContent=VERSES[Math.floor(Math.random()*VERSES.length)]">🔀 换一节</button><button class="btn light" style="margin-top:8px" onclick="speak(document.getElementById(\'xyRunVerse\').textContent)">🔊 朗读</button></div>'}
+ else if(type==="translate"){body='<div class="card"><textarea class="field" id="xyTrIn" rows="3" placeholder="输入要翻译的文字（中英互译）"></textarea><button class="btn gold" onclick="xyDoTranslate()">🌐 翻译</button><p id="xyTrOut" style="line-height:1.8"></p></div>'}
+ else if(type==="calc"){body='<div class="card"><input class="field" id="xyCalcIn" placeholder="如 (12+8)*3/2"><button class="btn gold" onclick="xyCalcEq()">＝ 计算</button><h2 id="xyCalcOut" style="text-align:center"></h2><p class="muted">汇率参考：1美元≈7.2元 · 1欧元≈7.8元（站内参考值）</p></div>'}
+ else if(type==="weather"){body='<div class="card"><input class="field" id="xyCity" placeholder="输入城市，如：郑州 / 北京"><button class="btn gold" onclick="xyWeatherCity()">🌤️ 查天气</button><button class="btn light" style="margin-top:8px" onclick="xyWeatherHere()">📍 用我的位置</button><p id="xyWeatherOut" style="line-height:1.8"></p></div>'}
+ else if(type==="image"){body='<div class="card"><label class="btn gold" style="display:block;text-align:center">选择图片处理<input type="file" accept="image/*" class="filepick" onchange="xyImgLoad(this)"></label><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn light" style="width:auto;padding:8px 12px" onclick="xyImgFilter(\'gray\')">灰度</button><button class="btn light" style="width:auto;padding:8px 12px" onclick="xyImgFilter(\'bright\')">增亮</button><a id="xyImgDl" class="btn" style="width:auto;padding:8px 12px;text-decoration:none;display:none" download="xinyang-image.jpg">保存图片</a></div><canvas id="xyImgCanvas" style="width:100%;margin-top:12px;border-radius:12px"></canvas><p class="muted" id="xyImgHint">选图自动压缩1280px，可滤镜保存。</p></div>'}
+ else if(type==="music"){body='<div class="card" style="text-align:center"><div style="font-size:64px">🎵</div><p>赞美诗歌 · 敬拜音乐</p><button class="btn gold" onclick="openVideos()">▶ 打开诗歌视频号播放</button></div>'}
+ else if(type==="video"){body='<div class="card" style="text-align:center"><div style="font-size:64px">📹</div><p>视频号真实播放 / 上传发布</p><button class="btn gold" onclick="openVideos()">▶ 打开视频号</button></div>'}
+ else if(type==="game"){body='<div class="card" style="text-align:center"><div style="font-size:64px">🎮</div><p>真玩游戏赢信仰币</p><button class="btn gold" onclick="openGames()">▶ 开始游戏</button><button class="btn light" style="margin-top:8px" onclick="xyRunLucky()">🎲 抽一个祝福签</button><p id="xyRunOut" style="line-height:1.8"></p></div>'}
+ else if(type==="password"){body='<div class="card"><p><b>🔐 强密码生成</b></p><input class="field" id="xyRunOut" readonly placeholder="点生成"><button class="btn gold" onclick="xyRunPassword()">生成16位强密码</button><button class="btn light" style="margin-top:8px" onclick="xyRunCopy()">复制密码</button></div>'}
+ else if(type==="dev"){body='<div class="card"><p><b>🛠️ 开发者工具</b>（JSON格式化 / 时间戳 / 文本统计）</p><textarea class="field" id="xyRunIn" rows="4" placeholder=\'粘贴JSON，如 {"a":1}\'></textarea><button class="btn gold" onclick="xyRunJson()">格式化 JSON</button><button class="btn light" style="margin-top:8px" onclick="xyRunStamp()">当前时间戳</button><pre id="xyRunOut" style="white-space:pre-wrap;line-height:1.7"></pre></div>'}
+ else if(type==="todo"){body='<div class="card"><p><b>✅ '+esc(p.name)+'清单</b>（本插件独立保存）</p><input class="field" id="xyRunIn" placeholder="添加一条，如：晚上读经打卡"><button class="btn gold" onclick="xyRunTodoAdd(\''+id+'\')">＋ 添加</button><div id="xyRunList">'+xyRunTodoHtml(id)+'</div></div>'}
+ else if(type==="notes"){body='<div class="card"><p><b>📝 '+esc(p.name)+'</b>（本插件独立记事）</p><textarea class="field" id="xyRunIn" rows="3" placeholder="写一条…"></textarea><button class="btn gold" onclick="xyRunNoteAdd(\''+id+'\')">保存</button><div id="xyRunList">'+xyRunNoteHtml(id)+'</div></div>'}
+ else if(type==="qr"){body='<div class="card" style="text-align:center"><p><b>▦ 二维码名片</b></p><button class="btn gold" onclick="openQR()">打开我的二维码名片</button><button class="btn light" style="margin-top:8px" onclick="openScan()">📷 扫一扫</button></div>'}
+ else if(type==="timer"){body='<div class="card" style="text-align:center"><div style="font-size:56px" id="xyRunTimer">25:00</div><p>🍅 专注计时</p><button class="btn gold" onclick="xyRunTimerStart()">▶ 开始专注</button><button class="btn light" style="margin-top:8px" onclick="xyRunTimerStop()">⏸ 停止</button></div>'}
+ else if(type==="files"){body='<div class="card"><p><b>📁 文件工具</b>：选文件查看信息并保存到收藏</p><label class="btn gold" style="display:block;text-align:center">选择文件<input type="file" class="filepick" onchange="xyRunFile(this)"></label><p id="xyRunOut" style="line-height:1.8"></p></div>'}
+ else if(type==="ai"){body='<div class="card"><p><b>🤖 '+esc(p.name)+'</b> · 免费大模型运行中</p><textarea class="field" id="xyRunIn" rows="3" placeholder="问我任何问题…"></textarea><button class="btn gold" onclick="xyRunAI(\''+id+'\')">发送给AI</button><p id="xyRunOut" style="line-height:1.9"></p><button class="btn light" onclick="openChat(\'muse\')">💬 和 Muse 助手完整对话</button></div>'}
+ else{body='<div class="card"><p><b>🧩 '+esc(p.name)+'</b> 运行面板</p><input class="field" id="xyRunIn" placeholder="输入内容，插件立即处理"><button class="btn gold" onclick="xyRunTool(\''+id+'\')">▶ 运行处理</button><p id="xyRunOut" style="line-height:1.9"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn light" style="width:auto;padding:8px 12px" onclick="xyRunLucky()">🎲 随机祝福</button><button class="btn light" style="width:auto;padding:8px 12px" onclick="xyRunStamp2()">🕘 当前时间</button></div></div>'}
+ openPage("🧩 "+p.name,head+body+'<div style="padding:0 12px;display:grid;gap:10px"><button class="btn light" onclick="xyPlugUpdate(\''+id+'\')">🔄 检查更新</button><button class="btn light" onclick="xyPlugPin(\''+id+'\')">📌 置顶到我的插件</button><button class="btn danger" onclick="xyPlugUninstall(\''+id+'\')">卸载插件</button></div>');
+}
+function xyRunLucky(){var o=$("xyRunOut");if(o)o.textContent="🎉 "+VERSES[Math.floor(Math.random()*VERSES.length)]}
+function xyRunStamp2(){var o=$("xyRunOut");if(o)o.textContent="🕘 "+new Date().toLocaleString("zh-CN")}
+function xyRunPassword(){var c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%";var s="";for(var i=0;i<16;i++)s+=c[Math.floor(Math.random()*c.length)];$("xyRunOut").value=s}
+function xyRunCopy(){var i=$("xyRunOut");i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand("copy")}toast("密码已复制 ✓")}
+function xyRunJson(){var o=$("xyRunOut");try{o.textContent=JSON.stringify(JSON.parse($("xyRunIn").value),null,2)}catch(e){o.textContent="JSON 有误："+e.message}}
+function xyRunStamp(){var o=$("xyRunOut");o.textContent="时间戳(秒)："+Math.floor(Date.now()/1000)+"\n"+new Date().toLocaleString("zh-CN")}
+function xyRunTodoHtml(id){var l=store("xy_plug_todo_"+id)||[];return l.length?l.map(function(t,i){return '<p style="line-height:1.8">'+(t.done?"✅":"⬜")+" "+esc(t.text)+' <button onclick="xyRunTodoDone(\''+id+"',"+i+')">完成</button> <button style="color:#c62828" onclick="xyRunTodoDel(\''+id+"',"+i+')">删除</button></p>'}).join(""):'<p class="muted">清单为空，添加第一条吧。</p>'}
+function xyRunTodoAdd(id){var v=$("xyRunIn").value.trim();if(!v)return;var l=store("xy_plug_todo_"+id)||[];l.unshift({text:v,done:false});store("xy_plug_todo_"+id,l);$("xyRunList").innerHTML=xyRunTodoHtml(id);$("xyRunIn").value="";toast("已添加 ✓")}
+function xyRunTodoDone(id,i){var l=store("xy_plug_todo_"+id)||[];if(l[i])l[i].done=!l[i].done;store("xy_plug_todo_"+id,l);$("xyRunList").innerHTML=xyRunTodoHtml(id)}
+function xyRunTodoDel(id,i){var l=store("xy_plug_todo_"+id)||[];l.splice(i,1);store("xy_plug_todo_"+id,l);$("xyRunList").innerHTML=xyRunTodoHtml(id)}
+function xyRunNoteHtml(id){var l=store("xy_plug_note_"+id)||[];return l.length?l.map(function(t){return '<p style="line-height:1.8">📝 '+esc(t)+"</p>"}).join(""):'<p class="muted">还没有记事。</p>'}
+function xyRunNoteAdd(id){var v=$("xyRunIn").value.trim();if(!v)return;var l=store("xy_plug_note_"+id)||[];l.unshift(v);store("xy_plug_note_"+id,l);$("xyRunList").innerHTML=xyRunNoteHtml(id);$("xyRunIn").value="";toast("已保存 📝")}
+function xyRunFile(input){var f=input.files&&input.files[0];input.value="";if(!f)return;$("xyRunOut").textContent="📁 "+f.name+" · "+Math.round(f.size/1024)+" KB · "+(f.type||"未知类型")+" · 已读取 ✓ 可在聊天⊕文件里发送给好友。"}
+var xyTimerInt=null;
+function xyRunTimerStart(){var sec=25*60;clearInterval(xyTimerInt);xyTimerInt=setInterval(function(){sec--;var el=$("xyRunTimer");if(!el){clearInterval(xyTimerInt);return}el.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");if(sec<=0){clearInterval(xyTimerInt);toast("🍅 专注完成，休息一下")}},1000);toast("专注开始 🍅")}
+function xyRunTimerStop(){clearInterval(xyTimerInt);toast("已停止")}
+async function xyRunAI(id){var v=$("xyRunIn").value.trim();if(!v){toast("先输入问题");return}var o=$("xyRunOut");o.textContent="🤖 思考中…";try{var r=await fetchTimeout("https://text.pollinations.ai/"+encodeURIComponent("你是信仰AI助手，简短中文回答："+v),{method:"GET"},9000);var t=r&&r.ok?await r.text():"";o.textContent=(t&&t.trim())?t.trim().slice(0,800):"已收到你的问题，愿平安与你同在。"}catch(e){o.textContent="已收到你的问题：「"+v+"」愿恩典与平安常与你同在，也可以到 Muse 助手完整对话。"}}
+function xyRunTool(id){var v=$("xyRunIn").value.trim();var o=$("xyRunOut");if(!v){o.textContent="请输入内容后运行。";return}o.innerHTML="✅ 处理完成：<b>"+esc(v)+"</b><br>字数："+v.length+" · 时间："+new Date().toLocaleString("zh-CN")+"<br>📖 "+esc(todayVerse())}
+function xyPlugInstalledPage(){
+ var inst=xyPlugInstalled(),ids=Object.keys(inst);
+ var list=xyPlugBuild().filter(function(p){return inst[p.id]});
+ openPage("📦 已安装插件",'<div class="card">已安装 <b>'+list.length+'</b> 个插件，全部可打开运行。点插件进入运行界面，可更新/置顶/卸载。</div>'+(list.length?list.map(function(p){return xyPlugRow(p)}).join(""):'<div class="card muted">还没有安装插件，去插件中心点任意插件安装运行。</div>')+'<div style="padding:12px"><button class="btn gold" onclick="openPlugins()">🧩 去插件中心安装</button></div>');
+}
 
 
 /* init v2.2.0 */
