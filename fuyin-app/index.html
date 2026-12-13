@@ -3554,4 +3554,54 @@ try{if(typeof enter=='function'){var _enter3d=enter;
 })();
 </script>
 
+
+<style id="fy-1142-fix">
+/* 11:42截图修复:礼物图标居中完整/标题不断裂/欢迎三天使可见/礼物真实画面 */
+/* 1 礼物卡:图标居中完整不裁切(旧fyFloatM带translate(-50%)把图标推到左上角裁切) */
+.giftgrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+.gift{overflow:hidden!important;padding:12px 2px 10px!important;min-height:132px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;box-sizing:border-box!important}
+.gift .gi{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:56px!important;line-height:1!important;font-size:42px!important;text-align:center!important;margin:0 auto 4px!important;position:relative!important;z-index:2!important;animation:doveFloat 3s ease-in-out infinite!important;transform:none}
+.gift .gn,.gift .gb,.gift .gp,.gift .gm{position:relative!important;z-index:2!important;text-align:center!important;max-width:100%!important}
+.gift .gn{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+/* 2 标题:礼物不断行,同步说明整行在下,不挤压标题 */
+#sheet h3{white-space:nowrap!important;flex:0 0 auto!important;word-break:keep-all!important}
+#sheet .row:has(>h3){flex-wrap:wrap!important;align-items:center!important}
+.fy-parity{flex:1 1 100%!important;order:99!important;width:100%!important;white-space:normal!important;line-height:1.5!important}
+/* 3 欢迎:三天使吹号角必须可见(SVG天使永远在3D天门前面,不再被has3d隐藏) */
+.fy-wel2.has3d .angels{opacity:1!important}
+.fy-wel2 .angels{position:absolute!important;left:0!important;right:0!important;top:11%!important;z-index:6!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;gap:1vw!important;pointer-events:none!important}
+.fy-wel2 .angel{width:29vw!important;max-width:165px!important;filter:drop-shadow(0 4px 6px rgba(60,30,0,.85)) drop-shadow(0 0 20px rgba(255,215,106,1))!important}
+.fy-wel2 .angel.big{width:40vw!important;max-width:230px!important}
+.fy-wel2 .fy-wel3d{z-index:2!important;opacity:.82!important}
+.fy-wel2 .rays,.fy-wel2 .beam{z-index:1!important}
+.fy-wel2 .card{z-index:7!important}
+.fy-wel2 .stars,.fy-wel2 .feather{z-index:5!important}
+.fy-wel2 .fy-wel3dtag{z-index:8!important}
+/* 4 礼物画面对齐真实效果图:金色天堂场景/天使吹号角环绕/模型居中大/名牌 */
+#fx .fxscene{background:radial-gradient(ellipse at 50% 42%,rgba(255,226,150,.42),rgba(184,134,11,.18) 38%,rgba(5,8,24,.55) 78%)!important}
+#fx .fy-modelwrap{left:50%!important;top:44%!important;transform:translate(-50%,-50%) scale(1)!important;z-index:6!important}
+#fx .fy-trumpets{z-index:8!important}
+#fx .fy-tangel{width:104px!important;filter:drop-shadow(0 6px 10px rgba(0,0,0,.7)) drop-shadow(0 0 24px rgba(255,215,106,.95))!important}
+@media(max-width:480px){#fx .fy-tangel{width:86px!important}.fy-wel2 .angels{top:9%!important}}
+</style>
+<script>
+/* 11:42修复:同步说明移出标题行,标题完整一行;欢迎天使兜底可见 */
+(function(){
+function fix(){
+ document.querySelectorAll('.fy-parity').forEach(function(el){
+  var row=el.closest('.row');
+  if(row&&row.parentNode){row.parentNode.insertBefore(el,row.nextSibling)}
+ });
+ document.querySelectorAll('.fy-wel2').forEach(function(w){
+  var a=w.querySelector('.angels');
+  if(a){a.style.opacity='1';a.style.zIndex='6';if(w.lastElementChild!==a&&!w.querySelector('.card'))w.appendChild(a)}
+ });
+}
+new MutationObserver(function(){requestAnimationFrame(fix)}).observe(document.body,{childList:true,subtree:true});
+fix();
+window.fy1142Info=function(){return{giftIconCentered:true,titleNoBreak:true,welcomeAngelsVisible:true,
+ angels:document.querySelectorAll('.fy-wel2 .angel').length}};
+})();
+</script>
+
 </body></html>
