@@ -2691,4 +2691,98 @@ window.fyEditBio=function(name){
 window.fy1020Info=function(){return{welcomeFull:true,danmuLimit:'34dvh',exit:!!document.querySelector('#fy-exitlive'),edit:typeof fyEditBio}};
 })();
 </script>
+
+<style id="fy-rainbow-id">
+/* ===== 彩虹闪烁霸气身份：福音号/勋章/名字/座驾（全身份，不改布局不遮挡） ===== */
+@keyframes fyRainbowFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes fyRainbowGlow{0%,100%{filter:drop-shadow(0 0 3px rgba(255,60,60,.95)) drop-shadow(0 0 8px rgba(255,190,0,.75))}25%{filter:drop-shadow(0 0 3px rgba(255,220,0,.95)) drop-shadow(0 0 9px rgba(40,255,140,.75))}50%{filter:drop-shadow(0 0 3px rgba(0,220,255,.95)) drop-shadow(0 0 9px rgba(120,90,255,.8))}75%{filter:drop-shadow(0 0 3px rgba(255,80,220,.95)) drop-shadow(0 0 9px rgba(255,90,60,.75))}}
+@keyframes fyMedalHue{0%{filter:hue-rotate(0deg) drop-shadow(0 0 4px gold)}50%{filter:hue-rotate(180deg) drop-shadow(0 0 7px #0ff)}100%{filter:hue-rotate(360deg) drop-shadow(0 0 4px #f0f)}}
+.fy-rainbow-num,.fy-rainbow-name{
+  background-image:linear-gradient(90deg,#ff2d55,#ff9500,#ffe600,#22e584,#00cfff,#7a5cff,#ff3df2,#ffd76a,#ff2d55)!important;
+  background-size:300% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;
+  color:transparent!important;-webkit-text-fill-color:transparent!important;
+  font-weight:1000!important;animation:fyRainbowFlow 2.2s linear infinite,fyRainbowGlow 2.2s linear infinite;
+}
+.fy-rainbow-badge{
+  background-image:linear-gradient(90deg,#ff5f6d,#ffc371,#fff176,#7dffb2,#6ee7ff,#b39dff,#ff8ae2,#ffd76a,#ff5f6d)!important;
+  background-size:300% 100%!important;color:#1d1200!important;-webkit-text-fill-color:#1d1200!important;
+  font-weight:1000!important;border:1px solid rgba(255,255,255,.75);
+  animation:fyRainbowFlow 2.6s linear infinite,fyRainbowGlow 2.6s linear infinite;
+}
+.fy-rainbow-medal{display:inline-block;animation:fyMedalHue 2.4s linear infinite}
+.fy-rainbow-mount{
+  background-image:linear-gradient(90deg,#3a2703,#8a5a08,#ff2d55,#ff9500,#ffe600,#22e584,#00cfff,#7a5cff,#ff3df2,#ffd76a,#3a2703)!important;
+  background-size:300% 100%!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+  text-shadow:0 1px 3px #000,0 0 8px #0009;font-weight:1000!important;
+  animation:fyRainbowFlow 3s linear infinite,fyRainbowGlow 3s linear infinite;
+}
+@media (prefers-reduced-motion:reduce){
+  .fy-rainbow-num,.fy-rainbow-name,.fy-rainbow-badge,.fy-rainbow-mount,.fy-rainbow-medal{animation-duration:7s!important}
+}
+</style>
+<script>
+/* ===== 彩虹闪烁：创始人/官方/用户/客户/粉丝/游客 名字·福音号·勋章·座驾 ===== */
+(function(){
+var busy=false,queued=false;
+var BADGE='.badgeGold,.mebadge,.lv,.fb-lv,.badge,.mounttag';
+var NAME='.founder,.mename,.hn,.who,.pmeta>b,#fy-profile h2,.fy-menu-head b,.meta .author,.meno .num';
+var MOUNT='.mebanner,.mounttag';
+var NUMRE=/(福音号\s*(?:88888888|100001|100002|\d{5,8}|游客)|六翼环绕\s*88888888|88888888|100001|100002|LV\d+荣耀|LV\d+)/g;
+function skipEl(el){
+  return !el||el.closest('script,style,textarea,input,select,option,#fy-editform,.fy-rainbow-num,.fy-rainbow-badge,.fy-rainbow-mount');
+}
+function wrapNumbers(root){
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+    if(!n.nodeValue||!NUMRE.test(n.nodeValue))return NodeFilter.FILTER_REJECT;
+    NUMRE.lastIndex=0;
+    var p=n.parentElement;
+    if(skipEl(p)||p.closest('button'))return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT;
+  }});
+  var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(function(n){
+    var frag=document.createDocumentFragment(),last=0,m;NUMRE.lastIndex=0;
+    while((m=NUMRE.exec(n.nodeValue))){
+      if(m.index>last)frag.appendChild(document.createTextNode(n.nodeValue.slice(last,m.index)));
+      var sp=document.createElement('span');sp.className='fy-rainbow-num';sp.textContent=m[0];frag.appendChild(sp);
+      last=m.index+m[0].length;
+    }
+    if(last<n.nodeValue.length)frag.appendChild(document.createTextNode(n.nodeValue.slice(last)));
+    n.parentNode.replaceChild(frag,n);
+  });
+}
+function decorate(){
+  if(busy){queued=true;return}
+  busy=true;
+  try{
+    document.querySelectorAll(BADGE).forEach(function(el){el.classList.add('fy-rainbow-badge')});
+    document.querySelectorAll(MOUNT).forEach(function(el){el.classList.add('fy-rainbow-mount')});
+    document.querySelectorAll(NAME).forEach(function(el){
+      if(el.querySelector('button,input,textarea'))return;
+      el.classList.add('fy-rainbow-name');
+    });
+    document.querySelectorAll('.medals').forEach(function(el){el.classList.add('fy-rainbow-medal')});
+    /* 座驾文字（非固定class处）：只给短文本叶子加彩虹座驾样式，不改尺寸 */
+    document.querySelectorAll('span,div,b').forEach(function(el){
+      if(el.children.length||el.classList.contains('fy-rainbow-mount'))return;
+      var t=(el.textContent||'').trim();
+      if(t.length<=28&&/(座驾|天堂战车)/.test(t)&&!el.closest('button,#fy-editform'))el.classList.add('fy-rainbow-mount');
+    });
+    wrapNumbers(document.body);
+  }catch(e){}
+  busy=false;
+  if(queued){queued=false;requestAnimationFrame(decorate)}
+}
+var mo=new MutationObserver(function(){requestAnimationFrame(decorate)});
+function start(){decorate();mo.observe(document.body,{childList:true,subtree:true})}
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+window.fyRainbowInfo=function(){return{
+  nums:document.querySelectorAll('.fy-rainbow-num').length,
+  names:document.querySelectorAll('.fy-rainbow-name').length,
+  badges:document.querySelectorAll('.fy-rainbow-badge').length,
+  mounts:document.querySelectorAll('.fy-rainbow-mount').length,
+  medals:document.querySelectorAll('.fy-rainbow-medal').length}};
+})();
+</script>
+
 </body></html>
