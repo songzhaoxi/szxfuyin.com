@@ -1537,16 +1537,17 @@ var loading=null;
 function loadThree(){
  if(window.THREE)return Promise.resolve(window.THREE);
  if(loading)return loading;
- loading=new Promise(function(res,rej){var done=false,left=CDNS.length;
-  CDNS.forEach(function(src){var sc=document.createElement('script');sc.src=src;sc.async=true;
-   var settled=false;
-   function fail(){if(settled||done)return;settled=true;clearTimeout(to);
-    if(--left<=0){loading=null;rej(new Error('three cdn failed'))}}
-   var to=setTimeout(fail,6000); /* 单源6秒超时自动放弃,不再挂住等国外CDN */
-   sc.onload=function(){if(window.THREE&&!done){done=true;settled=true;clearTimeout(to);res(window.THREE)}else fail()};
-   sc.onerror=fail;document.head.appendChild(sc)})});
+ loading=new Promise(function(res,rej){var i=0;
+  (function next(){if(window.THREE)return res(window.THREE);
+   if(i>=CDNS.length){loading=null;return rej(new Error('three cdn failed'))}
+   var sc=document.createElement('script');sc.src=CDNS[i++];sc.async=true;var settled=false;
+   var to=setTimeout(function(){if(!settled){settled=true;next()}},3500); /* 顺序兜底:国内源优先,单源3.5秒超时换下一源,不再5源并行重复下载卡顿 */
+   sc.onload=function(){if(settled)return;settled=true;clearTimeout(to);
+    if(window.THREE)res(window.THREE);else next()};
+   sc.onerror=function(){if(settled)return;settled=true;clearTimeout(to);next()};
+   document.head.appendChild(sc)})()});
  return loading}
-loadThree().catch(function(){}); /* preload; failure keeps existing 2D/2.5D animation */
+/* 三维按需加载:送礼/欢迎时才拉Three.js,首屏不卡,失败保留2D/2.5D动画 */
 function rng(seed){var a=seed*2654435761>>>0;return function(){a^=a<<13;a^=a>>>17;a^=a<<5;a>>>=0;return a/4294967296}}
 var ANIMAL=/鸽|马|羔羊|狮|鹰|蛇|鱼|猫|狗|兔|鹿|牛|羊|鸟|蝶|蜂|熊|虎|龙|鲸|海豚/;
 var PERSON=/天使|博士|牧人|圣徒|得胜者|撒拉弗|基路伯|耶稣|圣母|先知|使徒/;
@@ -3116,9 +3117,9 @@ window.fyOpenSourceInfo=function(){return[
 {name:'Lottie',license:'MIT',source:'github.com/airbnb/lottie-web',use:'2D/2.5D分层动画'}]};
 function patch(){if(!window.THREE||window.THREE.__fyReal)return;window.THREE.__fyReal=1;
 var Orig=window.THREE.MeshStandardMaterial;
-window.THREE.MeshStandardMaterial=function(o){o=o||{};o.clearcoat=.85;o.clearcoatRoughness=.22;o.sheen=.6;o.envMapIntensity=1.25;return new window.THREE.MeshPhysicalMaterial(o)};
+window.THREE.MeshStandardMaterial=function(o){o=o||{};o.envMapIntensity=1.1;return new Orig(o)}; /* 轻量标准材质+环境反射,去掉clearcoat/sheen物理层保手机流畅 */
 window.THREE.MeshStandardMaterial.prototype=Orig.prototype}
-setInterval(patch,400);patch();
+var _pi=setInterval(function(){patch();if(window.THREE&&window.THREE.__fyReal)clearInterval(_pi)},600);patch(); /* 装好即停,不再常驻轮询 */
 new MutationObserver(function(){document.querySelectorAll('.fy-modelwrap:not(.fy-real)').forEach(function(w){w.classList.add('fy-real');try{var g=GIFTS[selGift];if(g)w.style.setProperty('--fyhue',g.hue)}catch(e){}if(!w.querySelector('.fy-real-spark')){var d=document.createElement('div');d.className='fy-real-spark';w.appendChild(d)}})}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
@@ -3143,7 +3144,7 @@ function load(k){if(loaded[k])return Promise.resolve(true);if(loading[k])return 
  loading[k]=new Promise(function(res){var sc=document.createElement('script');sc.src=SRC[k];sc.async=true;
  sc.onload=function(){loaded[k]=1;res(true)};sc.onerror=function(){res(false)};document.head.appendChild(sc);
  setTimeout(function(){res(!!loaded[k])},6000)});return loading[k]}
-['tone','howler','confetti','tsp'].forEach(load);
+/* 插件按需懒加载:首屏不拉Tone/Howler/礼花大包,首次触摸/送礼时再装,保流畅 */
 window.fyPluginInfo=function(){return[
  {name:'Tone.js',license:'MIT',source:'github.com/Tonejs/Tone.js',use:'场景背景音乐/竖琴号角合成',loaded:!!window.Tone},
  {name:'Howler.js',license:'MIT',source:'github.com/goldfire/howler.js',use:'移动端音频解锁/音量',loaded:!!window.Howl},
@@ -3210,7 +3211,7 @@ if(typeof sendGift=='function'){var _sgp=sendGift;sendGift=function(){var g=(typ
  var r=_sgp();if(g)fySceneMusic(g.tier,g.idx||0,g.hue||45);return r}}
 if(typeof founderEntrance=='function'){var _fep=founderEntrance;founderEntrance=function(){var r=_fep();
  fySceneMusic('荣耀',8,45);return r}}
-document.addEventListener('pointerdown',function(){['tone','howler','confetti','tsp'].forEach(load)},{once:true});
+document.addEventListener('pointerdown',function(){['tone','howler','confetti'].forEach(load)},{once:true}); /* tsParticles与canvas-confetti同名全局冲突,不再重复装,粒子由自有Canvas承担 */
 })();
 </script>
 
@@ -3301,7 +3302,7 @@ document.addEventListener('pointerdown',function(){loadMV()},{once:true});
  function loadMV(){if(window.customElements&&customElements.get('model-viewer'))return;
   if(document.querySelector('script[src="'+MV+'"]'))return;
   var sc=document.createElement('script');sc.src=MV;sc.type='module';document.head.appendChild(sc)}
- loadMV();
+ /* model-viewer按需加载:首次触摸已预热,首屏不拉大包 */
  var timer=null;
  window.fyActors=function(tier,seed){
   if(!document.querySelector('#fx .fxscene')&&!document.querySelector('.fy-welcome,.fyent'))return;
@@ -3360,16 +3361,17 @@ var loading=null;
 function loadThree(){
  if(window.THREE)return Promise.resolve(window.THREE);
  if(loading)return loading;
- loading=new Promise(function(res,rej){var done=false,left=CDNS.length;
-  CDNS.forEach(function(src){var sc=document.createElement('script');sc.src=src;sc.async=true;
-   var settled=false;
-   function fail(){if(settled||done)return;settled=true;clearTimeout(to);
-    if(--left<=0){loading=null;rej(new Error('three cdn failed'))}}
-   var to=setTimeout(fail,6000); /* 单源6秒超时自动放弃,不再挂住等国外CDN */
-   sc.onload=function(){if(window.THREE&&!done){done=true;settled=true;clearTimeout(to);res(window.THREE)}else fail()};
-   sc.onerror=fail;document.head.appendChild(sc)})});
+ loading=new Promise(function(res,rej){var i=0;
+  (function next(){if(window.THREE)return res(window.THREE);
+   if(i>=CDNS.length){loading=null;return rej(new Error('three cdn failed'))}
+   var sc=document.createElement('script');sc.src=CDNS[i++];sc.async=true;var settled=false;
+   var to=setTimeout(function(){if(!settled){settled=true;next()}},3500); /* 顺序兜底:国内源优先,单源3.5秒超时换下一源,不再5源并行重复下载卡顿 */
+   sc.onload=function(){if(settled)return;settled=true;clearTimeout(to);
+    if(window.THREE)res(window.THREE);else next()};
+   sc.onerror=function(){if(settled)return;settled=true;clearTimeout(to);next()};
+   document.head.appendChild(sc)})()});
  return loading}
-loadThree().catch(function(){}); /* 预加载,失败保留SVG三天使兜底 */
+/* 三维按需加载:欢迎触发时才拉Three.js,SVG三天使先可见不空白 */
 window.fyWelcome3DInfo=function(){return{
  scene:'三天使吹号角真实3D出场(六翼扇动/天门/云海/体积光/粒子/音符)',
  sources:[
@@ -3729,6 +3731,93 @@ document.querySelectorAll('.fxscene').forEach(enhance);
 window.fyCollectionInfo=function(){return{scenes:SCENES.map(function(s){return s.label}),
  gifts:(typeof GIFTS!=='undefined'?GIFTS.length:0),
  assign:(typeof GIFTS!=='undefined'?GIFTS.map(function(g){return SCENES[g.idx%6].k}):[])}};
+})();
+</script>
+
+
+<style id="fy-final-audit">
+/* ===== 全面整改:合集100礼物/欢迎/插件 可见不裁切不重叠流畅 ===== */
+#fx{overflow:hidden!important}
+/* 欢迎:三天使总宽收进屏内(旧29+40+29+间距=100vw贴边裁切),金卡限高 */
+.fy-wel2 .angels{top:10%!important;gap:1vw!important;padding:0 2vw;box-sizing:border-box}
+.fy-wel2 .angel{width:24vw!important;max-width:140px!important}
+.fy-wel2 .angel.big{width:33vw!important;max-width:195px!important}
+.fy-wel2 .card{max-height:54dvh;overflow-y:auto;bottom:3%!important}
+.fy-wel2 .num{max-width:92vw;flex-wrap:wrap;justify-content:center;box-sizing:border-box}
+@media(max-height:700px){.fy-wel2 .angels{top:7%!important}.fy-wel2 .angel{width:20vw!important}.fy-wel2 .angel.big{width:27vw!important}.fy-wel2 .card{padding:12px 10px!important}}
+/* 礼物合集标题:不超宽不裁切,副题可换行 */
+#fx .fy-colltitle{width:94vw;max-width:94vw;bottom:15.5%!important;white-space:normal!important}
+#fx .fy-colltitle .ct{font-size:clamp(26px,8vw,46px)!important;letter-spacing:2px!important}
+#fx .fy-colltitle .cs{white-space:normal!important;line-height:1.45;font-size:13.5px!important}
+/* 场景大图退为背景层,不压模型/天使 */
+#fx .fy-collscene-emoji{opacity:.5}
+#fx .fy-coll-rose .fy-collscene-emoji{font-size:min(36vw,170px)!important}
+#fx .fy-coll-castle .fy-collscene-emoji{font-size:min(40vw,190px)!important;bottom:31%!important}
+#fx .fy-coll-chest .fy-collscene-emoji{font-size:min(37vw,175px)!important;bottom:30%!important}
+#fx .fy-coll-rocket .fy-collscene-emoji{font-size:min(29vw,135px)!important}
+/* 人物/动物模型缩小上移,不挡标题名牌弹幕 */
+#fyActors model-viewer{width:23vw!important;height:25vh!important;bottom:27%!important;max-width:170px!important}
+#fyActors .fy-actor-cap{bottom:25.5%!important;font-size:9px!important}
+@media(max-width:480px){#fyActors model-viewer{width:22vw!important;height:22vh!important;bottom:29%!important}#fyActors .fy-actor-cap{display:none!important}#fx .fy-tangel{width:74px!important}}
+/* 礼物卡:名字书卷完整显示不省略裁切 */
+.gift .gn{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2;font-size:13px}
+.gift .gb{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25}
+.gift{min-height:140px!important}
+@media(prefers-reduced-motion:reduce){.fy-wel2 .rays,#fx .fy-collhalo i{animation:none!important}}
+</style>
+<script>
+/* ===== 全面整改自查层:单路播报/欢迎音乐插件接通/插件信息纠正/自查函数 ===== */
+(function(){
+/* 1 单路播报:同文4秒内只播一次(旧speakNow 420ms+fyVoice 700ms双路重启);欢迎类3.5秒内只播一次(欢迎画面+进直播间双播) */
+if(typeof window.fyVoice=='function'&&!window.fyVoice.__fySingle){
+ var _fv=window.fyVoice,_lastKey='',_lastAt=0,_welAt=0;
+ window.fyVoice=function(t){
+  var text=String(t||''),key=text.replace(/[，。！？、；·《》\s]/g,''),now=Date.now();
+  if(key&&key===_lastKey&&now-_lastAt<4000)return;
+  if(/欢迎/.test(text)&&now-_welAt<3500)return;
+  _lastKey=key;_lastAt=now;if(/欢迎/.test(text))_welAt=now;
+  return _fv(text)};
+ window.fyVoice.__fySingle=1;
+ try{speakNow=function(t){window.fyVoice(t)};window.fySpeak=window.fyVoice}catch(e){}
+}
+/* 2 欢迎音乐接通:旧门禁只认.fy-welcome/.fyent,新欢迎是.fy-wel2导致场景音乐从不触发 */
+if(typeof window.fySceneMusic=='function'&&!window.fySceneMusic.__fyWel){
+ var _sm=window.fySceneMusic;
+ window.fySceneMusic=function(tier,seed,h){
+  var w=document.querySelector('.fy-wel2');if(w)w.classList.add('fyent');
+  return _sm(tier,seed,h)};
+ window.fySceneMusic.__fyWel=1;
+}
+/* 3 插件信息纠正:tsParticles加载标记原误查confetti;补Three/model-viewer */
+if(typeof window.fyPluginInfo=='function'){
+ var _pi2=window.fyPluginInfo;
+ window.fyPluginInfo=function(){var list=_pi2();
+  list.forEach(function(x){if(x.name=='tsParticles'){x.loaded=!!window.tsParticles;x.use='粒子场景思路(自有Canvas实现,避免与canvas-confetti同名冲突)'}});
+  list.push({name:'Three.js',license:'MIT',source:'github.com/mrdoob/three.js',use:'礼物真3D/欢迎三天使3D(国内CDN顺序兜底)',loaded:!!window.THREE});
+  list.push({name:'model-viewer',license:'Apache-2.0',source:'github.com/google/model-viewer',use:'人物/动物GLB动态模型',loaded:!!(window.customElements&&customElements.get('model-viewer'))});
+  return list};
+}
+/* 4 全面自查:100礼物/66卷/六场景/天使签名/欢迎/插件/播报 一键核对 */
+window.fyAuditInfo=function(){
+ var scenes=(typeof window.fyCollectionInfo=='function')?fyCollectionInfo():{scenes:[],assign:[]};
+ var assign={};(scenes.assign||[]).forEach(function(k){assign[k]=(assign[k]||0)+1});
+ var angels=(typeof window.fyGiftAngelInfo=='function')?fyGiftAngelInfo():[];
+ return {
+  gifts:GIFTS.length,
+  tiers:['低级','中级','高级','荣耀'].map(function(t){return t+':'+GIFTS.filter(function(g){return g.tier==t}).length}),
+  modes:'低40x2D/中30x2.5D/高20+荣耀10真3D',
+  uniqueNames:new Set(GIFTS.map(function(g){return g.name})).size,
+  uniquePrices:new Set(GIFTS.map(function(g){return g.price})).size,
+  priceRange:Math.min.apply(null,GIFTS.map(function(g){return g.price}))+'-'+Math.max.apply(null,GIFTS.map(function(g){return g.price})),
+  books:new Set(GIFTS.map(function(g){return g.book})).size,
+  collectionScenes:scenes.scenes,sceneAssign:assign,
+  angelSignatures:new Set(angels.map(function(x){return x.signature})).size,
+  welcome:{angelsInDom:document.querySelectorAll('.fy-wel2 .angel').length,
+   has3DLayer:!!document.querySelector('.fy-wel2 .fy-wel3d'),
+   threeLoaded:!!window.THREE,voice:typeof window.fyVoice},
+  plugins:(typeof window.fyPluginInfo=='function')?fyPluginInfo().map(function(x){return x.name+':'+(x.loaded?'已装':'按需')+'('+x.license+')'}):[],
+  voiceSingle:!!(window.fyVoice&&window.fyVoice.__fySingle),
+  perf:'Three顺序兜底/插件懒加载/粒子限帧/模型限高不裁切'}};
 })();
 </script>
 
