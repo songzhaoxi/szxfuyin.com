@@ -4788,4 +4788,105 @@ new MutationObserver(function(){
 decorate();
 })();
 </script>
+<style id="fy-gift-layout-2359">
+/* 卡片送礼模样同步手机:大圆模型居中+天使陪衬+送礼横幅,面板层级高于特效不遮挡 */
+#fx{z-index:450!important;pointer-events:none!important}
+#fyActors{z-index:460!important;pointer-events:none!important}
+#sheet{z-index:500!important}
+body:has(#sheet.open) #fyBuildTag,body.fy-gift-fx-open #fyBuildTag{display:none!important}
+#fx .fxscene{background:radial-gradient(ellipse at 50% 39%,rgba(255,226,150,.20),rgba(184,134,11,.08) 38%,rgba(5,8,24,.30) 78%)!important}
+#fx .fxscene .veil{background:radial-gradient(ellipse at 50% 39%,transparent 34%,rgba(3,4,15,.28) 82%)!important}
+#fx .fy-rays{left:50%!important;top:39%!important;width:min(82vw,340px)!important;height:min(82vw,340px)!important;opacity:.72!important}
+#fx .fy-reflect{top:56%!important;width:min(44vw,180px)!important;height:38px!important;opacity:.72!important}
+#fx .fy-modelwrap{left:50%!important;top:39%!important;width:min(48vw,196px)!important;height:min(48vw,196px)!important;transform:translate(-50%,-50%)!important;z-index:6!important}
+#fx .fy-modelwrap.tier-荣耀{width:min(54vw,220px)!important;height:min(54vw,220px)!important}
+#fx .fy-modelwrap .halo{inset:3px!important;opacity:.78!important}
+#fx .fy-modelwrap .arch{width:78%!important;height:90%!important;top:2px!important;border-width:3px!important}
+#fx .fy-modelwrap .orbit{width:92%!important;height:92%!important}
+#fx .fy-modelwrap .orbit span{font-size:18px!important}
+#fx .fy-modelwrap .model,#fx .fy-modelwrap .depth{font-size:clamp(76px,24vw,104px)!important;top:45%!important}
+#fx .fy-modelwrap.tier-荣耀 .model,#fx .fy-modelwrap.tier-荣耀 .depth{font-size:clamp(84px,27vw,116px)!important}
+#fx .fy-modelwrap .fy3d{width:100%!important;height:100%!important;top:47%!important}
+#fx .fy-modelwrap .ring3d{width:78%!important;height:42px!important;bottom:18px!important}
+#fx .fy-modelwrap .ground{width:62%!important;bottom:15px!important}
+#fx .fy-modelwrap .bubble{right:-4px!important;top:0!important;font-size:12px!important;padding:5px 8px!important;max-width:34vw!important;white-space:normal!important;text-align:center!important;line-height:1.25!important;z-index:10!important}
+#fx .fy-modelwrap .plate{bottom:-38px!important;max-width:86vw!important;white-space:normal!important;text-align:center!important;line-height:1.3!important;font-size:11.5px!important;padding:5px 10px!important;box-sizing:border-box!important}
+#fx .fy-modelwrap .fy3dtag{bottom:-58px!important;max-width:82vw!important;white-space:normal!important;text-align:center!important}
+#fx .fxscene .big{left:50%!important;top:39%!important;font-size:clamp(76px,24vw,104px)!important}
+#fx .fxscene .gate{top:17%!important;font-size:48px!important;opacity:.9!important}
+#fx .fxscene .wings{top:20%!important;font-size:36px!important;letter-spacing:72px!important;text-indent:72px!important}
+#fx .fxscene .person,#fx .fxscene .personS{top:20%!important;font-size:42px!important}
+#fx .fxscene .angelbanner,#fx .fxscene .glorybanner{top:15%!important;max-width:88vw!important;white-space:normal!important;text-align:center!important;box-sizing:border-box!important}
+#fx .fy-tangel{width:min(17vw,66px)!important;z-index:8!important}
+#fx .fy-tangel:nth-child(1){left:1.5%!important;top:27%!important}
+#fx .fy-tangel:nth-child(2){left:auto!important;right:1.5%!important;top:27%!important}
+#fx .fy-tangel:nth-child(3){left:42%!important;top:16%!important;width:min(15vw,58px)!important}
+#fx .fy-tangel:nth-child(4){left:3%!important;top:50%!important;width:min(14vw,54px)!important}
+#fx .fy-tangel:nth-child(5){left:auto!important;right:3%!important;top:50%!important;width:min(14vw,54px)!important}
+#fx .fxbanner{left:50%!important;bottom:96px!important;transform:translateX(-50%)!important;width:max-content!important;max-width:88vw!important;white-space:normal!important;text-align:center!important;line-height:1.35!important;font-size:13px!important;padding:8px 13px!important;box-sizing:border-box!important;z-index:9!important}
+#fyCombo{top:148px!important;right:10px!important;bottom:auto!important;max-width:46vw!important;white-space:normal!important;text-align:center!important;font-size:12px!important;padding:6px 10px!important;z-index:470!important}
+#toast{bottom:154px!important;max-width:88vw!important;z-index:480!important}
+.fy-scene-label{top:132px!important;bottom:auto!important;max-width:86vw!important;white-space:normal!important;text-align:center!important;z-index:470!important}
+#fyActors #fyActorPerson{right:0!important;bottom:36%!important;width:25vw!important;height:25vh!important;max-width:150px!important}
+#fyActors #fyActorAnimal{left:0!important;bottom:36%!important;width:19vw!important;height:19vh!important;max-width:115px!important}
+#fyActors .fy-angel-wings2{right:0!important;bottom:45%!important;width:28vw!important;max-width:165px!important}
+#fyActors .fy-angel-halo{right:7%!important;bottom:60%!important;width:12vw!important;max-width:72px!important}
+#fyActors .fy-actor-cap{bottom:33.5%!important;max-width:36vw!important;white-space:normal!important;text-align:center!important;line-height:1.3!important;font-size:9px!important;padding:3px 7px!important;box-sizing:border-box!important}
+#fyActors .fy-angel-loading{right:2%!important;bottom:33.5%!important;max-width:38vw!important;white-space:normal!important;text-align:center!important;font-size:10px!important}
+@media(max-height:700px){
+ #fx .fy-modelwrap{top:37%!important;width:min(44vw,176px)!important;height:min(44vw,176px)!important}
+ #fx .fy-modelwrap.tier-荣耀{width:min(48vw,196px)!important;height:min(48vw,196px)!important}
+ #fx .fy-rays{top:37%!important}
+ #fx .fxbanner{bottom:88px!important}
+ #fyActors #fyActorPerson{bottom:39%!important;height:21vh!important}
+ #fyActors #fyActorAnimal{bottom:39%!important;height:16vh!important}
+}
+</style>
+<script>
+/* 卡片送礼模样同步手机 20261213-2359:成功送礼收起面板,特效居中清晰;失败不关面板 */
+(function(){
+window.FY_BUILD='20261213-2359';
+var tag=document.getElementById('fyBuildTag');
+if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+var timer=null;
+function closeGiftPanel(){
+ var sheet=document.getElementById('sheet'),mask=document.getElementById('mask');
+ if(sheet){sheet.classList.remove('open');sheet.classList.remove('fy-gift-open')}
+ if(mask)mask.classList.remove('open');
+}
+function fxOpen(){
+ document.body.classList.add('fy-gift-fx-open');
+ closeGiftPanel();
+ clearTimeout(timer);
+ timer=setTimeout(function(){document.body.classList.remove('fy-gift-fx-open')},4200);
+}
+function sceneCount(){var fx=document.getElementById('fx');return fx?fx.querySelectorAll('.fxscene,.fxgift').length:0}
+['sendGift','previewGift'].forEach(function(fn){
+ if(typeof window[fn]!=='function'||window[fn].__fyGiftLayout2359)return;
+ var old=window[fn];
+ window[fn]=function(){
+  var before=sceneCount(),r=old.apply(this,arguments);
+  if(sceneCount()>before||fn==='previewGift')fxOpen();
+  return r;
+ };
+ window[fn].__fyGiftLayout2359=1;
+});
+new MutationObserver(function(ms){
+ for(var i=0;i<ms.length;i++){
+  var nodes=ms[i].addedNodes;
+  for(var j=0;j<nodes.length;j++){
+   var n=nodes[j];
+   if(n.nodeType===1&&(n.classList&&n.classList.contains('fxscene')||n.querySelector&&n.querySelector('.fxscene'))){fxOpen();return}
+  }
+ }
+}).observe(document.body,{childList:true,subtree:true});
+window.fyGiftLayoutInfo=function(){
+ var sheet=document.getElementById('sheet'),fx=document.getElementById('fx'),wrap=document.querySelector('#fx .fy-modelwrap');
+ return {build:window.FY_BUILD,cardGiftStyle:true,panelAboveFx:true,closePanelOnSend:true,
+  sheetOpen:!!(sheet&&sheet.classList.contains('open')),fxZ:fx?getComputedStyle(fx).zIndex:null,
+  sheetZ:sheet?getComputedStyle(sheet).zIndex:null,
+  model:wrap?{left:getComputedStyle(wrap).left,top:getComputedStyle(wrap).top,width:getComputedStyle(wrap).width,height:getComputedStyle(wrap).height}:null};
+};
+})();
+</script>
 </body></html>
