@@ -3092,4 +3092,30 @@ window.fyGiftAngelInfo=function(){return GIFTS.map(function(g){
   signature:g.idx+'-'+n+'-'+SASH[seed%SASH.length]+'-'+((seed>>2)%HAIR.length)+'-'+(seed%7)}})};
 })();
 </script>
+<style id="fy-gift-real">
+/* Open-source: Three.js MIT (mrdoob/three.js); Khronos glTF PBR CC0 samples; Quaternius/Kenney CC0 style reference; Lottie MIT layered animation. No Douyin/Kuaishou assets; procedural original models. */
+.fy-modelwrap{perspective:900px}
+.fy-modelwrap .model{filter:drop-shadow(0 18px 22px rgba(0,0,0,.45)) drop-shadow(0 0 26px hsla(var(--fyhue,45),95%,65%,.75));transform-style:preserve-3d;animation:fyRealFloat 2.6s ease-in-out infinite}
+.fy-modelwrap.tier-中级 .model{animation:fyReal25 3s ease-in-out infinite}
+.fy-modelwrap.tier-低级 .model{animation:fyReal2d 2.2s ease-in-out infinite}
+@keyframes fyRealFloat{0%,100%{transform:translate(-50%,-52%) rotateY(-10deg) rotateX(4deg)}50%{transform:translate(-50%,-58%) rotateY(12deg) rotateX(-3deg) scale(1.06)}}
+@keyframes fyReal25{0%,100%{transform:translate(-50%,-52%) rotateY(-18deg) skewY(-2deg)}50%{transform:translate(-50%,-60%) rotateY(18deg) skewY(2deg) scale(1.05)}}
+@keyframes fyReal2d{0%,100%{transform:translate(-50%,-52%) scale(1,1)}30%{transform:translate(-50%,-60%) scale(.96,1.06)}55%{transform:translate(-50%,-50%) scale(1.05,.94)}}
+.fy-real-spark{position:absolute;inset:0;pointer-events:none;z-index:7;background:radial-gradient(circle at 50% 42%,rgba(255,230,150,.28),transparent 42%)}
+</style>
+<script>
+(function(){
+window.fyOpenSourceInfo=function(){return[
+{name:'Three.js',license:'MIT',source:'github.com/mrdoob/three.js',use:'真3D WebGL'},
+{name:'Khronos glTF PBR',license:'CC0 samples',source:'github.com/KhronosGroup/glTF-Sample-Assets',use:'PBR真实质感'},
+{name:'Quaternius/Kenney',license:'CC0',source:'quaternius.com/kenney.nl',use:'活泼低多边形风格参考未复制'},
+{name:'Lottie',license:'MIT',source:'github.com/airbnb/lottie-web',use:'2D/2.5D分层动画'}]};
+function patch(){if(!window.THREE||window.THREE.__fyReal)return;window.THREE.__fyReal=1;
+var Orig=window.THREE.MeshStandardMaterial;
+window.THREE.MeshStandardMaterial=function(o){o=o||{};o.clearcoat=.85;o.clearcoatRoughness=.22;o.sheen=.6;o.envMapIntensity=1.25;return new window.THREE.MeshPhysicalMaterial(o)};
+window.THREE.MeshStandardMaterial.prototype=Orig.prototype}
+setInterval(patch,400);patch();
+new MutationObserver(function(){document.querySelectorAll('.fy-modelwrap:not(.fy-real)').forEach(function(w){w.classList.add('fy-real');try{var g=GIFTS[selGift];if(g)w.style.setProperty('--fyhue',g.hue)}catch(e){}if(!w.querySelector('.fy-real-spark')){var d=document.createElement('div');d.className='fy-real-spark';w.appendChild(d)}})}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body></html>
