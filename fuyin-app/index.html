@@ -3992,4 +3992,152 @@ if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
 })();
 </script>
 
+<style id="fy-angel-human-fix">
+/* 真人天使修复:放大真人模型/手机说明可见/SVG翅膀(安卓12无🪽字形) */
+#fyActors #fyActorPerson{right:0!important;bottom:15%!important;width:38vw!important;height:42vh!important;max-width:270px!important;z-index:2}
+#fyActors #fyActorAnimal{left:0!important;bottom:15%!important;width:27vw!important;height:30vh!important;max-width:200px!important;z-index:2}
+#fyActors .fy-actor-cap{display:block!important;z-index:3;font-size:11px!important;font-weight:800}
+#fyActors .fy-angel-wings{display:none!important}
+.fy-angel-wings2{position:absolute;right:-1%;bottom:31%;width:42vw;max-width:300px;z-index:1;pointer-events:none;opacity:.97;
+ filter:drop-shadow(0 10px 16px rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(255,215,106,1));
+ animation:fyAngelWingBeat 1.15s ease-in-out infinite alternate}
+.fy-angel-halo{right:12%!important;bottom:55%!important;z-index:3}
+.fy-angel-loading{position:absolute;right:4%;bottom:20%;z-index:4;color:#ffe9a8;background:rgba(20,12,0,.62);
+ border:1px solid rgba(255,215,106,.8);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:900;pointer-events:none}
+@media(max-width:480px){#fyActors #fyActorPerson{width:40vw!important;height:40vh!important;bottom:16%!important}
+ #fyActors #fyActorAnimal{width:28vw!important;height:27vh!important;bottom:16%!important}
+ .fy-angel-wings2{width:44vw;bottom:32%}.fy-angel-halo{bottom:54%!important}}
+</style>
+<script>
+/* ===== 真人天使核查修复:国内镜像多源/进直播预加载/加载完成再计时隐藏/失败换源 =====
+   model-viewer Apache-2.0 (google/model-viewer); CesiumMan CC-BY 4.0 Cesium;
+   Fox CC0 PixelMannen + CC-BY 4.0 rig tomkranis (Khronos glTF-Sample-Assets) */
+(function(){
+var MV_SRC=['https://cdn.bootcdn.net/ajax/libs/model-viewer/4.0.0/model-viewer.min.js',
+ 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js',
+ 'https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js'];
+function glb(path){return['https://ghfast.top/https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/'+path,
+ 'https://gh-proxy.com/https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/'+path,
+ 'https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@main/'+path,
+ 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/'+path]}
+var MAN=glb('Models/CesiumMan/glTF-Binary/CesiumMan.glb');
+var FOX=glb('Models/Fox/glTF-Binary/Fox.glb');
+var mvState=0,mvLoading=null,hideTimer=null,personLoaded=false,shownAt=0,curTier='低级';
+function loadMV(){
+ if(window.customElements&&customElements.get('model-viewer')){mvState=2;return Promise.resolve(true)}
+ if(mvLoading)return mvLoading;
+ mvLoading=new Promise(function(res){
+  var i=0;
+  (function next(){
+   if(window.customElements&&customElements.get('model-viewer')){mvState=2;return res(true)}
+   if(i>=MV_SRC.length){mvState=3;return res(false)}
+   var sc=document.createElement('script');sc.type='module';sc.src=MV_SRC[i++];
+   var done=false;
+   var to=setTimeout(function(){if(!done){done=true;next()}},6000);
+   sc.onload=function(){if(done)return;done=true;clearTimeout(to);
+    if(window.customElements&&customElements.get('model-viewer')){mvState=2;res(true)}else next()};
+   sc.onerror=function(){if(done)return;done=true;clearTimeout(to);next()};
+   document.head.appendChild(sc);
+  })();
+ });
+ return mvLoading;
+}
+var WINGS='<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+ +'<defs><linearGradient id="fyWg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffd76a"/></linearGradient></defs>'
+ +'<g fill="url(#fyWg)" stroke="#d9a441" stroke-width="2">'
+ +'<path d="M148 92 C105 30 55 8 8 18 C40 42 58 66 66 92 C42 78 22 76 6 86 C38 104 62 126 84 146 C104 128 128 112 148 104 Z"/>'
+ +'<path d="M152 92 C195 30 245 8 292 18 C260 42 242 66 234 92 C258 78 278 76 294 86 C262 104 238 126 216 146 C196 128 172 112 152 104 Z"/>'
+ +'</g><g fill="none" stroke="#e8bd63" stroke-width="2" opacity=".8">'
+ +'<path d="M140 96 C108 52 72 34 34 36"/><path d="M138 104 C104 76 66 68 34 78"/>'
+ +'<path d="M160 96 C192 52 228 34 266 36"/><path d="M162 104 C196 76 234 68 266 78"/></g></svg>';
+function ensureBox(){
+ var box=document.getElementById('fyActors');
+ if(!box){box=document.createElement('div');box.id='fyActors';
+  box.innerHTML='<model-viewer id="fyActorAnimal" autoplay animation-name="Run" camera-orbit="35deg 78deg 105%" exposure="1.15" shadow-intensity="1" interaction-prompt="none" loading="eager"></model-viewer>'
+  +'<model-viewer id="fyActorPerson" autoplay camera-orbit="-18deg 76deg 92%" exposure="1.25" shadow-intensity="1.2" interaction-prompt="none" loading="eager"></model-viewer>'
+  +'<span class="fy-actor-cap" style="left:4%">🦊 动物动态模型 · 开源</span>'
+  +'<span class="fy-actor-cap" style="right:4%">👼 天使真人模型 · 吹号角 · 开源骨骼动作</span>';
+  document.body.appendChild(box)}
+ if(!box.querySelector('.fy-angel-wings2')){
+  var w=document.createElement('div');w.className='fy-angel-wings2';w.innerHTML=WINGS;
+  box.insertBefore(w,box.firstChild);
+  if(!box.querySelector('.fy-angel-halo')){var h=document.createElement('div');h.className='fy-angel-halo';box.appendChild(h)}
+ }
+ box.querySelectorAll('.fy-actor-cap').forEach(function(c){
+  if(/人物|天使/.test(c.textContent))c.textContent='👼 天使真人模型 · 吹号角 · 开源骨骼动作'});
+ var m=document.getElementById('fyActorPerson'),a=document.getElementById('fyActorAnimal');
+ bindModel(m,MAN,'person');bindModel(a,FOX,'animal');
+ return box;
+}
+function bindModel(el,srcs,kind){
+ if(!el||el.dataset.fyBind)return;el.dataset.fyBind='1';el.dataset.fySrcIdx='0';
+ el.addEventListener('load',function(){
+  if(kind=='person'){personLoaded=true;var box=document.getElementById('fyActors');
+   var ld=box&&box.querySelector('.fy-angel-loading');if(ld)ld.remove();
+   if(box&&box.classList.contains('on'))scheduleHide()}
+  try{el.play&&el.play()}catch(e){}
+ });
+ el.addEventListener('error',function(){
+  var idx=parseInt(el.dataset.fySrcIdx||'0',10)+1;
+  if(idx<srcs.length){el.dataset.fySrcIdx=String(idx);el.setAttribute('src',srcs[idx])}
+  else if(kind=='person'){var box=document.getElementById('fyActors');
+   if(box&&!box.querySelector('.fy-angel-loading')){
+    var d=document.createElement('div');d.className='fy-angel-loading';
+    d.textContent='👼 天使真人模型加载失败 · 点礼物再试';box.appendChild(d)}}
+ });
+}
+function setSrc(el,srcs){
+ if(!el)return;var cur=el.getAttribute('src');
+ if(cur&&srcs.indexOf(cur)>=0)return;
+ el.dataset.fySrcIdx='0';el.setAttribute('src',srcs[0]);
+}
+function preload(){
+ loadMV();var box=ensureBox();
+ setSrc(document.getElementById('fyActorPerson'),MAN);
+ setSrc(document.getElementById('fyActorAnimal'),FOX);
+ return box;
+}
+function scheduleHide(){
+ clearTimeout(hideTimer);
+ var dur=curTier=='荣耀'?5600:4800;
+ var wait=personLoaded?dur:12000;
+ hideTimer=setTimeout(function(){
+  var box=document.getElementById('fyActors');if(box)box.classList.remove('on');
+ },wait);
+}
+window.fyActors=function(tier,seed){
+ if(!document.querySelector('#fx .fxscene')&&!document.querySelector('.fy-welcome,.fy-wel2,.fyent'))return;
+ curTier=tier||'低级';shownAt=Date.now();
+ var box=preload();
+ var a=document.getElementById('fyActorAnimal'),m=document.getElementById('fyActorPerson');
+ if(a)a.setAttribute('animation-name',curTier=='荣耀'||curTier=='高级'?'Run':curTier=='中级'?'Walk':'Survey');
+ try{a&&a.play&&a.play();m&&m.play&&m.play()}catch(e){}
+ if(!personLoaded&&!box.querySelector('.fy-angel-loading')){
+  var d=document.createElement('div');d.className='fy-angel-loading';
+  d.textContent='👼 天使真人模型加载中…';box.appendChild(d);
+ }
+ box.classList.add('on');scheduleHide();
+};
+window.fyAngelPreload=preload;
+document.addEventListener('pointerdown',function(){preload()},{once:true});
+['startLive','liveHome','giftSheet'].forEach(function(fn){
+ if(typeof window[fn]=='function'&&!window[fn].__fyAngelPre){
+  var _f=window[fn];
+  window[fn]=function(){try{preload()}catch(e){}return _f.apply(this,arguments)};
+  window[fn].__fyAngelPre=1;
+ }
+});
+window.fyAngelCheckInfo=function(){
+ var box=document.getElementById('fyActors'),m=document.getElementById('fyActorPerson');
+ return{modelViewer:mvState==2?'loaded':mvState==3?'failed':'loading/not-started',
+  personLoaded:personLoaded,personSrc:m?m.getAttribute('src'):null,
+  actorsOn:box?box.classList.contains('on'):false,
+  wingsSvg:box?box.querySelectorAll('.fy-angel-wings2 svg').length:0,
+  mirrors:{modelViewer:MV_SRC.length,personGlb:MAN.length,animalGlb:FOX.length},
+  preload:'pointerdown/startLive/liveHome/giftSheet',hide:'after-load+4.8s(glory5.6s),max12s'}};
+window.FY_BUILD='20261213-1420';
+var tag=document.getElementById('fyBuildTag');
+if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
+})();
+</script>
 </body></html>
