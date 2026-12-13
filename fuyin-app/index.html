@@ -3118,4 +3118,96 @@ setInterval(patch,400);patch();
 new MutationObserver(function(){document.querySelectorAll('.fy-modelwrap:not(.fy-real)').forEach(function(w){w.classList.add('fy-real');try{var g=GIFTS[selGift];if(g)w.style.setProperty('--fyhue',g.hue)}catch(e){}if(!w.querySelector('.fy-real-spark')){var d=document.createElement('div');d.className='fy-real-spark';w.appendChild(d)}})}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+
+<style id="fy-oss-plugins">
+/* OSS plugins: Tone.js MIT github.com/Tonejs/Tone.js; Howler.js MIT github.com/goldfire/howler.js; tsParticles MIT github.com/tsparticles/tsparticles; canvas-confetti ISC github.com/catdad/canvas-confetti. Loaded via jsDelivr, fallback to built-in synth/canvas. */
+#fySceneCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9998;opacity:0;transition:opacity .35s}
+#fySceneCanvas.on{opacity:1}
+.fy-scene-label{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:9999;pointer-events:none;background:rgba(20,12,0,.55);color:#ffe9a8;border:1px solid rgba(255,215,106,.65);border-radius:999px;padding:5px 12px;font-size:11px;letter-spacing:.08em;opacity:0;transition:opacity .3s;white-space:nowrap}
+.fy-scene-label.on{opacity:1}
+</style>
+<script>
+(function(){
+var loaded={},loading={};
+var SRC={
+ tone:'https://cdn.jsdelivr.net/npm/tone@15.1.22/build/Tone.js',
+ howler:'https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js',
+ confetti:'https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js',
+ tsp:'https://cdn.jsdelivr.net/npm/@tsparticles/confetti@3.0.3/tsparticles.confetti.bundle.min.js'
+};
+function load(k){if(loaded[k])return Promise.resolve(true);if(loading[k])return loading[k];
+ loading[k]=new Promise(function(res){var sc=document.createElement('script');sc.src=SRC[k];sc.async=true;
+ sc.onload=function(){loaded[k]=1;res(true)};sc.onerror=function(){res(false)};document.head.appendChild(sc);
+ setTimeout(function(){res(!!loaded[k])},6000)});return loading[k]}
+['tone','howler','confetti','tsp'].forEach(load);
+window.fyPluginInfo=function(){return[
+ {name:'Tone.js',license:'MIT',source:'github.com/Tonejs/Tone.js',use:'场景背景音乐/竖琴号角合成',loaded:!!window.Tone},
+ {name:'Howler.js',license:'MIT',source:'github.com/goldfire/howler.js',use:'移动端音频解锁/音量',loaded:!!window.Howl},
+ {name:'tsParticles',license:'MIT',source:'github.com/tsparticles/tsparticles',use:'星光羽毛粒子背景场景',loaded:!!window.confetti},
+ {name:'canvas-confetti',license:'ISC',source:'github.com/catdad/canvas-confetti',use:'金色庆典礼花',loaded:typeof window.confetti=='function'}]};
+var canvas,label,raf,parts=[],until=0,hue=45;
+function ensure(){if(canvas)return;canvas=document.createElement('canvas');canvas.id='fySceneCanvas';document.body.appendChild(canvas);
+ label=document.createElement('div');label.className='fy-scene-label';label.textContent='✦ 天堂场景 · 背景音乐 ✦';document.body.appendChild(label)}
+function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio}
+function scene(tier,h,ms){ensure();hue=h||45;resize();canvas.classList.add('on');label.classList.add('on');
+ var n=tier=='荣耀'?150:tier=='高级'?110:tier=='中级'?80:55;parts=[];
+ for(var i=0;i<n;i++)parts.push({x:Math.random(),y:Math.random(),r:1+Math.random()*3.2,s:.0006+Math.random()*.0022,ph:Math.random()*6.28,feather:i%7==0});
+ until=Date.now()+(ms||4200);cancelAnimationFrame(raf);
+ (function draw(t){var c=canvas.getContext('2d'),W=canvas.width,H=canvas.height;c.clearRect(0,0,W,H);
+  var g=c.createRadialGradient(W/2,H*.42,10,W/2,H*.42,W*.75);
+  g.addColorStop(0,'hsla('+hue+',95%,72%,.34)');g.addColorStop(.45,'hsla('+hue+',90%,55%,.14)');g.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.save();c.translate(W/2,H*.42);c.rotate(t*.00008);
+  for(var i=0;i<24;i++){c.rotate(Math.PI/12);var lg=c.createLinearGradient(0,0,W*.7,0);
+   lg.addColorStop(0,'rgba(255,225,140,.20)');lg.addColorStop(1,'rgba(255,225,140,0)');
+   c.fillStyle=lg;c.beginPath();c.moveTo(0,0);c.lineTo(W*.7,-H*.018);c.lineTo(W*.7,H*.018);c.closePath();c.fill()}
+  c.restore();
+  parts.forEach(function(p){p.y-=p.s;if(p.y<-.03){p.y=1.03;p.x=Math.random()}
+   var x=(p.x+Math.sin(t*.001+p.ph)*.012)*W,y=p.y*H,a=.45+.55*Math.abs(Math.sin(t*.002+p.ph));
+   c.save();c.globalAlpha=a;c.translate(x,y);c.rotate(Math.sin(t*.001+p.ph)*.7);
+   if(p.feather){c.fillStyle='rgba(255,250,230,.92)';c.beginPath();c.ellipse(0,0,p.r*2.2*devicePixelRatio,p.r*4.6*devicePixelRatio,.6,0,6.29);c.fill()}
+   else{c.fillStyle='hsl('+hue+',96%,76%)';c.shadowColor='#ffd76a';c.shadowBlur=12;
+    c.beginPath();for(var k=0;k<8;k++){var ang=k*Math.PI/4,rr=(k%2?p.r:p.r*2.6)*devicePixelRatio;
+     c[k?'lineTo':'moveTo'](Math.cos(ang)*rr,Math.sin(ang)*rr)}c.closePath();c.fill()}
+   c.restore()});
+  if(Date.now()<until)raf=requestAnimationFrame(draw);
+  else{canvas.classList.remove('on');label.classList.remove('on');c.clearRect(0,0,W,H)}})(performance.now());
+ try{if(window.confetti&&typeof window.confetti=='function'){
+  window.confetti({particleCount:tier=='荣耀'?130:tier=='高级'?90:55,spread:78,startVelocity:34,origin:{y:.62},
+   colors:['#ffd76a','#fff3b0','#ffffff','hsl('+hue+',90%,65%)'],zIndex:9999,disableForReducedMotion:true});
+ }}catch(e){}}
+var toneReady=false;
+async function music(tier,seed){try{if(window.Howler)Howler.volume(.9)}catch(e){}
+ var ok=await load('tone');
+ if(ok&&window.Tone){try{await Tone.start();
+  if(!toneReady){toneReady=true;
+   window._fyReverb=new Tone.Reverb({decay:4.5,wet:.42}).toDestination();
+   window._fyPad=new Tone.PolySynth(Tone.Synth,{oscillator:{type:'triangle'},envelope:{attack:.7,decay:1.2,sustain:.35,release:2.4}}).connect(window._fyReverb);
+   window._fyPad.volume.value=-19;
+   window._fyHarp=new Tone.PolySynth(Tone.Synth,{oscillator:{type:'sine'},envelope:{attack:.01,decay:.9,sustain:0,release:1.4}}).connect(window._fyReverb);
+   window._fyHarp.volume.value=-13;
+   window._fyHorn=new Tone.PolySynth(Tone.Synth,{oscillator:{type:'sawtooth'},envelope:{attack:.08,decay:.5,sustain:.35,release:1}}).connect(window._fyReverb);
+   window._fyHorn.volume.value=-22;}
+  var roots=[['C4','E4','G4','B4'],['D4','F#4','A4','C#5'],['F4','A4','C5','E5'],['G4','B4','D5','F#5']];
+  var chord=roots[Math.abs(seed||0)%roots.length],now=Tone.now();
+  window._fyPad.triggerAttackRelease(chord,tier=='荣耀'?'2m':'1m',now,.55);
+  chord.concat(chord.map(function(n){return n.replace(/(\d)/,function(m){return +m+1})}))
+   .forEach(function(n,i){window._fyHarp.triggerAttackRelease(n,'8n',now+.12*i,.5)});
+  if(tier=='高级'||tier=='荣耀')window._fyHorn.triggerAttackRelease(['C5','E5','G5'],'2n',now+.25,.32);
+  return}catch(e){}}
+ /* fallback built-in WebAudio pad */
+ try{var ctx=window._ac||(window._ac=new(window.AudioContext||window.webkitAudioContext)());ctx.resume();
+  [261.6,329.6,392,493.9].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.14;
+   o.type=i<2?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);
+   g.gain.linearRampToValueAtTime(.07,t+.25);g.gain.exponentialRampToValueAtTime(.001,t+2.6);
+   o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+2.7)})}catch(e){}}
+window.fySceneMusic=function(tier,seed,h){scene(tier,h,tier=='荣耀'?5600:4200);music(tier,seed)};
+if(typeof sendGift=='function'){var _sgp=sendGift;sendGift=function(){var g=(typeof GIFTS!=='undefined')&&GIFTS[selGift];
+ var r=_sgp();if(g)fySceneMusic(g.tier,g.idx||0,g.hue||45);return r}}
+if(typeof founderEntrance=='function'){var _fep=founderEntrance;founderEntrance=function(){var r=_fep();
+ fySceneMusic('荣耀',8,45);return r}}
+document.addEventListener('pointerdown',function(){['tone','howler','confetti','tsp'].forEach(load)},{once:true});
+})();
+</script>
+
 </body></html>
