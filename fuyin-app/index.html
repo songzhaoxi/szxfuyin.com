@@ -1528,24 +1528,24 @@ window.fyGiftModelInfo=function(){return GIFTS.map(g=>({name:g.name,kind:kind(g)
 <script>
 /* ===== 100 gifts true-3D upgrade: procedural Three.js models, unique params per gift ===== */
 (function(){
-var CDNS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
- 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js',
- 'https://unpkg.com/three@0.149.0/build/three.min.js'];
+var CDNS=['https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js',
+ 'https://cdn.staticfile.org/three.js/r128/three.min.js',
+ 'https://registry.npmmirror.com/three/0.128.0/files/build/three.min.js',
+ 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+ 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js']; /* 国内CDN优先,多源并行竞速,任一先到先用 */
 var loading=null;
 function loadThree(){
  if(window.THREE)return Promise.resolve(window.THREE);
  if(loading)return loading;
- loading=new Promise(function(res,rej){
-  var i=0;
-  (function next(){
-   if(i>=CDNS.length)return rej(new Error('three cdn failed'));
-   var s=document.createElement('script');s.src=CDNS[i++];s.async=true;
-   s.onload=function(){window.THREE?res(window.THREE):next()};
-   s.onerror=next;document.head.appendChild(s);
-  })();
- });
- return loading;
-}
+ loading=new Promise(function(res,rej){var done=false,left=CDNS.length;
+  CDNS.forEach(function(src){var sc=document.createElement('script');sc.src=src;sc.async=true;
+   var settled=false;
+   function fail(){if(settled||done)return;settled=true;clearTimeout(to);
+    if(--left<=0){loading=null;rej(new Error('three cdn failed'))}}
+   var to=setTimeout(fail,6000); /* 单源6秒超时自动放弃,不再挂住等国外CDN */
+   sc.onload=function(){if(window.THREE&&!done){done=true;settled=true;clearTimeout(to);res(window.THREE)}else fail()};
+   sc.onerror=fail;document.head.appendChild(sc)})});
+ return loading}
 loadThree().catch(function(){}); /* preload; failure keeps existing 2D/2.5D animation */
 function rng(seed){var a=seed*2654435761>>>0;return function(){a^=a<<13;a^=a>>>17;a^=a<<5;a>>>=0;return a/4294967296}}
 var ANIMAL=/鸽|马|羔羊|狮|鹰|蛇|鱼|猫|狗|兔|鹿|牛|羊|鸟|蝶|蜂|熊|虎|龙|鲸|海豚/;
@@ -3005,7 +3005,7 @@ window.fyWelcome2=function(where){
  function close(){d.remove()}
  d.addEventListener('click',close);
  document.body.appendChild(d);
- setTimeout(function(){if(d.parentNode)d.remove()},9000);
+ setTimeout(function(){if(d.parentNode)d.remove()},16000); /* 16秒:等3D加载显示,点一下随时进入 */
  try{fyVoice(f?'欢迎创始人 Song Fuyin 驾临，福音号角吹响，福音传递爱':'欢迎'+name+'进入福音直播间，愿你平安喜乐')}catch(e){}
  try{if(where==='live')danmu('福音官方','👑 欢迎创始人 Song Fuyin 驾临直播间 🪽')}catch(e){}
 };
@@ -3347,18 +3347,23 @@ document.addEventListener('pointerdown',function(){loadMV()},{once:true});
 <script>
 /* ===== 欢迎出场真实3D:三天使吹号角/六翼扇动/天门/云海/金色体积光/粒子音符 ===== */
 (function(){
-var CDNS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
- 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js',
- 'https://unpkg.com/three@0.149.0/build/three.min.js'];
+var CDNS=['https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js',
+ 'https://cdn.staticfile.org/three.js/r128/three.min.js',
+ 'https://registry.npmmirror.com/three/0.128.0/files/build/three.min.js',
+ 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+ 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js']; /* 国内CDN优先,多源并行竞速,任一先到先用 */
 var loading=null;
 function loadThree(){
  if(window.THREE)return Promise.resolve(window.THREE);
  if(loading)return loading;
- loading=new Promise(function(res,rej){var i=0;
-  (function next(){if(i>=CDNS.length)return rej(new Error('three cdn failed'));
-   var s=document.createElement('script');s.src=CDNS[i++];s.async=true;
-   s.onload=function(){window.THREE?res(window.THREE):next()};
-   s.onerror=next;document.head.appendChild(s)})()});
+ loading=new Promise(function(res,rej){var done=false,left=CDNS.length;
+  CDNS.forEach(function(src){var sc=document.createElement('script');sc.src=src;sc.async=true;
+   var settled=false;
+   function fail(){if(settled||done)return;settled=true;clearTimeout(to);
+    if(--left<=0){loading=null;rej(new Error('three cdn failed'))}}
+   var to=setTimeout(fail,6000); /* 单源6秒超时自动放弃,不再挂住等国外CDN */
+   sc.onload=function(){if(window.THREE&&!done){done=true;settled=true;clearTimeout(to);res(window.THREE)}else fail()};
+   sc.onerror=fail;document.head.appendChild(sc)})});
  return loading}
 loadThree().catch(function(){}); /* 预加载,失败保留SVG三天使兜底 */
 window.fyWelcome3DInfo=function(){return{
@@ -3436,7 +3441,7 @@ function start3D(host){
  if(!host||host.querySelector('.fy-wel3d'))return;
  var wrap=document.createElement('div');wrap.className='fy-wel3d';host.appendChild(wrap);
  var tag=document.createElement('div');tag.className='fy-wel3dtag';
- tag.textContent='📯 天使吹号角 · 真实3D出场';host.appendChild(tag);
+ tag.textContent='📯 天使吹号角 · 3D加载中…';host.appendChild(tag);
  loadThree().then(function(THREE){
   if(!host.parentNode)return;
   var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight*.64;
@@ -3445,7 +3450,9 @@ function start3D(host){
   renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure=1.18;wrap.appendChild(renderer.domElement);
   var scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x2a1800,.045);
-  var camera=new THREE.PerspectiveCamera(42,W/H,.1,100);camera.position.set(0,.35,8.6);
+  var narrow=(W/H)<0.85;
+  var camera=new THREE.PerspectiveCamera(narrow?50:42,W/H,.1,100);
+  camera.position.set(0,.35,narrow?13.8:8.6); /* 竖屏拉远:三天使全进画面,不再两侧出屏 */
   scene.add(new THREE.AmbientLight(0xfff2cf,.75));
   var key=new THREE.DirectionalLight(0xffe9a8,1.5);key.position.set(3,6,6);scene.add(key);
   var rim=new THREE.PointLight(0xffb52e,2.2,20);rim.position.set(0,2.4,-2.5);scene.add(rim);
@@ -3469,10 +3476,11 @@ function start3D(host){
      blending:THREE.AdditiveBlending,depthWrite:false}));
    cone.position.set((i-3)*.85,1.4,-1.6);cone.rotation.z=(i-3)*.16;scene.add(cone);rays.push(cone)}
   /* 三天使:中大左右小,绶带紫/橙/紫(与录屏一致) */
+  var sideX=narrow?1.62:2.05;
   var angels=[
-   {a:buildAngel(THREE,0x7b2ff7,.92),x:-2.05,y:-.15,z:-.5,ph:0},
+   {a:buildAngel(THREE,0x7b2ff7,.92),x:-sideX,y:-.15,z:-.5,ph:0},
    {a:buildAngel(THREE,0xe07b2a,1.22),x:0,y:.12,z:.35,ph:1.4},
-   {a:buildAngel(THREE,0x7b2ff7,.92),x:2.05,y:-.15,z:-.5,ph:2.8}];
+   {a:buildAngel(THREE,0x7b2ff7,.92),x:sideX,y:-.15,z:-.5,ph:2.8}];
   angels.forEach(function(o){o.a.position.set(o.x,o.y,o.z);scene.add(o.a)});
   /* 云海 */
   var cloudM=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.85,metalness:0,transparent:true,opacity:.92,emissive:0x443311,emissiveIntensity:.25});
@@ -3496,8 +3504,7 @@ function start3D(host){
    for(var i=0;i<6;i++){
     var note=new THREE.Mesh(new THREE.OctahedronGeometry(.075,0),goldM);
     note.userData={ox:o.x,oy:o.y+.75,oz:o.z+1.55,ph:i/6};scene.add(note);notes.push(note)}});
-  host.classList.add('has3d');
-  var t0=performance.now(),raf;
+  var t0=performance.now(),raf,shown3d=false;
   (function animate(now){
    if(!host.parentNode){cancelAnimationFrame(raf);renderer.dispose();return}
    var t=(now-t0)/1000;
@@ -3524,8 +3531,11 @@ function start3D(host){
      note.userData.oy+p*1.15,note.userData.oz+p*.7);
     note.scale.setScalar(1-p*.55);note.rotation.y=t*3+note.userData.ph*9});
    camera.position.x=Math.sin(t*.5)*.28;camera.lookAt(0,.15,0);
-   renderer.render(scene,camera);raf=requestAnimationFrame(animate)})(t0);
- }).catch(function(){/* CDN失败:保留SVG三天使+金卡,不黑屏 */})}
+   renderer.render(scene,camera);
+   if(!shown3d){shown3d=true;host.classList.add('has3d'); /* 首帧真画出来才隐藏SVG天使,WebGL失败不空白 */
+    tag.textContent='📯 天使吹号角 · 真实3D出场'}
+   raf=requestAnimationFrame(animate)})(t0);
+ }).catch(function(){host.classList.remove('has3d');tag.textContent='📯 天使吹号角欢迎';/* CDN失败:保留SVG三天使+金卡,不黑屏 */})}
 /* 挂到现有欢迎:进直播间/创始人出场/个人中心都升级,语音金卡不变 */
 if(typeof window.fyWelcome2=='function'){
  var _wel2=window.fyWelcome2;
@@ -3536,6 +3546,10 @@ if(typeof window.fyWelcome2=='function'){
   try{if(window.fySceneMusic)fySceneMusic('荣耀',8,45)}catch(e){}
   return r}}
 window.fyWelcome3D=start3D;
+/* 重开必看:进入App后自动播欢迎出场(创始人/用户/游客都播,2.5秒去重防与创始人出场叠加) */
+try{if(typeof enter=='function'){var _enter3d=enter;
+ enter=function(){var r=_enter3d.apply(this,arguments);
+  setTimeout(function(){if(!document.querySelector('.fy-wel2'))window.fyWelcome2('me')},900);return r}}}catch(e){}
 })();
 </script>
 
