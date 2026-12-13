@@ -4140,4 +4140,168 @@ var tag=document.getElementById('fyBuildTag');
 if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
 })();
 </script>
+<style id="fy-angel-100-unique">
+/* 100款礼物真人天使不重复:姿态/配色/翅膀/光环/动作签名逐款不同 */
+#fyActors #fyActorPerson.fy-angel100{animation:fyAngel100Act var(--fy-act-dur,2.2s) ease-in-out infinite alternate}
+.fy-angel-wings2.fy-angel100{animation:fyAngel100Wing var(--fy-wing-dur,1.15s) ease-in-out infinite alternate!important}
+.fy-angel-halo.fy-angel100{animation:fyAngel100Halo var(--fy-halo-dur,1.8s) ease-in-out infinite alternate!important}
+@keyframes fyAngel100Act{from{transform:translateY(var(--fy-bob,6px)) rotate(calc(var(--fy-sway,2deg)*-1)) scale(var(--fy-sc,1))}
+ to{transform:translateY(calc(var(--fy-bob,6px)*-1)) rotate(var(--fy-sway,2deg)) scale(calc(var(--fy-sc,1)*1.03))}}
+@keyframes fyAngel100Wing{from{transform:scaleX(calc(var(--fy-wing-sc,1)*.94)) rotate(calc(var(--fy-wing-tilt,0deg) - 2deg))}
+ to{transform:scaleX(calc(var(--fy-wing-sc,1)*1.06)) rotate(calc(var(--fy-wing-tilt,0deg) + 2deg))}}
+@keyframes fyAngel100Halo{from{transform:translateY(3px) rotate(calc(var(--fy-halo-tilt,0deg)*-1)) scale(.96);opacity:.82}
+ to{transform:translateY(-5px) rotate(var(--fy-halo-tilt,0deg)) scale(1.06);opacity:1}}
+.fy-angel-sash{position:absolute;right:9%;bottom:31%;width:24vw;max-width:150px;height:34px;z-index:3;pointer-events:none;
+ transform:rotate(-38deg);border-radius:999px;opacity:.88;mix-blend-mode:screen}
+</style>
+<script>
+/* ===== 100礼物真人天使模型不重复 =====
+   真人骨骼GLB(CesiumMan CC-BY 4.0)为同一开源真人模型,逐款以
+   姿态(相机角度/朝向)+配色(色相/绶带/曝光)+翅膀(SVG羽翼形状/色/扇动)
+   +光环(色/大小/粗细/倾斜)+动作(浮动幅度/摇曳/速度/方向)组合区分,
+   100款签名互不重复;吹号角陪衬天使同步带签名。 */
+(function(){
+var POSTURE=['昂首吹号','展翅飞升','侧身回眸','高举号角','舒展六翼','前倾祝福','仰望天门','环绕巡游','缓步行走','螺旋上升'];
+var COLOR=['荣耀金','紫罗兰','天青蓝','玫瑰红','翡翠绿','橙辉','宝蓝','粉晶','青玉','赤金'];
+var WING=['六翼展开','羽翼高扬','双翼环抱','长羽垂落','扇形羽翼','光羽四射','云端羽翼','金边羽翼','彩虹羽翼','星光羽翼'];
+var HALO=['金色光环','彩虹光环','星环','双层光环','火焰光环','珍珠光环','蓝宝石环','玫瑰光环','翡翠光环','荣耀冠冕环'];
+var ACTION=['浮动吹号','旋转升空','左右摇曳','上下振翅','前倾号角','光环呼吸','缓步行走','快速振翅','慢浮祝福','螺旋上升'];
+function variant(idx){
+ idx=((idx%100)+100)%100;
+ var p=idx%10,c=Math.floor(idx/10)%10,w=(idx*3+Math.floor(idx/10))%10,
+     h=(idx*7+Math.floor(idx/10)*3)%10,a=(idx*9+Math.floor(idx/10)*7)%10;
+ var hue=(idx*37+18)%360, wingHue=(idx*53+58)%360, haloHue=(idx*71+108)%360;
+ var theta=-58+idx*1.17, phi=66+((idx*13)%22), radius=84+((idx*7)%26);
+ var v={idx:idx,no:idx+1,
+  posture:POSTURE[p],color:COLOR[c],wing:WING[w],halo:HALO[h],action:ACTION[a],
+  postureIdx:p,colorIdx:c,wingIdx:w,haloIdx:h,actionIdx:a,
+  hue:hue,wingHue:wingHue,haloHue:haloHue,
+  cameraOrbit:theta.toFixed(2)+'deg '+phi+'deg '+radius+'%',
+  theta:+theta.toFixed(2),phi:phi,radius:radius,
+  exposure:+(1.02+(idx%17)*0.025).toFixed(3),
+  saturate:+(1.02+(idx%13)*0.04).toFixed(2),
+  hueRotate:((idx*29)%61)-30,
+  wingScale:+(0.88+(idx%15)*0.022).toFixed(3),
+  wingTilt:((idx*7)%17)-8,
+  wingDur:+(0.72+(idx%11)*0.09).toFixed(2),
+  feathers:3+(idx%5),
+  haloWidth:12+(idx%9), haloThick:4+(idx%6), haloTilt:((idx*5)%15)-7,
+  haloDur:+(1.1+(idx%9)*0.16).toFixed(2),
+  bob:4+(idx%9), sway:1+(idx%7), actDur:+(1.35+(idx%13)*0.14).toFixed(2),
+  scale:+(0.94+(idx%11)*0.014).toFixed(3),
+  sashHue:(hue+160)%360};
+ v.signature='ANGEL-'+String(idx+1).padStart(3,'0')+'-P'+p+'C'+c+'W'+w+'H'+h+'A'+a+
+   '-T'+Math.round(theta*100)+'-HUE'+hue;
+ return v;
+}
+function wingsSVG(v){
+ var arcs='',i;
+ for(i=0;i<v.feathers;i++){
+  var y=34+i*16;
+  arcs+='<path d="M140 '+(96-i*3)+' C108 '+(y+18)+' 72 '+y+' 34 '+(y+2)+'"/>'
+       +'<path d="M160 '+(96-i*3)+' C192 '+(y+18)+' 228 '+y+' 266 '+(y+2)+'"/>';
+ }
+ return '<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+ +'<defs><linearGradient id="fyWg100" x1="0" y1="0" x2="0" y2="1">'
+ +'<stop offset="0" stop-color="hsl('+v.wingHue+' 100% 97%)"/>'
+ +'<stop offset=".55" stop-color="hsl('+v.wingHue+' 95% 84%)"/>'
+ +'<stop offset="1" stop-color="hsl('+((v.wingHue+35)%360)+' 95% 62%)"/></linearGradient></defs>'
+ +'<g fill="url(#fyWg100)" stroke="hsl('+v.wingHue+' 80% 52%)" stroke-width="2">'
+ +'<path d="M148 92 C105 30 55 8 8 18 C40 42 58 66 66 92 C42 78 22 76 6 86 C38 104 62 126 84 146 C104 128 128 112 148 104 Z"/>'
+ +'<path d="M152 92 C195 30 245 8 292 18 C260 42 242 66 234 92 C258 78 278 76 294 86 C262 104 238 126 216 146 C196 128 172 112 152 104 Z"/>'
+ +'</g><g fill="none" stroke="hsl('+v.wingHue+' 85% 58%)" stroke-width="2" opacity=".85">'+arcs+'</g></svg>';
+}
+function apply(idx){
+ var v=variant(idx);
+ var box=document.getElementById('fyActors');
+ if(!box&&typeof window.fyAngelPreload=='function'){try{box=window.fyAngelPreload()}catch(e){}}
+ if(box){
+  box.dataset.angelSignature=v.signature;box.dataset.angelIdx=String(v.idx);
+  var m=document.getElementById('fyActorPerson');
+  if(m){
+   m.classList.add('fy-angel100');m.dataset.angelSignature=v.signature;
+   m.setAttribute('camera-orbit',v.cameraOrbit);
+   m.setAttribute('exposure',String(v.exposure));
+   m.style.setProperty('--fy-bob',v.bob+'px');
+   m.style.setProperty('--fy-sway',v.sway+'deg');
+   m.style.setProperty('--fy-act-dur',v.actDur+'s');
+   m.style.setProperty('--fy-sc',v.scale);
+   m.style.filter='drop-shadow(0 18px 22px rgba(0,0,0,.55)) drop-shadow(0 0 30px hsl('+v.hue+' 100% 68%/.9)) saturate('+v.saturate+') hue-rotate('+v.hueRotate+'deg) contrast(1.06)';
+  }
+  var wings=box.querySelector('.fy-angel-wings2');
+  if(wings){
+   wings.classList.add('fy-angel100');wings.dataset.angelSignature=v.signature;
+   wings.innerHTML=wingsSVG(v);
+   wings.style.setProperty('--fy-wing-sc',v.wingScale);
+   wings.style.setProperty('--fy-wing-tilt',v.wingTilt+'deg');
+   wings.style.setProperty('--fy-wing-dur',v.wingDur+'s');
+   wings.style.filter='drop-shadow(0 10px 16px rgba(0,0,0,.6)) drop-shadow(0 0 26px hsl('+v.wingHue+' 100% 70%))';
+  }
+  var halo=box.querySelector('.fy-angel-halo');
+  if(halo){
+   halo.classList.add('fy-angel100');halo.dataset.angelSignature=v.signature;
+   halo.style.width=v.haloWidth+'vw';halo.style.borderWidth=v.haloThick+'px';
+   halo.style.borderColor='hsl('+v.haloHue+' 100% 68%)';
+   halo.style.boxShadow='0 0 26px hsl('+v.haloHue+' 100% 68%),inset 0 0 16px hsl('+v.haloHue+' 100% 88%)';
+   halo.style.setProperty('--fy-halo-tilt',v.haloTilt+'deg');
+   halo.style.setProperty('--fy-halo-dur',v.haloDur+'s');
+  }
+  var sash=box.querySelector('.fy-angel-sash');
+  if(!sash){sash=document.createElement('div');sash.className='fy-angel-sash';box.appendChild(sash)}
+  sash.dataset.angelSignature=v.signature;
+  sash.style.background='linear-gradient(90deg,transparent,hsl('+v.sashHue+' 92% 62%/.95),hsl('+v.hue+' 100% 72%/.95),transparent)';
+  box.querySelectorAll('.fy-actor-cap').forEach(function(cap){
+   if(/人物|天使/.test(cap.textContent))
+    cap.textContent='👼 真人天使 #'+v.no+' · '+v.posture+' · '+v.color+' · '+v.action;
+  });
+ }
+ document.querySelectorAll('#fx .fxscene .fy-tangel').forEach(function(el,k){
+  el.dataset.angelSignature=v.signature+'-T'+k;
+  el.style.filter='drop-shadow(0 10px 18px rgba(0,0,0,.55)) drop-shadow(0 0 22px hsl('+((v.hue+k*47)%360)+' 100% 70%)) hue-rotate('+((v.hueRotate+k*23)%61-30)+'deg) saturate('+v.saturate+')';
+ });
+ window.__fyAngelVariant=v;
+ return v;
+}
+if(typeof window.fyActors=='function'&&!window.fyActors.__fyAngel100){
+ var _actors=window.fyActors;
+ window.fyActors=function(tier,seed){
+  var r=_actors.apply(this,arguments);
+  try{apply(typeof seed=='number'?seed:0)}catch(e){}
+  return r;
+ };
+ window.fyActors.__fyAngel100=1;
+}
+['sendGift','previewGift'].forEach(function(fn){
+ if(typeof window[fn]=='function'&&!window[fn].__fyAngel100){
+  var _f=window[fn];
+  window[fn]=function(){
+   var idx=0;try{idx=(GIFTS[selGift]||{}).idx||0}catch(e){}
+   var r=_f.apply(this,arguments);
+   setTimeout(function(){try{apply(idx)}catch(e){}},40);
+   return r;
+  };
+  window[fn].__fyAngel100=1;
+ }
+});
+window.fyAngelVariant=variant;
+window.fyAngel100Info=function(){
+ var list=(typeof GIFTS!=='undefined'?GIFTS:[]).map(function(g){
+  var v=variant(g.idx||0);
+  return {idx:v.idx,no:v.no,gift:g.name,book:g.book||'',tier:g.tier,
+   posture:v.posture,color:v.color,wing:v.wing,halo:v.halo,action:v.action,
+   cameraOrbit:v.cameraOrbit,hue:v.hue,wingHue:v.wingHue,haloHue:v.haloHue,
+   feathers:v.feathers,signature:v.signature};
+ });
+ var sigs=list.map(function(x){return x.signature});
+ return {total:list.length,uniqueSignatures:new Set(sigs).size,
+  uniquePostureColor:new Set(list.map(function(x){return x.posture+'|'+x.color})).size,
+  uniqueCamera:new Set(list.map(function(x){return x.cameraOrbit})).size,
+  model:'CesiumMan 开源真人骨骼GLB(CC-BY 4.0)+逐款姿态配色翅膀光环动作',
+  list:list};
+};
+window.FY_BUILD='20261213-1428';
+var tag=document.getElementById('fyBuildTag');
+if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
+})();
+</script>
 </body></html>
