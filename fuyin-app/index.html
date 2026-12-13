@@ -2874,4 +2874,56 @@ window.fySixWingInfo=function(){var a=document.querySelectorAll('.fy-sixwing');r
 })();
 </script>
 
+<style id="fy-gold888">
+/* ===== 恢复金色：名字/勋章/座驾/福音号 金色流动闪烁 + 天使之翼+天使吹号角环绕88888888 ===== */
+@keyframes fyGoldFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes fyGoldGlow{0%,100%{filter:drop-shadow(0 0 3px rgba(255,215,106,.95)) drop-shadow(0 0 8px rgba(255,170,0,.65))}50%{filter:drop-shadow(0 0 5px rgba(255,246,200,1)) drop-shadow(0 0 14px rgba(255,190,40,.95))}}
+@keyframes fyGoldWing{0%{background-position:0% 50%;filter:drop-shadow(0 0 3px #ffd76a) drop-shadow(0 0 7px rgba(255,170,0,.7))}50%{background-position:100% 50%;filter:drop-shadow(0 0 5px #fff3b0) drop-shadow(0 0 12px rgba(255,200,60,.95))}100%{background-position:200% 50%;filter:drop-shadow(0 0 3px #ffd76a) drop-shadow(0 0 7px rgba(255,170,0,.7))}}
+.fy-rainbow-num,.fy-rainbow-name,.fy-sixwing .fy-sixnum{
+ background-image:linear-gradient(90deg,#7a4a00,#b97e10,#ffd76a,#fff8d6,#ffcf4d,#c98a12,#ffe9a8,#8a5a08,#ffd76a)!important;
+ background-size:300% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;
+ color:transparent!important;-webkit-text-fill-color:transparent!important;font-weight:1000!important;
+ animation:fyGoldFlow 2.2s linear infinite,fyGoldGlow 1.8s ease-in-out infinite!important}
+.fy-rainbow-badge{
+ background-image:linear-gradient(90deg,#8a5a08,#d99a16,#ffd76a,#fff3b0,#ffcf4d,#b97e10,#ffe9a8,#8a5a08)!important;
+ background-size:300% 100%!important;color:#2a1800!important;-webkit-text-fill-color:#2a1800!important;
+ font-weight:1000!important;border:1px solid rgba(255,236,170,.9)!important;
+ animation:fyGoldFlow 2.6s linear infinite,fyGoldGlow 2s ease-in-out infinite!important}
+.fy-rainbow-medal{display:inline-block;animation:fyGoldGlow 1.8s ease-in-out infinite!important}
+.fy-rainbow-mount{
+ background-image:linear-gradient(90deg,#2a1800,#7a4a00,#b97e10,#ffd76a,#fff3b0,#ffcf4d,#8a5a08,#2a1800)!important;
+ background-size:300% 100%!important;color:#fff8d6!important;-webkit-text-fill-color:#fff8d6!important;
+ text-shadow:0 1px 3px #000,0 0 8px rgba(255,190,40,.8);font-weight:1000!important;
+ animation:fyGoldFlow 3s linear infinite,fyGoldGlow 2.2s ease-in-out infinite!important}
+.fy-sixwing .fy-wing,.meno .wing{
+ background-image:linear-gradient(100deg,#7a4a00,#c98a12,#ffd76a,#fff8d6,#ffcf4d,#ffe9a8,#b97e10,#ffd76a)!important;
+ background-size:240% 100%!important}
+.fy-sixwing .fy-wings.l .fy-wing{animation:fyFlapL 1.15s ease-in-out infinite,fyGoldWing 2.2s linear infinite!important}
+.fy-sixwing .fy-wings.r .fy-wing{animation:fyFlapR 1.15s ease-in-out infinite,fyGoldWing 2.2s linear infinite!important}
+.meno .wing{animation:fyFlapL 1.15s ease-in-out infinite,fyGoldWing 2.2s linear infinite!important}
+.meno .wing.r{animation-name:fyFlapR,fyGoldWing!important}
+.fy-sixwing .fy-angel{font-size:.78em;white-space:nowrap;animation:fyAngelFloat 1.6s ease-in-out infinite,fyGoldGlow 1.8s ease-in-out infinite!important;filter:drop-shadow(0 0 5px gold)}
+.fy-sixwing .fy-angel::after{border-color:#ffe9a8;box-shadow:0 0 0 .06em rgba(255,215,106,.95),0 0 .5em .14em rgba(255,190,40,.85);animation:fyGoldGlow 1.8s ease-in-out infinite!important}
+.fy-sixwing .fy-angel.a1{left:-.55em}.fy-sixwing .fy-angel.a3{right:-.55em}
+.fy-sixwing .fy-angel.a2{margin-left:-.75em}
+@media (prefers-reduced-motion:reduce){.fy-rainbow-num,.fy-rainbow-name,.fy-rainbow-badge,.fy-rainbow-mount,.fy-rainbow-medal,.fy-sixwing .fy-sixnum,.fy-sixwing .fy-angel{animation-duration:7s!important}}
+</style>
+<script>
+/* 天使吹号角环绕88888888：升级已有小天使为👼📯，动态新页面自动覆盖 */
+(function(){
+var busy=false;
+function trumpet(){
+ if(busy)return;busy=true;
+ try{document.querySelectorAll('.fy-sixwing .fy-angel').forEach(function(a){
+  if(a.textContent!=='👼📯')a.textContent='👼📯';
+  a.setAttribute('aria-label','天使吹号角环绕福音号88888888');
+ })}catch(e){}
+ busy=false;
+}
+var mo=new MutationObserver(function(){requestAnimationFrame(trumpet)});
+function start(){trumpet();mo.observe(document.body,{childList:true,subtree:true})}
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+window.fyGold888Info=function(){return{gold:true,angels:document.querySelectorAll('.fy-sixwing .fy-angel').length,trumpets:[].filter.call(document.querySelectorAll('.fy-sixwing .fy-angel'),function(a){return a.textContent.includes('📯')}).length,sixwings:document.querySelectorAll('.fy-sixwing').length}};
+})();
+</script>
 </body></html>
