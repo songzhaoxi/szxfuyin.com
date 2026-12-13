@@ -2969,53 +2969,108 @@ window.fyGold888Info=function(){return{gold:true,angels:document.querySelectorAl
 /* 欢迎特效与网络版录屏一模一样:三天使吹号角/羽毛星光/金色大卡片/点一下进入/语音 */
 (function(){
 function angel(sash,big){
- return '<svg class="angel'+(big?' big':'')+'" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" aria-label="天使吹号角">'
- +'<ellipse cx="100" cy="34" rx="34" ry="9" fill="none" stroke="#ffe27a" stroke-width="5"/>'
- +'<path d="M92 96 Q20 40 8 96 Q44 104 30 128 Q62 132 52 158 Q84 150 92 132Z" fill="#fff7e0" stroke="#e8c96a"/>'
- +'<path d="M108 96 Q180 40 192 96 Q156 104 170 128 Q138 132 148 158 Q116 150 108 132Z" fill="#fff7e0" stroke="#e8c96a"/>'
- +'<path d="M100 92 L64 282 Q100 296 136 282Z" fill="#fffaf0" stroke="#e8c96a"/>'
- +'<path d="M72 128 L128 196 L116 214 L62 146Z" fill="'+sash+'"/>'
- +'<circle cx="100" cy="176" r="11" fill="#ffd76a" stroke="#b97a00"/><text x="100" y="182" text-anchor="middle" font-size="14" fill="#7a4a00">✝</text>'
- +'<circle cx="100" cy="72" r="27" fill="#ffe3c2"/>'
- +'<path d="M73 70 Q76 38 100 40 Q124 38 127 70 L122 112 L112 112 L114 72 Q100 60 86 72 L88 112 L78 112Z" fill="'+sash+'"/>'
- +'<circle cx="90" cy="72" r="3.4" fill="#333"/><circle cx="110" cy="72" r="3.4" fill="#333"/>'
- +'<path d="M90 86 Q100 94 110 86" stroke="#c46a3a" stroke-width="3" fill="none" stroke-linecap="round"/>'
- +'<circle cx="100" cy="52" r="5" fill="#ff5a8a"/>'
- +'<path d="M118 78 L186 52 L190 66 L124 94Z" fill="#f2b63c" stroke="#b97a00"/>'
- +'<ellipse cx="190" cy="59" rx="7" ry="11" fill="#ffe27a" stroke="#b97a00"/>'
- +'<text x="192" y="44" font-size="20">♪</text>'
- +'<path d="M64 282 Q100 296 136 282 L136 292 Q100 304 64 292Z" fill="#f2b63c"/></svg>';
+ /* 天使动态模型:五官全貌(眉眼睫鼻嘴腮耳发) + 形象动作表情细节;半透明分层不遮天门 */
+ return '<svg class="angel'+(big?' big':'')+'" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" aria-label="天使吹号角动态模型">'
+ +'<defs><linearGradient id="ag'+(big?'b':'s')+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe9b8"/></linearGradient></defs>'
+ /* 光环 */
+ +'<g class="a-halo"><ellipse cx="100" cy="30" rx="36" ry="10" fill="rgba(255,226,122,.18)" stroke="#ffe27a" stroke-width="5"/><ellipse cx="100" cy="30" rx="27" ry="6" fill="none" stroke="#fff3c4" stroke-width="2"/><text x="64" y="26" font-size="13">✦</text><text x="128" y="22" font-size="11">✦</text></g>'
+ /* 六翼分层羽毛(半透明,天门透出) */
+ +'<g class="a-wing a-wing-l" fill="rgba(255,247,224,.58)" stroke="#e8c96a" stroke-width="1.6">'
+ +'<path d="M94 92 Q28 28 6 78 Q34 88 22 108 Q50 112 38 134 Q66 134 58 156 Q84 146 94 128Z"/>'
+ +'<path d="M90 104 Q44 62 24 92 Q48 100 40 118 Q64 120 58 138 Q80 132 90 120Z" fill="rgba(255,255,255,.45)"/>'
+ +'<path d="M86 88 Q52 52 34 70 M84 104 Q54 80 38 96 M82 120 Q58 104 46 116" fill="none" stroke="rgba(201,154,42,.75)"/></g>'
+ +'<g class="a-wing a-wing-r" fill="rgba(255,247,224,.58)" stroke="#e8c96a" stroke-width="1.6">'
+ +'<path d="M106 92 Q172 28 194 78 Q166 88 178 108 Q150 112 162 134 Q134 134 142 156 Q116 146 106 128Z"/>'
+ +'<path d="M110 104 Q156 62 176 92 Q152 100 160 118 Q136 120 142 138 Q120 132 110 120Z" fill="rgba(255,255,255,.45)"/>'
+ +'<path d="M114 88 Q148 52 166 70 M116 104 Q146 80 162 96 M118 120 Q142 104 154 116" fill="none" stroke="rgba(201,154,42,.75)"/></g>'
+ /* 长袍(半透明)与褶皱/腰带/下摆/脚 */
+ +'<g class="a-robe"><path d="M100 96 L62 278 Q100 294 138 278Z" fill="rgba(255,250,240,.80)" stroke="#e8c96a" stroke-width="1.8"/>'
+ +'<path d="M86 118 L76 272 M100 122 L100 282 M114 118 L124 272" fill="none" stroke="rgba(201,154,42,.55)" stroke-width="2"/>'
+ +'<path d="M70 150 Q100 164 130 150 L128 166 Q100 178 72 166Z" fill="'+sash+'" fill-opacity=".88"/>'
+ +'<path d="M72 126 L130 198 L118 216 L60 144Z" fill="'+sash+'" fill-opacity=".90"/>'
+ +'<circle cx="100" cy="178" r="12" fill="#ffd76a" stroke="#b97a00" stroke-width="2"/><text x="100" y="185" text-anchor="middle" font-size="15" fill="#7a4a00">✝</text>'
+ +'<path d="M62 278 Q100 294 138 278 L138 288 Q100 300 62 288Z" fill="#f2b63c" fill-opacity=".9"/>'
+ +'<ellipse cx="84" cy="292" rx="11" ry="5" fill="#ffe3c2" stroke="#c98a4a"/><ellipse cx="116" cy="292" rx="11" ry="5" fill="#ffe3c2" stroke="#c98a4a"/>'
+ +'<path d="M76 290 L92 290 M108 290 L124 290" stroke="#b97a00" stroke-width="2.4"/></g>'
+ /* 手臂与手:双手举号角 */
+ +'<g class="a-arms" fill="none" stroke="#ffe3c2" stroke-width="11" stroke-linecap="round"><path d="M78 128 Q104 112 126 92"/><path d="M122 132 Q136 116 146 100"/></g>'
+ +'<g class="a-arms" fill="none" stroke="rgba(255,250,240,.85)" stroke-width="15" stroke-linecap="round"><path d="M74 136 Q92 124 106 110"/><path d="M126 140 Q136 128 142 114"/></g>'
+ /* 头部五官全貌 */
+ +'<g class="a-head">'
+ +'<rect x="92" y="88" width="16" height="16" rx="6" fill="#ffd9b0"/>'
+ +'<ellipse cx="71" cy="72" rx="6" ry="9" fill="#ffe3c2" stroke="#e0aa72"/><ellipse cx="129" cy="72" rx="6" ry="9" fill="#ffe3c2" stroke="#e0aa72"/>'
+ +'<ellipse cx="100" cy="70" rx="29" ry="31" fill="rgba(255,227,194,.96)" stroke="#e8bd8a"/>'
+ /* 头发:刘海+两侧长发+发卷 */
+ +'<path d="M70 68 Q68 34 100 34 Q132 34 130 68 Q124 48 112 50 Q118 40 100 42 Q82 40 88 50 Q76 48 70 68Z" fill="'+sash+'"/>'
+ +'<path d="M70 62 L66 116 Q76 124 82 112 L80 66Z M130 62 L134 116 Q124 124 118 112 L120 66Z" fill="'+sash+'" fill-opacity=".92"/>'
+ +'<circle cx="72" cy="118" r="7" fill="'+sash+'"/><circle cx="128" cy="118" r="7" fill="'+sash+'"/>'
+ +'<path d="M82 44 Q92 38 100 44 M100 44 Q110 38 118 44" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="2.4" stroke-linecap="round"/>'
+ +'<circle cx="100" cy="47" r="5.5" fill="#ff5a8a" stroke="#fff" stroke-width="1.6"/><text x="100" y="40" text-anchor="middle" font-size="11">✦</text>'
+ /* 眉毛 */
+ +'<path d="M80 62 Q88 57 95 61 M105 61 Q112 57 120 62" fill="none" stroke="#7a4a21" stroke-width="2.6" stroke-linecap="round"/>'
+ /* 眼睛:眼白虹膜瞳孔高光睫毛,眨眼动画 */
+ +'<g class="a-eyes"><ellipse cx="88" cy="70" rx="6.5" ry="7.5" fill="#fff"/><ellipse cx="112" cy="70" rx="6.5" ry="7.5" fill="#fff"/>'
+ +'<circle cx="88" cy="71" r="3.6" fill="#5b3a1e"/><circle cx="112" cy="71" r="3.6" fill="#5b3a1e"/>'
+ +'<circle cx="88" cy="71" r="1.8" fill="#1a1000"/><circle cx="112" cy="71" r="1.8" fill="#1a1000"/>'
+ +'<circle cx="89.5" cy="69" r="1.2" fill="#fff"/><circle cx="113.5" cy="69" r="1.2" fill="#fff"/>'
+ +'<path d="M81 66 L77 62 M84 64 L81 59 M119 66 L123 62 M116 64 L119 59" stroke="#333" stroke-width="1.8" stroke-linecap="round"/></g>'
+ /* 鼻子/腮红/吹号角的嘴 */
+ +'<path d="M100 74 Q103 80 99 83" fill="none" stroke="#d99a5b" stroke-width="2.2" stroke-linecap="round"/>'
+ +'<ellipse cx="80" cy="83" rx="7" ry="4.5" fill="rgba(255,120,150,.55)"/><ellipse cx="120" cy="83" rx="7" ry="4.5" fill="rgba(255,120,150,.55)"/>'
+ +'<ellipse class="a-mouth" cx="104" cy="89" rx="5" ry="6" fill="#b84a5a" stroke="#8a2f3d"/><ellipse cx="104" cy="91" rx="2.6" ry="3" fill="#7a2432"/>'
+ +'</g>'
+ /* 金号角:吹嘴长管活塞喇叭口,手握 */
+ +'<g class="a-trumpet"><path d="M106 88 L182 54 L188 70 L114 100Z" fill="rgba(242,182,60,.94)" stroke="#b97a00" stroke-width="1.8"/>'
+ +'<path d="M118 84 L184 58" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/>'
+ +'<rect x="132" y="66" width="7" height="16" rx="3" fill="#ffd76a" stroke="#b97a00" transform="rotate(24 135 74)"/>'
+ +'<rect x="146" y="60" width="7" height="16" rx="3" fill="#ffd76a" stroke="#b97a00" transform="rotate(24 149 68)"/>'
+ +'<rect x="160" y="54" width="7" height="16" rx="3" fill="#ffd76a" stroke="#b97a00" transform="rotate(24 163 62)"/>'
+ +'<ellipse cx="188" cy="62" rx="9" ry="15" fill="#ffe27a" stroke="#b97a00" stroke-width="2"/><ellipse cx="188" cy="62" rx="4.5" ry="9" fill="#c98a00"/>'
+ +'<circle cx="128" cy="92" r="7" fill="#ffe3c2" stroke="#e0aa72"/><circle cx="147" cy="99" r="7" fill="#ffe3c2" stroke="#e0aa72"/>'
+ +'<path d="M123 90 L133 90 M142 97 L152 97" stroke="#d99a5b" stroke-width="1.6"/>'
+ +'<text class="a-note" x="186" y="38" font-size="21" fill="#ffe27a">♪</text><text class="a-note n2" x="168" y="30" font-size="15" fill="#fff">♫</text></g>'
+ +'</svg>';
 }
 var last=0;
 window.fyWelcome2=function(where){
  var now=Date.now(); if(now-last<2500)return; last=now;
  document.querySelectorAll('.fy-wel2,.fy-welcome,.entrance,.fyent').forEach(function(e){e.remove()});
- var f=true; try{f=isFounder()}catch(e){}
- var name='Song Fuyin'; try{if(!f)name=myName()}catch(e){}
+ /* 身份严格分离:只有创始人登录才创始人排面;游客/用户/粉丝/客户各自身份,判断失败按游客(绝不默认创始人) */
+ var f=false; try{f=!!isFounder()}catch(e){f=false}
+ var u=(typeof user!=='undefined'&&user)?user:null;
+ var guest=!f&&(!u||u.guest||u.name=='游客');
+ var name=f?'Song Fuyin':(guest?'游客':String(u.name||'福音用户'));
+ var role=f?'创始人·主官方':guest?'游客':String(u.role||u.type||(/客户/.test(name)?'客户':/粉丝/.test(name)?'粉丝':'福音用户'));
+ if(!f&&role.indexOf('创始人')>=0)role='福音用户';
+ var lv=f?'LV99 荣耀':guest?'LV1':String(u.lv||u.level||(role=='客户'?'LV20':role=='粉丝'?'LV15':'LV3'));
+ if(!f&&/LV99/.test(lv))lv='LV3';
+ var no=f?'88888888':guest?'游客':String(u.no||'100003');
+ if(!f&&no=='88888888')no='100003';
+ var ename=(typeof esc=='function'?esc(name):name);
  var feathers=''; for(var i=0;i<16;i++){feathers+='<span class="feather" style="left:'+(i*6.3)+'%;animation-duration:'+(3.4+(i%5))+'s;animation-delay:'+(-i*.7)+'s">'+(i%3?'🪶':'✨')+'</span>'}
  var d=document.createElement('div'); d.className='fy-wel2'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','欢迎特效');
  d.innerHTML='<div class="rays"></div><div class="beam"></div><div class="stars">⭐✨🪶⭐✨🪶⭐✨🪶⭐</div>'+feathers
   +'<button class="skip2">跳过</button>'
   +'<div class="angels">'+angel('#7b2ff7')+angel('#e07b2a',1)+angel('#7b2ff7')+'</div>'
-  +'<div class="dan">🎉 欢迎'+(f?'创始人 Song Fuyin':' '+name)+' 🎉 福音传递爱 🎉 六翼天使列队 🎉 天使吹号角欢迎 🎉</div>'
-  +'<div class="card"><div class="top">✦ 福音官方创始人 ✦</div>'
-  +'<h2>'+(f?'Song Fuyin 驾临':'欢迎 '+name+' 进入')+(where==='live'?'直播间':where==='me'?'个人中心':'')+'</h2>'
-  +'<div class="badges"><span class="bdg">👑 创始人·主官方</span><span class="bdg lv">LV99 荣耀</span></div>'
-  +'<div class="badges"><span class="bdg dark">👑 全权管理 · 刷礼物免币无限</span></div>'
-  +'<div>福音号 <span class="num"><span class="wing6">🪽🪽🪽</span>88888888<span class="wing6">🪽🪽🪽</span></span></div>'
+  +'<div class="dan">🎉 欢迎'+(f?'创始人 Song Fuyin':' '+ename)+' 🎉 福音传递爱 🎉 '+(f?'六翼天使列队':'天使列队')+' 🎉 天使吹号角欢迎 🎉</div>'
+  +'<div class="card"><div class="top">'+(f?'✦ 福音官方创始人 ✦':'✦ 福音欢迎你 ✦')+'</div>'
+  +'<h2>'+(f?'Song Fuyin 驾临':'欢迎 '+ename+' 进入')+(where==='live'?'直播间':where==='me'?'个人中心':'')+'</h2>'
+  +'<div class="badges"><span class="bdg">'+(f?'👑 ':'🕊️ ')+role+'</span><span class="bdg lv">'+lv+'</span></div>'
+  +'<div class="badges"><span class="bdg dark">'+(f?'👑 全权管理 · 刷礼物免币无限':'💛 福音传递爱 · 愿你平安喜乐')+'</span></div>'
+  +'<div>福音号 <span class="num">'+(f?'<span class="wing6">🪽🪽🪽</span>88888888<span class="wing6">🪽🪽🪽</span>':no)+'</span></div>'
   +'<div class="tap">📯 号角与欢迎语音已响起 · 点一下进入</div>'
-  +'<div style="margin-top:8px;color:#6b3d00;font-weight:800;font-size:13px">📯 福音号角吹响 · 天堂战车座驾驾临 · 天使列队欢迎</div></div>';
+  +'<div style="margin-top:8px;color:#6b3d00;font-weight:800;font-size:13px">📯 福音号角吹响 · '+(f?'天堂战车座驾驾临 · ':'')+'天使列队欢迎</div></div>';
  function close(){d.remove()}
  d.addEventListener('click',close);
  document.body.appendChild(d);
  setTimeout(function(){if(d.parentNode)d.remove()},16000); /* 16秒:等3D加载显示,点一下随时进入 */
  try{fyVoice(f?'欢迎创始人 Song Fuyin 驾临，福音号角吹响，福音传递爱':'欢迎'+name+'进入福音直播间，愿你平安喜乐')}catch(e){}
- try{if(where==='live')danmu('福音官方','👑 欢迎创始人 Song Fuyin 驾临直播间 🪽')}catch(e){}
+ try{if(where==='live')danmu('福音官方',f?'👑 欢迎创始人 Song Fuyin 驾临直播间 🪽':'🎉 欢迎 '+name+' 进入直播间')}catch(e){}
 };
 /* 进直播间/创始人出场都播新版欢迎画面(覆盖旧欢迎) */
 if(typeof startLive=='function'){var _sl=startLive;startLive=function(m){var r=_sl(m);setTimeout(function(){fyWelcome2('live')},80);return r}}
-if(typeof founderEntrance=='function'){founderEntrance=function(){fyWelcome2('me')}}
-window.fyWelcome2Info=function(){return{angels:3,goldCard:true,tapEnter:true,voice:typeof fyVoice}};
+if(typeof founderEntrance=='function'){founderEntrance=function(){try{if(!isFounder())return}catch(e){return}fyWelcome2('me')}}
+window.fyWelcome2Info=function(){var f=false;try{f=!!isFounder()}catch(e){}return{angels:3,goldCard:true,tapEnter:true,voice:typeof fyVoice,identity:f?'创始人':((typeof user!=='undefined'&&user&&!user.guest&&user.name!='游客')?(user.role||user.type||'福音用户'):'游客'),founderCardOnlyForFounder:true}};
 })();
 </script>
 
@@ -3852,8 +3907,75 @@ window.fyAuditInfo=function(){
 })();
 </script>
 <script>/* fy-force-refresh build stamp */
-window.FY_BUILD='20261213-1255';
+window.FY_BUILD='20261213-1300';
 (function(){function tag(){if(document.getElementById('fyBuildTag'))return;var d=document.createElement('div');d.id='fyBuildTag';d.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;d.style.cssText='position:fixed;right:8px;bottom:74px;z-index:9998;font-size:10px;color:#ffd76a;background:rgba(0,0,0,.45);padding:2px 7px;border-radius:9px;pointer-events:none';document.body.appendChild(d);}
 if(document.body)tag();else document.addEventListener('DOMContentLoaded',tag);})();
 </script>
+<script>
+/* ===== 身份欢迎守卫:游客/用户/粉丝/客户绝不出现创始人欢迎/LV99/88888888,创始人登录才创始人排面 ===== */
+(function(){
+ function founder(){try{return !!isFounder()}catch(e){return false}}
+ if(typeof founderEntrance=='function'&&!founderEntrance.__fyIdGuard){
+  var _fe=founderEntrance;
+  founderEntrance=function(){if(!founder())return;return _fe.apply(this,arguments)};
+  founderEntrance.__fyIdGuard=1;
+ }
+ /* 兜底清扫:非创始人时若任何旧路径生成创始人欢迎卡,立即改回本身份普通欢迎 */
+ function sanitize(){
+  if(founder())return;
+  document.querySelectorAll('.fyent:not(.fy-wel2),.entrance:not(.fy-wel2)').forEach(function(e){e.remove()}); /* fySceneMusic会给.fy-wel2加.fyent类触发音乐,不能误删普通欢迎 */
+  document.querySelectorAll('.fy-wel2 .card').forEach(function(card){
+   if(!/创始人|LV99|88888888|全权管理|天堂战车/.test(card.textContent))return;
+   var u=(typeof user!=='undefined'&&user)?user:null;
+   var guest=!u||u.guest||u.name=='游客';
+   var name=guest?'游客':String(u.name||'福音用户');
+   var role=guest?'游客':String(u.role||u.type||(/客户/.test(name)?'客户':/粉丝/.test(name)?'粉丝':'福音用户'));
+   var lv=guest?'LV1':String(u.lv||u.level||(role=='客户'?'LV20':role=='粉丝'?'LV15':'LV3'));
+   var no=guest?'游客':String(u.no||'100003'); if(no=='88888888')no='100003';
+   var en=(typeof esc=='function'?esc(name):name);
+   card.innerHTML='<div class="top">✦ 福音欢迎你 ✦</div><h2>欢迎 '+en+' 进入直播间</h2>'
+    +'<div class="badges"><span class="bdg">🕊️ '+role+'</span><span class="bdg lv">'+lv+'</span></div>'
+    +'<div class="badges"><span class="bdg dark">💛 福音传递爱 · 愿你平安喜乐</span></div>'
+    +'<div>福音号 <span class="num">'+no+'</span></div>'
+    +'<div class="tap">📯 号角与欢迎语音已响起 · 点一下进入</div>'
+    +'<div style="margin-top:8px;color:#6b3d00;font-weight:800;font-size:13px">📯 福音号角吹响 · 天使列队欢迎</div>';
+  });
+  document.querySelectorAll('.fy-wel2 .dan').forEach(function(d){
+   if(/创始人|六翼/.test(d.textContent))d.textContent=d.textContent.replace(/创始人 Song Fuyin/g,(typeof myName=='function'?myName():'游客')).replace(/六翼天使列队/g,'天使列队');
+  });
+ }
+ new MutationObserver(sanitize).observe(document.body,{childList:true,subtree:true});
+ window.fyIdentityWelcomeInfo=function(){return{founder:founder(),guard:true,rule:'游客普通欢迎/用户粉丝客户各自身份/创始人登录才LV99+88888888'}};
+})();
+</script>
+<style id="fy-angel-detail">
+/* 三天使半透明分层不遮天门:天门3D层在后清晰透出,天使半透明在中,金卡在前 */
+.fy-wel2 .fy-wel3d{z-index:2!important;opacity:.96!important}
+.fy-wel2 .angels{z-index:5!important;opacity:.88!important;top:8%!important;gap:3vw!important;padding:0 3vw!important;box-sizing:border-box}
+.fy-wel2 .angel{width:21vw!important;max-width:124px!important;opacity:.90;filter:drop-shadow(0 3px 5px rgba(60,30,0,.55)) drop-shadow(0 0 13px rgba(255,215,106,.75))!important}
+.fy-wel2 .angel.big{width:29vw!important;max-width:172px!important;opacity:.94}
+.fy-wel2 .card{z-index:7!important}
+@media(max-height:700px){.fy-wel2 .angels{top:5%!important}.fy-wel2 .angel{width:18vw!important}.fy-wel2 .angel.big{width:25vw!important}}
+/* 天使动态:翅膀扇动/头部摆动/眨眼/吹嘴/号角摇摆/光环呼吸/音符飘出/长袍轻摆 */
+.fy-wel2 .angel .a-wing{transform-box:fill-box;animation:fyWingFlap 1.15s ease-in-out infinite alternate}
+.fy-wel2 .angel .a-wing-l{transform-origin:96% 42%}
+.fy-wel2 .angel .a-wing-r{transform-origin:4% 42%;animation-delay:.18s}
+@keyframes fyWingFlap{from{transform:rotate(-3.5deg) scaleY(.97)}to{transform:rotate(4.5deg) scaleY(1.04)}}
+.fy-wel2 .angel .a-head{transform-box:fill-box;transform-origin:50% 88%;animation:fyHeadBob 2.2s ease-in-out infinite alternate}
+@keyframes fyHeadBob{from{transform:rotate(-2.4deg) translateY(0)}to{transform:rotate(2.6deg) translateY(-2.5px)}}
+.fy-wel2 .angel .a-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:fyBlink 3.4s ease-in-out infinite}
+@keyframes fyBlink{0%,91%,100%{transform:scaleY(1)}94%,96%{transform:scaleY(.08)}}
+.fy-wel2 .angel .a-mouth{transform-box:fill-box;transform-origin:50% 50%;animation:fyBlow .85s ease-in-out infinite alternate}
+@keyframes fyBlow{from{transform:scale(.82)}to{transform:scale(1.22)}}
+.fy-wel2 .angel .a-trumpet{transform-box:fill-box;transform-origin:8% 72%;animation:fyTrumpetSway 1.7s ease-in-out infinite alternate}
+@keyframes fyTrumpetSway{from{transform:rotate(-2deg)}to{transform:rotate(2.6deg) translateY(-2px)}}
+.fy-wel2 .angel .a-halo{transform-box:fill-box;transform-origin:50% 50%;animation:fyHaloBreath 1.9s ease-in-out infinite alternate}
+@keyframes fyHaloBreath{from{transform:scale(.96);opacity:.82}to{transform:scale(1.06);opacity:1}}
+.fy-wel2 .angel .a-robe{transform-box:fill-box;transform-origin:50% 6%;animation:fyRobeSway 2.6s ease-in-out infinite alternate}
+@keyframes fyRobeSway{from{transform:rotate(-1.1deg)}to{transform:rotate(1.2deg)}}
+.fy-wel2 .angel .a-note{animation:fyNoteFloat 1.8s ease-out infinite}
+.fy-wel2 .angel .a-note.n2{animation-delay:.7s}
+@keyframes fyNoteFloat{0%{opacity:0;transform:translateY(4px)}35%{opacity:1}100%{opacity:0;transform:translateY(-13px)}}
+@media(prefers-reduced-motion:reduce){.fy-wel2 .angel *{animation-duration:4s!important}}
+</style>
 </body></html>
