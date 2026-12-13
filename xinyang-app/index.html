@@ -3627,4 +3627,106 @@ var _oc2=openChat;openChat=function(id){_oc2(id);var vb=$("voiceBtn");if(vb)vb.t
 renderHeader();renderMessages();renderContacts();renderDiscover();renderMe();
 })();
 
-</script></body></html>
+</script>
+<style id="xy-card-home">
+/* ===== 卡片信仰首页同款（图2） ===== */
+header{background:#ededed!important;padding:calc(12px + env(safe-area-inset-top)) 16px 12px!important;min-height:64px}
+header .hlogo{width:46px!important;height:46px!important;border-radius:10px!important}
+header h2{font-size:20px!important;font-weight:500!important;color:#111}
+header .hright{min-width:46px!important}
+header .iconbtn{font-size:30px!important;font-weight:300;color:#111;background:none;border:0}
+#tab-msg .search{margin:10px 12px 0!important;background:#fff!important;border-radius:10px!important;padding:13px 14px!important;justify-content:center}
+#tab-msg .search input{font-size:16px;text-align:center}
+#msgBanner .banner{background:#fff!important;margin:12px 0 0!important;padding:20px 18px 22px!important}
+#msgBanner .banner h4{color:#111!important;font-size:22px!important;font-weight:700;margin:0 0 10px!important}
+#msgBanner .banner p{color:#777!important;font-size:15.5px!important;line-height:1.7!important;margin:0 0 18px!important}
+#msgBanner .banner .brow{display:flex;gap:14px}
+#msgBanner .banner .brow button{flex:1;padding:16px 6px!important;border-radius:10px!important;font-size:17px!important;font-weight:600;border:0}
+#msgBanner .banner .bgreen{background:#07c160!important;color:#fff!important}
+#msgBanner .banner .bgrey{background:#f2f2f2!important;color:#111!important}
+.xyplugcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;color:#fff;padding:20px 18px;background:linear-gradient(90deg,#0a2a5e 0%,#0d6e8c 55%,#07c160 100%)}
+.xyplugcard .pin{font-size:44px;line-height:1;flex:none}
+.xyplugcard .pt{flex:1;min-width:0}
+.xyplugcard .pt b{display:block;font-size:23px;font-weight:800;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xyplugcard .pt span{display:block;margin-top:7px;font-size:14.5px;color:rgba(255,255,255,.88);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xyplugcard .chev{color:#fff;font-size:26px;flex:none}
+#tab-msg .duo{gap:14px!important;padding:14px 12px!important;background:#f5f5f5}
+#tab-msg .duo button{border-radius:12px!important;padding:20px 10px!important;font-size:18px!important;background:#fff!important;border:0;box-shadow:none}
+#tab-msg .reddot{background:#fa5151;color:#fff;border-radius:99px;min-width:30px;height:30px;display:inline-grid;place-items:center;font-size:15px;font-weight:700;padding:0 7px}
+.cardrow{display:flex;gap:14px;align-items:flex-start;background:#fff;padding:16px 16px 14px;border-bottom:1px solid #f0f0f0;width:100%;text-align:left;border-top:0;border-left:0;border-right:0}
+.cardrow .ava{width:58px!important;height:58px!important;border-radius:10px!important;font-size:28px!important;margin-top:26px}
+.cardrow .ava .ub{top:-7px;right:-7px;min-width:22px;height:22px;font-size:13px}
+.cardrow .cgrow{flex:1;min-width:0}
+.cardrow .cname{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:21px;font-weight:700;color:#111;line-height:1.25}
+.cardrow .cname .muse{color:#3a2bd6}
+.cardrow .cname .svc{background:linear-gradient(90deg,#b8860b,#d4a017,#8a6100);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cardrow .lv{font-size:13px!important;padding:3px 11px!important;border-radius:99px!important}
+.cardrow .cbadge{display:inline-block;margin-top:7px;font-size:14px;font-weight:700;color:#fff;padding:4px 13px;border-radius:8px;background:linear-gradient(90deg,#5e35b1,#7b1fa2)}
+.cardrow .cbadge.green{background:linear-gradient(90deg,#07c160,#26a69a)}
+.cardrow .cbadge.gold{background:linear-gradient(90deg,#c9a227,#e6c34a);color:#5a4300}
+.cardrow .cprev{display:flex;align-items:center;gap:10px;margin-top:9px;color:#888;font-size:15.5px}
+.cardrow .cprev .txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cardrow .cprev .tm{color:#999;font-size:15px;flex:none}
+.cardrow .cprev .dots2{color:#bbb;font-size:17px;letter-spacing:2px;flex:none;background:none;border:0;padding:2px 4px}
+.cardrow .cident{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:10px}
+.cardrow .numpill{background:#f2f2f2;border-radius:99px;padding:4px 13px;font-size:14px;color:#888}
+.cardrow .numpill b{color:#b8860b;font-weight:800}
+.cardrow .mount{font-size:14px!important;padding:4px 14px!important}
+.cardrow .medals{margin-top:9px!important}
+.cardrow .medals span{width:27px!important;height:27px!important;font-size:15px!important}
+nav .badge{display:grid}
+</style>
+<script>
+/* ===== 卡片信仰首页同款覆盖层 ===== */
+(function(){
+ if(!store("xy_card_home_v1")){unread={muse:1,service:1,family:2,dingyue:5};store("xy_card_home_v1",1);saveAll()}
+ function totalUnread(){return MSG_ORDER.reduce(function(s,k){return s+((convState[k]&&convState[k].mute)?0:(unread[k]||0))},0)}
+ var _rh2=renderHeader;
+ renderHeader=function(){
+  if(curTab==="msg"){
+   var t=totalUnread();
+   $("appHeader").innerHTML='<div class="hlogo" onclick="openAbout()"><div class="brandlogo" role="img" aria-label="信仰白鸽金标志"></div></div><h2>信仰'+(t?" ("+t+")":"")+'</h2><div class="hright"><button class="iconbtn" onclick="menuPlus()" aria-label="更多">＋</button></div>';
+   return;
+  }
+  _rh2();
+ };
+ bannerHtml=function(){
+  if(currentUser)return "";
+  if(typeof xyFounderVerifiedDevice==="function"&&xyFounderVerifiedDevice()){
+   return '<div class="banner"><h4>你有账号？点此登录恢复</h4><p>本机已验证创始人身份：创始人 Song Fuyin（信仰号 88888888）只输创始人密码即可恢复登录，全部数据和排面永久保持，游客期间消息自动归并。</p><div class="brow"><button class="bgreen" onclick="openFounderLogin()">👑 创始人恢复登录</button><button class="bgrey" onclick="openLogin()">✉️ 邮箱账号登录</button></div></div>';
+  }
+  return '<div class="banner"><h4>你有账号？点此登录恢复</h4><p>已有账号不用注册新号：用邮箱账号登录，恢复全部数据和排面并永久保持登录，游客期间消息自动归并；没有账号可免费注册，和信仰好友聊天、视频、发朋友圈。</p><div class="brow"><button class="bgreen" onclick="openLogin()">✉️ 账号登录</button><button class="bgrey" onclick="openLogin()">注册新账号</button></div></div>';
+ };
+ xyPlugBanner=function(){
+  var n=(typeof xyPlugInstalled==="function")?Object.keys(xyPlugInstalled()).length:0;
+  return '<button class="xyplugcard" data-xy-plugpin="1" onclick="openPlugins()"><span class="pin">📌</span><span class="pt"><b>插件中心 · 10000个插件排序</b><span>🐙GitHub原插件置顶 · 自动更新 · 热度/名称/分类排序 · 已安装'+n+'个</span></span><span class="chev">›</span></button>';
+ };
+ msgRow=function(c,profile){
+  var l=lastMsg(c.id);var u=(convState[c.id]&&convState[c.id].mute)?0:(unread[c.id]||0);
+  var nm=c.founder?'<span class="goldflow">👑 '+esc(c.name)+'</span>':(c.id==="muse"?'<span class="muse">'+esc(c.name)+'</span>':(c.id==="service"||c.id==="official"||c.id==="fuyin"?'<span class="svc">'+esc(c.name)+'</span>':esc(c.name)));
+  var bdg=c.badge&&c.badge!=="信仰家人"?'<span class="cbadge '+(c.id==="muse"?"":(c.founder?"gold":"green"))+'">'+(c.id==="muse"?"✨":"")+esc(c.badge)+'</span>':"";
+  var prev=l?(l.img?"[图片]":(l.video?"[视频]":l.text)):"";
+  return '<div class="rowwrap"><button class="cardrow" onclick="'+(profile?"openProfile":"openChat")+"('"+c.id+"')\">"+avaHtml(c,"",u)
+   +'<span class="cgrow"><span class="cname">'+nm+'<span class="lv '+lvCls(c)+'">✦'+esc(c.level)+'</span></span>'
+   +(bdg?'<span style="display:block">'+bdg+'</span>':"")
+   +'<span class="cprev"><span class="txt">'+esc(prev)+'</span><span class="tm">'+(l?nowTime(l.time):"")+'</span>'+(profile?"":'<span class="dots2" onclick="event.stopPropagation();convMenu(\''+c.id+'\')">···</span>')+'</span>'
+   +'<span class="cident"><span class="numpill">信仰号 <b>'+(c.founder?"88888888":esc(c.num))+'</b></span>'+(c.mount&&c.mount!=="—"?'<span class="mount '+(c.mountCls||"")+'">'+esc(c.mount)+'</span>':"")+'</span>'
+   +medalHtml(c)
+   +'</span></button></div>';
+ };
+ renderMessages=function(){
+  if(typeof xyMergePeople==="function")xyMergePeople();
+  var qEl=$("msgSearch");var q=qEl?(qEl.value||"").trim():"";
+  var list=MSG_ORDER.map(contact).filter(function(c){return (typeof xyVisible!=="function"||xyVisible(c))&&!(convState[c.id]&&convState[c.id].hidden)&&(!q||c.name.indexOf(q)>-1||String(c.num).indexOf(q)>-1)});
+  list.sort(function(a,b){return ((convState[b.id]&&convState[b.id].pin)?1:0)-((convState[a.id]&&convState[a.id].pin)?1:0)||(b.id==="muse"?1:0)-(a.id==="muse"?1:0)||MSG_ORDER.indexOf(a.id)-MSG_ORDER.indexOf(b.id)});
+  if($("msgBanner"))$("msgBanner").innerHTML=bannerHtml()+xyPlugBanner();
+  if($("msgList"))$("msgList").innerHTML=list.map(function(c){return msgRow(c)}).join("")||'<div class="card muted">没有找到联系人</div>';
+  var t=totalUnread();
+  if($("navBadge")){$("navBadge").style.display=t?"grid":"none";$("navBadge").textContent=t}
+  if(typeof meBadges==="function")meBadges();
+  renderHeader();
+ };
+ renderHeader();renderMessages();
+})();
+</script>
+</body></html>
