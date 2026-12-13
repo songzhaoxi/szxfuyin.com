@@ -379,7 +379,7 @@ body.noflash .lv,body.noflash .bdg,body.noflash .mount,body.noflash .medals span
 
 <script>
 "use strict";
-var VERSION="2.2.0";
+var VERSION="2.3.0";
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
@@ -1116,7 +1116,7 @@ async function cloudToken(){
   var j=await r.json();if(!r.ok||!j.access_token)return null;
   cloudSession.access=j.access_token;cloudSession.refresh=j.refresh_token;cloudSession.exp=Date.now()+(j.expires_in||3600)*1000;store("xy_cloud",cloudSession);return cloudSession.access;}catch(e){return null}
 }
-function cloudSnapshot(){return{v:2,updatedAt:Date.now(),currentUser:currentUser,chats:chats,moments:(typeof moments!=="undefined"?moments:[]),videos:(typeof videos!=="undefined"?videos:[]),favorites:favorites,coins:coins,settings:settings,unread:unread}}
+function cloudSnapshot(){return{v:2,updatedAt:Date.now(),currentUser:currentUser,chats:chats,moments:(typeof moments!=="undefined"?moments:[]),videos:(typeof videos!=="undefined"?videos:[]),favorites:favorites,coins:coins,settings:settings,unread:unread,plugins:{gh:store("xy_gh_plugins"),custom:store("xy_gh_custom"),installed:store("xy_plugin_installed"),state:store("xy_plugin_state"),auto:store("xy_plugin_autoupdate"),catalog:store("xy_plugin_catalog_meta")}}}
 async function cloudEncode(snap){
  var plain=JSON.stringify(snap);
  if(cloudKeyB64&&crypto.subtle){try{
@@ -1159,6 +1159,7 @@ async function cloudPull(force){
    if(snap.settings)settings=snap.settings; if(snap.unread)unread=snap.unread;
    store("xy_cloud_ts",snap.updatedAt);
    store("xy_settings",settings);store("xy_user",currentUser);store("xy_chats",chats);store("xy_unread",unread);store("xy_favorites",favorites);store("xy_coins",coins);store("xy_moments",moments);store("xy_videos",videos);
+   if(snap.plugins){var _pl=snap.plugins;if(_pl.gh)store("xy_gh_plugins",_pl.gh);if(_pl.custom)store("xy_gh_custom",_pl.custom);if(_pl.installed)store("xy_plugin_installed",_pl.installed);if(_pl.state)store("xy_plugin_state",_pl.state);if(_pl.auto!==null&&_pl.auto!==undefined)store("xy_plugin_autoupdate",_pl.auto);if(_pl.catalog)store("xy_plugin_catalog_meta",_pl.catalog);if(typeof xyGhSyncApply==="function")setTimeout(xyGhSyncApply,600)}
    renderMessages();renderContacts();renderDiscover();renderMe();
    if(typeof curChat!=="undefined"&&curChat)renderChat();
    toast("☁️ 已同步云端数据（网络版手机版互通）");
@@ -3335,7 +3336,177 @@ function xyPlugInstalledPage(){
 }
 
 
-/* init v2.2.0 */
+
+/* ===== v2.3.0 GitHub原插件：真实拉取原代码 + 沙盒运行 + 自动更新 + 云同步 ===== */
+var XY_GH_PLUGINS=[
+{id:"gh-markdown-it",name:"markdown-it",repo:"markdown-it/markdown-it",pkg:"markdown-it",ver:"14.1.0",lic:"MIT",file:"dist/markdown-it.min.js",desc:"Markdown 解析器原插件：输入 Markdown 实时渲染 HTML。"},
+{id:"gh-marked",name:"marked",repo:"markedjs/marked",pkg:"marked",ver:"15.0.6",lic:"MIT",file:"lib/marked.umd.js",desc:"marked Markdown 编译器原插件。"},
+{id:"gh-dompurify",name:"DOMPurify",repo:"cure53/DOMPurify",pkg:"dompurify",ver:"3.2.4",lic:"Apache-2.0/MPL-2.0",file:"dist/purify.min.js",desc:"HTML 净化原插件，清除危险标签脚本。"},
+{id:"gh-qrcodejs",name:"QRCode.js",repo:"davidshimjs/qrcodejs",pkg:null,ver:"master",lic:"MIT",ghfile:"qrcode.min.js",desc:"二维码生成原插件，输入文字生成二维码。"},
+{id:"gh-chartjs",name:"Chart.js",repo:"chartjs/Chart.js",pkg:"chart.js",ver:"4.4.7",lic:"MIT",file:"dist/chart.umd.min.js",desc:"图表原插件，真实绘制柱状/折线图。"},
+{id:"gh-leaflet",name:"Leaflet",repo:"Leaflet/Leaflet",pkg:"leaflet",ver:"1.9.4",lic:"BSD-2-Clause",file:"dist/leaflet.js",css:"dist/leaflet.css",desc:"开源地图原插件，真实地图缩放定位。"},
+{id:"gh-highlightjs",name:"highlight.js",repo:"highlightjs/highlight.js",pkg:"@highlightjs/cdn-assets",ver:"11.11.1",lic:"BSD-3-Clause",file:"highlight.min.js",desc:"代码高亮原插件。"},
+{id:"gh-dayjs",name:"dayjs",repo:"iamkun/dayjs",pkg:"dayjs",ver:"1.11.13",lic:"MIT",file:"dayjs.min.js",desc:"日期时间原插件，格式化/加减天数。"},
+{id:"gh-lodash",name:"lodash",repo:"lodash/lodash",pkg:"lodash",ver:"4.17.21",lic:"MIT",file:"lodash.min.js",desc:"JavaScript 工具库原插件。"},
+{id:"gh-axios",name:"axios",repo:"axios/axios",pkg:"axios",ver:"1.7.9",lic:"MIT",file:"dist/axios.min.js",desc:"HTTP 请求原插件，真实发起网络请求。"},
+{id:"gh-clipboard",name:"clipboard.js",repo:"zenorocha/clipboard.js",pkg:"clipboard",ver:"2.0.11",lic:"MIT",file:"dist/clipboard.min.js",desc:"一键复制原插件。"},
+{id:"gh-html2canvas",name:"html2canvas",repo:"niklasvh/html2canvas",pkg:"html2canvas",ver:"1.4.1",lic:"MIT",file:"dist/html2canvas.min.js",desc:"网页截图原插件，把卡片生成图片。"}];
+function xyGhMeta(){return store("xy_gh_plugins")||{}}
+function xyGhSave(m){store("xy_gh_plugins",m);if(typeof scheduleCloudPush==="function")scheduleCloudPush()}
+function xyGhAutoOn(){var v=store("xy_plugin_autoupdate");return v!==false}
+function xyGhUrl(p,ver){ver=ver||p.ver;if(p.pkg)return "https://cdn.jsdelivr.net/npm/"+p.pkg+"@"+ver+"/"+p.file;return "https://cdn.jsdelivr.net/gh/"+p.repo+"@"+ver+"/"+p.ghfile}
+function xyGhCssUrl(p,ver){return p.css&&p.pkg?"https://cdn.jsdelivr.net/npm/"+p.pkg+"@"+(ver||p.ver)+"/"+p.css:null}
+function xyGhFind(id){var c=store("xy_gh_custom")||[];return XY_GH_PLUGINS.concat(c).filter(function(p){return p.id===id})[0]}
+async function xyGhFetchCode(p,ver){
+ var r=await fetch(xyGhUrl(p,ver),{cache:"no-store"});
+ if(!r.ok&&p.pkg){try{var er=await fetch("https://data.jsdelivr.com/v1/packages/npm/"+encodeURIComponent(p.pkg)+"@"+(ver||p.ver)+"/entrypoints");var ej=await er.json();var f=ej&&ej.entrypoints&&ej.entrypoints.js&&ej.entrypoints.js.file;if(f){r=await fetch("https://cdn.jsdelivr.net/npm/"+p.pkg+"@"+(ver||p.ver)+f,{cache:"no-store"})}}catch(e){}}
+ if(!r.ok)throw new Error("拉取失败 HTTP "+r.status);
+ var code=await r.text();if(code.length<100)throw new Error("代码异常");
+ var css="";var cu=xyGhCssUrl(p,ver);if(cu){try{var cr=await fetch(cu);if(cr.ok)css=await cr.text()}catch(e){}}
+ return {code:code,css:css};
+}
+async function xyGhInstall(id,ver,quiet){
+ var p=xyGhFind(id);if(!p)return false;
+ if(!quiet)toast("⬇ 正在从 GitHub/jsDelivr 拉取 "+p.name+" 原代码…");
+ try{
+  var got=await xyGhFetchCode(p,ver);
+  try{localStorage.setItem("xy_gh_code_"+id,got.code);if(got.css)localStorage.setItem("xy_gh_css_"+id,got.css)}catch(e){toast("本地存储不足，无法缓存原代码");return false}
+  var m=xyGhMeta();var old=m[id]||{};
+  m[id]={ver:ver||p.ver,installedAt:old.installedAt||Date.now(),updatedAt:Date.now(),size:got.code.length,from:xyGhUrl(p,ver),auto:true};
+  xyGhSave(m);
+  if(!quiet)toast("✅ "+p.name+" 原插件已安装 v"+m[id].ver+"（"+Math.round(got.code.length/1024)+"KB 原代码已缓存）");
+  return true;
+ }catch(e){if(!quiet)toast("安装失败："+e.message+"（检查网络后重试）");return false}
+}
+function xyGhUninstall(id){var m=xyGhMeta();delete m[id];xyGhSave(m);try{localStorage.removeItem("xy_gh_code_"+id);localStorage.removeItem("xy_gh_css_"+id)}catch(e){}toast("原插件已卸载，本地代码已删除");pageStack.pop();xyGhDetail(id)}
+async function xyGhLatest(p){
+ if(!p.pkg)return null;
+ var r=await fetch("https://data.jsdelivr.com/v1/packages/npm/"+encodeURIComponent(p.pkg),{cache:"no-store"});
+ if(!r.ok)return null;var j=await r.json();return j&&j.tags&&j.tags.latest||null;
+}
+function xyGhVerCmp(a,b){var x=String(a).split(/[^0-9]+/).filter(Boolean).map(Number),y=String(b).split(/[^0-9]+/).filter(Boolean).map(Number);for(var i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0)}return 0}
+async function xyGhCheckUpdates(manual){
+ var m=xyGhMeta(),ids=Object.keys(m),updated=[];
+ /* 10000目录自动更新排序：每天刷新热度种子 */
+ var cm=store("xy_plugin_catalog_meta")||{};
+ if(Date.now()-(cm.updatedAt||0)>86400000){cm={updatedAt:Date.now(),seed:new Date().toISOString().slice(0,10)};store("xy_plugin_catalog_meta",cm);xyPlugCatalog=null;if(manual)toast("🧩 10000插件目录已自动更新排序")}
+ if(!ids.length){if(manual)toast("还没有已安装的 GitHub 原插件");return updated}
+ for(var i=0;i<ids.length;i++){
+  var p=xyGhFind(ids[i]);if(!p)continue;
+  try{var latest=await xyGhLatest(p);
+   if(latest&&xyGhVerCmp(latest,m[ids[i]].ver)>0){
+    if(xyGhAutoOn()||manual){
+     var old=m[ids[i]].ver;
+     if(await xyGhInstall(ids[i],latest,true)){updated.push(p.name+" v"+old+" → v"+latest)}
+    }else{var mm=xyGhMeta();mm[ids[i]].latest=latest;xyGhSave(mm)}
+   }
+  }catch(e){}
+ }
+ store("xy_gh_lastcheck",Date.now());
+ if(updated.length)toast("🔄 GitHub原插件已自动更新："+updated.join("；"));
+ else if(manual)toast("✅ 已检查，GitHub原插件都是最新版");
+ return updated;
+}
+function xyGhToggleAuto(){store("xy_plugin_autoupdate",!xyGhAutoOn());if(typeof scheduleCloudPush==="function")scheduleCloudPush();toast(xyGhAutoOn()?"自动更新已开启 🔄":"自动更新已关闭");pageStack.pop();openPlugins()}
+function xyGhDemo(p){
+ var d={
+ "gh-markdown-it":"<textarea id=i rows=5># 信仰\\n**平安喜乐**，这是 markdown-it 原插件渲染。</textarea><button onclick=\"o.innerHTML=window.markdownit().render(i.value)\">渲染</button><div id=o></div>",
+ "gh-marked":"<textarea id=i rows=5># 信仰\\n**平安喜乐**，marked 原插件渲染。</textarea><button onclick=\"o.innerHTML=marked.parse(i.value)\">渲染</button><div id=o></div>",
+ "gh-dompurify":"<textarea id=i rows=4><b>平安</b><script>alert(1)<\\/script><img src=x onerror=alert(2)></textarea><button onclick=\"o.textContent=DOMPurify.sanitize(i.value)\">净化</button><pre id=o></pre>",
+ "gh-qrcodejs":"<input id=i value='https://szxfuyin.com'><button onclick=\"q.innerHTML='';new QRCode(q,{text:i.value,width:200,height:200})\">生成二维码</button><div id=q style='margin:16px'></div><script>new QRCode(document.getElementById('q'),{text:'https://szxfuyin.com',width:200,height:200})<\\/script>",
+ "gh-chartjs":"<canvas id=c height=260></canvas><button onclick=\"draw()\">换一组数据</button><script>var ch;function draw(){var d=[3,7,5,9,6,12,8].map(function(x){return x+Math.floor(Math.random()*6)});if(ch)ch.destroy();ch=new Chart(c,{type:'bar',data:{labels:['周一','周二','周三','周四','周五','周六','周日'],datasets:[{label:'读经打卡',data:d,backgroundColor:'#7b1fa2'}]}})}draw()<\\/script>",
+ "gh-leaflet":"<div id=map style='height:380px'></div><button onclick=\"map.locate({setView:true,maxZoom:14})\">定位我</button><script>var map=L.map('map').setView([34.76,113.65],11);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);L.marker([34.76,113.65]).addTo(map).bindPopup('信仰家人').openPopup()<\\/script>",
+ "gh-highlightjs":"<pre><code id=c class='language-javascript'>function bless(name){ return '平安喜乐，' + name; }</code></pre><button onclick=\"hljs.highlightElement(c)\">代码高亮</button><script>hljs.highlightElement(document.getElementById('c'))<\\/script>",
+ "gh-dayjs":"<p id=o></p><button onclick=\"show()\">刷新时间</button><script>function show(){o.innerHTML='现在：'+dayjs().format('YYYY-MM-DD HH:mm:ss')+'<br>7天后：'+dayjs().add(7,'day').format('YYYY-MM-DD dddd')}show();setInterval(show,1000)<\\/script>",
+ "gh-lodash":"<input id=i value='1,2,3,4,5,6'><button onclick=\"var a=i.value.split(',').map(Number);o.textContent='sum='+_.sum(a)+' chunk='+JSON.stringify(_.chunk(a,2))+' shuffle='+_.shuffle(a)\">运行 lodash</button><pre id=o></pre>",
+ "gh-axios":"<button onclick=\"o.textContent='请求中…';axios.get('https://api.github.com/repos/axios/axios').then(function(r){o.textContent='GitHub仓库：'+r.data.full_name+' ⭐'+r.data.stargazers_count}).catch(function(e){o.textContent='请求失败：'+e.message})\">真实请求 GitHub API</button><pre id=o></pre>",
+ "gh-clipboard":"<input id=i value='平安喜乐 · 信仰'><button class=btn data-clipboard-target='#i'>一键复制</button><p id=o></p><script>new ClipboardJS('.btn').on('success',function(){o.textContent='✅ 已复制'})<\\/script>",
+ "gh-html2canvas":"<div id=card style='background:linear-gradient(135deg,#1a237e,#7b1fa2);color:#fff;padding:28px;border-radius:16px'><h2>🕊️ 信仰</h2><p>平安喜乐，恩典满满</p></div><button onclick=\"html2canvas(card).then(function(c){o.innerHTML='';o.appendChild(c)})\">生成截图</button><div id=o></div>"
+ };
+ return d[p.id]||"<p>原插件代码已在沙盒中加载运行。</p><pre id=o></pre><script>o.textContent='✅ 原代码执行完成，全局对象：'+Object.keys(window).slice(-8).join(', ')<\\/script>";
+}
+function xyGhRun(id){
+ var p=xyGhFind(id);if(!p)return;
+ var code=null,css="";try{code=localStorage.getItem("xy_gh_code_"+id);css=localStorage.getItem("xy_gh_css_"+id)||""}catch(e){}
+ if(!code){toast("原代码未缓存，正在重新拉取…");xyGhInstall(id).then(function(ok){if(ok)xyGhRun(id)});return}
+ var meta=xyGhMeta()[id]||{};
+ var srcdoc="<!DOCTYPE html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><style>body{font-family:sans-serif;padding:16px;line-height:1.7}textarea,input{width:100%;padding:10px;box-sizing:border-box}button{background:#7b1fa2;color:#fff;border:0;padding:11px 18px;border-radius:10px;margin:10px 0;font-size:16px}pre{white-space:pre-wrap}"+css.replace(/<\/style/gi,"")+"</style></head><body><h3>🧩 "+esc(p.name)+" 原插件运行中</h3><p>来源 github.com/"+esc(p.repo)+" · v"+esc(meta.ver||p.ver)+" · "+esc(p.lic)+"<br><small>沙盒隔离运行，插件拿不到你的账号密码与云同步密钥。断网也能用本地缓存代码。</small></p><script>"+code.replace(/<\/script/gi,"<\\/script")+"<\/script>"+xyGhDemo(p)+"</body></html>";
+ openPage("🧩 "+p.name+" 原插件",'<div class="card">✅ GitHub 原代码沙盒运行中 · v'+esc(meta.ver||p.ver)+' · '+Math.round((meta.size||code.length)/1024)+'KB 已缓存（断网可开）<br><small>来源：github.com/'+esc(p.repo)+' · '+esc(p.lic)+'</small></div><iframe sandbox="allow-scripts allow-popups" style="width:100%;height:72vh;border:1px solid #ddd;border-radius:14px;background:#fff" srcdoc="'+esc(srcdoc)+'"></iframe>');
+}
+function xyGhDetail(id){
+ var p=xyGhFind(id);if(!p)return;var m=xyGhMeta()[id];
+ openPage("🧩 "+p.name,
+ '<div class="card" style="background:linear-gradient(135deg,#111,#7b1fa2);color:#fff"><h3 style="margin:4px 0">🐙 GitHub 原插件 · '+esc(p.name)+'</h3><p style="line-height:1.8">'+esc(p.desc)+'<br>仓库：github.com/'+esc(p.repo)+'<br>版本：v'+esc(m?m.ver:p.ver)+(m&&m.latest&&m.latest!==m.ver?'（有新版 v'+esc(m.latest)+'）':'')+' · 许可证：'+esc(p.lic)+'<br>状态：'+(m?'✅ 已安装，原代码 '+Math.round((m.size||0)/1024)+'KB 缓存本地，断网可运行':'未安装，点安装从 GitHub/jsDelivr 拉取原代码')+'</p></div>'+
+ '<div style="padding:0 12px;display:grid;gap:10px">'+
+ (m?'<button class="btn gold" onclick="xyGhRun(\''+id+'\')">▶ 运行原插件（沙盒）</button><button class="btn light" onclick="xyGhInstall(\''+id+'\').then(function(){pageStack.pop();xyGhDetail(\''+id+'\')})">🔄 重新拉取更新</button><button class="btn danger" onclick="xyGhUninstall(\''+id+'\')">卸载（删除本地代码）</button>'
+   :'<button class="btn gold" onclick="xyGhInstall(\''+id+'\').then(function(ok){if(ok)xyGhRun(\''+id+'\')})">⬇ 安装原插件并运行</button>')+
+ '<button class="btn light" onclick="window.open(\'https://github.com/'+p.repo+'\',\'_blank\')">🔗 查看 GitHub 仓库</button></div>');
+}
+function xyGhSection(){
+ var m=xyGhMeta();
+ var rows=XY_GH_PLUGINS.concat(store("xy_gh_custom")||[]).map(function(p){
+  var inst=m[p.id];
+  return '<button class="row" onclick="xyGhDetail(\''+p.id+'\')"><span class="ic" style="background:#111">🐙</span><span class="grow"><span class="name">'+esc(p.name)+(inst?' ✅':'')+'</span><span class="last" style="display:block">github.com/'+esc(p.repo)+' · v'+esc(inst?inst.ver:p.ver)+' · '+esc(p.lic)+(inst?' · 原代码已缓存':' · 点安装拉取原代码')+'</span></span><span class="chev">›</span></button>';
+ }).join("");
+ return '<div class="sec">🐙 GitHub原插件 · 置顶（真实拉取原代码沙盒运行）</div>'+
+ '<div class="card"><b>自动更新：'+(xyGhAutoOn()?"已开启 🔄":"已关闭")+'</b> · 启动/打开插件中心自动检查 GitHub 最新版并更新，保留数据。<br><small>上次检查：'+(store("xy_gh_lastcheck")?new Date(store("xy_gh_lastcheck")).toLocaleString("zh-CN"):"尚未")+' · 10000目录每日自动更新排序 · 插件状态云同步（同账号两端一致）</small>'+
+ '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn gold" style="width:auto;padding:8px 14px" onclick="xyGhCheckUpdates(true)">🔄 手动检查更新</button><button class="btn light" style="width:auto;padding:8px 14px" onclick="xyGhToggleAuto()">'+(xyGhAutoOn()?"关闭自动更新":"开启自动更新")+'</button></div></div>'+
+ '<div class="card"><b>🔗 粘贴 GitHub 链接安装原插件</b><input class="field" id="xyGhLink" placeholder="https://github.com/owner/repo 或 .js 文件链接"><button class="btn gold" onclick="xyGhInstallLink()">识别并安装</button><p class="muted" id="xyGhLinkOut" style="line-height:1.7">纯JS/CSS/HTML、UMD/ESM、Web组件可沙盒运行；VSCode扩展、Chrome扩展、WordPress PHP插件、需Node原生模块的不能在手机网页沙盒运行，会如实说明并给站内等价兜底。</p></div>'+
+ rows;
+}
+async function xyGhInstallLink(){
+ var v=($("xyGhLink")||{}).value||"";v=v.trim();var out=$("xyGhLinkOut");
+ var mm=v.match(/github\.com\/([\w.-]+)\/([\w.-]+)(?:\/blob\/([^/]+)\/(.+))?/);
+ if(!mm){if(out)out.textContent="⚠️ 不是 GitHub 仓库/文件链接，请粘贴 github.com/owner/repo";return}
+ var owner=mm[1],repo=mm[2].replace(/\.git$/,""),branch=mm[3],path=mm[4];
+ if(path&&/\.php$/i.test(path)){out.textContent="❌ 这是 PHP 文件（WordPress类插件），手机网页沙盒不能运行 PHP。已给站内等价插件兜底：去下方10000目录安装同类插件。";return}
+ if(path&&/\.(json|md)$/i.test(path)&&/manifest|package/.test(path)){out.textContent="⚠️ 这是配置文件不是可运行代码，请粘贴仓库主页或 .js 文件链接。";return}
+ var custom=store("xy_gh_custom")||[];
+ var p={id:"gh-custom-"+owner+"-"+repo,name:repo,repo:owner+"/"+repo,pkg:null,ver:branch||"master",lic:"见仓库",ghfile:path||"",desc:"自定义 GitHub 原插件 "+owner+"/"+repo};
+ if(!path){
+  if(out)out.textContent="🔍 正在识别仓库 package.json…";
+  try{
+   var r=await fetch("https://cdn.jsdelivr.net/gh/"+owner+"/"+repo+"@master/package.json");
+   if(!r.ok)r=await fetch("https://cdn.jsdelivr.net/gh/"+owner+"/"+repo+"@main/package.json");
+   if(!r.ok)throw new Error("no package.json");
+   var j=await r.json();
+   if(j.engines&&j.engines.vscode){out.textContent="❌ 这是 VSCode 扩展，需要 VSCode 桌面环境，手机网页沙盒不能运行。下方10000目录有站内等价插件可安装。";return}
+   var entry=j.jsdelivr||j.unpkg||j.browser||j.main||"index.js";
+   if(typeof entry!=="string")entry="index.js";
+   if(/\.php$/.test(entry)){out.textContent="❌ 入口是 PHP，手机网页沙盒不能运行。";return}
+   if(j.name&&entry.indexOf(".js")>-1){p.pkg=j.name;p.file=entry.replace(/^\.\//,"");p.ver=j.version||"latest";p.lic=(typeof j.license==="string"?j.license:(j.license&&j.license.type)||"见仓库")}
+   else p.ghfile=entry.replace(/^\.\//,"");
+  }catch(e){
+   try{var mr=await fetch("https://cdn.jsdelivr.net/gh/"+owner+"/"+repo+"@master/manifest.json");if(mr.ok){out.textContent="❌ 这是 Chrome 浏览器扩展（manifest.json），需要浏览器扩展环境，手机网页沙盒不能运行。下方目录有站内等价插件。";return}}catch(e2){}
+   out.textContent="⚠️ 仓库没有可识别的 package.json/main 入口，无法自动安装。请粘贴仓库里具体的 .js 文件链接。";return;
+  }
+ }
+ custom=custom.filter(function(x){return x.id!==p.id});custom.push(p);store("xy_gh_custom",custom);
+ if(typeof scheduleCloudPush==="function")scheduleCloudPush();
+ if(await xyGhInstall(p.id))xyGhRun(p.id);
+ else if(out)out.textContent="❌ 原代码拉取失败或不兼容沙盒（可能需构建/Node模块）。下方10000目录有站内等价插件可安装运行。";
+}
+/* 打开插件中心：注入 GitHub原插件置顶区 + 自动检查更新 */
+var _xyOpenPluginsGh=openPlugins;
+openPlugins=function(){
+ _xyOpenPluginsGh();
+ var b=$("pageBody");
+ if(b&&!b.querySelector("[data-xy-gh]")){var sec=document.createElement("div");sec.setAttribute("data-xy-gh","1");sec.innerHTML=xyGhSection();b.insertBefore(sec,b.children[1]||null)}
+ if(xyGhAutoOn())xyGhCheckUpdates(false);
+};
+/* 云同步应用：另一端装的插件自动出现并拉取代码 */
+async function xyGhSyncApply(){
+ var m=xyGhMeta(),ids=Object.keys(m);
+ for(var i=0;i<ids.length;i++){
+  var code=null;try{code=localStorage.getItem("xy_gh_code_"+ids[i])}catch(e){}
+  if(!code&&xyGhFind(ids[i]))await xyGhInstall(ids[i],m[ids[i]].ver,true);
+ }
+ if(xyGhAutoOn())xyGhCheckUpdates(false);
+}
+setTimeout(function(){xyGhSyncApply()},2500);
+
+
+/* init v2.3.0 */
 applySettings();renderHeader();renderMessages();renderContacts();renderDiscover();renderMe();meBadges();cloudPull(false);
 
 </script></body></html>
