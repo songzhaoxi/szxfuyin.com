@@ -3821,4 +3821,34 @@ window.fyAuditInfo=function(){
 })();
 </script>
 
+<style id="fy-audit-1223">
+/* 审查修复:欢迎三天使总宽收至24+33+24vw不贴边裁切 */
+.fy-wel2 .angel{width:24vw!important;max-width:140px!important}
+.fy-wel2 .angel.big{width:33vw!important;max-width:195px!important}
+</style>
+<script>
+/* ===== 12:23审查实测修复:连刷特效不叠加/送礼失败不触发人物动物 ===== */
+(function(){
+ if(typeof sendGift!=='function'||sendGift.__fyAudit1223)return;
+ var _sg=sendGift;
+ sendGift=function(){
+  var fx=document.querySelector('#fx');
+  var before=fx?fx.querySelectorAll('.fxscene').length:0;
+  var oldFx=fx?Array.prototype.slice.call(fx.querySelectorAll(':scope > .particle,:scope > .fxbanner')):[];
+  var r=_sg.apply(this,arguments);
+  fx=document.querySelector('#fx');
+  var scenes=fx?fx.querySelectorAll('.fxscene'):[];
+  if(scenes.length>before){
+   /* 连刷只保留最新一款场景,旧场景立即移除,防天使/粒子叠加卡顿遮挡 */
+   for(var i=0;i<scenes.length-1;i++)scenes[i].remove();
+   oldFx.forEach(function(e){e.remove()}); /* 旧粒子/名牌一并清,连刷不叠加不卡 */
+  }else{
+   /* 币不足/不在直播间等送礼失败:不显示人物动物模型 */
+   var box=document.getElementById('fyActors');if(box)box.classList.remove('on');
+  }
+  return r};
+ sendGift.__fyAudit1223=1;
+ window.fyAudit1223Info=function(){return{rapidBrush:'keep-latest-scene-only',failedSend:'no-actors',welcomeAngels:'24/33/24vw'}};
+})();
+</script>
 </body></html>
