@@ -1689,7 +1689,7 @@ function render3D(wrap,g){
   try{
    var size=g.tier=='荣耀'?360:320;
    var renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
-   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
    renderer.setSize(size,size);renderer.domElement.className='fy3d';
    var scene=new THREE.Scene();
    var cam=new THREE.PerspectiveCamera(42,1,.1,50);cam.position.set(0,.55,6.4);cam.lookAt(0,0,0);
@@ -3150,7 +3150,7 @@ function ensure(){if(canvas)return;canvas=document.createElement('canvas');canva
  label=document.createElement('div');label.className='fy-scene-label';label.textContent='✦ 天堂场景 · 背景音乐 ✦';document.body.appendChild(label)}
 function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio}
 function scene(tier,h,ms){ensure();hue=h||45;resize();canvas.classList.add('on');label.classList.add('on');
- var n=tier=='荣耀'?150:tier=='高级'?110:tier=='中级'?80:55;parts=[];
+ var n=tier=='荣耀'?60:tier=='高级'?45:tier=='中级'?32:22; /* 降粒子保流畅 */parts=[];
  for(var i=0;i<n;i++)parts.push({x:Math.random(),y:Math.random(),r:1+Math.random()*3.2,s:.0006+Math.random()*.0022,ph:Math.random()*6.28,feather:i%7==0});
  until=Date.now()+(ms||4200);cancelAnimationFrame(raf);
  (function draw(t){var c=canvas.getContext('2d'),W=canvas.width,H=canvas.height;c.clearRect(0,0,W,H);
@@ -3173,7 +3173,7 @@ function scene(tier,h,ms){ensure();hue=h||45;resize();canvas.classList.add('on')
   if(Date.now()<until)raf=requestAnimationFrame(draw);
   else{canvas.classList.remove('on');label.classList.remove('on');c.clearRect(0,0,W,H)}})(performance.now());
  try{if(window.confetti&&typeof window.confetti=='function'){
-  window.confetti({particleCount:tier=='荣耀'?130:tier=='高级'?90:55,spread:78,startVelocity:34,origin:{y:.62},
+  window.confetti({particleCount:tier=='荣耀'?50:tier=='高级'?36:24,spread:78,startVelocity:34,origin:{y:.62},
    colors:['#ffd76a','#fff3b0','#ffffff','hsl('+hue+',90%,65%)'],zIndex:9999,disableForReducedMotion:true});
  }}catch(e){}}
 var toneReady=false;
@@ -3377,9 +3377,8 @@ window.fyWelcome3DInfo=function(){return{
  loaded:!!window.THREE}};
 function buildAngel(THREE,sash,scale){
  var g=new THREE.Group();
- function phys(c,metal,rough,emis){return new THREE.MeshPhysicalMaterial({color:c,metalness:metal,roughness:rough,
-  clearcoat:.85,clearcoatRoughness:.25,sheen:.7,envMapIntensity:1.3,
-  emissive:emis||0x000000,emissiveIntensity:emis?.35:0})}
+ function phys(c,metal,rough,emis){return new THREE.MeshPhongMaterial({color:c,shininess:metal>0.5?90:28,
+  specular:metal>0.5?0xffe9a8:0x554433,emissive:emis||0x000000})} /* 轻量材质保流畅 */
  var white=phys(0xfff6e0,.05,.42,0x554411),gold=phys(0xffc93c,.95,.18,0x664400),
      skin=phys(0xffe0bd,.02,.55),sashM=phys(sash,.25,.35,0x221133),
      hairM=phys(0x8a5a1e,.15,.5);
@@ -3387,15 +3386,15 @@ function buildAngel(THREE,sash,scale){
   mesh.position.set(x||0,y||0,z||0);mesh.scale.set(sx||1,sy||1,sz||1);
   mesh.rotation.set(rx||0,ry||0,rz||0);g.add(mesh);return mesh}
  /* 长袍:锥体+金边 */
- add(new THREE.ConeGeometry(.62,1.9,36),white,0,-.75,0);
- add(new THREE.TorusGeometry(.58,.055,12,40),gold,0,-1.62,0,1,1,1,Math.PI/2);
+ add(new THREE.ConeGeometry(.62,1.9,20),white,0,-.75,0);
+ add(new THREE.TorusGeometry(.58,.055,8,24),gold,0,-1.62,0,1,1,1,Math.PI/2);
  add(new THREE.TorusGeometry(.34,.045,12,36),gold,0,.02,.1,1,1,1,Math.PI/2.15);
  /* 绶带 */
  add(new THREE.BoxGeometry(.2,1.15,.06),sashM,.02,-.62,.42,1,1,1,0,0,.62);
  add(new THREE.OctahedronGeometry(.13,0),gold,0,-.55,.52,1,1.25,.6);
  /* 头/发/脸 */
- add(new THREE.SphereGeometry(.36,36,28),skin,0,.55,.05);
- add(new THREE.SphereGeometry(.39,32,22),hairM,0,.72,-.08,1,.78,1);
+ add(new THREE.SphereGeometry(.36,20,14),skin,0,.55,.05);
+ add(new THREE.SphereGeometry(.39,18,12),hairM,0,.72,-.08,1,.78,1);
  add(new THREE.SphereGeometry(.16,20,14),hairM,-.32,.38,-.02,1,1.7,1);
  add(new THREE.SphereGeometry(.16,20,14),hairM,.32,.38,-.02,1,1.7,1);
  var dark=phys(0x2a1a08,.1,.4);
@@ -3404,15 +3403,15 @@ function buildAngel(THREE,sash,scale){
  add(new THREE.SphereGeometry(.055,14,10),phys(0xff9db0,.05,.5),-.2,.46,.34,1.2,.7,.6);
  add(new THREE.SphereGeometry(.055,14,10),phys(0xff9db0,.05,.5),.2,.46,.34,1.2,.7,.6);
  /* 光环 */
- var halo=add(new THREE.TorusGeometry(.34,.04,14,44),gold,0,1.12,.02,1,1,1,Math.PI/2.25);
+ var halo=add(new THREE.TorusGeometry(.34,.04,8,28),gold,0,1.12,.02,1,1,1,Math.PI/2.25);
  /* 六翼:左右各三翼,分层羽毛 */
  var wings=[];
  [-1,1].forEach(function(side){
   for(var w=0;w<3;w++){
    var wing=new THREE.Group();wing.position.set(side*.3,.42-w*.28,-.22-w*.05);g.add(wing);
-   for(var f=0;f<5;f++){
+   for(var f=0;f<3;f++){
     var feather=new THREE.Mesh(new THREE.SphereGeometry(.34-f*.035,20,14),w==1?phys(0xffe9b8,.2,.35,0x443300):white);
-    feather.position.set(side*(.34+f*.24),.16-f*.13,-f*.02);
+    feather.position.set(side*(.36+f*.38),.18-f*.2,-f*.02);
     feather.scale.set(1.55,.42,.16);feather.rotation.z=side*(.5-f*.16);
     wing.add(feather)}
    wing.userData={side:side,idx:w};wings.push(wing)}});
@@ -3433,7 +3432,7 @@ function buildAngel(THREE,sash,scale){
  [-.12,0,.12].forEach(function(x){hadd(new THREE.CylinderGeometry(.055,.055,.3,14),gold,x,.78,0);
   hadd(new THREE.SphereGeometry(.07,16,12),phys(0xffffff,.4,.2),x,.96,0)});
  hadd(new THREE.ConeGeometry(.34,.55,36,1,true),gold,0,1.48,0,1,1,1,Math.PI);
- hadd(new THREE.TorusGeometry(.34,.035,12,40),gold,0,1.75,0,1,1,1,Math.PI/2);
+ hadd(new THREE.TorusGeometry(.34,.035,8,24),gold,0,1.75,0,1,1,1,Math.PI/2);
  g.scale.setScalar(scale||1);
  g.userData={wings:wings,halo:halo,horn:horn};
  return g}
@@ -3445,8 +3444,8 @@ function start3D(host){
  loadThree().then(function(THREE){
   if(!host.parentNode)return;
   var W=wrap.clientWidth||innerWidth,H=wrap.clientHeight||innerHeight*.64;
-  var renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(W,H);
+  var renderer=new THREE.WebGLRenderer({alpha:true,antialias:false,powerPreference:'high-performance',stencil:false});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.setSize(W,H); /* 降分辨率保流畅,手机不卡 */
   renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure=1.18;wrap.appendChild(renderer.domElement);
   var scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x2a1800,.045);
@@ -3458,23 +3457,23 @@ function start3D(host){
   var rim=new THREE.PointLight(0xffb52e,2.2,20);rim.position.set(0,2.4,-2.5);scene.add(rim);
   var fill=new THREE.PointLight(0xbfd8ff,.8,18);fill.position.set(-5,1,5);scene.add(fill);
   /* 天门 */
-  var goldM=new THREE.MeshPhysicalMaterial({color:0xffc93c,metalness:.95,roughness:.18,clearcoat:.9,emissive:0x553300,emissiveIntensity:.5});
+  var goldM=new THREE.MeshPhongMaterial({color:0xffc93c,shininess:100,specular:0xfff2cf,emissive:0x553300});
   var gate=new THREE.Group();gate.position.set(0,.15,-2.6);scene.add(gate);
   [-2.35,2.35].forEach(function(x){
-   var p=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,4.6,24),goldM);p.position.set(x,0,0);gate.add(p);
+   var p=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,4.6,14),goldM);p.position.set(x,0,0);gate.add(p);
    var cap=new THREE.Mesh(new THREE.SphereGeometry(.34,24,18),goldM);cap.position.set(x,2.45,0);gate.add(cap);
-   var base=new THREE.Mesh(new THREE.CylinderGeometry(.42,.5,.35,24),goldM);base.position.set(x,-2.35,0);gate.add(base)});
+   var base=new THREE.Mesh(new THREE.CylinderGeometry(.42,.5,.35,14),goldM);base.position.set(x,-2.35,0);gate.add(base)});
   var arch=new THREE.Mesh(new THREE.TorusGeometry(2.35,.17,16,64,Math.PI),goldM);
   arch.position.y=2.3;gate.add(arch);
   var crown=new THREE.Mesh(new THREE.OctahedronGeometry(.42,0),goldM);
   crown.position.y=4.85;crown.scale.y=1.35;gate.add(crown);
   /* 体积光锥 */
   var rays=[];
-  for(var i=0;i<7;i++){
+  for(var i=0;i<4;i++){
    var cone=new THREE.Mesh(new THREE.ConeGeometry(.55+i*.12,6.5,24,1,true),
     new THREE.MeshBasicMaterial({color:0xffdf8a,transparent:true,opacity:.10,side:THREE.DoubleSide,
      blending:THREE.AdditiveBlending,depthWrite:false}));
-   cone.position.set((i-3)*.85,1.4,-1.6);cone.rotation.z=(i-3)*.16;scene.add(cone);rays.push(cone)}
+   cone.position.set((i-1.5)*1.15,1.4,-1.6);cone.rotation.z=(i-1.5)*.2;scene.add(cone);rays.push(cone)}
   /* 三天使:中大左右小,绶带紫/橙/紫(与录屏一致) */
   var sideX=narrow?1.62:2.05;
   var angels=[
@@ -3483,10 +3482,10 @@ function start3D(host){
    {a:buildAngel(THREE,0x7b2ff7,.92),x:sideX,y:-.15,z:-.5,ph:2.8}];
   angels.forEach(function(o){o.a.position.set(o.x,o.y,o.z);scene.add(o.a)});
   /* 云海 */
-  var cloudM=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.85,metalness:0,transparent:true,opacity:.92,emissive:0x443311,emissiveIntensity:.25});
+  var cloudM=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.92,emissive:0x443311});
   var clouds=[];
-  for(var c=0;c<26;c++){
-   var cl=new THREE.Mesh(new THREE.SphereGeometry(.42+Math.random()*.5,22,16),cloudM);
+  for(var c=0;c<12;c++){
+   var cl=new THREE.Mesh(new THREE.SphereGeometry(.42+Math.random()*.5,14,10),cloudM);
    cl.position.set((Math.random()-.5)*7.6,-2.15+Math.random()*.45,-.8+Math.random()*1.8);
    cl.scale.y=.48;scene.add(cl);clouds.push(cl)}
   /* 金色粒子+羽毛星光 */
@@ -3497,16 +3496,18 @@ function start3D(host){
    var pts=new THREE.Points(geo,new THREE.PointsMaterial({color:color,size:size,transparent:true,opacity:.95,
     blending:THREE.AdditiveBlending,depthWrite:false}));
    scene.add(pts);return pts}
-  var goldPts=makePoints(420,0xffd76a,.055,6),whitePts=makePoints(220,0xffffff,.04,6.5);
+  var goldPts=makePoints(140,0xffd76a,.07,6),whitePts=makePoints(80,0xffffff,.05,6.5); /* 降粒子保流畅 */
   /* 号角音符:金色小球从喇叭口飘出 */
   var notes=[];
   angels.forEach(function(o){
-   for(var i=0;i<6;i++){
+   for(var i=0;i<3;i++){
     var note=new THREE.Mesh(new THREE.OctahedronGeometry(.075,0),goldM);
-    note.userData={ox:o.x,oy:o.y+.75,oz:o.z+1.55,ph:i/6};scene.add(note);notes.push(note)}});
-  var t0=performance.now(),raf,shown3d=false;
+    note.userData={ox:o.x,oy:o.y+.75,oz:o.z+1.55,ph:i/3};scene.add(note);notes.push(note)}});
+  var t0=performance.now(),raf,shown3d=false,lastFrame=0;
   (function animate(now){
    if(!host.parentNode){cancelAnimationFrame(raf);renderer.dispose();return}
+   if(now-lastFrame<33){raf=requestAnimationFrame(animate);return} /* 限30帧保流畅不卡 */
+   lastFrame=now;
    var t=(now-t0)/1000;
    /* 出场:天使从天门后飞入放大 */
    var intro=Math.min(1,t/1.15),ease=1-Math.pow(1-intro,3);
