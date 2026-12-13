@@ -1,6 +1,6 @@
 {
   "app": "福音",
-  "changelog": "流畅优化:点礼物轻量更新不整页重绘,礼物卡离屏降载,粒子上限,面板打开暂停背景动画。APK打开自动同步。",
+  "changelog": "直播间修复:游客送礼消息点头像/名字打开主页,观看人数与直播间人数按房间内真实身份显示,送礼信息条显示最近送礼与总件数。APK打开自动同步。",
   "downloadNote": "新版APK由创始人Song Fuyin通过官方渠道发布，下载后直接覆盖安装，本地数据保留。请勿从不明来源下载。",
   "forceUpdate": false,
   "latestVersionCode": 12,
@@ -13,5 +13,5 @@
   "autoUpdate": true,
   "downloadUrl": "",
   "versionCode": 16,
-  "build": "20261213-1650"
+  "build": "20261213-2325"
 }

@@ -4422,4 +4422,152 @@ if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
 window.fyPerfInfo=function(){return{build:window.FY_BUILD,lightGiftSelect:true,particleCap:24,sheetBackdrop:'off',offscreenCards:'content-visibility'}};
 })();
 </script>
+
+<style id="fy-live-people">
+/* 直播间:弹幕头像可点进主页(容器不挡画面,消息行可点) */
+#danmu{pointer-events:none!important}
+#danmu .dm{pointer-events:auto!important;cursor:pointer}
+#danmu .dm img{width:34px!important;height:34px!important;flex:none;border:2px solid rgba(255,215,106,.85);cursor:pointer;pointer-events:auto!important}
+#danmu .dm .who,#danmu .dm .lv{cursor:pointer;pointer-events:auto!important}
+#danmu .dm.fy-gift-row{border:1px solid rgba(255,215,106,.8);background:rgba(66,42,0,.58)!important}
+#danmu .dm.fy-gift-row .tx{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-weight:900;color:#ffe9a8}
+.hostcard .hn,.hostcard img{cursor:pointer}
+#fy-roombar{position:absolute;left:10px;top:calc(140px + env(safe-area-inset-top));z-index:9;display:flex;flex-wrap:wrap;gap:6px;max-width:94vw;pointer-events:none}
+#fy-roombar span{background:rgba(0,0,0,.64);border:1px solid rgba(255,215,106,.55);border-radius:14px;padding:5px 11px;font-size:12.5px;font-weight:800;color:#fff;white-space:nowrap}
+#fy-roombar b{color:#ffd76a;font-size:14px}
+#fy-roombar #fy-giftinfo{border-color:rgba(255,92,138,.65)}
+</style>
+<script>
+(function(){
+/* 直播间人数/送礼信息:按本机房间内真实出现过的身份计数,不再随机数。
+   无后端在场服务时,跨设备总人数无法得知,这里只显示本房间会话内
+   真实进入/发言/送礼的去重身份数。 */
+var viewers={},present={},giftQty=0,giftCoins=0,lastGift='',roomKey='';
+function clean(who){return String(who||'').trim()}
+function register(who){
+ who=clean(who);
+ if(!who||who==='系统')return;
+ viewers[who]=1;present[who]=1;
+}
+function reset(key){
+ roomKey=key||'';viewers={};present={};giftQty=0;giftCoins=0;lastGift='';
+ try{register(myName())}catch(e){}
+}
+function counts(){return{view:Object.keys(viewers).length,room:Object.keys(present).length}}
+function render(){
+ var live=document.querySelector('#live');if(!live)return;
+ ensure(live);
+ var c=counts();
+ var v=document.getElementById('fyViewN');if(v)v.textContent=c.view;
+ var v2=document.getElementById('fyViewN2');if(v2)v2.textContent=c.view;
+ var r=document.getElementById('fyRoomN');if(r)r.textContent=c.room;
+ var g=document.getElementById('fyGiftN');if(g)g.textContent=giftQty;
+ var gi=document.getElementById('fy-giftinfo');
+ if(gi)gi.innerHTML=lastGift?('🎁 '+esc(lastGift)+(giftCoins?' · 共🪙'+giftCoins:'')):'🎁 暂无送礼,送出礼物后显示在这里';
+}
+function ensure(live){
+ live=live||document.querySelector('#live');if(!live)return;
+ var key='';try{key=String(roomNo||'')}catch(e){}
+ if(key&&roomKey&&key!==roomKey)reset(key);
+ if(key&&!roomKey)roomKey=key;
+ /* 顶部眼睛改为带文字的观看人数,并移除旧随机计数节点 */
+ var on=live.querySelector('#online');
+ if(on){
+  var pill=on.closest('.pill')||on.parentElement;
+  if(pill)pill.innerHTML='👁 观看人数 <b id="fyViewN">1</b>';
+ }
+ if(!live.querySelector('#fy-roombar')){
+  var bar=document.createElement('div');bar.id='fy-roombar';
+  bar.innerHTML='<span>👁 观看人数 <b id="fyViewN2">1</b> 人</span>'
+   +'<span>🏠 直播间人数 <b id="fyRoomN">1</b> 人</span>'
+   +'<span>🎁 已送礼物 <b id="fyGiftN">0</b> 件</span>'
+   +'<span id="fy-giftinfo">🎁 暂无送礼,送出礼物后显示在这里</span>';
+  live.appendChild(bar);
+ }
+ /* 主播卡头像/名字可点进主页 */
+ var hn=live.querySelector('.hostcard .hn');
+ if(hn&&!hn.dataset.fyProfile){hn.dataset.fyProfile=clean(hn.textContent);hn.title='点名字进主页'}
+ var himg=live.querySelector('.hostcard img');
+ if(himg&&hn&&!himg.dataset.fyProfile){himg.dataset.fyProfile=hn.dataset.fyProfile;himg.title='点头像进主页'}
+ /* 补标已有弹幕行 */
+ live.querySelectorAll('#danmu .dm').forEach(function(el){
+  var who=el.dataset.fyWho||clean((el.querySelector('.who')||{}).textContent);
+  if(who)tagRow(el,who);
+ });
+}
+function tagRow(el,who){
+ el.dataset.fyWho=who;
+ el.querySelectorAll('img:not(.fy-imgthumb),.who,.lv').forEach(function(n){
+  n.dataset.fyProfile=who;n.classList.add('fy-clickable');n.title='点头像进主页';
+ });
+}
+var _danmu=window.danmu;
+if(typeof _danmu==='function'){
+ window.danmu=function(who,text){
+  _danmu(who,text);
+  register(who);
+  var d=document.querySelector('#danmu');
+  var el=d&&d.lastChild;
+  if(el&&el.classList&&el.classList.contains('dm')){
+   tagRow(el,clean(who));
+   var m=String(text||'').match(/送出\s*(.+?)\s*×\s*(\d+)/);
+   if(m){
+    el.classList.add('fy-gift-row');
+    var qty=parseInt(m[2],10)||1,label=m[1].trim();
+    giftQty+=qty;
+    var price=0;
+    try{
+     var g=(typeof GIFTS!=='undefined'?GIFTS:[]).find(function(x){return label.indexOf(x.name)>-1});
+     if(g)price=g.price||0;
+    }catch(e){}
+    giftCoins+=price*qty;
+    lastGift=clean(who)+' 送出 '+label+' ×'+qty;
+   }
+  }
+  render();
+ };
+}
+/* 点送礼/弹幕行(头像、名字、等级、行空白处)打开送礼人主页 */
+document.addEventListener('click',function(e){
+ var dm=e.target.closest&&e.target.closest('#danmu .dm');
+ if(!dm)return;
+ if(e.target.closest('img.fy-imgthumb'))return; /* 图片消息点图看大图 */
+ if(e.target.closest('[data-fy-profile]'))return; /* 头像/名字由全站委托处理 */
+ if(e.target.closest('.tx')&&!dm.classList.contains('fy-gift-row'))return; /* 普通文字点按复制 */
+ var who=dm.dataset.fyWho;
+ if(who&&typeof fyProfile==='function'){
+  e.preventDefault();e.stopPropagation();fyProfile(who);
+ }
+},true);
+var _startLive=window.startLive;
+if(typeof _startLive==='function'){
+ window.startLive=function(mode){
+  reset('');
+  var r=_startLive(mode);
+  try{roomKey=String(roomNo||'')}catch(e){}
+  try{register(myName())}catch(e){}
+  setTimeout(render,60);setTimeout(render,600);
+  return r;
+ };
+}
+var _endLive=window.endLive;
+if(typeof _endLive==='function'){
+ window.endLive=function(){present={};roomKey='';return _endLive()};
+}
+var busy=false;
+new MutationObserver(function(){
+ if(busy)return;busy=true;
+ requestAnimationFrame(function(){busy=false;render()});
+}).observe(document.body,{childList:true,subtree:true});
+render();
+window.FY_BUILD='20261213-2325';
+var tag=document.getElementById('fyBuildTag');
+if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
+window.fyLiveInfo=function(){
+ var c=counts();
+ return{build:window.FY_BUILD,viewers:c.view,roomPeople:c.room,
+  present:Object.keys(present),giftQty:giftQty,giftCoins:giftCoins,lastGift:lastGift};
+};
+})();
+</script>
 </body></html>
