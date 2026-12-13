@@ -308,7 +308,7 @@ function renderMessages(){
  var q=($("msgSearch").value||"").trim();
  var seen={},list=[];
  CONTACTS.forEach(function(c){if(seen[c.id])return;seen[c.id]=1;if(!q||c.name.indexOf(q)>-1||String(c.num).indexOf(q)>-1)list.push(c)});
- list.sort(function(a,b){return (b.pinned?1:0)-(a.pinned?1:0)||((lastMsg(b.id)||{}).time||0)-((lastMsg(a.id)||{}).time||0)});
+ list.sort(function(a,b){return (b.id==="muse"?1:0)-(a.id==="muse"?1:0)||(b.pinned?1:0)-(a.pinned?1:0)||((lastMsg(b.id)||{}).time||0)-((lastMsg(a.id)||{}).time||0)});
  $("msgBanner").innerHTML=bannerHtml();
  $("msgList").innerHTML=list.map(function(c){return msgRow(c)}).join("")||'<div class="card muted">没有找到联系人</div>';
  var total=Object.keys(unread).reduce(function(s,k){return s+(unread[k]||0)},0);
