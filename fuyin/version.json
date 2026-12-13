@@ -1,6 +1,6 @@
 {
   "app": "福音",
-  "changelog": "按卡片福音尺寸同步手机:黑金底,顶栏/分类/右栏/底栏尺寸间距与卡片一致,播放控件默认收起只露小齿轮不占屏,点开展开。APK打开自动同步。",
+  "changelog": "顶栏福音品牌标志调大清晰不压字(与卡片一致喇叭/搜索/菜单),分享/下载白色线条图标修复白方块,B站官方嵌入优先播放/未点播放不报播放失败。APK打开自动同步。",
   "downloadNote": "新版APK由创始人Song Fuyin通过官方渠道发布，下载后直接覆盖安装，本地数据保留。请勿从不明来源下载。",
   "forceUpdate": false,
   "latestVersionCode": 12,
@@ -13,5 +13,5 @@
   "autoUpdate": true,
   "downloadUrl": "",
   "versionCode": 16,
-  "build": "20261214-0135"
+  "build": "20261214-0142"
 }

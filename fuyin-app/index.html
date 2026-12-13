@@ -1105,7 +1105,7 @@ function metaFor(slide){
   return list.find(function(x){return x.title===t})||list[idx]||{};
 }
 async function biliNodes(bvid){
-  var nodes=[];
+  var nodes=[{name:'B站官方嵌入',embed:'https://player.bilibili.com/player.html?bvid='+bvid+'&autoplay=1&danmaku=0&high_quality=1&as_wide=1'}];
   try{
     var pl=await(await fetch('https://api.bilibili.com/x/player/pagelist?bvid='+bvid)).json();
     var cid=pl.data[0].cid;
@@ -1118,17 +1118,20 @@ async function biliNodes(bvid){
       }catch(e){}
     }
   }catch(e){}
-  nodes.push({name:'B站嵌入',embed:'https://player.bilibili.com/player.html?bvid='+bvid+'&autoplay=1&danmaku=0'});
   return nodes;
 }
 function buildNodes(slide,x){
   var u=(x.pageUrl||'')+' '+(x.playUrl||'');
   var nodes=[];
-  if(x.playUrl)nodes.push({name:'直链节点',src:x.playUrl});
   var m=u.match(/BV[0-9A-Za-z]+/);
-  if(m)nodes.push({name:'B站API节点',bvid:m[0]});
-  var a=u.match(/ac\d+/); if(a)nodes.push({name:'AcFun嵌入',embed:'https://www.acfun.cn/player/'+a[0]});
-  var y=u.match(/id_([A-Za-z0-9=]+)/); if(/youku/.test(u)&&y)nodes.push({name:'优酷嵌入',embed:'https://player.youku.com/embed/'+y[1]});
+  var a=u.match(/ac\d+/);
+  var y=u.match(/id_([A-Za-z0-9=]+)/);
+  /* 官方嵌入优先(国内可播),API直链无Referer易403只作备源;嵌入页地址绝不塞进video */
+  if(m)nodes.push({name:'B站官方嵌入',embed:'https://player.bilibili.com/player.html?bvid='+m[0]+'&autoplay=1&danmaku=0&high_quality=1&as_wide=1'});
+  if(/acfun/.test(u)&&a)nodes.push({name:'AcFun嵌入',embed:'https://www.acfun.cn/player/ac'+a[1]});
+  if(/youku/.test(u)&&y)nodes.push({name:'优酷嵌入',embed:'https://player.youku.com/embed/'+y[1]});
+  if(x.playUrl&&/\.(mp4|webm|m3u8)(\?|$)/i.test(x.playUrl))nodes.push({name:'直链节点',src:x.playUrl});
+  if(m)nodes.push({name:'B站API备源',bvid:m[0]});
   if(x.pageUrl)nodes.push({name:'原平台',page:x.pageUrl});
   if(!nodes.length)nodes.push({name:'原平台',page:x.pageUrl||''});
   return nodes;
@@ -1145,8 +1148,8 @@ async function applyNode(slide,state,idx,auto){
   if(idx>=nodes.length){ if(typeof toast!=='undefined')toast('全部节点都播不了，已保留封面，可原平台观看'); return; }
   state.idx=idx; var n=nodes[idx];
   state.nodeBtn.textContent='节点'+(idx+1)+'/'+nodes.length+' '+n.name+' ⟳';
-  if(auto&&typeof toast!=='undefined')toast('播放失败，自动换节点：'+n.name);
-  var old=slide.querySelector('iframe.fyemb'); if(old)old.remove();
+  if(auto&&state.userPlay&&typeof toast!=='undefined')toast('播放失败，自动换节点：'+n.name);
+  slide.querySelectorAll('iframe.fyemb,iframe.fy-home-emb').forEach(function(f){f.remove()});
   var v=ensureVideo(slide); state.v=v; bindVideo(slide,state);
   var t=v.currentTime||0;
   if(n.bvid && !state.biliExpanded){
@@ -1162,7 +1165,7 @@ async function applyNode(slide,state,idx,auto){
     f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:0';
     f.allow='autoplay;fullscreen';f.allowFullscreen=true;
     slide.insertBefore(f,slide.firstChild);
-    var cov=slide.querySelector('.vcover'); if(cov)cov.style.display='none';
+    slide.querySelectorAll('.vcover,.fy-home-cover').forEach(function(c){c.style.display='none'});
     return;
   }
   if(n.page){ if(!auto)window.open(n.page,'_blank'); return; }
@@ -1177,8 +1180,7 @@ function armFail(slide,state){
   clearTimeout(state.failT);
   state.failT=setTimeout(function(){
     var v=state.v;
-    if(v&&v.readyState<2&&!v.paused===false){}
-    if(v&&v.readyState<2){ applyNode(slide,state,state.idx+1,true); }
+    if(state.userPlay&&v&&v.src&&v.readyState<2&&!v.paused){ applyNode(slide,state,state.idx+1,true); }
   },9000);
 }
 function bindVideo(slide,state){
@@ -1191,7 +1193,7 @@ function bindVideo(slide,state){
   v.addEventListener('loadedmetadata',function(){state.tm.textContent=fmt(v.currentTime)+' / '+fmt(v.duration)});
   v.addEventListener('play',function(){state.playBtn.textContent='⏸';var cov=slide.querySelector('.vcover');if(cov)cov.style.display='none'});
   v.addEventListener('pause',function(){state.playBtn.textContent='▶'});
-  v.addEventListener('error',function(){ if(v.src)applyNode(slide,state,state.idx+1,true); });
+  v.addEventListener('error',function(){ if(state.userPlay&&v.src)applyNode(slide,state,state.idx+1,true); });
   v.addEventListener('click',function(){ v.muted=false; });
 }
 function addControls(slide){
@@ -1222,7 +1224,7 @@ function addControls(slide){
   bar.addEventListener('click',function(e){e.stopPropagation()});
   bar.addEventListener('touchstart',function(e){e.stopPropagation()},{passive:true});
   function vid(){return ensureVideo(slide)}
-  state.playBtn.onclick=function(){var v=vid();state.v=v;bindVideo(slide,state);v.muted=false;
+  state.playBtn.onclick=function(){state.userPlay=true;var v=vid();state.v=v;bindVideo(slide,state);v.muted=false;
     if(v.paused){ if(!v.src&&!slide.querySelector('iframe.fyemb'))applyNode(slide,state,state.idx,false); else v.play().catch(function(){applyNode(slide,state,state.idx+1,true)}); }
     else v.pause();};
   bar.querySelector('.stop').onclick=function(){var v=vid();v.pause();try{v.currentTime=0}catch(e){} state.prog.value=0;state.tm.textContent='0:00 / '+fmt(v.duration)};
@@ -1234,7 +1236,7 @@ function addControls(slide){
   state.prog.addEventListener('change',function(){var v=vid();if(v.duration)v.currentTime=this.value/1000*v.duration;state.dragging=false});
   bar.querySelector('.vol').addEventListener('input',function(){var v=vid();v.volume=this.value/100;v.muted=this.value==0});
   bar.querySelector('.mute').onclick=function(){var v=vid();v.muted=!v.muted;this.textContent=v.muted?'🔇':'🔊'};
-  state.nodeBtn.onclick=function(){applyNode(slide,state,(state.idx+1)%state.nodes.length,false)};
+  state.nodeBtn.onclick=function(){state.userPlay=true;applyNode(slide,state,(state.idx+1)%state.nodes.length,false)};
   bar.querySelector('.full').onclick=function(){
     var el=slide.querySelector('iframe.fyemb')||vid();
     var target=slide;
@@ -5001,6 +5003,80 @@ window.fyCardSizeInfo=function(){
   railGap:rail?cs(rail).gap:null,navH:nav?cs(nav).height:null,navBg:nav?cs(nav).backgroundColor:null,
   pctl:pctl?{open:pctl.classList.contains('open'),toggle:!!pctl.querySelector('.fy-pctl-toggle'),
    rowsVisible:[].slice.call(pctl.querySelectorAll('.prow')).map(function(r){return cs(r).display})}:null};
+};
+})();
+</script>
+
+<style id="fy-brand-icon-0142">
+/* 顶栏品牌标志调大清晰不压字 + 分享下载图标修复 20261214-0142 */
+.topbar{padding:calc(6px + env(safe-area-inset-top)) 10px 0!important}
+.topbar .tabs{gap:11px!important;align-items:center!important;min-width:0!important}
+.topbar .brand{gap:8px!important;font-size:20px!important;flex:none!important;white-space:nowrap!important}
+.topbar .brand .fylogo{width:46px!important;height:46px!important;flex:none!important}
+.topbar .brand .fylogo img{border:2.5px solid #ffd76a!important;object-fit:cover!important;box-shadow:0 0 18px rgba(255,215,106,.75),0 0 42px rgba(184,134,11,.45)!important}
+.topbar .brand .fylogo .rays{inset:-24%!important;opacity:.65!important}
+.topbar .brand .fylogo .halo{inset:-9%!important}
+.topbar .brand .founder{font-size:20px!important;letter-spacing:1px!important}
+.topbar .tabs>button{font-size:16px!important;padding:5px 0!important}
+.topbar .tabs .sp{flex:1 1 4px!important;min-width:2px!important}
+.topbar .tabs button.ic{width:28px!important;height:34px!important;font-size:20px!important;flex:none!important}
+.topbar .tabs button.ic.fy-sync-ic{display:none!important}/* 与卡片一致只留喇叭/搜索/菜单,同步走自动更新与设置 */
+.cats{padding-top:7px!important}
+/* 分享/下载:白色线条SVG,不再被滤镜刷成白方块 */
+.rail button:nth-child(5) .ric,.rail button:nth-child(6) .ric{filter:none!important;color:#fff!important}
+.rail .ric svg{width:30px;height:30px;display:block;margin:0 auto;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}
+.rail .disc{animation:none!important}
+#toast{font-size:13px!important;padding:8px 14px!important}
+@media(max-width:380px){
+ .topbar{padding-left:8px!important;padding-right:8px!important}
+ .topbar .tabs{gap:8px!important}
+ .topbar .brand{gap:6px!important;font-size:19px!important}
+ .topbar .brand .fylogo{width:42px!important;height:42px!important}
+ .topbar .brand .founder{font-size:19px!important}
+ .topbar .tabs>button{font-size:15px!important}
+ .topbar .tabs button.ic{width:25px!important}
+ .rail .ric svg{width:28px;height:28px}
+}
+</style>
+<script>
+/* 顶栏标志/分享下载图标/播放节点 20261214-0142 */
+(function(){
+window.FY_BUILD='20261214-0142';
+var tag=document.getElementById('fyBuildTag');
+if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+var SHARE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5.5 19.5 3 17 9.5"/><path d="M19.5 3 11 11.5"/><path d="M19 13.5V20a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 20V7.5A1.5 1.5 0 0 1 5.5 6H12"/></svg>';
+var DL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11"/><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>';
+function decorate(){
+ document.querySelectorAll('.topbar .brand .fylogo').forEach(function(el){
+  var w=innerWidth<=380?'42px':'46px';
+  if(el.style.width!==w){el.style.width=w;el.style.height=w}
+ });
+ document.querySelectorAll('.topbar button.ic').forEach(function(b){
+  if(b.textContent.indexOf('⟳')>-1)b.classList.add('fy-sync-ic');
+ });
+ document.querySelectorAll('.rail button').forEach(function(b){
+  var ric=b.querySelector('.ric');if(!ric||ric.dataset.fySvg)return;
+  var t=b.textContent||'';
+  if(t.indexOf('分享')>-1){ric.innerHTML=SHARE;ric.dataset.fySvg='share'}
+  else if(t.indexOf('下载')>-1){ric.innerHTML=DL;ric.dataset.fySvg='dl'}
+ });
+}
+var busy=false;
+new MutationObserver(function(){
+ if(busy)return;busy=true;
+ requestAnimationFrame(function(){busy=false;decorate()});
+}).observe(document.body,{childList:true,subtree:true});
+addEventListener('resize',decorate);
+setInterval(decorate,1500);decorate();
+window.fyBrandIconInfo=function(){
+ var logo=document.querySelector('.topbar .brand .fylogo'),brand=document.querySelector('.topbar .brand');
+ var svgs=[].slice.call(document.querySelectorAll('.rail .ric svg')).map(function(x){return x.parentElement.dataset.fySvg});
+ var slide=document.querySelector('#feed .slide');
+ return{build:window.FY_BUILD,logo:logo?logo.getBoundingClientRect().width:null,
+  brandText:brand?brand.textContent.trim():null,railSvg:svgs,
+  syncIconHidden:!!document.querySelector('.topbar button.ic.fy-sync-ic'),
+  firstNode:slide&&slide._fyState&&slide._fyState.nodes[0]?slide._fyState.nodes[0].name:null,
+  nodes:slide&&slide._fyState?slide._fyState.nodes.map(function(n){return n.name}):[]};
 };
 })();
 </script>
