@@ -2653,4 +2653,42 @@ window.fyVoiceFixInfo=function(){return{channel:window._fyVoiceChannel||'idle',
 #fx .fxbanner{left:50%!important;transform:translateX(-50%)!important;bottom:210px!important;max-width:82vw!important}
 #fx .glorybanner,#fx .angelbanner{left:50%!important;transform:translateX(-50%)!important}
 </style>
+
+<style id="fy-1020-fix">
+.fy-welcome{position:fixed!important;inset:0!important;z-index:9000!important;width:100vw!important;height:100dvh!important;max-width:none!important;padding:24px!important;box-sizing:border-box!important}
+.fy-welcome h2{font-size:clamp(24px,7vw,34px)!important;line-height:1.35!important;max-width:92vw!important}
+#danmu{max-height:34dvh!important;overflow:hidden!important;justify-content:flex-end!important;pointer-events:none!important}
+#danmu .dm,#danmu>div{background:rgba(5,8,24,.42)!important;backdrop-filter:blur(3px);opacity:.92}
+#fx{position:fixed!important;inset:0!important;z-index:8000!important;pointer-events:none!important}
+#fx .fy-modelwrap{left:50%!important;top:44%!important;transform:translate(-50%,-50%) scale(.92)!important}
+#fy-exitlive{position:absolute;top:calc(54px + env(safe-area-inset-top));right:10px;z-index:9500;background:rgba(0,0,0,.62);color:#fff;border:1px solid #ffd76a;border-radius:18px;padding:8px 14px;font-weight:900}
+#fy-editform{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:flex-end}
+#fy-editform .card{background:#101736;color:#fff;width:100%;max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;padding:20px;box-sizing:border-box}
+#fy-editform label{display:block;margin:12px 0 5px;color:#ffe9a8;font-weight:800}
+#fy-editform input,#fy-editform textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #ffffff44;background:#050816;color:#fff;padding:12px;font-size:16px}
+</style>
+<script>
+(function(){
+function addExit(){var l=document.querySelector('#live');if(!l||l.querySelector('#fy-exitlive'))return;var b=document.createElement('button');b.id='fy-exitlive';b.textContent='‹ 返回退出';b.onclick=function(){if(typeof endLive=='function')endLive();else show(0)};l.appendChild(b)}
+new MutationObserver(addExit).observe(document.body,{childList:true,subtree:true});addExit();
+window.fyEditBio=function(name){
+ var p=(typeof profOf=='function'?profOf(name):{})||{};
+ var old=document.getElementById('fy-editform');if(old)old.remove();
+ var el=document.createElement('div');el.id='fy-editform';
+ el.innerHTML='<div class="card"><h3>编辑个人资料</h3>'
+ +'<label>城市</label><input id="fy-city" placeholder="如：郑州" value="'+esc(p.city||'')+'">'
+ +'<label>地区</label><input id="fy-region" placeholder="如：河南 / 中国" value="'+esc(p.region||'中国')+'">'
+ +'<label>生日（年月日）</label><input id="fy-birth" type="date" value="'+esc(p.birthday||'')+'">'
+ +'<label>个人简介</label><textarea id="fy-bio" rows="4" placeholder="介绍一下自己">'+esc(p.bio||'福音传递爱 · 平安喜乐')+'</textarea>'
+ +'<div style="display:flex;gap:10px;margin-top:18px"><button class="goldBtn" style="flex:1" id="fy-saveprof">保存</button><button class="ghostBtn" style="flex:1" onclick="document.getElementById(\'fy-editform\').remove()">取消</button></div></div>';
+ document.body.appendChild(el);
+ el.querySelector('#fy-saveprof').onclick=function(){
+  var data={city:el.querySelector('#fy-city').value.trim(),region:el.querySelector('#fy-region').value.trim(),birthday:el.querySelector('#fy-birth').value,bio:el.querySelector('#fy-bio').value.trim()};
+  if(typeof saveProfile=='function')saveProfile(name,data);
+  el.remove();toast('资料已保存');if(typeof fyProfile=='function')fyProfile(name);
+ };
+};
+window.fy1020Info=function(){return{welcomeFull:true,danmuLimit:'34dvh',exit:!!document.querySelector('#fy-exitlive'),edit:typeof fyEditBio}};
+})();
+</script>
 </body></html>
