@@ -3258,4 +3258,77 @@ document.addEventListener('pointerdown',function(){loadMV()},{once:true});
 })();
 </script>
 
+<style id="fy-gift-check-fix">
+@media(max-width:480px){#fyActors model-viewer{width:27vw;height:30vh;bottom:16%}#fyActors .fy-actor-cap{bottom:14.5%}}
+</style>
+<script>
+/* ===== gift self-check fix: single voice, actors immediate, no false scene, unique prices ===== */
+(function(){
+ try{GIFTS.forEach(function(g,i){g.price=1+Math.round(i*1498/99)})}catch(e){}
+ /* one voice only: old speakGift(system) + speakNow(420ms) + fyVoice overlapped */
+ window.speakGift=function(){};
+ var _fv=window.fyVoice;
+ window.fyVoice=function(t){
+  var text=String(t||'').replace(/(出自《[^》]+》)，出自《[^》]+》·/g,'$1，').replace(/(出自[^，。《]+)，出自《[^》]+》·/g,'$1，').replace(/《([^》]+)》·/g,'《$1》，');
+  return _fv(text)};
+ try{speakNow=function(t){window.fyVoice(t)};window.fySpeak=window.fyVoice}catch(e){}
+ /* old local speakNow inside earlier IIFE still calls system TTS directly: dedupe at speechSynthesis level */
+ var _fyVoiceKey='',_fyVoiceAt=0,_spokenKey='',_spokenAt=0;
+ var _fv2=window.fyVoice;
+ window.fyVoice=function(t){_fyVoiceKey=String(t||'').replace(/[，。！？、；·《》\s]/g,'');_fyVoiceAt=Date.now();return _fv2(t)};
+ try{if(window.speechSynthesis&&!speechSynthesis.__fyDedupe){speechSynthesis.__fyDedupe=1;
+  var _speak=speechSynthesis.speak.bind(speechSynthesis);
+  speechSynthesis.speak=function(u){try{
+   var txt=String(u&&u.text||'');
+   txt=txt.replace(/(出自《[^》]+》)，出自《[^》]+》·/g,'$1，').replace(/(出自[^，。《]+)，出自《[^》]+》·/g,'$1，');
+   if(u)u.text=txt;
+   var key=txt.replace(/[，。！？、；·《》\s]/g,''),now=Date.now();
+   if(key&&key===_spokenKey&&now-_spokenAt<4000)return;
+   var ch=window._fyVoiceChannel||'';
+   if(key&&key===_fyVoiceKey&&now-_fyVoiceAt<4000&&ch&&ch!='system'&&ch!='pending')return;
+   _spokenKey=key;_spokenAt=now;
+  }catch(e){}
+  return _speak(u)}}}catch(e){}
+ /* actors: show immediately + preload model-viewer/GLB so first gift already has person+animal */
+ var MV='https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js';
+ var FOX='https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@main/Models/Fox/glTF-Binary/Fox.glb';
+ var MAN='https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@main/Models/CesiumMan/glTF-Binary/CesiumMan.glb';
+ var FIG='https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@main/Models/RiggedFigure/glTF-Binary/RiggedFigure.glb';
+ function loadMV(){if(window.customElements&&customElements.get('model-viewer'))return;
+  if(document.querySelector('script[src="'+MV+'"]'))return;
+  var sc=document.createElement('script');sc.src=MV;sc.type='module';document.head.appendChild(sc)}
+ loadMV();
+ var timer=null;
+ window.fyActors=function(tier,seed){
+  if(!document.querySelector('#fx .fxscene')&&!document.querySelector('.fy-welcome,.fyent'))return;
+  loadMV();
+  var box=document.getElementById('fyActors');
+  if(!box){box=document.createElement('div');box.id='fyActors';
+   box.innerHTML='<model-viewer id="fyActorAnimal" autoplay animation-name="Run" camera-orbit="35deg 78deg 105%" exposure="1.15" shadow-intensity="1" interaction-prompt="none"></model-viewer>'
+   +'<model-viewer id="fyActorPerson" autoplay camera-orbit="-25deg 80deg 105%" exposure="1.15" shadow-intensity="1" interaction-prompt="none"></model-viewer>'
+   +'<span class="fy-actor-cap" style="left:5%">🦊 动物动态模型 · 开源</span>'
+   +'<span class="fy-actor-cap" style="right:5%">🧍 人物动态模型 · 开源</span>';
+   document.body.appendChild(box)}
+  var a=document.getElementById('fyActorAnimal'),m=document.getElementById('fyActorPerson');
+  if(a.getAttribute('src')!=FOX)a.setAttribute('src',FOX);
+  a.setAttribute('animation-name',tier=='荣耀'||tier=='高级'?'Run':tier=='中级'?'Walk':'Survey');
+  var person=((seed||0)%2==0)?MAN:FIG;
+  if(m.getAttribute('src')!=person)m.setAttribute('src',person);
+  try{a.play&&a.play();m.play&&m.play()}catch(e){}
+  box.classList.add('on');clearTimeout(timer);
+  timer=setTimeout(function(){box.classList.remove('on')},tier=='荣耀'?5600:4300)};
+ /* scene/music only when a gift scene or welcome actually exists */
+ var _sm=window.fySceneMusic;
+ window.fySceneMusic=function(tier,seed,h){
+  if(!document.querySelector('#fx .fxscene')&&!document.querySelector('.fy-welcome,.fyent'))return;
+  return _sm&&_sm(tier,seed,h)};
+ window.fyGiftCheckInfo=function(){return{gifts:GIFTS.length,
+  tiers:['低级','中级','高级','荣耀'].map(function(t){return t+':'+GIFTS.filter(function(g){return g.tier==t}).length}),
+  uniqueNames:new Set(GIFTS.map(function(g){return g.name})).size,
+  uniquePrices:new Set(GIFTS.map(function(g){return g.price})).size,
+  angels:fyGiftAngelInfo().map(function(x){return x.angels}).filter(function(v,i,a){return a.indexOf(v)==i}),
+  voice:'single fyVoice',actors:'immediate+preloaded'}};
+})();
+</script>
+
 </body></html>
