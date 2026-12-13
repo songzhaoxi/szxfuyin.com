@@ -2567,4 +2567,83 @@ window.fy688Info=function(){return{version:'6.8.8',voice:typeof fyVoice,people:t
  sendDanmu:typeof sendDanmu,roster:ROSTER.length}};
 })();
 </script>
+
+<script>
+/* ===== 6.8.8 voice fix2: no-referrer audio + gesture unlock + native TTS bridge ===== */
+(function(){
+try{LS.set('snd',true);LS.set('tts',true)}catch(e){}
+var el=document.createElement('audio');
+el.id='fy-voice-el';el.preload='auto';el.volume=1;
+el.setAttribute('referrerpolicy','no-referrer');
+el.setAttribute('playsinline','');el.style.display='none';
+document.body.appendChild(el);
+var unlocked=false,lastText='',lastAt=0,seq=0;
+function unlock(){
+ try{var c=window._ac||(window._ac=new(window.AudioContext||window.webkitAudioContext)());
+  if(c.state==='suspended')c.resume()}catch(e){}
+ if(!unlocked){unlocked=true;
+  try{el.muted=true;el.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+   var pr=el.play();if(pr&&pr.catch)pr.catch(function(){});
+   setTimeout(function(){try{el.pause();el.muted=false;el.removeAttribute('src');el.load()}catch(e){}},120)}catch(e){}}
+}
+addEventListener('pointerdown',unlock,true);
+addEventListener('touchstart',unlock,true);
+addEventListener('click',unlock,true);
+function synth(t){try{if(!window.speechSynthesis)return false;
+ var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.95;u.volume=1;
+ var v=(speechSynthesis.getVoices()||[]).find(function(x){return /zh|Chinese|中文/i.test(x.lang+' '+x.name)});
+ if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){return false}}
+window.fyVoice=function(t){
+ var text=String(t||'').slice(0,180);if(!text)return;
+ var now=Date.now();
+ if(text===lastText&&now-lastAt<4000)return; /* dedupe old delayed wrappers */
+ lastText=text;lastAt=now;
+ var my=++seq;
+ unlock();
+ /* APK native TTS first: no network/referer/autoplay issues */
+ try{if(window.AndroidBridge&&AndroidBridge.speak){
+   if(AndroidBridge.speak(text)){window._fyVoiceChannel='native-tts';return}}}catch(e){}
+ try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
+ var chunks=text.split(/(?<=[，。！？、；])/).filter(Boolean);
+ var queue=[
+  {name:'baidu-noref',urls:['https://fanyi.baidu.com/gettts?lan=zh&text='+encodeURIComponent(text)+'&spd=5&source=web']},
+  {name:'youdao',urls:chunks.map(function(c){return 'https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(c.replace(/[，。！？、；]/g,''))+'&le=zh'})},
+  {name:'google',urls:['https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-CN&client=tw-ob&q='+encodeURIComponent(text)]}
+ ];
+ function tryChannel(i){
+  if(my!==seq)return;
+  if(i>=queue.length){window._fyVoiceChannel='system';synth(text);return}
+  var urls=queue[i].urls.slice();
+  (function nextUrl(){
+   if(my!==seq)return;
+   if(!urls.length){tryChannel(i+1);return}
+   var started=false,advanced=false;
+   function fail(){if(advanced||my!==seq)return;advanced=true;
+    try{el.pause()}catch(e){}tryChannel(i+1)}
+   el.onplaying=function(){started=true;window._fyVoiceChannel=queue[i].name};
+   el.onended=function(){if(my===seq&&urls.length)nextUrl()};
+   el.onerror=fail;
+   el.muted=false;el.volume=1;el.src=urls.shift();
+   var pr=el.play();if(pr&&pr.catch)pr.catch(fail);
+   setTimeout(function(){if(my===seq&&!started&&(el.paused||el.currentTime===0))fail()},3000);
+  })();
+ }
+ tryChannel(0);
+};
+/* immediate voice inside the user gesture (old wrappers delay 500-700ms and get blocked) */
+if(typeof startLive==='function'){var _sl=startLive;
+ startLive=function(mode){var r=_sl(mode);var f=isFounder();
+  fyVoice(f?'欢迎创始人 Song Fuyin 驾临直播间，福音传递爱':'欢迎'+myName()+'进入福音直播间，愿你平安喜乐');
+  return r}}
+if(typeof founderEntrance==='function'){var _fe2=founderEntrance;
+ founderEntrance=function(){var r=_fe2();fyVoice('欢迎创始人 Song Fuyin 驾临，福音传递爱');return r}}
+if(typeof sendGift==='function'){var _sg=sendGift;
+ sendGift=function(){var g=GIFTS[selGift];var r=_sg();
+  if(g&&document.querySelector('#fx .fxscene'))
+   fyVoice(myName()+'送出'+g.name+(g.book?'，出自'+g.book:'')+'，'+(g.bless||'愿神祝福你'));
+  return r}}
+window.fyVoiceFixInfo=function(){return{channel:window._fyVoiceChannel||'idle',
+ native:!!(window.AndroidBridge&&AndroidBridge.speak),unlocked:unlocked}};
+})();
+</script>
 </body></html>

@@ -1,15 +1,15 @@
 {
   "app": "福音",
-  "changelog": "网页版6.8.8/APK1.7.6：语音国内通道优先（百度/有道，Google与系统语音兜底四路自动切换），出场特效+欢迎语音、礼物特效声音+语音播报；APK去掉原生版只用网页版，同步失败只重试网页。覆盖安装数据保留。",
-  "downloadNote": "新版APK由创始人Song Fuyin通过官方渠道发布，下载后直接覆盖安装，本地数据保留。请勿从不明来源下载。",
-  "forceUpdate": false,
-  "latestVersionCode": 14,
-  "latestVersionName": "1.7.6",
+  "webVersion": "6.8.8",
+  "latestVersionName": "1.7.7",
+  "latestVersionCode": 15,
   "minSupportedVersionCode": 1,
-  "note": "APK只用网页版+自动更新：打开自动拉最新网页版；检查更新读本文件。",
   "package": "com.songfuyin.fuyin",
   "releasedAt": "2026-12-13",
-  "webVersion": "6.8.8",
   "autoUpdate": true,
-  "downloadUrl": ""
+  "forceUpdate": false,
+  "downloadUrl": "",
+  "downloadNote": "新版APK由创始人Song Fuyin通过官方渠道发布，覆盖安装数据保留。",
+  "changelog": "6.8.8语音修复：欢迎/出场/礼物播报国内语音无来源播放+手势解锁+APK原生中文语音兜底，与网络版6.8.8同步。",
+  "note": "APK只用网页版，打开自动同步最新网页版。"
 }
