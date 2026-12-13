@@ -4342,4 +4342,84 @@ var tag=document.getElementById('fyBuildTag');
 if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
 })();
 </script>
+
+<style id="fy-perf-1650">
+/* 流畅降载:礼物面板/粒子/背景动画 */
+#sheet{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#sheet .gift{content-visibility:auto;contain-intrinsic-size:132px;contain:layout style paint;box-shadow:0 4px 14px rgba(0,0,0,.45)!important}
+#sheet .gift .gi{animation:none!important;filter:none!important;text-shadow:none!important}
+#sheet .gift.sel .gi{animation:doveFloat 1.6s ease-in-out infinite!important}
+#sheet .gift *{text-shadow:none!important}
+#sheet .fy-sendbar{box-shadow:0 6px 18px rgba(0,0,0,.55)!important}
+body:has(#sheet.open) #feed *,body:has(#sheet.open) .fy-wel2 *,body:has(#sheet.open) #liveRoom .danmaku *{animation-play-state:paused!important}
+body.fy-hidden *{animation-play-state:paused!important}
+#fx .particle:nth-of-type(n+25){display:none!important}
+.fy-real-spark{display:none!important}
+@media (prefers-reduced-motion:reduce){#sheet .gift.sel .gi{animation:none!important}}
+</style>
+<script>
+(function(){
+/* 点礼物/数量:轻量更新,不整页重绘面板(避免触发全页观察器与动画重建) */
+var sheet=document.getElementById('sheet');if(!sheet)return;
+function detail(g){
+ try{
+  var bs=sheet.querySelectorAll('b'),title=null;
+  for(var i=0;i<bs.length;i++){if(/^《.+》/.test(bs[i].textContent)){title=bs[i];break}}
+  if(!title)return false;
+  title.textContent='《'+g.book+'》'+g.name;
+  var wrap=title.parentElement,row=wrap&&wrap.parentElement;
+  var icon=row&&row.querySelector('span');
+  if(icon){icon.textContent=g.icon;icon.style.filter='drop-shadow(0 0 10px hsl('+g.hue+' 95% 70%))'}
+  var desc=wrap.querySelector('.mut');
+  if(desc)desc.textContent=g.series+' · '+g.tier+' · 🪙'+g.price+' · '+g.sound+'音效 · '+g.bless;
+  var bar=sheet.querySelector('.fy-sendbar .mut');
+  if(bar){var f=false;try{f=isFounder()}catch(e){}
+   bar.textContent='已选 《'+g.book+'》'+g.name+' ×'+combo+(f?'（免币）':' · 🪙'+g.price*combo)}
+  return true;
+ }catch(e){return false}
+}
+sheet.addEventListener('click',function(e){
+ var t=e.target.closest?e.target.closest('.gift'):null;
+ if(t){
+  var m=(t.getAttribute('onclick')||'').match(/selGift=(\d+)/);
+  if(m&&typeof GIFTS!=='undefined'&&GIFTS[+m[1]]){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   selGift=+m[1];
+   var old=sheet.querySelector('.gift.sel');if(old)old.classList.remove('sel');
+   t.classList.add('sel');
+   if(!detail(GIFTS[selGift]))giftSheet();
+   return;
+  }
+ }
+ var b=e.target.closest?e.target.closest('.fy-sendbar button'):null;
+ if(b&&/^×\d+$/.test(b.textContent.trim())){
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  combo=+b.textContent.trim().slice(1);
+  if(typeof GIFTS!=='undefined'&&GIFTS[selGift])detail(GIFTS[selGift]);
+ }
+},true);
+/* 粒子上限:特效层最多保留24个粒子节点 */
+function attachFx(){
+ var fx=document.getElementById('fx');
+ if(!fx||fx.__fyCap)return;fx.__fyCap=1;var busy=false;
+ new MutationObserver(function(){
+  if(busy)return;busy=true;
+  requestAnimationFrame(function(){busy=false;
+   var ps=fx.querySelectorAll('.particle');
+   for(var i=24;i<ps.length;i++)ps[i].remove();
+  });
+ }).observe(fx,{childList:true});
+}
+sheet.addEventListener('click',function(){setTimeout(attachFx,60)},true);
+attachFx();
+/* 切后台暂停全部动画,回来恢复 */
+document.addEventListener('visibilitychange',function(){
+ document.body.classList.toggle('fy-hidden',document.hidden);
+});
+window.FY_BUILD='20261213-1650';
+var tag=document.getElementById('fyBuildTag');
+if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
+window.fyPerfInfo=function(){return{build:window.FY_BUILD,lightGiftSelect:true,particleCap:24,sheetBackdrop:'off',offscreenCards:'content-visibility'}};
+})();
+</script>
 </body></html>
