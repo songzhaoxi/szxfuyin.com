@@ -4889,4 +4889,119 @@ window.fyGiftLayoutInfo=function(){
 };
 })();
 </script>
+<style id="fy-card-size-css">
+/* ===== 卡片福音尺寸同步手机 20261214-0135:黑金底/顶栏分类右栏底栏与卡片一致/播放控件收起 ===== */
+html,body,#app{background:#0a0908!important;color:#f7f2e9!important}
+.scroll{background:#0a0908!important}
+.slide{background:#000!important}
+.slide video,.slide video.fy-home-v{object-fit:cover!important;background:#000!important}
+.slide iframe,.slide iframe.fy-home-emb{background:#000!important}
+.slide .poster,.slide .vcover,.slide .fy-home-cover{background:radial-gradient(ellipse at 50% 34%,rgba(240,182,74,.20),rgba(22,19,16,.88) 52%,#0a0908 82%)!important;padding:104px 30px 148px!important;gap:12px!important}
+.slide .fy-home-cover .ct,.slide .vcover .ct{font-size:17px!important;font-weight:800!important;line-height:1.5!important;max-width:300px}
+.slide .fy-home-cover .play,.slide .vcover .play{width:56px!important;height:56px!important;font-size:23px!important;background:rgba(240,182,74,.95)!important;box-shadow:0 6px 24px rgba(240,182,74,.45)!important}
+.slide .fy-home-cover .mut,.slide .vcover .mut{font-size:12px!important;color:#e8dcc4!important}
+.slide .fy-home-cover .fylogo,.slide .vcover .fylogo{width:104px!important;height:104px!important}
+.cover,.mecover{background:radial-gradient(ellipse at 50% 22%,rgba(240,182,74,.28),#161310 58%,#0a0908 100%)!important}
+#live{background:radial-gradient(ellipse at 50% 28%,rgba(240,182,74,.16),#161310 55%,#0a0908 82%)!important}
+#splash{background:radial-gradient(ellipse at 50% 32%,rgba(240,182,74,.22),#0a0908 72%)!important}
+/* 顶栏:卡片尺寸 logo34+福音19 / 页签17 / 图标20 白色 */
+.topbar{padding:calc(8px + env(safe-area-inset-top)) 12px 0!important;background:linear-gradient(rgba(0,0,0,.62),transparent)!important}
+.topbar .tabs{gap:17px!important;padding-left:0!important;align-items:center!important}
+.topbar .brand{display:inline-flex!important;align-items:center!important;gap:7px!important;font-size:19px!important;font-weight:800!important;color:#fff!important;flex:none!important}
+.topbar .brand .fylogo{width:34px!important;height:34px!important;flex:none!important}
+.topbar .brand .fylogo .rays{inset:-18%!important;opacity:.5!important}
+.topbar .brand .fylogo .halo{inset:-7%!important}
+.topbar .brand .founder{background:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:19px!important}
+.topbar .tabs>button{font-size:17px!important;color:rgba(255,255,255,.78)!important;padding:5px 1px!important;white-space:nowrap!important;flex:none!important}
+.topbar .tabs>button.on{color:#fff!important;font-weight:800!important;border-bottom:3px solid #f0b64a!important}
+.topbar .tabs button.ic{font-size:20px!important;width:30px!important;height:32px!important;padding:0!important;color:#fff!important;filter:grayscale(1) brightness(2.4)!important}
+.topbar .tabs button.ic.fy-spk-on{color:#fff!important;text-shadow:none!important}
+/* 分类:卡片小胶囊 深底/选中金 */
+.cats{gap:8px!important;padding:9px 0 6px!important;margin-top:0!important}
+.cats button{background:rgba(10,9,8,.62)!important;color:#f7f2e9!important;padding:7px 14px!important;border-radius:999px!important;font-size:14px!important;line-height:1.25!important;white-space:nowrap!important;flex:none!important}
+.cats button.on{background:#f0b64a!important;color:#231600!important;font-weight:800!important}
+/* 左下信息:卡片尺寸 */
+.meta{left:12px!important;right:78px!important;bottom:14px!important;max-width:calc(100vw - 90px)!important;text-shadow:0 1px 8px rgba(0,0,0,.85)!important}
+.meta .badge{background:#f0b64a!important;color:#231600!important;font-size:11px!important;padding:3px 9px!important;border-radius:8px!important;margin:0 5px 7px 0!important}
+.meta .badge.g{background:#12b886!important;color:#fff!important}
+.meta .author{font-size:17px!important;font-weight:800!important;color:#fff!important}
+.meta .title{font-size:15px!important;font-weight:600!important;line-height:1.45!important;margin:5px 0!important;color:#fff!important}
+.meta .desc{font-size:13px!important;line-height:1.5!important;color:rgba(255,255,255,.92)!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta .tags{font-size:13px!important;color:#fff!important;margin-top:4px!important}
+.meta .mut{font-size:13px!important;color:rgba(255,255,255,.92)!important}
+.shade{background:linear-gradient(180deg,rgba(0,0,0,.42),transparent 24%,transparent 54%,rgba(0,0,0,.78))!important}
+/* 右栏:卡片尺寸 头像48橙/图标30/间距14 */
+.rail{right:8px!important;bottom:16px!important;gap:14px!important}
+.rail button{font-size:11px!important;gap:2px!important;color:#fff!important}
+.rail .ric{font-size:30px!important;line-height:1.05!important}
+.rail .ava{width:48px!important;height:48px!important;border-radius:50%!important;background:linear-gradient(145deg,#ffb03a,#ff7a1a)!important;border:2px solid #fff!important;color:#fff!important;font-size:20px!important;font-weight:800!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
+.rail .ava img{width:100%!important;height:100%!important;object-fit:cover!important}
+.rail button:nth-child(4) .ric{color:#f0b64a!important}
+.rail button:nth-child(5) .ric,.rail button:nth-child(6) .ric{filter:grayscale(1) brightness(2.6)!important}
+.rail .disc{width:44px!important;height:44px!important;border-radius:50%!important;background:linear-gradient(145deg,#ffb03a,#ff7a1a)!important;border:2px solid rgba(255,255,255,.85)!important;box-shadow:0 4px 16px rgba(0,0,0,.45)!important;display:flex!important;align-items:center!important;justify-content:center!important;color:#fff!important;font-weight:900!important;font-size:17px!important}
+.rail .disc img{display:none!important}
+.rail .disc:after{content:"福"}
+/* 底栏:卡片尺寸 黑底白图标 +号青红 */
+#nav{height:60px!important;background:#000!important;border-top:1px solid #211b13!important;padding-bottom:env(safe-area-inset-bottom)!important}
+#nav button{font-size:11px!important;color:#b8b0a2!important;gap:2px!important}
+#nav button.on{color:#fff!important}
+#nav .ic{font-size:22px!important;line-height:1.05!important;filter:grayscale(1) brightness(2.2)!important}
+#nav .plus{width:48px!important;height:32px!important;border-radius:9px!important;background:#fff!important;color:#000!important;font-size:23px!important;box-shadow:-4px 0 #25f4ee,4px 0 #fe2c55!important}
+/* 播放控件收起:默认只露小齿轮,不占屏;点开才展开黑金面板 */
+.pctl{left:auto!important;right:72px!important;bottom:12px!important;width:auto!important;padding:0!important;background:none!important;border:0!important;backdrop-filter:none!important;z-index:7!important}
+.pctl .prow{display:none!important}
+.pctl.open{left:10px!important;right:72px!important;bottom:12px!important;background:rgba(10,9,8,.88)!important;border:1px solid rgba(240,182,74,.45)!important;border-radius:14px!important;padding:8px 9px!important}
+.pctl.open .prow{display:flex!important}
+.pctl .fy-pctl-toggle{width:34px!important;height:34px!important;min-width:34px!important;border-radius:50%!important;background:rgba(10,9,8,.66)!important;border:1px solid rgba(240,182,74,.65)!important;color:#f0b64a!important;font-size:16px!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;margin-left:auto!important}
+.pctl.open .fy-pctl-toggle{width:auto!important;height:26px!important;border-radius:999px!important;padding:0 12px!important;font-size:12px!important;margin-bottom:6px!important}
+.pctl button{background:rgba(255,255,255,.10)!important}
+.pctl button:active{background:#f0b64a!important;color:#231600!important}
+.pctl input[type=range]{accent-color:#f0b64a!important}
+#fyBuildTag{font-size:9px!important;right:8px!important;bottom:66px!important;opacity:.72!important}
+@media(max-width:380px){
+ .topbar .tabs{gap:12px!important}
+ .topbar .tabs>button{font-size:16px!important}
+ .topbar .brand{font-size:18px!important}
+ .cats button{font-size:13px!important;padding:6px 12px!important}
+ .rail .ric{font-size:28px!important}
+ .rail .ava{width:46px!important;height:46px!important}
+}
+</style>
+<script>
+/* 卡片福音尺寸同步手机 20261214-0135:播放控件默认收起,点齿轮展开;顶栏搜索图标白色 */
+(function(){
+window.FY_BUILD='20261214-0135';
+var tag=document.getElementById('fyBuildTag');
+if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+function decorate(){
+ document.querySelectorAll('.topbar button.ic').forEach(function(b){
+  if(b.textContent.indexOf('🔍')>-1&&!b.dataset.fyCardIc){b.dataset.fyCardIc='1';b.textContent='⌕';b.style.fontSize='24px'}
+  if(b.textContent.indexOf('☰')>-1)b.style.fontSize='19px';
+ });
+ document.querySelectorAll('.pctl').forEach(function(bar){
+  if(bar.querySelector('.fy-pctl-toggle'))return;
+  var t=document.createElement('button');
+  t.className='fy-pctl-toggle';t.type='button';t.textContent='⚙';t.title='播放控件';t.setAttribute('aria-label','展开播放控件');
+  t.onclick=function(ev){ev.stopPropagation();var open=bar.classList.toggle('open');t.textContent=open?'收起播放控件 ✕':'⚙';t.setAttribute('aria-label',open?'收起播放控件':'展开播放控件')};
+  bar.insertBefore(t,bar.firstChild);
+ });
+}
+var busy=false;
+new MutationObserver(function(){
+ if(busy)return;busy=true;
+ requestAnimationFrame(function(){busy=false;decorate()});
+}).observe(document.body,{childList:true,subtree:true});
+setInterval(decorate,1200);decorate();
+window.fyCardSizeInfo=function(){
+ var tb=document.querySelector('.topbar'),cats=document.querySelector('.cats button'),rail=document.querySelector('.rail'),nav=document.getElementById('nav'),pctl=document.querySelector('.pctl');
+ function cs(el){return el?getComputedStyle(el):null}
+ return{build:window.FY_BUILD,cardSize:true,blackGold:true,
+  bodyBg:cs(document.body)?cs(document.body).backgroundColor:null,
+  topbar:!!tb,catFont:cats?cs(cats).fontSize:null,
+  railGap:rail?cs(rail).gap:null,navH:nav?cs(nav).height:null,navBg:nav?cs(nav).backgroundColor:null,
+  pctl:pctl?{open:pctl.classList.contains('open'),toggle:!!pctl.querySelector('.fy-pctl-toggle'),
+   rowsVisible:[].slice.call(pctl.querySelectorAll('.prow')).map(function(r){return cs(r).display})}:null};
+};
+})();
+</script>
 </body></html>
