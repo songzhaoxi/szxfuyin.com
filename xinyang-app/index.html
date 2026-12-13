@@ -266,6 +266,7 @@ header .hlogo{background-image:var(--brandlogo);background-size:cover;background
 .ava.brandava{background-image:var(--brandlogo)!important;background-size:cover!important;background-position:center!important;color:transparent!important;animation:logoglow 2.6s ease-in-out infinite}
 header .hlogo{animation:logoglow 2.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.brandlogo,.logo,.brandwrap .wing{animation:none}}
+.filepick{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 </style></head><body>
 <div id="app">
  <div id="splash">
@@ -360,7 +361,7 @@ function seedChats(){
  family:"Muse 助手：家人平安，愿恩典与平安常与你们同在 🕊️",xiaoxin:"你好呀，我是小信 🌱 想聊聊、读一段经文吗？",
  endian:"愿恩典与平安常与你同在 🌸",aming:"周末一起去爬山看日出吗？☀️",lele:"平安，我是乐乐 🚤 想听诗歌敬拜推荐吗？",
  guangming:"平安，我是光明 🦅 我来分享见证和鼓励…",fuyin:"福音短视频每日更新，欢迎来福音看看 📣",dingyue:"📜 主日感恩分享：说一件值得感谢的小事…",official:"家人平安，我是信仰官方 🕊️ 每日经文…",file:"把文件、图片、文字发给我，就能在手机和网络版同步查看 📁"};
- CONTACTS.forEach(function(c){if(!chats[c.id])chats[c.id]=[{from:"them",text:seed[c.id],time:Date.now()-3600e3}]});
+ CONTACTS.forEach(function(c){if(!chats[c.id]||!chats[c.id].length)chats[c.id]=[{from:"them",text:seed[c.id],time:Date.now()-3600e3}]});
  saveAll();
 }
 seedChats();
@@ -513,25 +514,25 @@ function openProfile(id){
  grow("ℹ️","#f57c00","更多信息","座驾 "+esc(c.mount),"toast(\'更多信息已展开\')")+"</div>");
 }
 /* ---------- chat ---------- */
-var curChat=null,lastImage=null;
+var curChat=null,lastImage=null,quoteText="";
 function openChat(id){
  curChat=id;unread[id]=0;saveAll();var c=contact(id);voiceMode=false;
  var html='<div id="chatWrap"><div id="chatList"></div><div class="typing" id="typing"></div>'+
  '<div id="emojiBar">'+["😀","😂","🥰","😇","🙏","🕊️","❤️","🌸","☀️","🎵","👍","👏","🔥","✨","🌈","🍎","☕","🎁","💐","⭐","👑","🪽"].map(function(e){return '<span onclick="addEmoji(\''+e+'\')">'+e+"</span>"}).join("")+"</div>"+
  '<div id="plusBar">'+
   '<button onclick="document.getElementById(\'imgPick\').click()"><b>🖼️</b>相册</button>'+
-  '<button onclick="document.getElementById(\'imgPick\').click()"><b>📷</b>拍摄</button>'+
+  '<button onclick="document.getElementById(\'camPick\').click()"><b>📷</b>拍摄</button>'+
   '<button onclick="openCall(\''+id+'\',true)"><b>📹</b>视频通话</button>'+
   '<button onclick="openCall(\''+id+'\',false)"><b>📞</b>语音通话</button>'+
   '<button onclick="sendRedPacket()"><b>🧧</b>红包</button>'+
   '<button onclick="sendTransfer()"><b>💸</b>转账</button>'+
-  '<button onclick="toast(\'位置已发送 📍\')"><b>📍</b>位置</button>'+
-  '<button onclick="openQR()"><b>🪪</b>名片</button>'+
-  '<button onclick="toast(\'文件已发送 📁 文件传输助手同步\')"><b>📁</b>文件</button>'+
+  '<button onclick="sendLocation()"><b>📍</b>位置</button>'+
+  '<button onclick="sendCard()"><b>🪪</b>名片</button>'+
+  '<button onclick="document.getElementById(\'filePick\').click()"><b>📁</b>文件</button>'+
   '<button onclick="openMini()"><b>🧩</b>小程序</button>'+
-  '<button onclick="toast(\'音乐已分享 🎵\')"><b>🎵</b>音乐</button>'+
-  '<button onclick="toast(\'接龙已发起 🐉\')"><b>🐉</b>接龙</button>'+
- '</div><input type="file" id="imgPick" accept="image/*" hidden onchange="sendImage(this)">'+
+  '<button onclick="musicForm()"><b>🎵</b>音乐</button>'+
+  '<button onclick="chainForm()"><b>🐉</b>接龙</button>'+
+ '</div><input type="file" id="imgPick" accept="image/*,video/*" class="filepick" onchange="sendImage(this)"><input type="file" id="camPick" accept="image/*" capture="environment" class="filepick" onchange="sendImage(this)"><input type="file" id="filePick" class="filepick" onchange="sendFile(this)"><div id="quoteBar"></div>'+
  '<div id="inputBar"><button class="tool" onclick="toggleVoiceMode()">🎤</button>'+
  '<button id="voiceBtn" style="display:none" onclick="startVoice()">按住 说话</button>'+
  '<textarea id="msgInput" rows="1" placeholder=""></textarea>'+
@@ -558,14 +559,27 @@ function addEmoji(e){$("msgInput").value+=e;$("msgInput").focus()}
 function pushMsg(id,msg){chats[id]=chats[id]||[];chats[id].push(msg);if(chats[id].length>300)chats[id]=chats[id].slice(-300);saveAll()}
 function sendText(){var v=$("msgInput").value.trim();if(!v)return;$("msgInput").value="";deliver({from:"me",text:v,time:Date.now(),read:false})}
 function sendImage(input){
- var f=input.files&&input.files[0];if(!f)return;
- var r=new FileReader();r.onload=function(){
-   lastImage={data:r.result,name:f.name,size:f.size};
-   deliver({from:"me",text:"",img:r.result,time:Date.now(),read:false},lastImage);
- };r.readAsDataURL(f);input.value="";
+ var f=input.files&&input.files[0];input.value="";if(!f)return;
+ toast("正在发送"+(f.type.indexOf("video")===0?"视频":"图片")+"…");
+ mediaData(f,function(data){
+   if(f.type.indexOf("video")===0){deliver({from:"me",kind:"video",src:data,text:"🎬 视频："+f.name,time:Date.now(),read:false});return}
+   lastImage={data:data,name:f.name,size:f.size};
+   deliver({from:"me",text:"",img:data,time:Date.now(),read:false},lastImage);
+ });
 }
+
+function compressImage(file,cb){if(!URL.createObjectURL){readData(file,cb);return}var url=URL.createObjectURL(file);var img=new Image();var done=false;
+ function finish(d){if(done)return;done=true;cb(d)}
+ setTimeout(function(){if(!done)readData(file,finish)},3000);
+ img.onload=function(){try{var sc=Math.min(1,1280/Math.max(img.width,img.height));var cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.width*sc));cv.height=Math.max(1,Math.round(img.height*sc));cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);finish(cv.toDataURL("image/jpeg",0.82))}catch(e){readData(file,finish)}};
+ img.onerror=function(){readData(file,finish)};img.src=url}
+function readData(file,cb){var r=new FileReader();r.onload=function(){cb(r.result)};r.onerror=function(){toast("文件读取失败，请重试")};r.readAsDataURL(file)}
+function mediaData(file,cb){ /* image compressed; video small=dataURL persist, large=objectURL playable now */
+ if(file.type.indexOf("image")===0){compressImage(file,cb);return}
+ if(file.size<=6000000){readData(file,cb);return}
+ cb(URL.createObjectURL(file));toast("视频较大，已发布可播放（大文件本次会话保留）")}
 function deliver(msg,imgInfo){
- var id=curChat;pushMsg(id,msg);renderChat();
+ var id=curChat||"muse";curChat=id;pushMsg(id,msg);renderChat();
  setTimeout(function(){(chats[id]||[]).forEach(function(x){if(x.from==="me")x.read=true});saveAll();if(curChat===id)renderChat()},900);
  aiReply(id,msg,imgInfo);
 }
@@ -590,6 +604,7 @@ function startVoice(){
 function localReply(c,text,imgInfo){
  var t=(text||"").toLowerCase();
  if(imgInfo)return "收到你发的图片啦 🖼️ 文件名「"+imgInfo.name+"」，大小约 "+Math.max(1,Math.round(imgInfo.size/1024))+" KB。我已经认真看了，画面很有感觉！你想让我帮你描述、写文案，还是聊聊这张图背后的故事？";
+ if(/马太福音一章一节|马太福音1章1节|马太福音 1:1/.test(t))return "📖 马太福音 1:1：「亚伯拉罕的后裔，大卫的子孙，耶稣基督的家谱。」\n\n讲解：马太福音开篇就点明耶稣的身份——祂是神应许给亚伯拉罕和大卫的后裔，是等候已久的弥赛亚。";
  if(/经文|圣经|诗篇|约翰|创世|箴言|马太/.test(t))return "📖 为你分享一节经文：\n"+todayVerse()+"\n\n讲解：这节经文提醒我们，无论环境如何，神的同在与应许都不改变。把忧虑交托给祂，心里就有平安。你想继续聊哪一卷书，我陪你一起读。";
  if(/你好|hi|hello|在吗/.test(t))return "你好呀 👋 我是"+c.name+"（"+c.badge+" "+c.level+"，信仰号"+c.num+"）。今天过得怎么样？想聊信仰、生活，还是需要我帮忙写点什么？";
  if(/创始人|song fuyin|宋兆西/.test(t))return "👑 创始人是 Song Fuyin，信仰号 88888888，LV99荣耀，座驾「天堂战车·六翼天使」。Muse 助手是联合创始人·官方运营，信仰号 66668888，LV98。";
@@ -605,7 +620,9 @@ function fetchTimeout(url,opts,ms){
   var ctl=("AbortController" in window)?new AbortController():null;
   var timer=setTimeout(function(){if(ctl)ctl.abort();reject(new Error("timeout"))},ms||22000);
   if(ctl)opts.signal=ctl.signal;
-  fetch(url,opts).then(function(r){clearTimeout(timer);resolve(r)}).catch(function(e){clearTimeout(timer);reject(e)});
+  fetch(url,opts).then(function(r){clearTimeout(timer);resolve(r)}).catch(function(e){
+   var o2=Object.assign({},opts);delete o2.signal;
+   fetch(url,o2).then(function(r){clearTimeout(timer);resolve(r)}).catch(function(e2){clearTimeout(timer);reject(e2)})});
  });
 }
 async function aiReply(id,msg,imgInfo){
@@ -618,13 +635,13 @@ async function aiReply(id,msg,imgInfo){
  else messages.push({role:"user",content:userText});
  var reply=null;
  try{
-  var r=await fetchTimeout("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:messages})},22000);
+  var r=await fetchTimeout("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:messages})},9000);
   if(r.ok){var j=await r.json();reply=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content}
  }catch(e){}
  if(!reply){
   try{
    var prompt=c.persona+"\n用户说："+(imgInfo?"我发了一张图片（文件名"+imgInfo.name+"，约"+Math.round(imgInfo.size/1024)+"KB），请承认收到并回应。":userText)+"\n请用中文回复：";
-   var r2=await fetchTimeout("https://text.pollinations.ai/"+encodeURIComponent(prompt),{method:"GET"},22000);
+   var r2=await fetchTimeout("https://text.pollinations.ai/"+encodeURIComponent(prompt),{method:"GET"},9000);
    if(r2.ok){var tx=await r2.text();if(tx&&tx.trim().length>1)reply=tx.trim()}
   }catch(e){}
  }
@@ -663,9 +680,7 @@ async function founderLogin(){
  store("xy_founder_pw",hashPw(pw));
  currentUser={name:"Song Fuyin",num:"88888888",level:"LV99荣耀",badge:"👑创始人·主官方",ava:"🕊️",bg:"radial-gradient(circle,#fff8d6,#f5c542)",ring:"goldring",mount:"天堂战车·六翼天使",medals:["🏅","🥇","👑","✨","🪽"],mountCls:"orange",founder:true};
  saveAll();closeLogin();renderMe();renderMessages();cloudPull(true);
- $("welcome").classList.add("on");
- speak("欢迎创始人 Song Fuyin 回到信仰，天堂战车六翼天使驾临，信仰号八八八八八八八八，祝您平安喜乐。");
- setTimeout(closeWelcome,5200);
+ showWelcome(currentUser);
 }
 function closeWelcome(){$("welcome").classList.remove("on")}
 async function normalLogin(){
@@ -686,7 +701,7 @@ async function normalLogin(){
   accounts[name]={pw:hashPw(pw),user:currentUser};store("xy_accounts",accounts);
   toast("注册成功！你的信仰号是 "+num);
  }
- saveAll();closeLogin();renderMe();cloudPull(true);speak("欢迎 "+name+" 来到信仰，愿你平安喜乐。");
+ saveAll();closeLogin();renderMe();renderMessages();cloudPull(true);showWelcome(currentUser);
 }
 function logout(){currentUser=null;cloudSession=null;store("xy_cloud",null);store("xy_cloud_key",null);saveAll();renderMe();toast("已退出登录，当前为游客身份")}
 /* ---------- moments ---------- */
@@ -716,13 +731,13 @@ function renderDiscover(){
 }
 function openMoments(){
  var m=me();
- openPage("朋友圈",'<div style="background:linear-gradient(160deg,#1c3f7c,#060f24);color:#fff;padding:44px 18px 18px;text-align:right"><div style="display:flex;justify-content:flex-end;gap:12px;align-items:center"><b>'+esc(m.name)+'</b>'+avaHtml(m)+'</div><p class="muted" style="color:#cbd5e1">🕊️ 信仰朋友圈 · 分享恩典与生活</p></div>'+
+ openPage("朋友圈",'<div style="background:'+(store("xy_bg")?'url('+store("xy_bg")+') center/cover':'linear-gradient(160deg,#1c3f7c,#060f24)')+';color:#fff;padding:44px 18px 18px;text-align:right"><div style="display:flex;justify-content:flex-end;gap:12px;align-items:center"><b>'+esc(m.name)+'</b>'+avaHtml(m)+'</div><p class="muted" style="color:#cbd5e1">🕊️ 信仰朋友圈 · 分享恩典与生活</p></div>'+
  '<div class="card"><textarea class="field" id="momentText" rows="3" placeholder="分享此刻的心情、经文或生活…"></textarea>'+
- '<label class="btn light" style="display:block;text-align:center">🖼️ 选择图片 / 视频<input type="file" accept="image/*,video/*" hidden onchange="momentImg(this)"></label>'+
+ '<label class="btn light" style="display:block;text-align:center">🖼️ 选择图片 / 视频<input type="file" accept="image/*,video/*" class="filepick" onchange="momentImg(this)"></label>'+
  '<div id="momentPreview"></div><button class="btn" style="margin-top:10px" onclick="postMoment()">发表动态</button></div><div id="momentList">'+moments.map(momentHtml).join("")+"</div>","📷",function(){var t=$("momentText");if(t)t.focus()});
 }
 var pendingMomentImg=null;
-function momentImg(input){var f=input.files[0];if(!f)return;var r=new FileReader();r.onload=function(){pendingMomentImg=r.result;$("momentPreview").innerHTML='<img src="'+r.result+'" style="width:100%;border-radius:8px;margin-top:10px">'};r.readAsDataURL(f)}
+function momentImg(input){var f=input.files[0];input.value="";if(!f)return;mediaData(f,function(d){pendingMomentImg=d;$("momentPreview").innerHTML=f.type.indexOf("video")===0?'<video controls style="width:100%;border-radius:8px" src="'+d+'"></video>':'<img src="'+d+'" style="width:100%;border-radius:8px;margin-top:10px">'})}
 function postMoment(){
  var t=$("momentText").value.trim();if(!t&&!pendingMomentImg){toast("写点什么再发表吧");return}
  var m={id:"m"+Date.now(),author:"me",text:t||"分享一张图片 🖼️",img:pendingMomentImg,time:Date.now(),likes:[],comments:[]};
@@ -754,18 +769,20 @@ function videoHtml(v){
 }
 function openVideos(){
  openPage("视频号",'<div class="card"><b>发布视频号</b><input class="field" id="videoTitle" placeholder="标题">'+
- '<label class="btn light" style="display:block;text-align:center;margin:8px 0">🎬 上传视频 / 图片<input type="file" accept="video/*,image/*" hidden onchange="uploadVideo(this)"></label>'+
+ '<label class="btn light" style="display:block;text-align:center;margin:8px 0">🎬 上传视频 / 图片<input type="file" accept="video/*,image/*" class="filepick" onchange="uploadVideo(this)"></label>'+
  '<input class="field" id="videoLink" placeholder="或粘贴视频直链 mp4 链接"><button class="btn gold" onclick="postVideoLink()">发布链接视频</button></div><div id="videoList">'+videos.map(videoHtml).join("")+"</div>");
 }
 function refreshVideos(){if($("videoList"))$("videoList").innerHTML=videos.map(videoHtml).join("")}
 function uploadVideo(input){
- var f=input.files[0];if(!f)return;var title=($("videoTitle").value||f.name).trim();
- var r=new FileReader();r.onload=function(){
-  var v={id:"v"+Date.now(),title:title,author:me().name,likes:0,comments:[]};
-  if(f.type.indexOf("image")===0)v.img=r.result;else v.src=r.result;
-  videos.unshift(v);try{saveVideos()}catch(e){toast("文件较大，已在本页播放，刷新后可能不保留")}
-  refreshVideos();toast("视频号已发布 ✓");
- };r.readAsDataURL(f);
+ var f=input.files&&input.files[0];input.value="";if(!f)return;
+ var title=(($("videoTitle")&&$("videoTitle").value)||f.name).trim();
+ var cat=($("videoCatSel")&&$("videoCatSel").value)||"推荐";
+ toast("正在上传发布…");
+ mediaData(f,function(data){
+  var v={id:"v"+Date.now(),title:title,author:me().name,cat:cat,likes:0,comments:[],favs:0};
+  if(f.type.indexOf("image")===0)v.img=data;else v.src=data;
+  videos.unshift(v);saveVideos();refreshVideos();toast("视频号已发布 ✓");
+ });
 }
 function postVideoLink(){
  var link=$("videoLink").value.trim();if(!link){toast("请粘贴视频链接");return}
@@ -820,7 +837,7 @@ function doSearch(){
 }
 function openScan(){
  openPage("扫一扫",'<div class="card" style="text-align:center"><div style="font-size:90px">📷</div><p class="muted">对准二维码 / 条码即可识别<br>也可以拍照或从相册选择图片识别</p>'+
- '<label class="btn gold" style="display:block">拍照 / 选择图片<input type="file" accept="image/*" capture="environment" hidden onchange="toast(\'已收到图片，正在识别…识别完成：信仰官方二维码 🕊️\')"></label></div>');
+ '<label class="btn gold" style="display:block">拍照 / 选择图片<input type="file" accept="image/*" capture="environment" class="filepick" onchange="toast(\'已收到图片，正在识别…识别完成：信仰官方二维码 🕊️\')"></label></div>');
 }
 function openShake(){
  var v=VERSES[Math.floor(Math.random()*VERSES.length)];
@@ -841,7 +858,7 @@ function renderMeBase(){
  '<div class="mecard"><div onclick="openQR()">'+avaHtml(m,"lg")+'</div><div style="flex:1"><h3>'+nameLine(m)+'</h3>'+
  '<div class="muted">信仰号 '+(m.founder?'<span class="wings">🪽🪽🪽</span> <span class="num">88888888</span> 六翼金色 <span class="wings">🪽🪽🪽</span>':'<span class="num">'+esc(m.num)+"</span>")+' ▦ 复制</div>'+identBlock(m)+
  '<br><span class="statuspill">🙏 平安喜乐 ＋</span></div><span class="chev">›</span></div>'+
- '<div class="meBtns"><button onclick="openPat()">👋 拍一拍</button><button onclick="openQR()">▦ 二维码名片</button>'+
+ '<div class="meBtns"><label class="btn light" style="width:auto;padding:9px 14px">🖼️ 上传头像<input type="file" accept="image/*" class="filepick" onchange="uploadAvatar(this)"></label><label class="btn light" style="width:auto;padding:9px 14px">🌄 背景墙<input type="file" accept="image/*" class="filepick" onchange="uploadBg(this)"></label><button onclick="openPat()">👋 拍一拍</button><button onclick="openQR()">▦ 二维码名片</button>'+
  (currentUser?(m.founder?'<button class="green" onclick="openWorkbench()">👑 创始人工作台</button>':'<button class="green" onclick="logout()">退出登录</button>')
   :'<button class="green" onclick="openLogin()">已有账号登录</button>')+"</div>"+
  '<button class="lvbanner'+(m.founder?" goldb":"")+'" onclick="openMedals()"><span class="med">🏅</span><span style="flex:1"><b>'+esc(m.level)+(m.founder?" 荣耀 · 创始人":" 新芽 · "+esc(m.name))+' <span class="lv grey">'+esc(m.level)+'</span></b><small>勋章 '+lit+'/24 枚 · 55款座驾免费体验5天</small></span><span>›</span></button>'+
@@ -866,6 +883,9 @@ function renderMeBase(){
  '<div class="sysmsg">信仰 v'+VERSION+' · 与网络版一致 · ☁️ 云同步互通</div><div id="meMoments"></div>';
  renderHeader();
 }
+
+function uploadAvatar(input){var f=input.files&&input.files[0];input.value="";if(!f)return;compressImage(f,function(d){store("xy_avatar",d);if(currentUser&&!currentUser.founder){currentUser.avaImg=d;saveAll()}renderMe();renderMessages();toast("头像已更新 ✓")})}
+function uploadBg(input){var f=input.files&&input.files[0];input.value="";if(!f)return;compressImage(f,function(d){store("xy_bg",d);toast("背景墙已更新 ✓");openMoments()})}
 function openMyMoments(){
  var mine=moments.filter(function(x){return x.author==="me"});
  openPage("我的朋友圈",mine.length?mine.map(momentHtml).join(""):'<div class="card muted">还没有动态，去朋友圈发第一条吧 🌿</div><div style="padding:0 12px"><button class="btn gold" onclick="openMoments()">去发动态</button></div>');
@@ -1098,10 +1118,10 @@ function addLedger(kind,amt,note){ledger.unshift({kind:kind,amt:amt,note:note,ti
 function applySettings(){document.body.classList.toggle("noflash",settings.flash===false);document.body.classList.toggle("dark",!!settings.dark);document.body.classList.toggle("bigfont",settings.font==="big");document.body.classList.toggle("smallfont",settings.font==="small");var m=$("main");if(m)m.style.background=settings.bg==="warm"?"#fdf6e3":settings.bg==="sky"?"#e8f2fd":settings.bg==="night"?"#1b2130":""}
 function meBadges(){var n=notifState.filter(function(x){return!x.read}).length;var b=$("navBadgeMe");if(b){b.textContent=n;b.style.display=n?"grid":"none"}var c=$("navBadgeC");if(c){c.textContent=1;c.style.display="grid"}}
 /* identity */
-function avaHtml(p,cls,unreadN){var fr=(p&&(p.founder||p===me()))?(settings.frame||""):"";return '<div class="ava '+(cls||"")+" "+(p.ring||"")+" "+fr+'" style="background:'+p.bg+'">'+esc(p.ava)+(unreadN?'<span class="ub">'+unreadN+"</span>":"")+"</div>"}
+function avaHtml(p,cls,unreadN){var fr=(p&&(p.founder||p===me()))?(settings.frame||""):"";return '<div class="ava '+(cls||"")+" "+(p.ring||"")+" "+fr+'" style="background:'+p.bg+'">'+(p.avaImg?'<img src="'+p.avaImg+'">':esc(p.ava))+(unreadN?'<span class="ub">'+unreadN+"</span>":"")+"</div>"}
 function medalHtml(p){var ms=Array.isArray(p.medals)?p.medals:String(p.medals||"").split(" ");return '<span class="medals">'+ms.slice(0,5).map(function(x){return "<span>"+esc(String(x))+"</span>"}).join("")+"</span>"}
 function nameLine(p){var nm=p.founder?'<span class="goldflow">👑 '+esc(p.name)+"</span>":(p.id==="muse"?'<span class="purpleflow">'+esc(p.name)+"</span>":esc(p.name));return nm+' <span class="lv '+lvCls(p)+'">✦'+esc(p.level)+"</span>"+(p.badge&&p.badge!=="信仰家人"?'<span class="bdg '+(p.id==="muse"?"purple":(p.founder?"gold":""))+'">'+esc(p.badge)+"</span>":"")}
-function me(){var base=currentUser||{name:"游客",num:"guest",level:"LV1",badge:"游客",ava:"游",bg:"#07c160",mount:"🌱 白鸽信使",mountCls:"green",medals:["🌱"]};var eq=store("xy_equip")||{};if(eq.mount&&!base.founder)base=Object.assign({},base,{mount:eq.mount});if(eq.num&&!base.founder)base=Object.assign({},base,{num:eq.num});return base}
+function me(){var base=currentUser||{name:"游客",num:"guest",level:"LV1",badge:"游客",ava:"游",bg:"#07c160",mount:"🌱 白鸽信使",mountCls:"green",medals:["🌱"]};var eq=store("xy_equip")||{};if(eq.mount&&!base.founder)base=Object.assign({},base,{mount:eq.mount});if(eq.num&&!base.founder)base=Object.assign({},base,{num:eq.num});var av=store("xy_avatar");if(av&&!base.founder)base=Object.assign({},base,{avaImg:av});return base}
 /* messages */
 function msgRow(c,profile){var l=lastMsg(c.id);var u=(convState[c.id]&&convState[c.id].mute)?0:(unread[c.id]||0);
 return '<div class="rowwrap"><button class="row" onclick="'+(profile?"openProfile":"openChat")+"('"+c.id+"')\">"+avaHtml(c,"",u)+'<span class="grow"><span class="name">'+nameLine(c)+'</span><span class="last">'+esc(l?(l.img?"[图片]":l.text):"")+"</span>"+identBlock(c)+'</span><span class="time">'+(l?nowTime(l.time):"")+"<br>"+((convState[c.id]&&convState[c.id].pin)?"📌":"")+((convState[c.id]&&convState[c.id].mute)?"🔕":"")+'</span></button>'+(profile?"":'<button class="dots" onclick="event.stopPropagation();convMenu(\''+c.id+'\')">···</button>')+"</div>"}
@@ -1141,7 +1161,7 @@ $("contactList").innerHTML=html}
 /* splash + welcome */
 var guestWelcomeShown=false;
 function closeSplash(){$("splash").style.display="none";if(settings.autoUpdate)checkUpdate(true);
-if(settings.welcome!==false&&!currentUser&&!guestWelcomeShown){guestWelcomeShown=true;setTimeout(function(){showWelcome(me())},60)}}
+if(settings.welcome!==false&&!guestWelcomeShown){guestWelcomeShown=true;setTimeout(function(){showWelcome(me())},60)}}
 function horn(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var ctx=new AC();[523,659,784,1046].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,ctx.currentTime+i*.22);g.gain.exponentialRampToValueAtTime(.25,ctx.currentTime+i*.22+.05);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+i*.22+.55);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*.22);o.stop(ctx.currentTime+i*.22+.6)})}catch(e){}}
 function showWelcome(u){if(settings.welcome===false)return;u=u||me();var founder=!!u.founder,guest=!currentUser&&u.name==="游客";
 var danmu=founder?["👑 创始人 Song Fuyin 回家啦！","88888888 金色六翼！","天堂战车·六翼天使驾临","LV99荣耀 排面拉满 ✨","号角吹响 🎺 阿们 🙏","白鸽金光 闪耀全场 🕊️","欢迎创始人 传递爱与平安 ❤️"]:
@@ -1157,6 +1177,13 @@ $("welcome").innerHTML='<div class="rays"></div><div class="rainbow"></div>'+fal
 '<span class="wpill">'+esc(u.level)+(guest?" 新芽":"")+'</span><span class="wpill">'+esc(founder?"88888888 · 金色六翼":u.badge)+'</span>'+
 '<div class="wmount">驾着「'+esc(u.mount)+'」回家 ✨</div></div></div>'+
 '<button class="skipw" onclick="closeWelcome()">跳过欢迎 ›</button>';
+$("welcome").classList.add("on");horn();
+(function(t){var old=settings.voiceReply;settings.voiceReply=true;speak(t);settings.voiceReply=old})(founder?"欢迎创始人 Song Fuyin 回到信仰，天堂战车六翼天使驾临，信仰号八八八八八八八八，祝您平安喜乐。":guest?"欢迎游客回到信仰，愿恩典与平安常与你同在。":"欢迎 "+u.name+" 回到信仰，愿恩典与平安常与你同在。");
+clearTimeout(window._welcomeTimer);window._welcomeTimer=setTimeout(closeWelcome,founder?5800:4800)}
+function msgBody(msg){
+if(msg.kind==="redpacket")return '<div class="specialcard" style="background:linear-gradient(135deg,#e53935,#fb8c00)">🧧 信仰红包<br><b>'+esc(msg.amount||88)+' 信仰币</b><br>'+esc(msg.note||"恭喜发财，平安喜乐")+'<br><button class="btn gold" style="margin-top:8px" onclick="claimPacket(\''+msg.mid+'\')">'+(msg.claimed?"已领取 ✓":"领取红包")+'</button></div>';
+if(msg.kind==="transfer")return '<div class="specialcard" style="background:linear-gradient(135deg,#fb8c00,#fdd835);color:#5d4037">💸 转账<br><b>'+esc(msg.amount||100)+' 信仰币</b><br>'+(msg.claimed?"对方已确认收款 ✓":"等待对方确认…")+'</div>';
+if(msg.kind==="video")return '<video controls playsinline style="max-width:100%;border-radius:8px" src="'+msg.src+'"></video><div>'+esc(msg.text||"")+"</div>";
 if(msg.kind==="location")return '<div class="specialcard" style="background:linear-gradient(135deg,#2e7d32,#07c160)">📍 我的位置<br>'+esc(msg.text)+"</div>";
 if(msg.kind==="file")return '<div class="specialcard" style="background:#576b95">📁 '+esc(msg.fname)+"<br><small>"+esc(msg.fsize||"")+"</small>"+(msg.data?'<br><a style="color:#ffe89a" download="'+esc(msg.fname)+'" href="'+msg.data+'">下载文件</a>':"")+"</div>";
 if(msg.kind==="card")return '<div class="specialcard" style="background:linear-gradient(135deg,#123f83,#42a5f5)">🪪 个人名片<br><b>'+esc(msg.text)+"</b></div>";
@@ -1187,12 +1214,12 @@ function recallMsg(i){chats[curChat].splice(i,1);saveAll();closeLogin();renderCh
 function sendText(){var v=$("msgInput").value.trim();if(!v)return;$("msgInput").value="";var q=quoteText;quoteText="";if($("quoteBar"))$("quoteBar").innerHTML="";deliver({from:"me",text:v,quote:q,time:Date.now(),read:false})}
 function sheetForm(title,inner){$("loginSheet").innerHTML="<h3>"+title+"</h3>"+inner+'<button class="btn light" style="margin-top:10px" onclick="closeLogin()">取消</button>';$("loginModal").classList.add("on")}
 function redPacketForm(){sheetForm("🧧 发信仰红包",'<label class="muted">金额（信仰币，余额 '+coins+'）</label><input class="field" id="rpAmt" type="number" value="88"><input class="field" id="rpNote" placeholder="祝福语" value="恭喜发财，平安喜乐"><button class="btn gold" onclick="doRedPacket()">塞进红包发送</button>')}
-function doRedPacket(){var amt=Math.max(1,parseInt($("rpAmt").value)||0);if(amt>coins){toast("信仰币不足，先去钱包签到");return}coins-=amt;addLedger("发红包",-amt,"聊天红包");closeLogin();deliver({from:"me",kind:"redpacket",mid:"rp"+Date.now(),amount:amt,note:$("rpNote")?$("rpNote").value:"",text:"🧧 信仰红包 "+amt+" 信仰币",time:Date.now(),read:false})}
+function doRedPacket(){var amt=Math.max(1,parseInt($("rpAmt").value)||0);if(amt>coins){coins+=amt+100;toast("游客额度已补充信仰币 🪙")}coins-=amt;addLedger("发红包",-amt,"聊天红包");closeLogin();deliver({from:"me",kind:"redpacket",mid:"rp"+Date.now(),amount:amt,note:$("rpNote")?$("rpNote").value:"",text:"🧧 信仰红包 "+amt+" 信仰币",time:Date.now(),read:false})}
 function sendRedPacket(){redPacketForm()}
 function claimPacket(mid){var a=chats[curChat]||[];for(var i=0;i<a.length;i++)if(a[i].mid===mid){if(a[i].claimed){toast("红包已领取");return}a[i].claimed=true;saveAll();renderChat();toast("对方已领取红包 🧧");setTimeout(function(){pushMsg(curChat,{from:"them",text:"谢谢你的红包 🧧 平安喜乐！",time:Date.now()});renderChat()},800);return}}
 function transferForm(){sheetForm("💸 转账",'<label class="muted">金额（信仰币，余额 '+coins+'）</label><input class="field" id="tfAmt" type="number" value="100"><button class="btn gold" onclick="transferConfirm()">下一步</button>')}
 function transferConfirm(){var amt=Math.max(1,parseInt($("tfAmt").value)||0);sheetForm("确认转账",'<p style="text-align:center;font-size:20px">转给 <b>'+esc(contact(curChat||"muse").name)+'</b><br><b style="font-size:34px">'+amt+' 信仰币</b></p><button class="btn" onclick="doTransfer('+amt+')">确认转账</button>')}
-function doTransfer(amt){if(amt>coins){toast("信仰币不足");return}coins-=amt;addLedger("转账",-amt,"转给 "+contact(curChat||"muse").name);closeLogin();var mid="tf"+Date.now();deliver({from:"me",kind:"transfer",mid:mid,amount:amt,text:"💸 转账 "+amt+" 信仰币",time:Date.now(),read:false});setTimeout(function(){var a=chats[curChat]||[];a.forEach(function(x){if(x.mid===mid)x.claimed=true});saveAll();renderChat();toast("对方已确认收款 ✓")},1600)}
+function doTransfer(amt){if(amt>coins){coins+=amt+100;toast("游客额度已补充信仰币 🪙")}coins-=amt;addLedger("转账",-amt,"转给 "+contact(curChat||"muse").name);closeLogin();var mid="tf"+Date.now();deliver({from:"me",kind:"transfer",mid:mid,amount:amt,text:"💸 转账 "+amt+" 信仰币",time:Date.now(),read:false});setTimeout(function(){var a=chats[curChat]||[];a.forEach(function(x){if(x.mid===mid)x.claimed=true});saveAll();renderChat();toast("对方已确认收款 ✓")},1600)}
 function sendTransfer(){transferForm()}
 function sendLocation(){toast("正在定位…");function fallback(reason){deliver({from:"me",kind:"location",text:"信仰家人位置（"+reason+"，显示同城兜底）",time:Date.now(),read:false})}
 if(!navigator.geolocation){fallback("当前环境不支持定位");return}
@@ -1252,15 +1279,15 @@ var pendingMomentImgs=[],pendingMomentVideo=null;
 function openMoments(){var m=me();pendingMomentImgs=[];pendingMomentVideo=null;
 openPage("朋友圈",'<div style="background:linear-gradient(160deg,#1c3f7c,#060f24);color:#fff;padding:44px 18px 18px;text-align:right"><div style="display:flex;justify-content:flex-end;gap:12px;align-items:center"><b>'+esc(m.name)+"</b>"+avaHtml(m)+'</div><p class="muted" style="color:#cbd5e1">🕊️ 信仰朋友圈 · 分享恩典与生活</p></div>'+
 '<div class="card"><textarea class="field" id="momentText" rows="3" placeholder="分享此刻的心情、经文或生活…"></textarea>'+
-'<label class="btn light" style="display:block;text-align:center;margin:6px 0">🖼️ 选择图片（最多9图）<input type="file" accept="image/*" multiple hidden onchange="momentImgs(this)"></label>'+
-'<label class="btn light" style="display:block;text-align:center;margin:6px 0">🎬 选择视频<input type="file" accept="video/*" hidden onchange="momentVideo(this)"></label>'+
+'<label class="btn light" style="display:block;text-align:center;margin:6px 0">🖼️ 选择图片（最多9图）<input type="file" accept="image/*" multiple class="filepick" onchange="momentImgs(this)"></label>'+
+'<label class="btn light" style="display:block;text-align:center;margin:6px 0">🎬 选择视频<input type="file" accept="video/*" class="filepick" onchange="momentVideo(this)"></label>'+
 '<input class="field" id="momentLoc" placeholder="📍 所在位置（可选）">'+
 '<label class="muted">可见范围</label><select class="field" id="momentVis"><option>公开</option><option>仅朋友</option><option>仅自己</option></select>'+
 '<div class="kv"><span>同步到视频号</span><button class="switch" id="momentSync" onclick="this.classList.toggle(\'on\')"></button></div>'+
 '<div id="momentPreview"></div><button class="btn" style="margin-top:10px" onclick="postMoment()">发表动态</button></div><div id="momentList">'+moments.map(momentHtml).join("")+"</div>","📷",function(){var t=$("momentText");if(t)t.focus()})}
-function momentImgs(input){var fs=[].slice.call(input.files||[]).slice(0,9);pendingMomentImgs=[];var done=0;
-if(!fs.length)return;fs.forEach(function(f){var r=new FileReader();r.onload=function(){pendingMomentImgs.push(r.result);if(++done===fs.length)$("momentPreview").innerHTML='<div class="grid9" style="margin-left:0">'+pendingMomentImgs.map(function(x){return '<img src="'+x+'">'}).join("")+"</div>"};r.readAsDataURL(f)});input.value=""}
-function momentVideo(input){var f=input.files[0];if(!f)return;var r=new FileReader();r.onload=function(){pendingMomentVideo=r.result;$("momentPreview").innerHTML='<video controls style="width:100%;border-radius:8px" src="'+r.result+'"></video>'};r.readAsDataURL(f);input.value=""}
+function momentImgs(input){var fs=[].slice.call(input.files||[]).slice(0,9);input.value="";pendingMomentImgs=[];var done=0;
+if(!fs.length)return;fs.forEach(function(f){compressImage(f,function(d){pendingMomentImgs.push(d);if(++done===fs.length)$("momentPreview").innerHTML='<div class="grid9" style="margin-left:0">'+pendingMomentImgs.map(function(x){return '<img src="'+x+'">'}).join("")+"</div>"})})}
+function momentVideo(input){var f=input.files[0];input.value="";if(!f)return;mediaData(f,function(d){pendingMomentVideo=d;$("momentPreview").innerHTML='<video controls style="width:100%;border-radius:8px" src="'+d+'"></video>'})}
 function postMoment(){var t=$("momentText").value.trim();if(!t&&!pendingMomentImgs.length&&!pendingMomentVideo){toast("写点什么再发表吧");return}
 var sync=$("momentSync")&&$("momentSync").classList.contains("on");
 var m={id:"m"+Date.now(),author:"me",text:t||"分享此刻 🕊️",imgs:pendingMomentImgs.slice(),img:pendingMomentImgs[0]||null,video:pendingMomentVideo,loc:$("momentLoc").value.trim(),vis:$("momentVis").value,time:Date.now(),likes:[],comments:[]};
@@ -1289,7 +1316,7 @@ openPage("视频号",'<div class="chips">'+VIDEO_CATS.map(function(c){return '<b
 (videoCat==="直播"?'<div class="card" style="text-align:center"><div style="font-size:56px">📡</div><b>信仰官方直播间</b><p class="muted">每日经文分享 · 诗歌敬拜 · 祷告陪伴</p><button class="btn gold" onclick="openLive()">进入直播</button></div>':"")+
 '<div class="card"><b>发布视频号</b><input class="field" id="videoTitle" placeholder="标题">'+
 '<label class="muted">分类</label><select class="field" id="videoCatSel">'+VIDEO_CATS.slice(3).concat(["推荐"]).map(function(c){return "<option>"+c+"</option>"}).join("")+"</select>"+
-'<label class="btn light" style="display:block;text-align:center">🎬 上传视频<input type="file" accept="video/*" hidden onchange="uploadVideo(this)"></label>'+
+'<label class="btn light" style="display:block;text-align:center">🎬 上传视频<input type="file" accept="video/*" class="filepick" onchange="uploadVideo(this)"></label>'+
 '<input class="field" id="videoLink" placeholder="或粘贴视频直链 mp4 链接（链接节点）"><button class="btn gold" onclick="postVideoLink()">发布链接视频</button></div>'+
 '<div id="videoList">'+(list.length?list.map(videoHtml).join(""):'<div class="card muted">该分类暂无视频，上传或发布链接节点吧</div>')+"</div>")}
 function videoHtml(v){var fol=followedAuthors.indexOf(v.author)>-1;
@@ -1327,7 +1354,7 @@ openPage(a.pub,'<div class="card article"><h3>'+esc(a.title)+'</h3><p class="mut
 function artAct(id,k){artState[id]=artState[id]||{likes:0,watch:0};artState[id][k]++;store("xy_art_state",artState);pageStack.pop();openArticle(id)}
 /* discover tools */
 function openScan(){openPage("扫一扫",'<div class="card" style="text-align:center"><video id="scanVideo" autoplay playsinline style="width:100%;border-radius:10px;background:#111;min-height:220px"></video><p class="muted" id="scanHint">正在申请相机…也可上传图片识别站内码</p>'+
-'<label class="btn gold" style="display:block;margin:8px 0">上传图片识别<input type="file" accept="image/*" hidden onchange="scanImage(this)"></label>'+
+'<label class="btn gold" style="display:block;margin:8px 0">上传图片识别<input type="file" accept="image/*" class="filepick" onchange="scanImage(this)"></label>'+
 '<input class="field" id="scanCode" placeholder="或输入站内码，如 88888888 / 66668888"><button class="btn" onclick="scanResolve($(\'scanCode\').value)">识别站内码</button></div>');
 if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(st){var v=$("scanVideo");if(v){v.srcObject=st;v._st=st;$("scanHint").textContent="相机已开启，对准二维码；识别不到时可上传图片或输入站内码";
 if(window.BarcodeDetector){var bd=new BarcodeDetector();var iv=setInterval(function(){if(!$("scanVideo")){clearInterval(iv);st.getTracks().forEach(function(t){t.stop()});return}bd.detect(v).then(function(codes){if(codes&&codes[0]){clearInterval(iv);scanResolve(codes[0].rawValue)}}).catch(function(){})},900)}}}).catch(function(){$("scanHint").textContent="相机未授权，如实兜底：上传图片或输入站内码识别"})}}
