@@ -1257,7 +1257,7 @@ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
 <script>
 /* ===== 自动更新：网络版更新后手机自动同步 ===== */
 (function(){
-var CUR_WEB='6.8.8',CUR_APK='1.7.6';
+var CUR_WEB='6.8.8',CUR_APK='1.7.8';
 function ls(k,d){try{var v=localStorage.getItem('fy_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function setls(k,v){try{localStorage.setItem('fy_'+k,JSON.stringify(v))}catch(e){}}
 if(ls('autoUpdate',null)==null)setls('autoUpdate',true);
@@ -3850,5 +3850,10 @@ window.fyAuditInfo=function(){
  sendGift.__fyAudit1223=1;
  window.fyAudit1223Info=function(){return{rapidBrush:'keep-latest-scene-only',failedSend:'no-actors',welcomeAngels:'24/33/24vw'}};
 })();
+</script>
+<script>/* fy-force-refresh build stamp */
+window.FY_BUILD='20261213-1255';
+(function(){function tag(){if(document.getElementById('fyBuildTag'))return;var d=document.createElement('div');d.id='fyBuildTag';d.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;d.style.cssText='position:fixed;right:8px;bottom:74px;z-index:9998;font-size:10px;color:#ffd76a;background:rgba(0,0,0,.45);padding:2px 7px;border-radius:9px;pointer-events:none';document.body.appendChild(d);}
+if(document.body)tag();else document.addEventListener('DOMContentLoaded',tag);})();
 </script>
 </body></html>
