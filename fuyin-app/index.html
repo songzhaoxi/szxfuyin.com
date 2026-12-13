@@ -3978,4 +3978,114 @@ if(document.body)tag();else document.addEventListener('DOMContentLoaded',tag);})
 @keyframes fyNoteFloat{0%{opacity:0;transform:translateY(4px)}35%{opacity:1}100%{opacity:0;transform:translateY(-13px)}}
 @media(prefers-reduced-motion:reduce){.fy-wel2 .angel *{animation-duration:4s!important}}
 </style>
+
+<style id="fy-gift-scene-cards">
+/* 礼物面板卡片=礼物特效合集式炫彩场景卡:场景背景/光环/粒子/大图,不再纯色emoji卡 */
+.giftgrid{gap:9px!important}
+.gift.fy-scard{position:relative!important;overflow:hidden!important;min-height:176px!important;padding:0 3px 9px!important;border-radius:15px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;box-sizing:border-box!important;
+ border:1.6px solid hsla(var(--sh),100%,74%,.9)!important;
+ box-shadow:0 0 16px hsla(var(--sh),100%,60%,.55),inset 0 0 24px hsla(var(--sh),100%,55%,.35)!important;
+ background:
+  radial-gradient(ellipse 105% 62% at 50% 30%,hsla(var(--sh),100%,66%,.62),transparent 62%),
+  radial-gradient(circle at 14% 12%,hsla(calc(var(--sh) + 70),100%,68%,.5),transparent 44%),
+  radial-gradient(circle at 88% 58%,hsla(calc(var(--sh) + 150),100%,62%,.42),transparent 48%),
+  linear-gradient(170deg,hsla(var(--sh),88%,30%,.97),#05071d 76%)!important}
+.gift.fy-scard.sel{border-color:#ffd76a!important;box-shadow:0 0 24px rgba(255,215,106,.98),inset 0 0 28px hsla(var(--sh),100%,62%,.55)!important}
+.gift.fy-scard::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.95;
+ background-image:
+  radial-gradient(circle 2px at 12% 16%,#fff 98%,transparent),radial-gradient(circle 1.6px at 30% 8%,#ffe9a8 98%,transparent),
+  radial-gradient(circle 2.2px at 68% 13%,#fff 98%,transparent),radial-gradient(circle 1.5px at 88% 24%,hsla(calc(var(--sh) + 90),100%,82%,1) 98%,transparent),
+  radial-gradient(circle 1.8px at 18% 44%,hsla(var(--sh),100%,84%,1) 98%,transparent),radial-gradient(circle 1.4px at 82% 46%,#fff 98%,transparent),
+  radial-gradient(circle 2px at 46% 30%,#ffd76a 98%,transparent),radial-gradient(circle 1.5px at 58% 52%,#fff 98%,transparent),
+  radial-gradient(circle 1.7px at 8% 66%,hsla(calc(var(--sh) + 140),100%,82%,1) 98%,transparent),radial-gradient(circle 1.4px at 93% 72%,#ffe9a8 98%,transparent);
+ filter:drop-shadow(0 0 5px hsla(var(--sh),100%,75%,1));animation:fyCardTwinkle 1.5s ease-in-out infinite alternate}
+@keyframes fyCardTwinkle{from{opacity:.45;transform:translateY(1px)}to{opacity:1;transform:translateY(-2px)}}
+.gift.fy-scard::after{content:"";position:absolute;inset:4px;border:1px solid hsla(var(--sh),100%,82%,.5);border-radius:12px;pointer-events:none;
+ box-shadow:inset 0 0 18px hsla(var(--sh),100%,60%,.35)}
+.fy-sart{position:relative;width:100%;height:92px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fy-sart .halo{position:absolute;left:50%;top:52%;width:88px;height:88px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+ border:3px solid transparent;border-top-color:hsla(var(--sh),100%,80%,.98);border-right-color:#ffd76a;border-bottom-color:hsla(calc(var(--sh) + 90),100%,76%,.9);
+ filter:drop-shadow(0 0 11px hsla(var(--sh),100%,68%,1));animation:fyCardHalo 3.4s linear infinite}
+.fy-sart .halo.h2{width:66px;height:66px;border-width:2px;animation-duration:2.4s;animation-direction:reverse;opacity:.9}
+@keyframes fyCardHalo{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.fy-sart .main{position:relative;z-index:2;font-size:58px;line-height:1;filter:drop-shadow(0 9px 13px rgba(0,0,0,.8)) drop-shadow(0 0 20px hsla(var(--sh),100%,72%,1)) saturate(1.35);
+ animation:fyCardFloat 1.7s ease-in-out infinite alternate}
+@keyframes fyCardFloat{from{transform:translateY(2px) scale(.98)}to{transform:translateY(-4px) scale(1.05)}}
+.fy-sart .side{position:absolute;z-index:2;font-size:25px;line-height:1;filter:drop-shadow(0 5px 8px rgba(0,0,0,.8)) drop-shadow(0 0 13px hsla(var(--sh),100%,74%,1));
+ animation:fyCardFloat 1.35s ease-in-out infinite alternate}
+.fy-sart .s1{left:5px;top:9px}.fy-sart .s2{right:5px;top:13px;animation-delay:.35s}.fy-sart .s3{right:10px;bottom:4px;font-size:20px;animation-delay:.65s}
+.fy-sart .giftbadge{position:absolute;left:5px;bottom:3px;z-index:3;font-size:21px;line-height:1;background:rgba(3,5,22,.62);border:1px solid hsla(var(--sh),100%,80%,.75);
+ border-radius:50%;width:31px;height:31px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px hsla(var(--sh),100%,65%,.8)}
+.fy-slabel{position:relative;z-index:2;margin-top:-3px;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:1000;letter-spacing:.04em;white-space:nowrap;
+ color:#fff;background:linear-gradient(90deg,hsla(var(--sh),95%,42%,.92),hsla(calc(var(--sh) + 70),95%,48%,.92));
+ box-shadow:0 0 13px hsla(var(--sh),100%,62%,.85);text-shadow:0 1px 5px #000}
+.gift.fy-scard .gn{position:relative;z-index:2;margin-top:5px;font-size:13.5px!important;font-weight:1000!important;color:#fff!important;line-height:1.18;text-shadow:0 2px 7px #000,0 0 12px hsla(var(--sh),100%,72%,.95)}
+.gift.fy-scard .gb{position:relative;z-index:2;font-size:10.5px!important;color:#ffe9a8!important;line-height:1.25;text-shadow:0 1px 6px #000}
+.gift.fy-scard .gp{position:relative;z-index:2;font-weight:1000;color:#ffd76a;text-shadow:0 1px 6px #000,0 0 10px rgba(255,190,40,.8)}
+.gift.fy-scard .gm{position:relative;z-index:2}
+.fy-sdetail{position:relative;overflow:hidden;border-radius:16px;padding:10px 12px;margin:10px 0;
+ border:1.6px solid hsla(var(--sh),100%,74%,.9);box-shadow:0 0 18px hsla(var(--sh),100%,60%,.55),inset 0 0 26px hsla(var(--sh),100%,55%,.35);
+ background:radial-gradient(ellipse 90% 120% at 18% 45%,hsla(var(--sh),100%,64%,.58),transparent 58%),
+ radial-gradient(circle at 88% 16%,hsla(calc(var(--sh) + 100),100%,66%,.45),transparent 42%),
+ linear-gradient(120deg,hsla(var(--sh),88%,28%,.97),#05071d 78%)}
+.fy-sdetail .fy-sart{width:104px;height:92px;flex:none}
+@media(max-width:380px){.gift.fy-scard{min-height:166px!important}.fy-sart{height:84px}.fy-sart .main{font-size:50px}.fy-sart .halo{width:78px;height:78px}}
+@media(prefers-reduced-motion:reduce){.gift.fy-scard::before,.fy-sart .halo,.fy-sart .main,.fy-sart .side{animation-duration:5s!important}}
+</style>
+<script>
+/* 礼物面板卡片整改:六大合集场景炫彩卡(玫瑰/爱心/火箭/城堡/宝箱/烟花),66卷礼物名书卷价格档位保留 */
+(function(){
+var SC=[
+ {k:'rose',label:'玫瑰 · 浪漫',main:'🌹',side:['💖','🌸','✨'],hue:345},
+ {k:'hearts',label:'爱心连击 x99',main:'💖',side:['💗','💕','✨'],hue:330},
+ {k:'rocket',label:'火箭升空',main:'🚀',side:['⭐','🌟','💫'],hue:205},
+ {k:'castle',label:'城堡降临',main:'🏰',side:['✨','🌙','⭐'],hue:268},
+ {k:'chest',label:'宝藏宝箱',main:'🧰',side:['💎','🪙','👑'],hue:45},
+ {k:'fireworks',label:'烟花盛放',main:'🎆',side:['🎇','✨','🎉'],hue:18}];
+function sceneOf(g){return SC[((g.idx!=null?g.idx:0)%6+6)%6]}
+function art(g,detail){
+ var sc=sceneOf(g);
+ return '<span class="fy-sart fy-sart-'+sc.k+'" aria-hidden="true"><i class="halo"></i><i class="halo h2"></i>'
+  +'<span class="side s1">'+sc.side[0]+'</span><span class="main">'+sc.main+'</span>'
+  +'<span class="side s2">'+sc.side[1]+'</span><span class="side s3">'+sc.side[2]+'</span>'
+  +'<span class="giftbadge" title="《'+g.book+'》'+g.name+'">'+g.icon+'</span></span>'}
+window.fyGiftSceneCardInfo=function(){
+ var counts={};GIFTS.forEach(function(g){var k=sceneOf(g).k;counts[k]=(counts[k]||0)+1});
+ return {scenes:SC.map(function(s){return s.label}),assign:counts,gifts:GIFTS.length,
+  cardsInDom:document.querySelectorAll('.gift.fy-scard').length,
+  sceneArtsInDom:document.querySelectorAll('.gift.fy-scard .fy-sart').length}};
+giftSheet=function(){
+ var list=GIFTS.map(function(g,i){return Object.assign({},g,{i:i,idx:(g.idx!=null?g.idx:i)})})
+  .filter(function(g){return g.tier==giftTier});
+ var g=GIFTS[selGift],gsc=sceneOf(Object.assign({},g,{idx:(g.idx!=null?g.idx:selGift)}));
+ openSheet('<div class="row"><h3 class="grow" style="margin:0;white-space:nowrap">🎁 礼物 · '+giftTier+'</h3>'
+ +'<span class="mut">'+(isFounder()?'👑 创始人免币 · 无限送':'余额 🪙'+coins)+'</span>'
+ +'<button onclick="closeSheet()" style="font-size:20px">✕</button></div>'
+ +'<div class="fy-parity mut" style="margin:4px 0 2px">礼物特效合集 · 炫彩场景卡 · 100款 · 66卷主题 · 低级2D/中级2.5D/高级荣耀真3D</div>'
+ +'<div class="row fy-sdetail" style="--sh:'+gsc.hue+'">'+art(Object.assign({},g,{idx:(g.idx!=null?g.idx:selGift)}),true)
+ +'<div class="grow"><span class="fy-slabel">'+gsc.label+'</span><div style="margin-top:5px"><b>《'+g.book+'》'+g.name+'</b></div>'
+ +'<div class="mut">'+g.series+' · '+g.tier+' · 🪙'+g.price+' · '+g.sound+'音效 · '+g.bless+'</div></div></div>'
+ +'<div class="giftctl"><label>音效 <input type="checkbox" '+(LS.get('snd',true)?'checked':'')+' onchange="LS.set(\'snd\',this.checked)"></label>'
+ +'<label>语音播报 <input type="checkbox" '+(LS.get('tts',true)?'checked':'')+' onchange="LS.set(\'tts\',this.checked)"></label>'
+ +'<label>音量 <input type="range" min="0" max="100" value="'+LS.get('vol',80)+'" oninput="LS.set(\'vol\',+this.value)"></label>'
+ +'<button class="btn ghost giftprev" style="padding:7px 13px" onclick="previewGift()">▶ 预览特效</button></div>'
+ +'<div class="gt">'+['低级','中级','高级','荣耀'].map(function(t){
+   return '<button class="'+(giftTier==t?'on':'')+'" onclick="giftTier=\''+t+'\';selGift=GIFTS.findIndex(function(x){return x.tier==\''+t+'\'});giftSheet()">'+t+'</button>'}).join('')+'</div>'
+ +'<div class="giftgrid">'+list.map(function(x){
+   var sc=sceneOf(x),mode=x.tier=='低级'?'2D动画':x.tier=='中级'?'2.5D立体':'真3D模型';
+   return '<button class="gift fy-scard fy-scard-'+sc.k+' t-'+x.tier+' '+(selGift==x.i?'sel':'')+'" style="--hue:'+x.hue+';--sh:'+sc.hue+'" onclick="selGift='+x.i+';giftSheet()" aria-label="'+sc.label+' 《'+x.book+'》'+x.name+'">'
+   +art(x)+'<span class="fy-slabel">'+sc.label+'</span>'
+   +'<span class="gn">'+x.name+'</span><span class="gb">《'+x.book+'》</span>'
+   +'<div class="gp">🪙'+x.price+'</div><span class="gm">'+mode+' · '+x.tier+'</span></button>'}).join('')+'</div>'
+ +'<div class="row" style="margin-top:13px;position:sticky;bottom:0;background:rgba(8,10,28,.94);padding:8px 0;z-index:3">'
+ +'<span class="mut grow">已选 《'+g.book+'》'+g.name+' ×'+combo+(isFounder()?'（免币）':' · 🪙'+g.price*combo)+'</span>'
+ +[1,10,66,99].map(function(n){return '<button class="btn ghost" style="padding:8px 11px" onclick="combo='+n+';giftSheet()">×'+n+'</button>'}).join('')
+ +'<button class="btn gold" onclick="sendGift()">送出</button></div>')};
+window.FY_BUILD='20261213-1320';
+var tag=document.getElementById('fyBuildTag');
+if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
+})();
+</script>
+
 </body></html>
