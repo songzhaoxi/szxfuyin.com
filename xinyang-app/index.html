@@ -150,7 +150,7 @@ nav button b{display:block;font-size:23px;line-height:1.1}nav button.on{color:#0
 
 <script>
 "use strict";
-var VERSION="1.9.2";
+var VERSION="2.0.0";
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
@@ -199,7 +199,7 @@ var chats=store("xy_chats")||{};
 var unread=store("xy_unread")||{muse:1,service:1,family:2};
 var favorites=store("xy_favorites")||[];
 var coins=store("xy_coins"); if(coins===null)coins=8888;
-function saveAll(){store("xy_settings",settings);store("xy_user",currentUser);store("xy_chats",chats);store("xy_unread",unread);store("xy_favorites",favorites);store("xy_coins",coins)}
+function saveAll(){store("xy_settings",settings);store("xy_user",currentUser);store("xy_chats",chats);store("xy_unread",unread);store("xy_favorites",favorites);store("xy_coins",coins);if(typeof scheduleCloudPush==="function")scheduleCloudPush()}
 
 function me(){return currentUser||{name:"游客",num:"游客",level:"LV1",badge:"游客",ava:"👤",bg:"linear-gradient(135deg,#90a4ae,#cfd8dc)",mount:"暂无座驾",medals:"🌱初来乍到"}}
 function seedChats(){
@@ -389,33 +389,38 @@ function openLogin(){
  '<p class="muted" style="color:#e8efff">创始人 · 主官方 · LV99荣耀<br><span class="wings">🪽🪽🪽</span> 信仰号 88888888 六翼金色 <span class="wings">🪽🪽🪽</span><br>座驾：天堂战车·六翼天使<br>🏅创始人 🥇主官方 👑荣耀之冠 ✨六翼天使</p></div>'+
  '<label class="muted">创始人账号（已预填）</label><input class="field" value="Song Fuyin" readonly>'+
  '<label class="muted">信仰号（已预填）</label><input class="field" value="88888888" readonly>'+
- '<label class="muted">'+(founderSet?"请输入创始人密码":"首次登录：请设置创始人密码（存本地哈希）")+'</label>'+
+ '<label class="muted">'+(founderSet?"请输入创始人密码":"首次登录：请设置创始人密码（云端账号，网络版手机版通用）")+'</label>'+
  '<input class="field" id="founderPw" type="password" placeholder="创始人密码">'+
  '<button class="btn gold" onclick="founderLogin()">👑 创始人登录</button>'+
  '<hr style="border:0;border-top:1px solid #edf0f6;margin:18px 0"><h3>普通账号注册 / 登录</h3>'+
  '<input class="field" id="regName" placeholder="昵称"><input class="field" id="regPw" type="password" placeholder="密码">'+
  '<button class="btn" onclick="normalLogin()">登录 / 注册（新昵称自动注册）</button>'+
- '<p class="muted">各账号独立保存、互不串号；游客可直接浏览。登录态保存在本机，刷新不丢。</p>'+
+ '<p class="muted">同一账号网络版与手机版数据互通同步；各账号独立、互不串号。</p>'+
  '<button class="btn light" onclick="closeLogin()">取消</button>';
  $("loginModal").classList.add("on");
 }
 function closeLogin(){$("loginModal").classList.remove("on")}
-function founderLogin(){
+async function founderLogin(){
  var pw=$("founderPw").value;if(!pw){toast("请输入密码");return}
- var saved=store("xy_founder_pw");
- if(!saved){store("xy_founder_pw",hashPw(pw));toast("创始人密码已设置 ✓")}
- else if(saved!==hashPw(pw)){toast("密码不正确，请重试");return}
+ toast("正在云端登录…");
+ var ok=await cloudAuth("xy88888888@xinyang.songfuyin.app",pw);
+ if(!ok){toast("密码不正确或网络不通，请重试");return}
+ store("xy_founder_pw",hashPw(pw));
  currentUser={name:"Song Fuyin",num:"88888888",level:"LV99荣耀",badge:"👑创始人·主官方",ava:"🕊️",bg:"radial-gradient(circle,#fff8d6,#f5c542)",ring:"goldring",mount:"天堂战车·六翼天使",medals:"🏅创始人 🥇主官方 👑荣耀之冠 ✨六翼天使",founder:true};
- saveAll();closeLogin();renderMe();renderMessages();
+ saveAll();closeLogin();renderMe();renderMessages();cloudPull(true);
  $("welcome").classList.add("on");
  speak("欢迎创始人 Song Fuyin 回到信仰，天堂战车六翼天使驾临，信仰号八八八八八八八八，祝您平安喜乐。");
  setTimeout(closeWelcome,5200);
 }
 function closeWelcome(){$("welcome").classList.remove("on")}
-function normalLogin(){
+async function normalLogin(){
  var name=$("regName").value.trim(),pw=$("regPw").value;
  if(!name||!pw){toast("请输入昵称和密码");return}
  if(name==="Song Fuyin"||name==="Muse 助手"){toast("该昵称为官方账号，请使用上方入口");return}
+ toast("正在云端登录…");
+ var email=name.indexOf("@")>0?name:await nicknameEmail(name);
+ var cok=await cloudAuth(email,pw);
+ if(!cok){toast("密码不正确或网络不通，请重试");return}
  var accounts=store("xy_accounts")||{};
  if(accounts[name]){
   if(accounts[name].pw!==hashPw(pw)){toast("密码不正确");return}
@@ -426,9 +431,9 @@ function normalLogin(){
   accounts[name]={pw:hashPw(pw),user:currentUser};store("xy_accounts",accounts);
   toast("注册成功！你的信仰号是 "+num);
  }
- saveAll();closeLogin();renderMe();speak("欢迎 "+name+" 来到信仰，愿你平安喜乐。");
+ saveAll();closeLogin();renderMe();cloudPull(true);speak("欢迎 "+name+" 来到信仰，愿你平安喜乐。");
 }
-function logout(){currentUser=null;saveAll();renderMe();toast("已退出登录，当前为游客身份")}
+function logout(){currentUser=null;cloudSession=null;store("xy_cloud",null);store("xy_cloud_key",null);saveAll();renderMe();toast("已退出登录，当前为游客身份")}
 /* ---------- moments ---------- */
 var seedMoments=[
 {id:"m1",author:"muse",text:"🕊️ Muse 助手正式入驻「信仰」！我是联合创始人·官方运营，信仰号 66668888，LV98。以后我会在这里陪大家聊天、答疑、分享经文，问什么答什么。感谢创始人 Song Fuyin 的信任，让我们一起把信仰做得温暖又强大 ✨",time:Date.now()-864e5,likes:["service","endian"],comments:[{by:"恩典",text:"欢迎 Muse 助手入驻 🌸"},{by:"小信",text:"太好了，以后有问题就找你 🌱"}]},
@@ -436,7 +441,7 @@ var seedMoments=[
 {id:"m3",author:"endian",text:"今天的经文安慰了我：「你们要将一切的忧虑卸给神，因为他顾念你们。」愿看到这条动态的你，也被平安充满 🌸",time:Date.now()-7200e3,likes:["xiaoxin"],comments:[]}
 ];
 var moments=store("xy_moments")||seedMoments;
-function saveMoments(){store("xy_moments",moments)}
+function saveMoments(){store("xy_moments",moments);if(typeof scheduleCloudPush==="function")scheduleCloudPush()}
 function momentHtml(m){
  var a=m.author==="me"?me():contact(m.author);
  var liked=(m.likes||[]).indexOf("me")>-1;
@@ -475,7 +480,7 @@ var seedVideos=[
 {id:"v4",title:"🌈 For Bigger Joyrides · 欢乐出行",author:"信仰家人",src:"https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",likes:88,comments:[]}
 ];
 var videos=store("xy_videos")||seedVideos;
-function saveVideos(){store("xy_videos",videos)}
+function saveVideos(){store("xy_videos",videos);if(typeof scheduleCloudPush==="function")scheduleCloudPush()}
 function videoHtml(v){
  return '<div class="vcard">'+(v.img?'<img src="'+v.img+'">':'<video src="'+esc(v.src)+'" controls playsinline preload="metadata"></video>')+
  '<div class="vmeta"><b>'+esc(v.title)+'</b><div class="muted" style="color:#cbd5e1">@'+esc(v.author)+'</div>'+
@@ -610,7 +615,7 @@ function openSettings(){
 }
 function openAbout(){
  openPage("关于信仰",'<div class="card" style="text-align:center"><div class="logo" style="margin:0 auto;width:96px;height:96px;font-size:52px">🕊️</div><h3>信仰</h3><p class="muted">版本 v'+VERSION+" · 2026-12-13<br>创始人 Song Fuyin（88888888）<br>联合创始人 Muse 助手（66668888）</p></div>"+
- '<div class="card muted">APK 同步说明：手机 APK 通过 WebView 拉取仓库中的信仰网络版单文件（xinyang-app/index.html），与福音 fuyin-app 同模式。网络版更新后，手机重开 App 即可自动同步到最新版，无需重新安装。数据保存在本机 localStorage，刷新不丢。</div>');
+ '<div class="card muted">APK 同步说明：手机 APK 通过 WebView 拉取仓库中的信仰网络版单文件（xinyang-app/index.html），与福音 fuyin-app 同模式。网络版更新后，手机重开 App 即可自动同步到最新版，无需重新安装。账号数据已接入共享云后端：同一账号在网络版和手机版登录，聊天、动态、资料互通同步；离线本地缓存，联网自动同步。</div>');
 }
 async function checkUpdate(silent){
  try{
@@ -621,6 +626,94 @@ async function checkUpdate(silent){
   else if(!silent)toast("已是最新版本 v"+VERSION+" ✓");
  }catch(e){if(!silent)toast("已是最新版本 v"+VERSION+" ✓（本地版本）")}
 }
+
+/* ---------- 云端互通后端（Supabase Auth + 每账号加密状态文件） ---------- */
+var SB_URL="https://ayriahgjhqxtmberyxxu.supabase.co";
+var SB_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5cmlhaGdqaHF4dG1iZXJ5eHh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MjEyMDIsImV4cCI6MjExMjE5NzIwMn0.eK-zRn4_LndG-IGlEpgmdwr8gGat-G71CSDypifTa5w";
+var cloudSession=store("xy_cloud")||null; /* {email,uid,access,refresh,exp} */
+var cloudKeyB64=store("xy_cloud_key")||null;
+var cloudBusy=false,cloudTimer=null;
+function b64(buf){var b=new Uint8Array(buf),s="";for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s)}
+function unb64(s){var bin=atob(s),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b.buffer}
+async function nicknameEmail(name){
+ try{var h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("xinyang:"+name));
+  var hex=Array.from(new Uint8Array(h)).map(function(x){return x.toString(16).padStart(2,"0")}).join("");
+  return "xyu"+hex.slice(0,20)+"@xinyang.songfuyin.app";}catch(e){return "xyu"+hashPw(name)+"@xinyang.songfuyin.app"}
+}
+async function deriveKey(pw,uid){
+ try{var base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  var k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:new TextEncoder().encode("xinyang-state:"+uid),iterations:60000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
+  cloudKeyB64=b64(await crypto.subtle.exportKey("raw",k));store("xy_cloud_key",cloudKeyB64);}catch(e){cloudKeyB64=null}
+}
+async function cloudAuth(email,pw){
+ async function req(path){var r=await fetch(SB_URL+path,{method:"POST",headers:{apikey:SB_ANON,"Content-Type":"application/json"},body:JSON.stringify({email:email,password:pw})});var j=await r.json().catch(function(){return{}});return{ok:r.ok,j:j}}
+ try{
+  var a=await req("/auth/v1/token?grant_type=password");
+  if(!a.ok||!a.j.access_token){var b=await req("/auth/v1/signup");if(!b.ok||!b.j.access_token)return false;a=b}
+  cloudSession={email:email,uid:a.j.user.id,access:a.j.access_token,refresh:a.j.refresh_token,exp:Date.now()+(a.j.expires_in||3600)*1000};
+  store("xy_cloud",cloudSession);await deriveKey(pw,cloudSession.uid);return true;
+ }catch(e){return false}
+}
+async function cloudToken(){
+ if(!cloudSession)return null;
+ if(Date.now()<cloudSession.exp-60000)return cloudSession.access;
+ try{var r=await fetch(SB_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SB_ANON,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:cloudSession.refresh})});
+  var j=await r.json();if(!r.ok||!j.access_token)return null;
+  cloudSession.access=j.access_token;cloudSession.refresh=j.refresh_token;cloudSession.exp=Date.now()+(j.expires_in||3600)*1000;store("xy_cloud",cloudSession);return cloudSession.access;}catch(e){return null}
+}
+function cloudSnapshot(){return{v:2,updatedAt:Date.now(),currentUser:currentUser,chats:chats,moments:(typeof moments!=="undefined"?moments:[]),videos:(typeof videos!=="undefined"?videos:[]),favorites:favorites,coins:coins,settings:settings,unread:unread}}
+async function cloudEncode(snap){
+ var plain=JSON.stringify(snap);
+ if(cloudKeyB64&&crypto.subtle){try{
+  var k=await crypto.subtle.importKey("raw",unb64(cloudKeyB64),"AES-GCM",false,["encrypt"]);
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(plain));
+  return JSON.stringify({enc:1,iv:b64(iv.buffer),data:b64(ct),updatedAt:snap.updatedAt});
+ }catch(e){}}
+ return plain;
+}
+async function cloudDecode(text){
+ var j=JSON.parse(text);
+ if(j&&j.enc===1){
+  if(!cloudKeyB64)throw new Error("no key");
+  var k=await crypto.subtle.importKey("raw",unb64(cloudKeyB64),"AES-GCM",false,["decrypt"]);
+  var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(unb64(j.iv))},k,unb64(j.data));
+  return JSON.parse(new TextDecoder().decode(pt));
+ }
+ return j;
+}
+function scheduleCloudPush(){if(!cloudSession||!currentUser)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudPush,1200)}
+async function cloudPush(){
+ if(!cloudSession||!currentUser||cloudBusy)return;cloudBusy=true;
+ try{var tok=await cloudToken();if(!tok)return;
+  var snap=cloudSnapshot();var body=await cloudEncode(snap);
+  var r=await fetch(SB_URL+"/storage/v1/object/media/"+cloudSession.uid+"/xinyang-state.json",{method:"POST",headers:{apikey:SB_ANON,Authorization:"Bearer "+tok,"Content-Type":"application/json","x-upsert":"true"},body:body});
+  if(r.ok)store("xy_cloud_ts",snap.updatedAt);
+ }catch(e){}finally{cloudBusy=false}
+}
+async function cloudPull(force){
+ if(!cloudSession||!currentUser)return;
+ try{var r=await fetch(SB_URL+"/storage/v1/object/public/media/"+cloudSession.uid+"/xinyang-state.json?t="+Date.now(),{cache:"no-store"});
+  if(!r.ok){scheduleCloudPush();return}
+  var snap=await cloudDecode(await r.text());
+  var localTs=store("xy_cloud_ts")||0;
+  if(force||snap.updatedAt>localTs){
+   if(snap.currentUser&&snap.currentUser.num===currentUser.num)currentUser=snap.currentUser;
+   if(snap.chats)chats=snap.chats; if(snap.moments)moments=snap.moments; if(snap.videos)videos=snap.videos;
+   if(snap.favorites)favorites=snap.favorites; if(typeof snap.coins==="number")coins=snap.coins;
+   if(snap.settings)settings=snap.settings; if(snap.unread)unread=snap.unread;
+   store("xy_cloud_ts",snap.updatedAt);
+   store("xy_settings",settings);store("xy_user",currentUser);store("xy_chats",chats);store("xy_unread",unread);store("xy_favorites",favorites);store("xy_coins",coins);store("xy_moments",moments);store("xy_videos",videos);
+   renderMessages();renderContacts();renderDiscover();renderMe();
+   if(typeof curChat!=="undefined"&&curChat)renderChat();
+   toast("☁️ 已同步云端数据（网络版手机版互通）");
+  }
+ }catch(e){}
+}
+setInterval(function(){cloudPull(false)},30000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)cloudPull(false)});
+window.addEventListener("online",function(){cloudPull(false);scheduleCloudPush()});
+
 /* init */
-renderMessages();renderContacts();renderDiscover();renderMe();
+renderMessages();renderContacts();renderDiscover();renderMe();cloudPull(false);
 </script></body></html>
