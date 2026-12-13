@@ -4672,15 +4672,23 @@ window.fyCard689Info=function(){return{build:window.FY_BUILD,version:'6.8.9',com
 #fyViewers .fv-tags{margin-top:3px;display:flex;gap:5px;flex-wrap:wrap}
 #fyViewers .fv-tag{font-size:11px;font-weight:800;color:#ffd76a;border:1px solid rgba(240,182,74,.55);border-radius:999px;padding:2px 8px}
 #fyViewers .fv-go{margin-left:auto;color:#f0b64a;font-size:18px;flex:none}
+#fyViewers button.fv-ava{cursor:pointer;padding:0;font-family:inherit}
+#fyViewers .fv-main{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;color:#f7f2e9;cursor:pointer;font-family:inherit}
+#fyViewers .fv-follow{flex:none;background:#fe2c55;border:0;color:#fff;font-weight:1000;font-size:14px;border-radius:999px;padding:10px 17px;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+#fyViewers .fv-follow:active{transform:scale(.94)}
+#fyViewers .fv-follow.on{background:rgba(255,255,255,.08);border:1px solid rgba(240,182,74,.6);color:#ffd76a}
+#fyViewers .fv-self{flex:none;font-size:12px;font-weight:800;color:#c9bda6}
 </style>
 <div id="fyViewers" role="dialog" aria-label="人数名单"><div class="fv-card" id="fyViewersCard"></div></div>
 <script>
-/* 点观看人数弹出人数显示 20261213-2355 */
+/* 点观看人数弹出人数显示 20261213-2358 名单点头像进主页+可关注 */
 (function(){
-window.FY_BUILD='20261213-2355';
+window.FY_BUILD='20261213-2358';
 var tag=document.getElementById('fyBuildTag');if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
 function fvEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function clean(s){return String(s||'').replace(/\s+/g,' ').trim()}
+function follows(){try{return (typeof LS!=='undefined'?LS.get('follows',[]):JSON.parse(localStorage.getItem('fy_follows')||'[]'))||[]}catch(e){return[]}}
+function setFollows(f){try{if(typeof LS!=='undefined')LS.set('follows',f);else localStorage.setItem('fy_follows',JSON.stringify(f))}catch(e){}}
 function collect(){
  var map={},order=[];
  function add(name,tagName){
@@ -4712,25 +4720,43 @@ function open(kind){
   +'<div class="fv-sub">👁 观看人数 <b>'+view+'</b> 人 · 🏠 直播间人数 <b>'+room+'</b> 人'
   +(info.giftQty?' · 🎁 已送礼物 <b>'+info.giftQty+'</b> 件':'')+'</div>'
   +(info.lastGift?'<div class="fv-sub">🎁 最近送礼：'+fvEsc(info.lastGift)+'</div>':'')
-  +'<div class="fv-note">名单为本房间内真实进入 / 发言 / 送礼的人，点任意一位进他的主页。</div>'
+  +'<div class="fv-note">名单为本房间内真实进入 / 发言 / 送礼的人，点头像或名字进主页，点「＋关注」关注他。</div>'
   +d.people.map(function(p){
     var first=p.name==='Song Fuyin'?'🕊️':fvEsc(p.name.slice(0,1));
-    return '<button class="fv-row" data-fv-name="'+fvEsc(p.name)+'">'
-     +'<span class="fv-ava">'+first+'</span>'
-     +'<span><span class="fv-name">'+fvEsc(p.name)+'</span>'
-     +'<span class="fv-tags">'+p.tags.map(function(t){return '<span class="fv-tag">'+fvEsc(t)+'</span>'}).join('')+'</span></span>'
-     +'<span class="fv-go">›</span></button>';
+    var me='';try{me=typeof myName==='function'?myName():''}catch(e){}
+    var isMe=p.name===me||p.tags.indexOf('我')>-1;
+    var on=follows().indexOf(p.name)>-1;
+    return '<div class="fv-row" data-fv-name="'+fvEsc(p.name)+'">'
+     +'<button class="fv-ava" data-fv-profile="1" title="点头像进主页" aria-label="进'+fvEsc(p.name)+'主页">'+first+'</button>'
+     +'<button class="fv-main" data-fv-profile="1" title="点名字进主页"><span class="fv-name">'+fvEsc(p.name)+'</span>'
+     +'<span class="fv-tags">'+p.tags.map(function(t){return '<span class="fv-tag">'+fvEsc(t)+'</span>'}).join('')+'</span></button>'
+     +(isMe?'<span class="fv-self">我自己</span>'
+       :'<button class="fv-follow'+(on?' on':'')+'" data-fv-follow="1">'+(on?'已关注':'＋关注')+'</button>')
+     +'</div>';
    }).join('');
  box.classList.add('open');
  var c=document.getElementById('fyViewersClose');
  if(c)c.onclick=close;
  card.querySelectorAll('.fv-row').forEach(function(r){
-  r.onclick=function(){var n=r.dataset.fvName;close();if(n&&typeof fyProfile==='function')fyProfile(n)};
+  var n=r.dataset.fvName;
+  r.querySelectorAll('[data-fv-profile]').forEach(function(b){
+   b.onclick=function(ev){ev.stopPropagation();close();if(n&&typeof fyProfile==='function')fyProfile(n)};
+  });
+  var fb=r.querySelector('[data-fv-follow]');
+  if(fb)fb.onclick=function(ev){
+   ev.stopPropagation();
+   var f=follows(),on=f.indexOf(n)>-1;
+   f=on?f.filter(function(x){return x!==n}):f.concat([n]);
+   setFollows(f);
+   fb.textContent=on?'＋关注':'已关注';
+   fb.classList.toggle('on',!on);
+   if(typeof toast==='function')toast(on?('已取消关注 '+n):('已关注 '+n));
+  };
  });
 }
 function close(){var b=document.getElementById('fyViewers');if(b)b.classList.remove('open')}
 window.fyViewersOpen=open;window.fyViewersClose=close;
-window.fyViewersInfo=function(){var d=collect();return{build:window.FY_BUILD,people:d.people.map(function(p){return p.name}),info:d.info}};
+window.fyViewersInfo=function(){var d=collect();return{build:window.FY_BUILD,people:d.people.map(function(p){return p.name}),follows:follows(),info:d.info}};
 var box=document.getElementById('fyViewers');
 if(box)box.addEventListener('click',function(e){if(e.target===box)close()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});

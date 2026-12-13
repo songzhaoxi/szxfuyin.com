@@ -1,6 +1,6 @@
 {
   "app": "福音",
-  "changelog": "修复点观看人数没反应:点顶部观看人数/直播间人数/送礼信息弹出人数名单,显示观看与直播间人数、最近送礼,点名单进主页。APK打开自动同步。",
+  "changelog": "点观看人数弹出人数名单:点头像/名字进主页,名单里可点关注/取消关注(与我的关注同步)。APK打开自动同步。",
   "downloadNote": "新版APK由创始人Song Fuyin通过官方渠道发布，下载后直接覆盖安装，本地数据保留。请勿从不明来源下载。",
   "forceUpdate": false,
   "latestVersionCode": 12,
@@ -13,5 +13,5 @@
   "autoUpdate": true,
   "downloadUrl": "",
   "versionCode": 16,
-  "build": "20261213-2355"
+  "build": "20261213-2358"
 }
