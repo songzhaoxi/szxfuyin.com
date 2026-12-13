@@ -4088,4 +4088,160 @@ if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
 })();
 </script>
 
+<style id="fy-coll2-homefix">
+/* ===== 礼物特效=合集式全屏画面(不透明深空炫彩+大场景主体+霓虹框+大标题) ===== */
+#fx .fxscene.fy-coll{background:
+ radial-gradient(ellipse 95% 58% at 50% 38%,hsla(var(--hue),100%,60%,.55),transparent 62%),
+ radial-gradient(circle at 12% 14%,hsla(calc(var(--hue) + 80),100%,65%,.5),transparent 45%),
+ radial-gradient(circle at 88% 72%,hsla(calc(var(--hue) + 160),100%,60%,.45),transparent 48%),
+ linear-gradient(180deg,#070a2e,#03041a 78%)!important;opacity:1!important}
+#fx .fxscene.fy-coll .veil{display:none!important}
+#fx .fy-collscene-emoji{opacity:0!important}
+#fx .fy-collart{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+#fx .fy-collart .m{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:min(52vw,250px);line-height:1;
+ filter:drop-shadow(0 16px 24px rgba(0,0,0,.85)) drop-shadow(0 0 44px hsla(var(--hue),100%,70%,1)) saturate(1.45) contrast(1.12);
+ animation:fyArtPulse 1s ease-in-out infinite alternate}
+@keyframes fyArtPulse{from{transform:translate(-50%,-50%) scale(.97)}to{transform:translate(-50%,-53%) scale(1.06)}}
+#fx .fy-collart .s{position:absolute;line-height:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.8)) drop-shadow(0 0 26px hsla(var(--hue),100%,72%,1)) saturate(1.4);
+ animation:fyArtFloat 1.6s ease-in-out infinite alternate}
+@keyframes fyArtFloat{from{transform:translateY(4px) scale(.96)}to{transform:translateY(-9px) scale(1.07)}}
+#fx .fy-collart svg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:min(82vw,400px);height:auto;
+ filter:drop-shadow(0 16px 24px rgba(0,0,0,.85)) drop-shadow(0 0 40px hsla(var(--hue),100%,70%,1));animation:fyArtPulse 1.1s ease-in-out infinite alternate}
+#fx .fy-coll-rocket .fy-collart .m{left:62%;top:30%;animation:fyArtRocket 2.4s ease-out both}
+@keyframes fyArtRocket{0%{transform:translate(-70vw,52vh) rotate(-14deg) scale(.5);opacity:0}20%{opacity:1}100%{transform:translate(-50%,-50%) rotate(6deg) scale(1.05);opacity:1}}
+#fx .fy-coll-castle .fy-collart .m{top:46%;animation:fyArtDrop 1.4s cubic-bezier(.2,1.5,.3,1) both}
+@keyframes fyArtDrop{from{transform:translate(-50%,-120%) scale(.7);opacity:0}to{transform:translate(-50%,-50%);opacity:1}}
+#fx .fy-colltitle{bottom:13%!important;z-index:11!important}
+#fx .fy-colltitle .ct{font-size:clamp(34px,10vw,56px)!important}
+#fx .fxscene.fy-coll .big{top:40%!important;font-size:min(30vw,140px)!important;z-index:8;opacity:.96}
+#fx .fxscene.fy-coll .fy-modelwrap{opacity:.9}
+.fy-sart .main svg{width:62px;height:62px;filter:drop-shadow(0 9px 13px rgba(0,0,0,.8)) drop-shadow(0 0 20px rgba(255,190,40,1))}
+/* 首页视频:封面不黑屏 */
+.slide .fy-home-cover{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:90px 26px 170px;
+ background:radial-gradient(ellipse at 50% 32%,#3550c8,#0a0f2e 70%)}
+.slide .fy-home-cover .ct{font-size:21px;font-weight:900;line-height:1.45;text-shadow:0 2px 14px #000}
+.slide .fy-home-cover .play{width:64px;height:64px;border-radius:50%;background:rgba(255,215,106,.95);color:#231600;font-size:27px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px #ffd76a88;animation:fyArtFloat 1.4s ease-in-out infinite alternate}
+.slide video.fy-home-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0a0f2e}
+.slide iframe.fy-home-emb{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0a0f2e}
+.topbar button.ic.fy-spk-on{color:#ffd76a!important;text-shadow:0 0 14px #ffd76a}
+</style>
+<script>
+/* ===== 整改:100礼物合集全屏特效 + 首页黑屏 + 顶部喇叭 ===== */
+(function(){
+var SC=[
+ {k:'rose',label:'玫瑰 · 浪漫',hue:345,art:'<span class="m">🌹</span><span class="s" style="left:16%;top:24%;font-size:64px">🌹</span><span class="s" style="right:14%;top:22%;font-size:58px;animation-delay:.3s">🌹</span><span class="s" style="left:24%;top:52%;font-size:46px;animation-delay:.5s">💖</span><span class="s" style="right:22%;top:54%;font-size:42px;animation-delay:.2s">💗</span><span class="s" style="left:44%;top:60%;font-size:52px">🎀</span>'},
+ {k:'hearts',label:'爱心连击 x99',hue:330,art:'<span class="m">💖</span><span class="s" style="left:14%;top:20%;font-size:62px">💗</span><span class="s" style="right:12%;top:18%;font-size:56px;animation-delay:.3s">💕</span><span class="s" style="left:22%;top:52%;font-size:50px;animation-delay:.5s">❤️</span><span class="s" style="right:20%;top:54%;font-size:48px;animation-delay:.2s">💓</span><span class="s" style="left:45%;top:62%;font-size:44px">💞</span>'},
+ {k:'rocket',label:'火箭升空',hue:205,art:'<span class="m">🚀</span><span class="s" style="left:12%;top:16%;font-size:54px">⭐</span><span class="s" style="right:14%;top:52%;font-size:48px;animation-delay:.3s">🌟</span><span class="s" style="left:18%;top:62%;font-size:66px">☁️</span><span class="s" style="right:24%;top:66%;font-size:56px;animation-delay:.4s">☁️</span><span class="s" style="left:38%;top:56%;font-size:52px">🔥</span>'},
+ {k:'castle',label:'城堡降临',hue:268,art:'<span class="m">🏰</span><span class="s" style="right:12%;top:14%;font-size:56px">🌙</span><span class="s" style="left:12%;top:18%;font-size:50px;animation-delay:.3s">✨</span><span class="s" style="left:14%;top:64%;font-size:64px">☁️</span><span class="s" style="right:14%;top:66%;font-size:58px;animation-delay:.4s">☁️</span>'},
+ {k:'chest',label:'宝藏宝箱',hue:45,art:'<svg viewBox="0 0 200 160"><ellipse cx="100" cy="140" rx="82" ry="14" fill="#000" opacity=".45"/><path d="M25 78 Q100 18 175 78 L175 88 L25 88Z" fill="#8a5a1d" stroke="#ffd76a" stroke-width="5"/><rect x="22" y="86" width="156" height="56" rx="10" fill="#6b4212" stroke="#ffd76a" stroke-width="5"/><ellipse cx="100" cy="86" rx="66" ry="16" fill="#ffd76a"/><circle cx="62" cy="82" r="11" fill="#ffe9a8"/><circle cx="100" cy="76" r="13" fill="#fff3c4"/><circle cx="138" cy="82" r="11" fill="#ffe9a8"/><rect x="88" y="92" width="24" height="30" rx="5" fill="#ffd76a" stroke="#8a5a1d" stroke-width="3"/><circle cx="100" cy="104" r="5" fill="#6b4212"/><path d="M40 142 l14-18 12 18z" fill="#67e8f9"/><path d="M146 142 l14-20 12 20z" fill="#ff5c8a"/></svg><span class="s" style="left:12%;top:18%;font-size:48px">🪙</span><span class="s" style="right:12%;top:16%;font-size:46px;animation-delay:.3s">💎</span><span class="s" style="left:20%;top:62%;font-size:42px">🪙</span><span class="s" style="right:18%;top:62%;font-size:44px;animation-delay:.4s">👑</span>'},
+ {k:'fireworks',label:'烟花盛放',hue:18,art:'<svg viewBox="0 0 200 200"><g stroke-linecap="round" stroke-width="5"><g stroke="#ffd76a"><path d="M55 20v34M28 34l20 24M82 34L62 58M20 62h34M90 62H56"/></g><g stroke="#ff5c8a"><path d="M145 42v36M116 58l22 24M174 58l-22 24M108 84h36M182 84h-36"/></g><g stroke="#67e8f9"><path d="M100 96v38M70 112l24 26M130 112l-24 26M62 140h36M138 140h-36"/></g></g><circle cx="55" cy="62" r="7" fill="#fff3c4"/><circle cx="145" cy="84" r="7" fill="#ffd6e7"/><circle cx="100" cy="140" r="8" fill="#d9f7ff"/></svg><span class="s" style="left:10%;top:62%;font-size:46px">🎇</span><span class="s" style="right:10%;top:60%;font-size:46px;animation-delay:.3s">🎉</span>'}];
+function sceneOf(g){return SC[(((g&&g.idx)!=null?g.idx:0)%6+6)%6]}
+function enhance(scene){
+ if(!scene||scene.dataset.fyColl2)return;
+ var g=window.__fyLastGift||null;
+ if(!g){try{g=GIFTS[selGift]}catch(e){}}
+ if(!g)return;
+ var sc=sceneOf(g);
+ scene.dataset.fyColl2=sc.k;
+ scene.classList.add('fy-coll','fy-coll-'+sc.k);
+ scene.style.setProperty('--hue',sc.hue);
+ var art=document.createElement('div');art.className='fy-collart fy-collart-'+sc.k;art.innerHTML=sc.art;scene.appendChild(art);
+ var ti=scene.querySelector('.fy-colltitle .ct');if(ti)ti.textContent=sc.label;
+}
+function scanFx(){document.querySelectorAll('#fx .fxscene').forEach(enhance);
+ /* 礼物卡宝箱:工具箱换宝箱SVG */
+ document.querySelectorAll('.fy-sart-chest .main').forEach(function(m){
+  if(m.dataset.fyChest)return;m.dataset.fyChest='1';
+  m.innerHTML='<svg viewBox="0 0 200 160"><path d="M25 78 Q100 18 175 78 L175 88 L25 88Z" fill="#8a5a1d" stroke="#ffd76a" stroke-width="6"/><rect x="22" y="86" width="156" height="56" rx="10" fill="#6b4212" stroke="#ffd76a" stroke-width="6"/><ellipse cx="100" cy="86" rx="66" ry="16" fill="#ffd76a"/><rect x="88" y="92" width="24" height="30" rx="5" fill="#ffd76a"/></svg>'});
+}
+new MutationObserver(scanFx).observe(document.body,{childList:true,subtree:true});
+setInterval(scanFx,700);scanFx();
+window.fyColl2Info=function(){return{scenes:SC.map(function(s){return s.label}),
+ gifts:(typeof GIFTS!=='undefined'?GIFTS.length:0),
+ assign:(typeof GIFTS!=='undefined'?SC.map(function(s,i){return GIFTS.filter(function(g){return g.idx%6==i}).length}):[])}};
+
+/* ===== 首页黑屏修复:嵌入地址用iframe+封面,直链用video,永不黑屏 ===== */
+function embUrl(x){
+ var u=(x.pageUrl||'')+' '+(x.playUrl||'');
+ var m=u.match(/BV[0-9A-Za-z]+/);if(m)return 'https://player.bilibili.com/player.html?bvid='+m[0]+'&autoplay=1&danmaku=0&high_quality=1';
+ var a=u.match(/ac(\d+)/);if(/acfun/.test(u)&&a)return 'https://www.acfun.cn/player/ac'+a[1];
+ var y=u.match(/id_([A-Za-z0-9=]+)/);if(/youku/.test(u)&&y)return 'https://player.youku.com/embed/'+y[1];
+ if(/player\.bilibili|acfun\.cn\/player|player\.youku/.test(x.playUrl||''))return x.playUrl;
+ return ''}
+if(typeof slideHtml=='function'){
+ var _sh=slideHtml;
+ slideHtml=function(x,i){
+  var h=_sh(x,i),emb=embUrl(x);
+  var cover='<div class="fy-home-cover">'+(typeof logoHtml=='function'?logoHtml(74):'🕊️')
+   +'<div class="ct">'+esc(x.title||'福音短视频')+'</div><div class="play">▶</div>'
+   +'<div class="mut">点播放 · 有画面有声音</div></div>';
+  if(emb){
+   h=h.replace(/<video[\s\S]*?<\/video>/,'<iframe class="fy-home-emb" data-emb="'+esc(emb)+'" src="'+esc(emb.replace('autoplay=1','autoplay=0'))+'" allow="autoplay;fullscreen" allowfullscreen></iframe>');
+   h=h.replace(/<iframe(?![^>]*fy-home-emb)[^>]*><\/iframe>/,'<iframe class="fy-home-emb" data-emb="'+esc(emb)+'" src="'+esc(emb.replace('autoplay=1','autoplay=0'))+'" allow="autoplay;fullscreen" allowfullscreen></iframe>');
+   h=h.replace(/<div class="vcover[\s\S]*?<\/div><\/div>/,cover);
+   if(h.indexOf('fy-home-cover')<0)h=h.replace('</iframe>','</iframe>'+cover);
+  }else if(x.playUrl&&/\.(mp4|webm|m3u8)(\?|$)/i.test(x.playUrl)){
+   h=h.replace(/<video[^>]*>/,'<video class="fy-home-v" src="'+esc(x.playUrl)+'" loop playsinline muted autoplay preload="auto">');
+   h=h.replace(/<div class="vcover[\s\S]*?<\/div><\/div>/,cover);
+  }
+  return h};
+}
+function bindHome(){
+ document.querySelectorAll('#feed .slide').forEach(function(s){
+  var cov=s.querySelector('.fy-home-cover');
+  if(cov&&!cov.dataset.b){cov.dataset.b='1';
+   cov.addEventListener('click',function(){
+    var f=s.querySelector('iframe.fy-home-emb'),v=s.querySelector('video.fy-home-v');
+    cov.style.display='none';
+    if(f){f.src=f.dataset.emb}
+    if(v){v.muted=!!window.__fyMuted;v.play().catch(function(){cov.style.display='flex'})}
+   })}
+  var v=s.querySelector('video.fy-home-v');
+  if(v&&!v.dataset.b){v.dataset.b='1';
+   v.addEventListener('playing',function(){var c=s.querySelector('.fy-home-cover');if(c)c.style.display='none'});
+   v.addEventListener('error',function(){var c=s.querySelector('.fy-home-cover');if(c){c.style.display='flex';var m=c.querySelector('.mut');if(m)m.textContent='此源加载失败，点下一条或原平台观看'}});
+  }
+ });
+ /* 顶部喇叭真切换 */
+ document.querySelectorAll('.topbar button.ic').forEach(function(b){
+  if((b.textContent.indexOf('🔇')>=0||b.textContent.indexOf('🔊')>=0)&&!b.dataset.fySpk){
+   b.dataset.fySpk='1';b.title='声音开关';
+   b.onclick=function(ev){ev.stopPropagation();window.fyToggleMute(b)};
+   b.textContent=window.__fyMuted?'🔇':'🔊';
+   b.classList.toggle('fy-spk-on',!window.__fyMuted);
+  }});
+}
+window.fyToggleMute=function(btn){
+ window.__fyMuted=!window.__fyMuted;
+ var muted=window.__fyMuted;
+ document.querySelectorAll('video').forEach(function(v){v.muted=muted;if(!muted)v.volume=1});
+ document.querySelectorAll('.topbar button.ic[data-fy-spk]').forEach(function(b){
+  b.textContent=muted?'🔇':'🔊';b.classList.toggle('fy-spk-on',!muted)});
+ if(!muted){
+  /* 当前屏视频/嵌入立即出声播放 */
+  var slides=[].slice.call(document.querySelectorAll('#feed .slide'));
+  var cur=slides.find(function(s){var r=s.getBoundingClientRect();return r.top>-innerHeight/2&&r.top<innerHeight/2})||slides[0];
+  if(cur){
+   var cov=cur.querySelector('.fy-home-cover');if(cov)cov.style.display='none';
+   var f=cur.querySelector('iframe.fy-home-emb');if(f)f.src=f.dataset.emb;
+   var v=cur.querySelector('video');if(v){v.muted=false;v.volume=1;v.play().catch(function(){})}
+  }
+ }
+ if(typeof toast=='function')toast(muted?'🔇 已静音':'🔊 声音已开');
+ return muted;
+};
+new MutationObserver(bindHome).observe(document.body,{childList:true,subtree:true});
+setInterval(bindHome,900);bindHome();
+window.fyHomeFixInfo=function(){return{muted:!!window.__fyMuted,
+ covers:document.querySelectorAll('.fy-home-cover').length,
+ embeds:document.querySelectorAll('iframe.fy-home-emb').length,
+ videos:document.querySelectorAll('video.fy-home-v').length,
+ speaker:!!document.querySelector('.topbar button.ic[data-fy-spk]')}};
+if(typeof tab!=='undefined'&&tab==0&&typeof homePage=='function')homePage();
+window.FY_BUILD='20261213-1345';
+var tag=document.getElementById('fyBuildTag');
+if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
+})();
+</script>
+
 </body></html>
