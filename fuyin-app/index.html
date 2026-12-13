@@ -2785,4 +2785,81 @@ window.fyRainbowInfo=function(){return{
 })();
 </script>
 
+
+<style id="fy-sixwing888">
+/* ===== 六翼环绕：左右各三翼展开 + 福音号88888888 彩虹闪烁（主页/直播/个人中心，不遮挡） ===== */
+@keyframes fyWingRainbow{0%{background-position:0% 50%;filter:drop-shadow(0 0 3px #ff2d55) drop-shadow(0 0 7px #ffd76a)}33%{background-position:60% 50%;filter:drop-shadow(0 0 3px #22e584) drop-shadow(0 0 7px #00cfff)}66%{background-position:120% 50%;filter:drop-shadow(0 0 3px #7a5cff) drop-shadow(0 0 7px #ff3df2)}100%{background-position:200% 50%;filter:drop-shadow(0 0 3px #ff9500) drop-shadow(0 0 7px #ffe600)}}
+@keyframes fyFlapL{0%,100%{transform:rotate(var(--r,0deg)) scaleY(1)}50%{transform:rotate(calc(var(--r,0deg) - 16deg)) scaleY(1.18)}}
+@keyframes fyFlapR{0%,100%{transform:rotate(var(--r,0deg)) scaleY(1)}50%{transform:rotate(calc(var(--r,0deg) + 16deg)) scaleY(1.18)}}
+.fy-sixwing{display:inline-flex!important;align-items:center;justify-content:center;gap:0;max-width:100%;vertical-align:middle;white-space:nowrap;line-height:1;padding:.12em .05em;pointer-events:none}
+.fy-sixwing .fy-wings{display:inline-flex;align-items:center;flex:none}
+.fy-sixwing .fy-wing{flex:none;width:1.5em;height:.85em;margin:0 -.42em;background-image:linear-gradient(100deg,#ff2d55,#ff9500,#ffe600,#fff7cf,#22e584,#00cfff,#7a5cff,#ff3df2,#ffd76a,#ff2d55);background-size:240% 100%;animation:fyWingRainbow 2.2s linear infinite}
+.fy-sixwing .fy-wings.l .fy-wing{transform-origin:100% 55%;clip-path:polygon(0 52%,30% 14%,27% 36%,55% 4%,54% 32%,84% 16%,100% 46%,84% 80%,54% 68%,56% 96%,27% 66%,31% 88%);animation:fyFlapL 1.15s ease-in-out infinite,fyWingRainbow 2.2s linear infinite}
+.fy-sixwing .fy-wings.r .fy-wing{transform-origin:0 55%;clip-path:polygon(100% 52%,70% 14%,73% 36%,45% 4%,46% 32%,16% 16%,0 46%,16% 80%,46% 68%,44% 96%,73% 66%,69% 88%);animation:fyFlapR 1.15s ease-in-out infinite,fyWingRainbow 2.2s linear infinite}
+.fy-sixwing .fy-wings .fy-wing:nth-child(1){--r:-20deg;animation-delay:0s,0s;opacity:.92}
+.fy-sixwing .fy-wings .fy-wing:nth-child(2){--r:-4deg;animation-delay:.14s,.2s}
+.fy-sixwing .fy-wings .fy-wing:nth-child(3){--r:13deg;animation-delay:.28s,.4s;opacity:.95}
+.fy-sixwing .fy-wings.r .fy-wing:nth-child(1){--r:20deg}
+.fy-sixwing .fy-wings.r .fy-wing:nth-child(2){--r:4deg}
+.fy-sixwing .fy-wings.r .fy-wing:nth-child(3){--r:-13deg}
+.fy-sixwing .fy-sixnum{position:relative;z-index:2;flex:none;font-weight:1000;letter-spacing:.04em;padding:0 .18em;background-image:linear-gradient(90deg,#ff2d55,#ff9500,#ffe600,#22e584,#00cfff,#7a5cff,#ff3df2,#ffd76a,#ff2d55);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:fyRainbowFlow 2s linear infinite,fyRainbowGlow 2s linear infinite;text-shadow:none}
+/* 旧 meno 小翅膀同步升级：彩虹展开扇动 */
+.meno .wing{width:34px!important;height:19px!important;margin:0 -9px;background-image:linear-gradient(100deg,#ff2d55,#ff9500,#ffe600,#fff7cf,#22e584,#00cfff,#7a5cff,#ff3df2,#ffd76a)!important;background-size:240% 100%!important;animation:fyFlapL 1.15s ease-in-out infinite,fyWingRainbow 2.2s linear infinite}
+.meno .wing.r{animation-name:fyFlapR,fyWingRainbow}
+.meno{flex-wrap:wrap!important;row-gap:4px;max-width:100%}
+.badgeGold .fy-sixwing{font-size:1.02em}
+#danmu .fy-sixwing,#live .fy-sixwing{font-size:.95em}
+.fy-welcome .fy-sixwing{font-size:1.15em}
+.hostcard .hb{white-space:normal!important;line-height:1.55;max-width:58vw}
+.livehead{flex-wrap:wrap!important}
+.dm{flex-wrap:wrap!important}
+@media(max-width:380px){.fy-sixwing .fy-wing{width:1.22em;height:.72em;margin:0 -.36em}.meno .wing{width:27px!important;height:16px!important;margin:0 -7px}}
+@media (prefers-reduced-motion:reduce){.fy-sixwing .fy-wing,.meno .wing{animation-duration:3.2s,7s!important}}
+</style>
+<script>
+/* ===== 六翼环绕88888888：左右三翼展开，覆盖主页/直播/个人中心/资料页/菜单 ===== */
+(function(){
+function wings(side){return '<span class="fy-wings '+side+'" aria-hidden="true"><i class="fy-wing"></i><i class="fy-wing"></i><i class="fy-wing"></i></span>'}
+function comp(){var s=document.createElement('span');s.className='fy-sixwing';s.setAttribute('aria-label','六翼环绕福音号88888888');s.innerHTML=wings('l')+'<span class="fy-sixnum">88888888</span>'+wings('r');return s}
+try{window.wingHtml=function(){return wings('l')};window.sixWing=function(){return '<span class="fy-sixwing" aria-label="六翼环绕福音号88888888">'+wings('l')+'<span class="fy-sixnum">88888888</span>'+wings('r')+'</span>'}}catch(e){}
+var busy=false,queued=false;
+function skip(el){return !el||el.closest('script,style,textarea,input,select,option,button,#fy-editform,.fy-sixwing')}
+function decorate(){
+ if(busy){queued=true;return}busy=true;
+ try{
+  /* 个人中心 meno：旧小翅膀+数字 -> 六翼组件，保留复制/二维码按钮 */
+  document.querySelectorAll('.meno').forEach(function(m){
+   if(m.querySelector('.fy-sixwing')||!m.textContent.includes('88888888'))return;
+   m.querySelectorAll('.wing,.fy-wings,.num,.fy-rainbow-num').forEach(function(x){x.remove()});
+   m.insertBefore(comp(),m.firstChild);
+  });
+  /* 资料页徽章 六翼环绕88888888 -> 翅膀展开组件 */
+  document.querySelectorAll('.badgeGold').forEach(function(b){
+   if(b.querySelector('.fy-sixwing')||!b.textContent.includes('88888888'))return;
+   b.textContent='';b.appendChild(comp());
+  });
+  /* 其余所有 88888888 文本（直播主播卡/弹幕/欢迎/菜单/主页作者/资料行） */
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+   if(!n.nodeValue||!n.nodeValue.includes('88888888'))return NodeFilter.FILTER_REJECT;
+   return skip(n.parentElement)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
+  var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(function(n){
+   var parts=n.nodeValue.split('88888888'),frag=document.createDocumentFragment();
+   parts.forEach(function(part,i){
+    var pre=part.replace(/六翼环绕\s*$/,'六翼环绕 ');
+    if(pre)frag.appendChild(document.createTextNode(pre));
+    if(i<parts.length-1)frag.appendChild(comp());
+   });
+   if(n.parentNode)n.parentNode.replaceChild(frag,n);
+  });
+ }catch(e){}
+ busy=false;if(queued){queued=false;requestAnimationFrame(decorate)}
+}
+var mo=new MutationObserver(function(){requestAnimationFrame(decorate)});
+function start(){decorate();mo.observe(document.body,{childList:true,subtree:true})}
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+window.fySixWingInfo=function(){var a=document.querySelectorAll('.fy-sixwing');return{count:a.length,leftWings:document.querySelectorAll('.fy-sixwing .fy-wings.l .fy-wing').length,rightWings:document.querySelectorAll('.fy-sixwing .fy-wings.r .fy-wing').length}};
+})();
+</script>
+
 </body></html>
