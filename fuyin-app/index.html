@@ -4304,4 +4304,42 @@ var tag=document.getElementById('fyBuildTag');
 if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
 })();
 </script>
+<style id="fy-sendbar-fix">
+/* gift send bar: fixed above bottom nav, visible immediately on tap, no scroll to bottom */
+#sheet .fy-sendbar{position:fixed!important;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:9999!important;display:flex!important;flex-wrap:nowrap!important;gap:6px;align-items:center;background:rgba(10,12,32,.97);border:1px solid rgba(255,215,106,.55);border-radius:16px;padding:9px 10px!important;margin:0!important;box-shadow:0 10px 34px rgba(0,0,0,.65)}
+#sheet .fy-sendbar .mut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#sheet .fy-sendbar .btn{flex:none}
+#sheet .fy-sendbar .btn.gold{padding:11px 24px!important;font-size:16px;font-weight:900}
+#sheet.fy-gift-open{padding-bottom:160px!important}
+#sheet:not(.open) .fy-sendbar{display:none!important}
+</style>
+<script>
+(function(){
+var sheet=document.getElementById('sheet');if(!sheet)return;
+var savedScroll=0;
+sheet.addEventListener('click',function(e){
+ var t=e.target.closest?e.target.closest('.gift,.fy-sendbar button'):null;
+ if(t&&t.textContent.trim()!=='送出')savedScroll=sheet.scrollTop;
+},true);
+function mark(){
+ var btns=sheet.querySelectorAll('button');
+ var bar=null;
+ for(var i=0;i<btns.length;i++){
+  if(btns[i].textContent.trim()==='送出'&&(btns[i].getAttribute('onclick')||'').indexOf('sendGift')>-1){bar=btns[i].parentElement;break}
+ }
+ if(bar){
+  if(!bar.classList.contains('fy-sendbar'))bar.classList.add('fy-sendbar');
+  sheet.classList.add('fy-gift-open');
+  if(savedScroll>0){sheet.scrollTop=savedScroll}
+ }else{
+  sheet.classList.remove('fy-gift-open');
+ }
+}
+new MutationObserver(mark).observe(sheet,{childList:true,subtree:false});
+mark();
+window.FY_BUILD='20261213-1645';
+var tag=document.getElementById('fyBuildTag');
+if(tag)tag.textContent='福音 6.8.8 · 更新 '+window.FY_BUILD;
+})();
+</script>
 </body></html>
