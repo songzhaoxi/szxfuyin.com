@@ -7637,5 +7637,109 @@ window.fyAngelFaceInfo=function(){return{gifts:100,poses:POSES,scenes:SCENES,fac
  signatures:Array.from({length:100},function(_,i){return i+'-'+POSES[i%10]+'-'+SCENES[Math.floor(i/10)%10]+'-'+HAIR[i%10]+'-'+EYES[i%10]})}};
 })();
 </script>
+
+<style id="fy-bible100">
+.fy-char{position:fixed;inset:0;z-index:9800;pointer-events:none;overflow:hidden}
+.fy-char .sc3{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 36%,hsla(var(--h),95%,74%,.58),transparent 58%),linear-gradient(180deg,hsla(var(--h),85%,20%,.3),transparent 62%)}
+.fy-char .fig{position:absolute;left:50%;top:11%;width:min(68vw,330px);transform:translateX(-50%);animation:fyGaFly 4.4s ease both;filter:drop-shadow(0 12px 26px rgba(0,0,0,.55)) drop-shadow(0 0 32px hsla(var(--h),100%,72%,.95))}
+.fy-char .wingL{transform-origin:88% 30%;animation:fyFlapL .5s ease-in-out infinite alternate}
+.fy-char .wingR{transform-origin:12% 30%;animation:fyFlapR .5s ease-in-out infinite alternate}
+.fy-char .armL{transform-origin:88% 8%;animation:fyArm var(--sp,.9s) ease-in-out infinite alternate}
+.fy-char .armR{transform-origin:12% 8%;animation:fyArmR var(--sp,.9s) ease-in-out infinite alternate}
+.fy-char .head{transform-origin:50% 92%;animation:fyHead 1.25s ease-in-out infinite alternate}
+.fy-char .robe{transform-origin:50% 0;animation:fyRobe 1.7s ease-in-out infinite alternate}
+.fy-char .lid{transform-origin:50% 0;animation:fyBlink var(--blink,3.4s) ease-in-out infinite}
+.fy-char .brow{animation:fyBrow 1.05s ease-in-out infinite alternate}
+.fy-char .mouthTalk{transform-origin:50% 50%;animation:fyTalk .23s ease-in-out infinite alternate}
+.fy-char .iris{animation:fyLook 2.5s ease-in-out infinite alternate}
+.fy-char .bubble{position:absolute;left:50%;top:62%;transform:translateX(-50%);max-width:94vw;background:linear-gradient(160deg,#fffbe8,#ffe9a8);color:#6b3d00;border:2px solid hsl(var(--h),100%,68%);border-radius:20px;padding:11px 18px;font-weight:1000;font-size:17px;text-align:center;box-shadow:0 0 32px hsla(var(--h),100%,65%,.92);animation:fyCard .6s cubic-bezier(.2,1.4,.4,1) both}
+.fy-char .bubble:after{content:"";position:absolute;left:50%;top:-11px;transform:translateX(-50%);border:6px solid transparent;border-bottom-color:#fffbe8}
+</style>
+<script>
+/* ===== 100款圣经人物不重复:耶稣门徒先知君王王后祭司天使圣徒,五官眨眼说话肢体 ===== */
+(function(){
+var CHARS=[
+['耶稣','救主'],['马利亚','圣母'],['约瑟','义人'],['彼得','门徒'],['安得烈','门徒'],['雅各','门徒'],['约翰','门徒'],['腓力','门徒'],['巴多罗买','门徒'],['多马','门徒'],
+['马太','门徒'],['达太','门徒'],['西门','门徒'],['马提亚','门徒'],['保罗','使徒'],['巴拿巴','使徒'],['提摩太','同工'],['提多','同工'],['路加','医生'],['马可','福音作者'],
+['摩西','先知'],['以利亚','先知'],['以利沙','先知'],['以赛亚','先知'],['耶利米','先知'],['以西结','先知'],['但以理','先知'],['何西阿','先知'],['约珥','先知'],['阿摩司','先知'],
+['俄巴底亚','先知'],['约拿','先知'],['弥迦','先知'],['那鸿','先知'],['哈巴谷','先知'],['西番雅','先知'],['哈该','先知'],['撒迦利亚','先知'],['玛拉基','先知'],['施洗约翰','先知'],
+['大卫','君王'],['所罗门','君王'],['希西家','君王'],['约西亚','君王'],['亚撒','君王'],['约沙法','君王'],['乌西雅','君王'],['耶罗波安','君王'],['扫罗','君王'],['尼希米','省长'],
+['以斯帖','王后'],['路得','圣徒'],['拿俄米','圣徒'],['哈拿','圣徒'],['底波拉','士师'],['以利沙伯','圣徒'],['马大','圣徒'],['抹大拉马利亚','圣徒'],['吕底亚','圣徒'],['百基拉','同工'],
+['亚伯拉罕','族长'],['以撒','族长'],['以色列','族长'],['约瑟','宰相'],['挪亚','义人'],['以诺','义人'],['亚当','始祖'],['夏娃','始祖'],['该隐','始祖'],['亚伯','义人'],
+['亚伦','祭司'],['撒母耳','祭司'],['以斯拉','文士'],['撒迦利亚','祭司'],['麦基洗德','祭司'],['米迦勒','天使长'],['加百列','天使'],['拉斐尔','天使'],['撒拉弗','天使'],['基路伯','天使'],
+['约书亚','领袖'],['迦勒','领袖'],['基甸','士师'],['参孙','士师'],['耶弗他','士师'],['波阿斯','义人'],['末底改','义人'],['约伯','义人'],['耶利米哀歌作者','先知'],['西面','义人'],
+['亚拿','女先知'],['哥尼流','百夫长'],['司提反','殉道者'],['腓利','传道者'],['亚波罗','教师'],['西拉','同工'],['路求','同工'],['亚居拉','同工'],['非比','执事'],['多加','圣徒']];
+var SCENES=['天门云海','伊甸园','伯利恒星空','加利利海边','新耶路撒冷','彩虹之约','生命河畔','橄榄山','金色圣殿','荣耀宝座'];
+var HAIR=['#5a3418','#2b1a0e','#8a5a24','#c9973f','#e8dcc0','#4a2a4a','#7a3b1e','#1e2a4a','#a86a2a','#d9b36a'];
+var EYES=['#4a2f16','#1d4e6b','#2e6b3e','#5b3a8a','#7a3b1e','#14324a','#6b4a1e','#3a2a6b','#8a5a24','#26324a'];
+var SAY=['愿你平安喜乐','恩典与你同在','主的爱充满你','信心坚固','盼望如锚','慈爱环绕你','平安如江河','喜乐如泉源','主与你同行','得胜有余'];
+function charSVG(i){
+ var c=CHARS[i%100],type=c[1],h=(i*47)%360,skin=['#f2c79b','#e8b088','#c98a5a','#f7d7b5'][i%4],hair=HAIR[i%10],eye=EYES[(i*3)%10];
+ var female=/马利亚|以斯帖|路得|拿俄米|哈拿|底波拉|以利沙伯|马大|吕底亚|百基拉|夏娃|亚拿|非比|多加|王后/.test(c[0]+type);
+ var beard=!female&&i%3!==1,angel=type==='天使'||type==='天使长',king=type==='君王'||type==='王后'||c[0]==='耶稣';
+ var a1=[-58,-140,-90,-120,-40,-25,-160,-80,-110,-70][i%10],a2=[58,140,30,10,45,25,20,80,110,70][i%10];
+ var prop=i%8,propSvg='';
+ if(prop===0)propSvg='<g><rect x="226" y="150" width="10" height="150" rx="5" fill="#8a5a24"/><circle cx="231" cy="142" r="16" fill="none" stroke="#d9a441" stroke-width="7"/></g>';
+ else if(prop===1)propSvg='<g><rect x="196" y="216" width="72" height="48" rx="8" fill="#fff7e0" stroke="#d9a441" stroke-width="3"/><path d="M208 230 H256 M208 244 H248" stroke="#b97a00" stroke-width="3"/></g>';
+ else if(prop===2)propSvg='<g><path d="M210 200 Q258 240 222 292 L206 292 Q232 244 198 212Z" fill="#d9a441"/><path d="M214 216 L216 282 M228 228 L226 282" stroke="#fff3c4" stroke-width="2.4"/></g>';
+ else if(prop===3)propSvg='<g><path d="M214 214 Q232 196 250 214 L244 246 Q232 254 220 246Z" fill="#ffd76a" stroke="#b97a00" stroke-width="3"/><rect x="228" y="246" width="8" height="26" fill="#b97a00"/></g>';
+ else if(prop===4)propSvg='<g><ellipse cx="232" cy="228" rx="20" ry="26" fill="#fff3c4" stroke="#d9a441" stroke-width="3"/><circle cx="232" cy="228" r="9" fill="#ffb020"/></g>';
+ else if(prop===5)propSvg='<g><path d="M232 292 Q226 230 204 196 M232 292 Q240 226 264 198 M232 292 Q232 224 232 190" stroke="#2e7d32" stroke-width="7" fill="none" stroke-linecap="round"/></g>';
+ else if(prop===6)propSvg='<g><path d="M204 250 L252 202 L264 214 L218 264Z" fill="#e8eef7" stroke="#94a3b8" stroke-width="3"/><rect x="196" y="252" width="28" height="9" rx="4" fill="#d9a441" transform="rotate(-45 210 256)"/></g>';
+ else propSvg='<g><circle cx="232" cy="232" r="28" fill="none" stroke="#ffd76a" stroke-width="7"/><text x="232" y="242" text-anchor="middle" font-size="26" fill="#ffe27a">✦</text></g>';
+ return '<svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg" aria-label="'+c[0]+type+'说话">'
+ +'<defs><linearGradient id="fyCR'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="hsl('+h+',85%,88%)"/><stop offset="1" stop-color="hsl('+h+',75%,66%)"/></linearGradient>'
+ +'<radialGradient id="fyCH'+i+'"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="hsla('+h+',100%,70%,0)"/></radialGradient>'
+ +'<radialGradient id="fyCF'+i+'" cx=".42" cy=".34" r=".9"><stop offset="0" stop-color="#fff0dc"/><stop offset=".65" stop-color="'+skin+'"/><stop offset="1" stop-color="#d99a68"/></radialGradient></defs>'
+ +'<circle cx="150" cy="105" r="92" fill="url(#fyCH'+i+')"/>'
+ +(angel||c[0]==='耶稣'?'<ellipse cx="150" cy="40" rx="45" ry="11" fill="none" stroke="#ffd76a" stroke-width="7"/><ellipse cx="150" cy="40" rx="34" ry="7" fill="none" stroke="#fff3c4" stroke-width="2"/>':'')
+ +(angel?'<g class="wingL"><path d="M138 150 Q40 70 18 150 Q58 168 34 212 Q92 214 132 196Z" fill="#fff" opacity=".96"/><path d="M132 160 Q70 112 44 152 M130 182 Q80 152 52 190" stroke="hsl('+h+',70%,78%)" stroke-width="5" fill="none"/></g><g class="wingR"><path d="M162 150 Q260 70 282 150 Q242 168 266 212 Q208 214 168 196Z" fill="#fff" opacity=".96"/><path d="M168 160 Q230 112 256 152 M170 182 Q220 152 248 190" stroke="hsl('+h+',70%,78%)" stroke-width="5" fill="none"/></g>':'')
+ +'<g class="robe"><path d="M118 168 Q150 148 182 168 L206 352 Q150 368 94 352Z" fill="url(#fyCR'+i+')"/><path d="M118 168 L150 352 L182 168 L168 160 L150 300 L132 160Z" fill="hsl('+h+',80%,60%)" opacity=".55"/><path d="M112 238 Q150 254 188 238" stroke="#d9a441" stroke-width="9" fill="none"/><circle cx="150" cy="206" r="11" fill="#ffd76a" stroke="#b97a00" stroke-width="2"/><text x="150" y="213" text-anchor="middle" font-size="14" fill="#7a4a00">✝</text></g>'
+ +'<g class="armL" style="--a1:'+a1+'deg"><path d="M122 182 Q92 224 84 262" stroke="#fff7e0" stroke-width="26" fill="none" stroke-linecap="round"/><circle cx="83" cy="266" r="13" fill="'+skin+'"/></g>'
+ +'<g class="armR" style="--a2:'+a2+'deg"><path d="M178 182 Q208 224 216 262" stroke="#fff7e0" stroke-width="26" fill="none" stroke-linecap="round"/><circle cx="217" cy="266" r="13" fill="'+skin+'"/></g>'
+ +propSvg
+ +'<g class="head">'
+ +'<path d="M112 108 Q104 44 150 38 Q196 44 188 108 L198 176 Q188 150 182 128 Q186 168 172 184 Q178 140 168 116 L132 116 Q122 140 128 184 Q114 168 118 128 Q112 150 102 176Z" fill="'+hair+'"/>'
+ +'<ellipse cx="113" cy="106" rx="7" ry="11" fill="'+skin+'" stroke="#d99a68"/><ellipse cx="187" cy="106" rx="7" ry="11" fill="'+skin+'" stroke="#d99a68"/>'
+ +'<path d="M116 84 Q118 138 136 150 Q150 158 164 150 Q182 138 184 84 Q182 54 150 52 Q118 54 116 84Z" fill="url(#fyCF'+i+')"/>'
+ +(beard?'<path d="M122 122 Q126 162 150 170 Q174 162 178 122 Q166 146 150 148 Q134 146 122 122Z" fill="'+hair+'" opacity=".94"/>':'')
+ +'<path d="M114 92 Q150 50 186 92 Q178 58 162 62 Q170 48 150 50 Q130 48 138 62 Q122 58 114 92Z" fill="'+hair+'"/>'
+ +(king?'<g><path d="M118 62 L128 34 L142 56 L150 28 L158 56 L172 34 L182 62Z" fill="#ffd76a" stroke="#b97a00" stroke-width="2.5"/><circle cx="150" cy="52" r="6" fill="#e11d63"/><circle cx="130" cy="54" r="4.5" fill="#2563eb"/><circle cx="170" cy="54" r="4.5" fill="#16a34a"/></g>'
+   :(type==='先知'||type==='祭司'||type==='族长'?'<path d="M114 76 Q150 44 186 76 L182 60 Q150 38 118 60Z" fill="hsl('+h+',75%,55%)"/><circle cx="150" cy="58" r="7" fill="#ffd76a" stroke="#fff" stroke-width="1.6"/>'
+   :'<circle cx="150" cy="64" r="6" fill="#ff5a8a" stroke="#fff" stroke-width="1.6"/>'))
+ +'<g class="brow"><path d="M124 96 Q134 89 144 95" stroke="#4a2a12" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M156 95 Q166 89 176 96" stroke="#4a2a12" stroke-width="4" fill="none" stroke-linecap="round"/></g>'
+ +'<ellipse cx="134" cy="106" rx="8.5" ry="9.5" fill="#fff"/><ellipse cx="166" cy="106" rx="8.5" ry="9.5" fill="#fff"/>'
+ +'<g class="iris"><circle cx="134" cy="107" r="5" fill="'+eye+'"/><circle cx="166" cy="107" r="5" fill="'+eye+'"/><circle cx="134" cy="107" r="2.4" fill="#120a04"/><circle cx="166" cy="107" r="2.4" fill="#120a04"/><circle cx="136" cy="104" r="1.7" fill="#fff"/><circle cx="168" cy="104" r="1.7" fill="#fff"/></g>'
+ +'<path d="M125 103 Q134 96 143 103 M157 103 Q166 96 175 103" stroke="#2a1a0e" stroke-width="3" fill="none" stroke-linecap="round"/>'
+ +'<path d="M126 100 L121 94 M131 97 L128 90 M174 100 L179 94 M169 97 L172 90" stroke="#2a1a0e" stroke-width="2.4" stroke-linecap="round"/>'
+ +'<g class="lid" style="--blink:'+(2.8+(i%6)*.32)+'s"><path d="M124 98 Q134 92 144 98 L144 116 Q134 120 124 116Z" fill="'+skin+'"/><path d="M156 98 Q166 92 176 98 L176 116 Q166 120 156 116Z" fill="'+skin+'"/></g>'
+ +'<path d="M150 108 L145 122 Q150 127 156 122" stroke="#c98a5a" stroke-width="3" fill="none" stroke-linecap="round"/>'
+ +'<ellipse cx="124" cy="124" rx="9" ry="5.5" fill="#f28a9a" opacity=".5"/><ellipse cx="176" cy="124" rx="9" ry="5.5" fill="#f28a9a" opacity=".5"/>'
+ +'<g class="mouthTalk"><ellipse cx="150" cy="138" rx="9" ry="7" fill="#8a2f3d"/><ellipse cx="150" cy="141" rx="5.5" ry="3.6" fill="#d96a7a"/><path d="M141 134 Q150 129 159 134 Q150 137 141 134Z" fill="#c44a5e"/></g>'
+ +'</g></svg>';
+}
+function speak2(text){try{if(window.LS&&!LS.get('snd',true))return}catch(e){}
+ try{if(typeof fyVoice==='function'){fyVoice(text);return}}catch(e){}
+ try{var u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=.95;u.pitch=1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function showChar(i,g){
+ document.querySelectorAll('.fy-ga,.fy-ga2,.fy-char').forEach(function(e){e.remove()});
+ var c=CHARS[i%100],say='我是'+c[0]+'，'+((g&&g.bless)||SAY[i%10]);
+ var d=document.createElement('div');d.className='fy-char';d.style.setProperty('--h',(i*47)%360);
+ d.innerHTML='<div class="sc3"></div><div class="fig" style="--sp:'+(0.7+(i%5)*0.12)+'s">'+charSVG(i)+'</div>'
+  +'<div class="bubble">'+c[0]+' · '+c[1]+' · '+SCENES[Math.floor(i/10)%10]+' · '+(g?g.name:'礼物')+'<br>“'+say+'”</div>';
+ document.body.appendChild(d);setTimeout(function(){d.remove()},4500);speak2(say);
+}
+['sendGift','previewGift'].forEach(function(fn){var old=window[fn];if(typeof old==='function'&&!old.__fyChar){var w=function(){
+ var g=window.GIFTS&&window.GIFTS[window.selGift||0];var r=old.apply(this,arguments);
+ setTimeout(function(){showChar((g&&g.idx)||0,g)},90);return r};w.__fyChar=1;window[fn]=w;try{eval(fn+'=window[fn]')}catch(e){}}});
+window.FY_BUILD='20261214-bible100';
+var tag=document.getElementById('fyBuildTag');if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+window.fyBible100Info=function(){return{total:100,characters:CHARS.map(function(c){return c[0]+'/'+c[1]}),
+ unique:new Set(CHARS.map(function(c){return c[0]+'/'+c[1]})).size,
+ face:'五官精致眨眼说话嘴型肢体动作',scenes:SCENES,
+ signatures:CHARS.map(function(c,i){return i+'-'+c[0]+'-'+c[1]+'-'+SCENES[Math.floor(i/10)%10]+'-prop'+(i%8)})}};
+})();
+</script>
 </body></html>
+
 
