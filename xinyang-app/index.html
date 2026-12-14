@@ -3613,6 +3613,97 @@ if(S("xy_last_clean")!==new Date().toDateString())setTimeout(function(){xyCleanC
 var st=document.createElement("style");st.textContent=".msg{font-size:15px!important}.ava{width:40px!important;height:40px!important}.medals{transform:scale(.85);transform-origin:left}";document.head.appendChild(st);
 })();
 </script>
+
+<script>
+/*消息多选/多选转发/多选删除：任何用户可用*/
+(function(){
+window._xyMulti={on:false,sel:{}};
+var _render=window.renderChat;
+window.renderChat=function(){_render();xyMultiDecorate()};
+var _body=window.msgBody;
+window.msgBody=function(msg){
+ if(msg&&msg.kind==="fwdbundle"){
+  var items=msg.items||[];
+  return '<div class="specialcard" style="background:linear-gradient(135deg,#123f83,#42a5f5);cursor:pointer" onclick="xyOpenBundle(\''+msg.mid+'\')">↪️ 转发的聊天记录（'+items.length+'条）<br>'+items.slice(0,3).map(function(x){return '<small>'+esc(x.who||"")+"："+esc((x.text||"").slice(0,24))+"</small>"}).join("<br>")+'<br><small>点开查看全部 ›</small></div>';
+ }
+ return _body(msg);
+};
+window.xyOpenBundle=function(mid){
+ var a=chats[curChat]||[],m=null;
+ for(var i=0;i<a.length;i++)if(a[i].mid===mid)m=a[i];
+ if(!m){toast("记录不存在");return}
+ openPage("转发的聊天记录",'<div class="card">'+(m.items||[]).map(function(x){
+   return '<div style="padding:10px 0;border-bottom:1px solid #eee"><b>'+esc(x.who||"")+'</b> <small class="muted">'+esc(x.when||"")+'</small><div>'+(x.img?'<img src="'+x.img+'" style="max-width:100%;border-radius:8px">':"")+esc(x.text||"")+'</div></div>';
+ }).join("")+'</div>');
+};
+var _menu=window.msgMenu;
+window.msgMenu=function(i){
+ _menu(i);
+ var sheet=document.getElementById("loginSheet");
+ if(sheet)sheet.insertAdjacentHTML("beforeend",
+  '<button class="btn light" style="margin:6px 0" onclick="xyMultiStart('+i+')">☑️ 多选</button>'+
+  '<button class="btn danger" style="margin:6px 0" onclick="xyDeleteOne('+i+')">🗑️ 删除</button>');
+};
+window.xyDeleteOne=function(i){chats[curChat].splice(i,1);saveAll();closeLogin();renderChat();toast("已删除")};
+window.xyMultiStart=function(i){closeLogin();window._xyMulti={on:true,sel:{}};window._xyMulti.sel[i]=true;xyMultiDecorate();toast("多选模式：点消息勾选")};
+window.xyMultiToggle=function(i){var m=window._xyMulti;if(m.sel[i])delete m.sel[i];else m.sel[i]=true;xyMultiDecorate()};
+window.xyMultiExit=function(){window._xyMulti={on:false,sel:{}};var b=document.getElementById("xyMultiBar");if(b)b.remove();renderChat()};
+window.xyMultiDecorate=function(){
+ var m=window._xyMulti,list=document.getElementById("chatList");
+ var old=document.getElementById("xyMultiBar");if(old)old.remove();
+ if(!m.on||!list)return;
+ var msgs=list.querySelectorAll(".msg");
+ msgs.forEach(function(el,idx){
+  el.style.position="relative";
+  var chk=document.createElement("div");
+  var on=!!m.sel[idx];
+  chk.textContent=on?"✅":"⬜";
+  chk.style.cssText="position:absolute;left:2px;top:6px;font-size:20px;z-index:5;cursor:pointer;background:#fff;border-radius:50%";
+  chk.onclick=function(ev){ev.stopPropagation();xyMultiToggle(idx)};
+  el.appendChild(chk);
+  el.style.outline=on?"2px solid #07c160":"none";
+  el.style.borderRadius="10px";
+ });
+ var n=Object.keys(m.sel).length;
+ var bar=document.createElement("div");bar.id="xyMultiBar";
+ bar.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:999;background:#fff;border-top:1px solid #ddd;padding:10px;display:flex;gap:8px;align-items:center";
+ bar.innerHTML='<b>已选 '+n+' 条</b>'+
+  '<button class="btn" style="flex:1" onclick="xyMultiForward()">➡️ 转发</button>'+
+  '<button class="btn danger" style="flex:1" onclick="xyMultiDelete()">🗑️ 删除</button>'+
+  '<button class="btn light" style="flex:1" onclick="xyMultiExit()">取消</button>';
+ document.body.appendChild(bar);
+};
+function selItems(){
+ var idx=Object.keys(window._xyMulti.sel).map(Number).sort(function(a,b){return a-b});
+ return idx.map(function(i){var msg=(chats[curChat]||[])[i];if(!msg)return null;
+  var who=msg.from==="me"?(me().name||"我"):((msg.senderName)||contact(curChat).name);
+  return {who:who,text:msg.text||(msg.kind==="fwdbundle"?"[聊天记录]":"[卡片消息]"),img:msg.img||"",when:nowTime(msg.time)};
+ }).filter(Boolean);
+}
+window.xyMultiForward=function(){
+ var items=selItems();if(!items.length){toast("先勾选消息");return}
+ var ids=MSG_ORDER.filter(function(id){return typeof xyVisible!=="function"||xyVisible(contact(id))});
+ document.getElementById("loginSheet").innerHTML="<h3>转发 "+items.length+" 条给</h3>"+
+  ids.map(function(id){return '<button class="btn light" style="margin:5px 0" onclick="xyMultiDoForward(\''+id+'\')">'+esc(contact(id).name)+"</button>"}).join("")+
+  '<button class="btn light" onclick="closeLogin()">取消</button>';
+ document.getElementById("loginModal").classList.add("on");
+};
+window.xyMultiDoForward=function(id){
+ var items=selItems();if(!items.length)return;
+ pushMsg(id,{from:"me",kind:"fwdbundle",mid:"fwd"+Date.now(),items:items,
+  text:"[转发聊天记录 "+items.length+"条]",time:Date.now(),read:false});
+ closeLogin();xyMultiExit();
+ toast("已转发给 "+contact(id).name+"，对方能看到能点开 ✓");
+ if(typeof renderMessages==="function")renderMessages();
+};
+window.xyMultiDelete=function(){
+ var idx=Object.keys(window._xyMulti.sel).map(Number).sort(function(a,b){return b-a});
+ if(!idx.length){toast("先勾选消息");return}
+ idx.forEach(function(i){chats[curChat].splice(i,1)});
+ saveAll();xyMultiExit();toast("已删除 "+idx.length+" 条 ✓");
+};
+})();
+</script>
 </body></html>";
  openPage("🧩 "+p.name+" 原插件",'<div class="card">🛡️沙盒隔离运行中 · 插件拿不到账号密码与云同步密钥<br>✅ GitHub 原代码沙盒运行中 · v'+esc(meta.ver||p.ver)+' · '+Math.round((meta.size||code.length)/1024)+'KB 已缓存（断网可开）<br><small>来源：github.com/'+esc(p.repo)+' · '+esc(p.lic)+'</small></div><iframe id="xyGhSandbox" title="插件沙盒" sandbox="allow-scripts allow-popups" style="width:100%;height:72vh;border:1px solid #ddd;border-radius:14px;background:#fff" srcdoc="'+esc(srcdoc)+'"></iframe>');
 }
@@ -5358,6 +5449,97 @@ window.xyCleanCache=function(){var n=0;Object.keys(localStorage).forEach(functio
 if(S("xy_last_clean")!==new Date().toDateString())setTimeout(function(){xyCleanCache()},3000);
 /*聊天尺寸优化+欢迎升级*/
 var st=document.createElement("style");st.textContent=".msg{font-size:15px!important}.ava{width:40px!important;height:40px!important}.medals{transform:scale(.85);transform-origin:left}";document.head.appendChild(st);
+})();
+</script>
+
+<script>
+/*消息多选/多选转发/多选删除：任何用户可用*/
+(function(){
+window._xyMulti={on:false,sel:{}};
+var _render=window.renderChat;
+window.renderChat=function(){_render();xyMultiDecorate()};
+var _body=window.msgBody;
+window.msgBody=function(msg){
+ if(msg&&msg.kind==="fwdbundle"){
+  var items=msg.items||[];
+  return '<div class="specialcard" style="background:linear-gradient(135deg,#123f83,#42a5f5);cursor:pointer" onclick="xyOpenBundle(\''+msg.mid+'\')">↪️ 转发的聊天记录（'+items.length+'条）<br>'+items.slice(0,3).map(function(x){return '<small>'+esc(x.who||"")+"："+esc((x.text||"").slice(0,24))+"</small>"}).join("<br>")+'<br><small>点开查看全部 ›</small></div>';
+ }
+ return _body(msg);
+};
+window.xyOpenBundle=function(mid){
+ var a=chats[curChat]||[],m=null;
+ for(var i=0;i<a.length;i++)if(a[i].mid===mid)m=a[i];
+ if(!m){toast("记录不存在");return}
+ openPage("转发的聊天记录",'<div class="card">'+(m.items||[]).map(function(x){
+   return '<div style="padding:10px 0;border-bottom:1px solid #eee"><b>'+esc(x.who||"")+'</b> <small class="muted">'+esc(x.when||"")+'</small><div>'+(x.img?'<img src="'+x.img+'" style="max-width:100%;border-radius:8px">':"")+esc(x.text||"")+'</div></div>';
+ }).join("")+'</div>');
+};
+var _menu=window.msgMenu;
+window.msgMenu=function(i){
+ _menu(i);
+ var sheet=document.getElementById("loginSheet");
+ if(sheet)sheet.insertAdjacentHTML("beforeend",
+  '<button class="btn light" style="margin:6px 0" onclick="xyMultiStart('+i+')">☑️ 多选</button>'+
+  '<button class="btn danger" style="margin:6px 0" onclick="xyDeleteOne('+i+')">🗑️ 删除</button>');
+};
+window.xyDeleteOne=function(i){chats[curChat].splice(i,1);saveAll();closeLogin();renderChat();toast("已删除")};
+window.xyMultiStart=function(i){closeLogin();window._xyMulti={on:true,sel:{}};window._xyMulti.sel[i]=true;xyMultiDecorate();toast("多选模式：点消息勾选")};
+window.xyMultiToggle=function(i){var m=window._xyMulti;if(m.sel[i])delete m.sel[i];else m.sel[i]=true;xyMultiDecorate()};
+window.xyMultiExit=function(){window._xyMulti={on:false,sel:{}};var b=document.getElementById("xyMultiBar");if(b)b.remove();renderChat()};
+window.xyMultiDecorate=function(){
+ var m=window._xyMulti,list=document.getElementById("chatList");
+ var old=document.getElementById("xyMultiBar");if(old)old.remove();
+ if(!m.on||!list)return;
+ var msgs=list.querySelectorAll(".msg");
+ msgs.forEach(function(el,idx){
+  el.style.position="relative";
+  var chk=document.createElement("div");
+  var on=!!m.sel[idx];
+  chk.textContent=on?"✅":"⬜";
+  chk.style.cssText="position:absolute;left:2px;top:6px;font-size:20px;z-index:5;cursor:pointer;background:#fff;border-radius:50%";
+  chk.onclick=function(ev){ev.stopPropagation();xyMultiToggle(idx)};
+  el.appendChild(chk);
+  el.style.outline=on?"2px solid #07c160":"none";
+  el.style.borderRadius="10px";
+ });
+ var n=Object.keys(m.sel).length;
+ var bar=document.createElement("div");bar.id="xyMultiBar";
+ bar.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:999;background:#fff;border-top:1px solid #ddd;padding:10px;display:flex;gap:8px;align-items:center";
+ bar.innerHTML='<b>已选 '+n+' 条</b>'+
+  '<button class="btn" style="flex:1" onclick="xyMultiForward()">➡️ 转发</button>'+
+  '<button class="btn danger" style="flex:1" onclick="xyMultiDelete()">🗑️ 删除</button>'+
+  '<button class="btn light" style="flex:1" onclick="xyMultiExit()">取消</button>';
+ document.body.appendChild(bar);
+};
+function selItems(){
+ var idx=Object.keys(window._xyMulti.sel).map(Number).sort(function(a,b){return a-b});
+ return idx.map(function(i){var msg=(chats[curChat]||[])[i];if(!msg)return null;
+  var who=msg.from==="me"?(me().name||"我"):((msg.senderName)||contact(curChat).name);
+  return {who:who,text:msg.text||(msg.kind==="fwdbundle"?"[聊天记录]":"[卡片消息]"),img:msg.img||"",when:nowTime(msg.time)};
+ }).filter(Boolean);
+}
+window.xyMultiForward=function(){
+ var items=selItems();if(!items.length){toast("先勾选消息");return}
+ var ids=MSG_ORDER.filter(function(id){return typeof xyVisible!=="function"||xyVisible(contact(id))});
+ document.getElementById("loginSheet").innerHTML="<h3>转发 "+items.length+" 条给</h3>"+
+  ids.map(function(id){return '<button class="btn light" style="margin:5px 0" onclick="xyMultiDoForward(\''+id+'\')">'+esc(contact(id).name)+"</button>"}).join("")+
+  '<button class="btn light" onclick="closeLogin()">取消</button>';
+ document.getElementById("loginModal").classList.add("on");
+};
+window.xyMultiDoForward=function(id){
+ var items=selItems();if(!items.length)return;
+ pushMsg(id,{from:"me",kind:"fwdbundle",mid:"fwd"+Date.now(),items:items,
+  text:"[转发聊天记录 "+items.length+"条]",time:Date.now(),read:false});
+ closeLogin();xyMultiExit();
+ toast("已转发给 "+contact(id).name+"，对方能看到能点开 ✓");
+ if(typeof renderMessages==="function")renderMessages();
+};
+window.xyMultiDelete=function(){
+ var idx=Object.keys(window._xyMulti.sel).map(Number).sort(function(a,b){return b-a});
+ if(!idx.length){toast("先勾选消息");return}
+ idx.forEach(function(i){chats[curChat].splice(i,1)});
+ saveAll();xyMultiExit();toast("已删除 "+idx.length+" 条 ✓");
+};
 })();
 </script>
 </body></html>
