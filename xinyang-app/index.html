@@ -5277,19 +5277,37 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)xyDu
 var S=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k))}catch(e){} try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 window.xyLiveState={online:128,fans:S("xy_live_fans")||1288,following:!!S("xy_live_follow"),msgs:[["小信","阿们 🙏"],["Muse 助手","欢迎家人进入直播间 🕊️"]],pk:0,voice:false};
 window.openLive=function(){
- var st=xyLiveState;
- openPage("直播",'<div style="background:radial-gradient(circle at 50% 35%,#2b5cab,#060f24);color:#fff;text-align:center;padding:34px 16px"><div style="font-size:54px">🕊️</div><h3>信仰官方直播间</h3><p>每日经文 · 诗歌敬拜 · 祷告陪伴</p><p>🔴 在线 <b id="xyOnline">'+st.online+'</b> 人 · 粉丝 <b id="xyFans">'+st.fans+'</b></p><button class="btn gold" onclick="xyLiveFollow()">'+(st.following?"已关注 ✓":"＋ 关注")+'</button></div>'
- +'<div class="card">📣 公告：欢迎来到信仰官方直播间，文明发言，AI管理巡查防违规。</div>'
- +'<div id="xyLiveMsgs" class="card">'+st.msgs.map(function(m){return '<div class="comment"><b>'+m[0]+"：</b>"+m[1]+"</div>"}).join("")+'</div>'
- +'<div style="padding:0 12px;display:grid;gap:8px"><input id="xyLiveInput" placeholder="发信息…" style="padding:12px;border-radius:10px;border:1px solid #ddd">'
- +'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" onclick="xyLiveSend()">发送</button><label class="btn light">图片<input type="file" accept="image/*" hidden onchange="xyLiveFile(this,\'图片\')"></label><label class="btn light">视频/长视频<input type="file" accept="video/*" hidden onchange="xyLiveFile(this,\'视频\')"></label><button class="btn light" onclick="xyLiveEmoji()">动态表情 🎉</button></div>'
- +'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn gold" onclick="xyPK(false)">⚔️ 视频PK连线</button><button class="btn gold" onclick="xyPK(true)">🎤 语音PK</button><button class="btn" onclick="xyLianmai()">🎙️ 连麦聊天</button><button class="btn light" onclick="toast(\'已点赞 ❤️\')">❤️ 点赞</button><button class="btn light" onclick="openMounts()">🎁 送礼物</button></div>'
- +'<div id="xyPkBox"></div><button class="btn gold" onclick="xyLianmai()">🎥 我要开播</button></div>');
- xyLiveState.online++;var o=document.getElementById("xyOnline");if(o)o.textContent=xyLiveState.online;
+ var st=xyLiveState;st.online++;
+ var ic="width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer";
+ var bub=function(m){return '<div style="background:rgba(0,0,0,.38);color:#fff;border-radius:14px;padding:5px 10px;margin-top:6px;font-size:13px;line-height:1.45;max-width:82%"><b style="color:#ffd76a">'+m[0]+'：</b>'+m[1]+'</div>'};
+ window.xyLiveBub=bub;
+ openPage("直播",
+ '<div style="position:relative;height:calc(100dvh - 118px);min-height:480px;background:radial-gradient(circle at 50% 30%,#2b5cab,#060f24 78%);color:#fff;overflow:hidden">'
+ +'<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:120px"><div style="font-size:96px;filter:drop-shadow(0 0 26px rgba(255,215,106,.8))">🕊️</div><div style="font-size:21px;font-weight:800;letter-spacing:2px">信仰官方直播间</div><div style="opacity:.85;margin-top:6px;font-size:13px">每日经文 · 诗歌敬拜 · 祷告陪伴</div><div style="margin-top:10px;background:rgba(0,0,0,.35);border-radius:999px;padding:4px 12px;font-size:12px">🔴 正在直播 · 诗篇23篇分享</div></div>'
+ +'<div style="position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px">'
+ +'<div style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.38);border-radius:999px;padding:4px 6px 4px 4px"><span style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ffd76a,#ff9d3c);display:flex;align-items:center;justify-content:center;font-size:18px">🕊️</span><span style="line-height:1.25"><b style="font-size:13px;display:block">信仰官方</b><small style="opacity:.85">粉丝 <span id="xyFans">'+st.fans+'</span></small></span><button id="xyFollowBtn" onclick="xyLiveFollow()" style="border:0;border-radius:999px;background:'+(st.following?"rgba(255,255,255,.25)":"#ff2e63")+';color:#fff;padding:6px 12px;font-weight:700">'+(st.following?"已关注":"＋关注")+'</button></div>'
+ +'<div style="background:rgba(0,0,0,.38);border-radius:999px;padding:7px 12px;font-size:12px;white-space:nowrap">👀 <b id="xyOnline">'+st.online+'</b> 在线</div></div>'
+ +'<div style="position:absolute;top:62px;left:10px;background:rgba(0,0,0,.3);border-radius:10px;padding:5px 10px;font-size:12px;max-width:78%">📣 文明发言 · AI管理巡查防违规</div>'
+ +'<div id="xyPkBox" style="position:absolute;top:96px;left:10px;right:10px"></div>'
+ +'<div id="xyLiveMsgs" style="position:absolute;left:10px;right:76px;bottom:64px;max-height:38%;overflow-y:auto;display:flex;flex-direction:column;align-items:flex-start">'+st.msgs.map(bub).join("")+'</div>'
+ +'<div style="position:absolute;right:10px;bottom:64px;display:flex;flex-direction:column;gap:10px;align-items:center">'
+ +'<button style="'+ic+'" onclick="xyLianmai()" title="连麦">🎙️</button>'
+ +'<button style="'+ic+'" onclick="xyPK(false)" title="视频PK">⚔️</button>'
+ +'<button style="'+ic+'" onclick="xyPK(true)" title="语音PK">🎤</button>'
+ +'<button style="'+ic+'" onclick="toast(\'已点赞 ❤️\')" title="点赞">❤️</button>'
+ +'<button style="'+ic+';background:linear-gradient(135deg,#ffd76a,#ff9d3c)" onclick="openMounts()" title="送礼物">🎁</button></div>'
+ +'<div style="position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:8px;align-items:center">'
+ +'<input id="xyLiveInput" placeholder="说点什么…" onkeydown="if(event.key===\'Enter\')xyLiveSend()" style="flex:1;min-width:0;border:0;border-radius:999px;padding:11px 14px;background:rgba(0,0,0,.42);color:#fff;outline:none">'
+ +'<button style="'+ic+'" onclick="xyLiveEmoji()" title="动态表情">😊</button>'
+ +'<label style="'+ic+'" title="图片">🖼️<input type="file" accept="image/*" hidden onchange="xyLiveFile(this,\'图片\')"></label>'
+ +'<label style="'+ic+'" title="视频/长视频">🎬<input type="file" accept="video/*" hidden onchange="xyLiveFile(this,\'视频\')"></label>'
+ +'<button onclick="xyLiveSend()" style="border:0;border-radius:999px;background:#07c160;color:#fff;padding:11px 16px;font-weight:700;flex:none">发送</button></div>'
+ +'</div>');
+ var m=document.getElementById("xyLiveMsgs");if(m)m.scrollTop=m.scrollHeight;
  setTimeout(function(){xyLiveAdd("信仰官方","欢迎你进入直播间 🕊️ 需要帮助吗？")},800);
 };
-window.xyLiveAdd=function(n,t){xyLiveState.msgs.push([n,t]);var e=document.getElementById("xyLiveMsgs");if(e)e.innerHTML+='<div class="comment"><b>'+n+"：</b>"+t+"</div>"};
-window.xyLiveFollow=function(){xyLiveState.following=!xyLiveState.following;xyLiveState.fans+=xyLiveState.following?1:-1;S("xy_live_fans",xyLiveState.fans);S("xy_live_follow",xyLiveState.following);openLive()};
+window.xyLiveAdd=function(n,t){xyLiveState.msgs.push([n,t]);var e=document.getElementById("xyLiveMsgs");if(e&&window.xyLiveBub){e.innerHTML+=xyLiveBub([n,t]);e.scrollTop=e.scrollHeight}};
+window.xyLiveFollow=function(){xyLiveState.following=!xyLiveState.following;xyLiveState.fans+=xyLiveState.following?1:-1;S("xy_live_fans",xyLiveState.fans);S("xy_live_follow",xyLiveState.following);var f=document.getElementById("xyFans");if(f)f.textContent=xyLiveState.fans;var b=document.getElementById("xyFollowBtn");if(b){b.textContent=xyLiveState.following?"已关注":"＋关注";b.style.background=xyLiveState.following?"rgba(255,255,255,.25)":"#ff2e63"}};
 window.xyLiveSend=function(){var i=document.getElementById("xyLiveInput");if(!i||!i.value.trim())return;xyLiveAdd("我",i.value.trim());i.value="";setTimeout(function(){xyLiveAdd("Muse 助手","我是 Muse 助手，需要帮助吗？收到啦 🕊️")},700)};
 window.xyLiveFile=function(inp,k){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){xyLiveAdd("我",k==="图片"?'<img src="'+r.result+'" style="max-width:180px;border-radius:10px">':'<video controls style="max-width:220px" src="'+r.result+'"></video>')};r.readAsDataURL(f)};
 window.xyLiveEmoji=function(){xyLiveAdd("我",'<span style="font-size:42px;display:inline-block;animation:bounce 1s infinite">🎉🕊️✨</span>')};
