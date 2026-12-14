@@ -7396,4 +7396,112 @@ var tag=document.getElementById('fyBuildTag');if(tag)tag.textContent='福音 6.8
 window.fyJesusGateInfo=function(){return{style:'天门耶稣动画(天门打开/耶稣光辉降临/原创SVG)',showing:!!document.querySelector('.fy-jesus-scene')}};
 })();
 </script>
+<style id="fy-ga100">
+.fy-ga{position:fixed;inset:0;z-index:9600;pointer-events:none;overflow:hidden}
+.fy-ga .sc{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,hsla(var(--h),95%,72%,.5),transparent 55%),linear-gradient(180deg,hsla(var(--h),80%,18%,.25),transparent 60%)}
+.fy-ga .angel{position:absolute;left:50%;top:16%;width:min(62vw,300px);transform:translateX(-50%);animation:fyGaFly 3.6s ease both;filter:drop-shadow(0 10px 24px rgba(0,0,0,.55)) drop-shadow(0 0 26px hsla(var(--h),100%,72%,.95))}
+.fy-ga .wingL{transform-origin:88% 30%;animation:fyFlapL .55s ease-in-out infinite alternate}
+.fy-ga .wingR{transform-origin:12% 30%;animation:fyFlapR .55s ease-in-out infinite alternate}
+.fy-ga .armL{transform-origin:88% 8%;animation:fyArm var(--sp,.9s) ease-in-out infinite alternate}
+.fy-ga .armR{transform-origin:12% 8%;animation:fyArmR var(--sp,.9s) ease-in-out infinite alternate}
+.fy-ga .head{transform-origin:50% 90%;animation:fyHead 1.4s ease-in-out infinite alternate}
+.fy-ga .robe{animation:fyRobe 1.8s ease-in-out infinite alternate;transform-origin:50% 0}
+.fy-ga .cap{position:absolute;left:50%;top:64%;transform:translateX(-50%);background:rgba(10,8,0,.72);color:#ffe9a8;border:1px solid hsla(var(--h),100%,72%,.9);border-radius:999px;padding:9px 18px;font-weight:1000;white-space:nowrap;box-shadow:0 0 24px hsla(var(--h),100%,65%,.8)}
+@keyframes fyGaFly{0%{transform:translate(-50%,46px) scale(.7);opacity:0}18%{opacity:1}55%{transform:translate(-50%,-14px) scale(1.04)}100%{transform:translate(-50%,-70px) scale(1);opacity:0}}
+@keyframes fyFlapL{from{transform:rotate(14deg)}to{transform:rotate(-24deg)}}
+@keyframes fyFlapR{from{transform:rotate(-14deg)}to{transform:rotate(24deg)}}
+@keyframes fyArm{from{transform:rotate(calc(var(--a1,0deg) - 16deg))}to{transform:rotate(calc(var(--a1,0deg) + 20deg))}}
+@keyframes fyArmR{from{transform:rotate(calc(var(--a2,0deg) + 16deg))}to{transform:rotate(calc(var(--a2,0deg) - 20deg))}}
+@keyframes fyHead{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes fyRobe{from{transform:skewX(-2.5deg)}to{transform:skewX(2.5deg)}}
+.fy-pin{position:absolute;top:calc(52px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:9;background:linear-gradient(90deg,hsla(var(--h),90%,30%,.92),rgba(20,12,0,.92));color:#ffe9a8;border:1.5px solid hsl(var(--h),100%,70%);border-radius:999px;padding:8px 16px;font-weight:1000;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 26px hsla(var(--h),100%,65%,.85)}
+</style>
+<script>
+/* ===== 100款礼物天使肢体语言+场景音乐不重复 / 欢迎画面按用户不重复置顶 / 真实号角音色 ===== */
+(function(){
+var POSES=[['吹号角',-58,58],['双手敬拜',-140,140],['撒花瓣',-90,30],['挥棕榈枝',-120,10],['弹竖琴',-40,45],['捧恩典',-25,25],['指天门',-160,20],['拥抱欢迎',-80,80],['撒星光',-110,110],['献冠冕',-70,70]];
+var SCENES=['天门云海','伊甸园','伯利恒星空','加利利海边','新耶路撒冷','彩虹之约','生命河畔','橄榄山','金色圣殿','荣耀宝座'];
+var HAIR=['#5a3418','#2b1a0e','#8a5a24','#c9973f','#e8dcc0','#4a2a4a','#7a3b1e','#1e2a4a','#a86a2a','#d9b36a'];
+function angelSVG(i){
+ var p=POSES[i%10],h=(i*47)%360,skin=['#f2c79b','#e8b088','#c98a5a','#f7d7b5'][i%4];
+ return '<svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg" aria-label="天使'+p[0]+'">'
+ +'<defs><linearGradient id="fyR'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="hsl('+h+',85%,88%)"/><stop offset="1" stop-color="hsl('+h+',75%,68%)"/></linearGradient>'
+ +'<radialGradient id="fyH'+i+'"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="hsla('+h+',100%,70%,0)"/></radialGradient></defs>'
+ +'<circle cx="150" cy="105" r="86" fill="url(#fyH'+i+')"/><ellipse cx="150" cy="42" rx="42" ry="11" fill="none" stroke="#ffd76a" stroke-width="7"/>'
+ +'<g class="wingL"><path d="M138 150 Q40 70 18 150 Q58 168 34 212 Q92 214 132 196Z" fill="#fff" opacity=".94"/><path d="M132 160 Q70 112 44 152 M130 182 Q80 152 52 190" stroke="hsl('+h+',70%,78%)" stroke-width="5" fill="none"/></g>'
+ +'<g class="wingR"><path d="M162 150 Q260 70 282 150 Q242 168 266 212 Q208 214 168 196Z" fill="#fff" opacity=".94"/><path d="M168 160 Q230 112 256 152 M170 182 Q220 152 248 190" stroke="hsl('+h+',70%,78%)" stroke-width="5" fill="none"/></g>'
+ +'<g class="robe"><path d="M118 168 Q150 148 182 168 L206 352 Q150 368 94 352Z" fill="url(#fyR'+i+')"/><path d="M118 168 L150 352 L182 168 L168 160 L150 300 L132 160Z" fill="hsl('+h+',80%,62%)" opacity=".55"/><path d="M112 238 Q150 254 188 238" stroke="#d9a441" stroke-width="9" fill="none"/></g>'
+ +'<g class="armL" style="--a1:'+p[1]+'deg"><path d="M122 182 Q92 224 84 262" stroke="#fff7e0" stroke-width="26" fill="none" stroke-linecap="round"/><circle cx="83" cy="266" r="13" fill="'+skin+'"/></g>'
+ +'<g class="armR" style="--a2:'+p[2]+'deg"><path d="M178 182 Q208 224 216 262" stroke="#fff7e0" stroke-width="26" fill="none" stroke-linecap="round"/><circle cx="217" cy="266" r="13" fill="'+skin+'"/></g>'
+ +'<g class="head"><path d="M112 108 Q104 44 150 38 Q196 44 188 108 L196 168 Q172 132 150 138 Q128 132 104 168Z" fill="'+HAIR[i%10]+'"/>'
+ +'<ellipse cx="150" cy="102" rx="36" ry="42" fill="'+skin+'"/><path d="M114 92 Q150 52 186 92 Q176 62 150 60 Q124 62 114 92Z" fill="'+HAIR[i%10]+'"/>'
+ +'<path d="M126 96 Q134 90 142 96 M158 96 Q166 90 174 96" stroke="#4a2a12" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+ +'<ellipse cx="134" cy="106" rx="5" ry="7" fill="#26324a"/><ellipse cx="166" cy="106" rx="5" ry="7" fill="#26324a"/><circle cx="136" cy="103" r="1.8" fill="#fff"/><circle cx="168" cy="103" r="1.8" fill="#fff"/>'
+ +'<path d="M150 108 L146 120 Q150 124 154 120" stroke="#c98a5a" stroke-width="3" fill="none"/><path d="M138 130 Q150 '+(i%2?140:136)+' 162 130" stroke="#9a4a3a" stroke-width="4" fill="none" stroke-linecap="round"/>'
+ +'<circle cx="122" cy="122" r="7" fill="#f2a0a0" opacity=".55"/><circle cx="178" cy="122" r="7" fill="#f2a0a0" opacity=".55"/></g></svg>';
+}
+function ctx(){var c=window._ac||(window._ac=new(window.AudioContext||window.webkitAudioContext)());if(c.state==='suspended')c.resume();return c}
+function reverb(c){if(c._fyRev)return c._fyRev;var len=c.sampleRate*2.2,buf=c.createBuffer(2,len,c.sampleRate);
+ for(var ch=0;ch<2;ch++){var d=buf.getChannelData(ch);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+ var cv=c.createConvolver();cv.buffer=buf;var g=c.createGain();g.gain.value=.5;cv.connect(g).connect(c.destination);c._fyRev=cv;return cv}
+/* 真实号角:铜管泛音列+气息噪声+起音滑音+颤音+厅堂混响 */
+function brass(c,dest,f,t,dur,peak){
+ var fl=c.createBiquadFilter();fl.type='lowpass';fl.Q.value=1.1;
+ fl.frequency.setValueAtTime(f*3,t);fl.frequency.exponentialRampToValueAtTime(f*7,t+.12);fl.frequency.exponentialRampToValueAtTime(f*4,t+dur);
+ var g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.07);g.gain.setValueAtTime(peak*.92,t+dur*.7);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ fl.connect(g);g.connect(dest);g.connect(reverb(c));
+ [1,2,3,4,5,6].forEach(function(p,j){var o=c.createOscillator();o.type=j<2?'sawtooth':'triangle';
+  o.frequency.setValueAtTime(f*p*.985,t);o.frequency.exponentialRampToValueAtTime(f*p,t+.09);
+  var vib=c.createOscillator(),vg=c.createGain();vib.frequency.value=5.2;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*p*.006,t+dur*.5);
+  vib.connect(vg).connect(o.frequency);var og=c.createGain();og.gain.value=1/(j+1.4);o.connect(og).connect(fl);o.start(t);o.stop(t+dur+.05);vib.start(t);vib.stop(t+dur+.05)});
+ var nb=c.createBuffer(1,c.sampleRate*.3,c.sampleRate),nd=nb.getChannelData(0);
+ for(var i=0;i<nd.length;i++)nd[i]=(Math.random()*2-1)*(1-i/nd.length);
+ var ns=c.createBufferSource();ns.buffer=nb;var nf=c.createBiquadFilter();nf.type='bandpass';nf.frequency.value=f*4;
+ var ng=c.createGain();ng.gain.value=peak*.35;ns.connect(nf).connect(ng).connect(dest);ns.start(t);
+}
+window.fyRealHorn=function(){try{if(window.LS&&!LS.get('snd',true))return;var c=ctx(),m=c.createGain();m.gain.value=.9;m.connect(c.destination);
+ var t=c.currentTime+.02;[[392,0,.55],[523,.34,.55],[659,.68,.6],[784,1.02,1.25],[659,1.02,1.25]].forEach(function(n){brass(c,m,n[0],t+n[1],n[2],.20)});
+}catch(e){}};
+window.horn=window.fyRealHorn;try{horn=window.fyRealHorn}catch(e){}
+/* 100款场景背景音乐:调式/节奏/配器按idx组合不重复 */
+var _pgs=window.playGiftSound;
+window.playGiftSound=function(g){try{
+ if(window.LS&&!LS.get('snd',true))return;var c=ctx(),m=c.createGain();m.gain.value=(window.LS?LS.get('vol',80):80)/100;m.connect(c.destination);
+ var i=(g&&g.idx)||0,scales=[[0,2,4,7,9],[0,2,3,7,8],[0,4,5,7,11],[0,2,4,6,9]],sc=scales[i%4];
+ var base=261.63*Math.pow(2,(i%12)/12),tempo=.11+(i%5)*.025,t=c.currentTime+.03;
+ for(var k=0;k<8;k++){var f=base*Math.pow(2,sc[(i+k*2+(k>>1))%5]/12+(k>5?1:0));
+  if(i%4===0){var o=c.createOscillator(),og=c.createGain();o.type='triangle';o.frequency.value=f*2;og.gain.setValueAtTime(.13,t+k*tempo);og.gain.exponentialRampToValueAtTime(.001,t+k*tempo+.8);o.connect(og);og.connect(m);og.connect(reverb(c));o.start(t+k*tempo);o.stop(t+k*tempo+.85)}
+  else if(i%4===1){brass(c,m,f/2,t+k*tempo,.7,.10)}
+  else if(i%4===2){[1,2.76,5.4].forEach(function(p,j){var o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.value=f*p;og.gain.setValueAtTime(.16/(j+1),t+k*tempo);og.gain.exponentialRampToValueAtTime(.001,t+k*tempo+1.4);o.connect(og).connect(m);o.start(t+k*tempo);o.stop(t+k*tempo+1.45)})}
+  else{var o2=c.createOscillator(),og2=c.createGain();o2.type='sine';o2.frequency.value=f;og2.gain.setValueAtTime(.18,t+k*tempo);og2.gain.exponentialRampToValueAtTime(.001,t+k*tempo+1);o2.connect(og2);og2.connect(m);og2.connect(reverb(c));o2.start(t+k*tempo);o2.stop(t+k*tempo+1.05)}}
+ if(g&&(g.tier==='荣耀'||g.tier==='高级'))setTimeout(window.fyRealHorn,180);
+}catch(e){if(_pgs)_pgs(g)}};
+try{playGiftSound=window.playGiftSound}catch(e){}
+function giftAngel(g){try{var i=(g&&g.idx)||0,d=document.createElement('div');d.className='fy-ga';d.style.setProperty('--h',(i*47)%360);
+ d.innerHTML='<div class="sc"></div><div class="angel" style="--sp:'+(0.7+(i%5)*0.12)+'s">'+angelSVG(i)+'</div>'
+ +'<div class="cap">👼 天使'+POSES[i%10][0]+' · '+SCENES[Math.floor(i/10)%10]+' · '+(g?g.name:'礼物')+'</div>';
+ document.body.appendChild(d);setTimeout(function(){d.remove()},3700)}catch(e){}}
+['sendGift','previewGift'].forEach(function(fn){var old=window[fn];if(typeof old==='function'){window[fn]=function(){var g=window.GIFTS&&window.GIFTS[window.selGift||0];var r=old.apply(this,arguments);giftAngel(g);return r};try{eval(fn+'=window[fn]')}catch(e){}}});
+/* 欢迎画面按用户不重复+置顶横幅:名字哈希定场景/姿态/祝福,每次进场轮换 */
+var GREET=['平安喜乐','恩典满满','如鹰展翅','福杯满溢','喜乐泉源','蒙恩得力','天上祝福','信心坚固','盼望如锚','慈爱环绕'];
+function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+function decorate(w){if(!w||w.dataset.fyUniq)return;w.dataset.fyUniq='1';
+ var name='游客';try{name=(window.myName&&myName())||'游客'}catch(e){}
+ var seen=0;try{seen=(+localStorage.getItem('fyWelSeen')||0);localStorage.setItem('fyWelSeen',seen+1)}catch(e){}
+ var seed=hash(name)+seen*17,h=seed%360;
+ w.style.setProperty('--h',h);
+ var pin=document.createElement('div');pin.className='fy-pin';pin.style.setProperty('--h',h);
+ pin.textContent='📌 置顶欢迎 · '+name+' · '+SCENES[seed%10]+' · '+GREET[Math.floor(seed/10)%10];
+ w.appendChild(pin);
+ var angels=w.querySelector('.angels');
+ if(angels){angels.innerHTML=[0,1,2].map(function(k){return '<div class="angel'+(k===1?' big':'')+'">'+angelSVG(seed+k*37)+'</div>'}).join('')}
+ setTimeout(window.fyRealHorn,250);
+}
+new MutationObserver(function(){document.querySelectorAll('.fy-wel2').forEach(decorate)}).observe(document.body,{childList:true,subtree:true});
+document.querySelectorAll('.fy-wel2').forEach(decorate);
+window.FY_BUILD='20261214-angel100';
+var tag=document.getElementById('fyBuildTag');if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+window.fyGa100Info=function(){return{gifts:100,poses:POSES.map(function(p){return p[0]}),scenes:SCENES,horn:'真实铜管合成(泛音列+气息+混响)',welcome:'按用户哈希不重复+置顶横幅'}};
+})();
+</script>
 </body></html>
