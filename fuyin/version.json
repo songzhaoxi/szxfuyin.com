@@ -1,18 +1,15 @@
 {
   "app": "福音",
-  "changelog": "真整改100礼物:逐款独立人物(天使/其他)+动物+其他形象+场景,全部真3D360环绕五官全貌,声音音乐逐款播全,天门仅一款,新增100礼物图鉴巡演预览。APK打开自动同步。",
-  "downloadNote": "新版APK由创始人Song Fuyin通过官方渠道发布，下载后直接覆盖安装，本地数据保留。请勿从不明来源下载。",
-  "forceUpdate": false,
-  "latestVersionCode": 12,
-  "latestVersionName": "1.7.8",
+  "webVersion": "6.8.8",
+  "latestVersionName": "1.7.7",
+  "latestVersionCode": 15,
   "minSupportedVersionCode": 1,
   "package": "com.songfuyin.fuyin",
-  "releasedAt": "2026-12-12",
-  "note": "APK默认网页同步模式，与公开网页版fuyin-app同一套代码；设置可切换原生/网页同步。",
-  "webVersion": "6.8.9",
+  "releasedAt": "2026-12-13",
   "autoUpdate": true,
+  "forceUpdate": false,
   "downloadUrl": "",
-  "versionCode": 16,
-  "build": "20261214-0900",
-  "shareUrl": "https://cdn.jsdelivr.net/gh/songzhaoxi/szxfuyin.com@main/app/index.html"
+  "downloadNote": "新版APK由创始人Song Fuyin通过官方渠道发布，覆盖安装数据保留。",
+  "changelog": "6.8.8语音修复：欢迎/出场/礼物播报国内语音无来源播放+手势解锁+APK原生中文语音兜底，与网络版6.8.8同步。",
+  "note": "APK只用网页版，打开自动同步最新网页版。"
 }
