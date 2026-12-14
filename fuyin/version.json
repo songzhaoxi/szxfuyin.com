@@ -13,5 +13,6 @@
   "autoUpdate": true,
   "downloadUrl": "",
   "versionCode": 16,
-  "build": "20261214-0900"
+  "build": "20261214-0900",
+  "shareUrl": "https://cdn.jsdelivr.net/gh/songzhaoxi/szxfuyin.com@main/app/index.html"
 }
