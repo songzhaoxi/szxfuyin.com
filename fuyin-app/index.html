@@ -9301,4 +9301,62 @@ window.fyLoginFixInfo=function(){return{build:window.FY_BUILD,
 (function(){window.FY_BUILD='20261214-2140';var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
 window.fySoftFounderInfo=function(){return{build:window.FY_BUILD,fix:'创始人闪烁太闪眼柔和优化:金色流动2.2秒改9秒慢速,强光晕改柔光,六翼扇动1.15秒改2.8秒,天使浮动放慢,金卡亮度降低,排面保留不刺眼'}};})();
 </script>
+<script>
+/* ===== 没点游客不自动游客欢迎修复 20261214-2150 =====
+   根源:旧开屏 enter 包装无条件 fyWelcome2('me'),没身份时欢迎默认按游客;
+   且游客身份持久保存在 fy_user,重开自动进首页弹游客欢迎,像擅自登录。
+   修复:游客只认本次亲手点「游客浏览」(sessionStorage 标记);
+   没点过:清掉旧游客身份回登录页、不弹欢迎;已登录/创始人重开欢迎不变;
+   亲手点游客后游客欢迎/进直播间欢迎正常。 */
+(function(){
+window.FY_BUILD='20261214-2150';var t=document.getElementById('fyBuildTag');
+if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function explicitGuest(){try{return sessionStorage.getItem('fy_guest_explicit')==='1'}catch(e){return false}}
+function curUser(){try{if(typeof user!=='undefined'&&user)return user}catch(e){}return lsGet('fy_user',null)}
+function isGuestU(u){return !!(u&&(u.guest||u.name==='游客'))}
+function isRealU(u){return !!(u&&u.name&&!u.guest&&u.name!=='游客')}
+/* 重开/新打开:旧游客身份不是这次点的,不擅自当游客登录,回登录页等用户自己选 */
+(function(){
+ var u=lsGet('fy_user',null);
+ if(isGuestU(u)&&!explicitGuest()){
+  try{localStorage.removeItem('fy_user')}catch(e){}
+  try{user=null}catch(e){}
+  document.querySelectorAll('.fy-wel2').forEach(function(e){e.remove()});
+ }
+})();
+/* 亲手点游客浏览才记标记 */
+if(typeof window.guest==='function'&&!window.guest.__fyExplicit){
+ var _g=window.guest;
+ var wrappedGuest=function(){
+  try{sessionStorage.setItem('fy_guest_explicit','1')}catch(e){}
+  try{localStorage.setItem('fy_guest_at',JSON.stringify(Date.now()))}catch(e){}
+  return _g.apply(this,arguments)};
+ wrappedGuest.__fyExplicit=1;window.guest=wrappedGuest;
+ try{guest=wrappedGuest}catch(e){}
+}
+/* 欢迎门禁:没身份不弹;游客没亲手点不弹;登录页不弹;真账号/创始人/亲手游客照常 */
+if(typeof window.fyWelcome2==='function'&&!window.fyWelcome2.__fyExplicitGate){
+ var _w=window.fyWelcome2;
+ var gated=function(where){
+  var u=curUser();
+  if(isRealU(u)){try{sessionStorage.removeItem('fy_guest_explicit')}catch(e){}}
+  if(!u)return;
+  if(isGuestU(u)&&!explicitGuest())return;
+  if(where!=='live'&&document.querySelector('.fy-auth'))return;
+  return _w.apply(this,arguments)};
+ gated.__fyExplicitGate=1;window.fyWelcome2=gated;
+}
+/* 兜底:登录页上或没亲手点的游客欢迎一旦出现立即收起 */
+new MutationObserver(function(){
+ var h=document.querySelector('.fy-wel2');if(!h)return;
+ var u=curUser();
+ if(document.querySelector('.fy-auth')||!u||(isGuestU(u)&&!explicitGuest()))h.remove();
+}).observe(document.body,{childList:true,subtree:true});
+window.fyExplicitGuestInfo=function(){var u=curUser();return{build:window.FY_BUILD,
+ rule:'没点游客浏览不自动游客登录、不弹游客欢迎,回登录页自己选;亲手点游客才游客欢迎;已登录/创始人重开欢迎不变',
+ explicitGuest:explicitGuest(),current:u?(isGuestU(u)?'游客':u.name):'未登录',
+ showing:!!document.querySelector('.fy-wel2')}};
+})();
+</script>
 </body></html>
