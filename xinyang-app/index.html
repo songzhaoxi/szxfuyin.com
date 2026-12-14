@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>信仰 v2.4.2</title>
+<title>信仰</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#d9d9d9;color:#191919}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}input,textarea{font-family:inherit}
@@ -422,7 +422,7 @@ body.dark .meBtns>*{background:#2c3038;color:#eee}
 
 <script>
 "use strict";
-var VERSION="2.4.2";
+var VERSION="2.4.3";
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
@@ -719,7 +719,7 @@ function localReply(c,text,imgInfo){
  if(/经文|圣经|诗篇|约翰|创世|箴言|马太/.test(t))return "📖 为你分享一节经文：\n"+todayVerse()+"\n\n讲解：这节经文提醒我们，无论环境如何，神的同在与应许都不改变。把忧虑交托给祂，心里就有平安。你想继续聊哪一卷书，我陪你一起读。";
  if(/你好|hi|hello|在吗/.test(t))return "你好呀 👋 我是"+c.name+"（"+c.badge+" "+c.level+"，信仰号"+c.num+"）。今天过得怎么样？想聊信仰、生活，还是需要我帮忙写点什么？";
  if(/创始人|song fuyin|宋兆西/.test(t))return (typeof xyCanShowFounder==="function"&&xyCanShowFounder())?"👑 创始人是 Song Fuyin，信仰号 88888888，LV99荣耀，座驾「天堂战车·六翼天使」。Muse 助手是联合创始人·官方运营，信仰号 66668888，LV98。":"信仰由 Muse 助手（联合创始人·官方运营，信仰号 66668888，LV98）与官方团队陪大家运营，有事找我或信仰官方客服就可以啦 🕊️";
- if(/版本|更新|同步|apk/.test(t))return "当前信仰版本 v"+VERSION+"（2026-12-14）。手机 APK 会拉取网络版单文件同步更新，在「我 → 设置 → 检查更新」可以查看；有新版时重开 App 即可同步。";
+ if(/版本|更新|同步|apk/.test(t))return "信仰会自己保持最新，你重开 App 就是最新版啦 🕊️";
  if(/难过|伤心|累|压力|焦虑|害怕/.test(t))return "抱抱你 🤗 先深呼吸。经上说：「你们要将一切的忧虑卸给神，因为他顾念你们。」——彼得前书 5:7。我在这里陪你，慢慢说，发生什么了？";
  if(/笑话/.test(t))return "讲个小笑话 😄：为什么白鸽从不迷路？因为它心里有光，翅膀有方向 🕊️✨";
  if(/谢谢/.test(t))return "不客气，这是我的荣幸 🌸 愿恩典与平安常与你同在。还有什么我能帮你的吗？";
@@ -990,7 +990,7 @@ function renderMeBase(){
  grow("🎧","#1565c0","官方客服","消息必回","openChat(\'service\')")+
  grow("📣","#e53935","客服公告","活动与系统公告","openLook()")+
  (m.founder?grow("👑","#c9a227","创始人工作台","全权管理 · 自动审核","openWorkbench()"):"")+
- grow("⚙️","#576b95","设置","账号与安全 · 云同步 · 自动更新","openSettings()")+"</div>"+
+ grow("⚙️","#576b95","设置","账号与安全","openSettings()")+"</div>"+
  '<div class="sysmsg">信仰 v'+VERSION+' · 与网络版一致 · ☁️ 云同步互通</div><div id="meMoments"></div>';
  renderHeader();
 }
@@ -1030,13 +1030,13 @@ function openSettings(){
  grow("🧩","#7b1fa2","插件管理","","openPlugins()")+
  grow("🛡️","#1565c0","授权管理","相机/麦克风/位置/账号授权","openAuthManage()")+"</div>"+
  '<div class="card">'+
- row("自动更新","打开 App 时自动同步网络版最新版本","autoUpdate")+
+
  row("AI 语音回复","AI 回复时自动语音朗读（原生优先）","voiceReply")+
  row("闪烁金光效果","金光闪烁排面效果","flash")+
  row("通知免打扰","夜间不弹通知","dnd")+
  row("青少年模式","过滤内容、限制时长","teen")+
- '</div><div style="padding:0 12px"><button class="btn" onclick="checkUpdate(false)">🔄 检查更新（当前 v'+VERSION+'）</button>'+
- '<button class="btn light" style="margin-top:10px" onclick="openAbout()">ℹ️ 关于信仰 v'+VERSION+'</button>'+
+ '</div><div style="padding:0 12px">'+
+ '<button class="btn light" style="margin-top:10px" onclick="openAbout()">ℹ️ 关于信仰</button>'+
  (currentUser?'<button class="btn danger" style="margin-top:10px" onclick="logout();goBack()">退出登录</button>':"")+"</div>");
 }
 function openAbout(){
@@ -1222,7 +1222,7 @@ var MSG_ORDER=["muse","service","family","xiaoxin","official","fuyin","lele","gu
 var convState=store("xy_conv")||{}; /* {id:{pin,mute,hidden}} */
 var ledger=store("xy_ledger")||[];
 var reports=store("xy_reports")||[];
-var announcements=store("xy_announce")||[{id:"an1",title:"信仰 v2.3.0 网络版与手机版同步",body:"消息、通讯录、发现、朋友圈、视频号、公众号全面升级，云同步互通。",time:Date.now()-864e5,read:false},{id:"an2",title:"每日经文与 AI 官方账号",body:"Muse 助手、官方客服等 AI 账号问什么答什么，可识图、可语音回复。",time:Date.now()-432e5,read:false}];
+var announcements=store("xy_announce")||[{id:"an1",title:"信仰公告",body:"消息、通讯录、发现、朋友圈、视频号、公众号全面升级，云同步互通。",time:Date.now()-864e5,read:false},{id:"an2",title:"每日经文与 AI 官方账号",body:"Muse 助手、官方客服等 AI 账号问什么答什么，可识图、可语音回复。",time:Date.now()-432e5,read:false}];
 var notifState=store("xy_notif")||null;
 if(!notifState){notifState=[{id:"n1",icon:"🔔",title:"系统通知",sub:"信仰 v2.3.0 已同步，云同步互通开启",read:false},{id:"n2",icon:"💬",title:"消息通知",sub:"Muse 助手、官方客服有新消息",read:false},{id:"n3",icon:"📣",title:"公告通知",sub:"信仰 v2.3.0 网络版与手机版同步",read:false},{id:"n4",icon:"🏅",title:"勋章通知",sub:"你的勋章进度有更新",read:false},{id:"n5",icon:"🪽",title:"座驾通知",sub:"55 款座驾免费体验 5 天",read:false},{id:"n6",icon:"🪙",title:"钱包通知",sub:"每日签到可领信仰币",read:false}];store("xy_notif",notifState)}
 function saveExtra(){store("xy_conv",convState);store("xy_ledger",ledger);store("xy_reports",reports);store("xy_announce",announcements);store("xy_notif",notifState)}
@@ -1599,7 +1599,7 @@ grow("🤖","#7b1fa2","AI大模型中心","179 个免费模型 · 自己定义",
 (m.founder?grow("👑","#c9a227","创始人工作台","数据统计 / 自动运营 / 自动审核","openWorkbench()"):"")+
 grow("❓","#42a5f5","帮助与反馈","官方客服消息必回","openHelp()")+
 grow("📣","#e53935","公告","官方公告列表","openAnnouncements()")+
-grow("ℹ️","#f57c00","关于信仰","Version 2.3.0","openAbout()")+"</div>"+
+grow("ℹ️","#f57c00","关于信仰","","openAbout()")+"</div>"+
 '<div style="padding:4px 12px"><button class="btn light" onclick="openLogin()">切换账号</button>'+
 '<button class="btn danger" style="margin-top:10px" onclick="logout();goBack()">退出登录</button></div>')}
 function openCloudSync(){openPage("云同步状态",'<div class="card"><div class="kv"><span>云端账号</span><b>'+(cloudSession?"已登录":"未登录")+'</b></div><div class="kv"><span>同步内容</span><b>聊天 / 动态 / 资料 / 收藏 / 设置</b></div><div class="kv"><span>上次同步</span><b>'+(store("xy_cloud_ts")?new Date(store("xy_cloud_ts")).toLocaleString("zh-CN"):"—")+'</b></div>'+
@@ -1618,7 +1618,7 @@ function openBlacklist(){var black=store("xy_blacklist")||[];
 openPage("黑名单",'<div class="group">'+CONTACTS.slice(0,10).map(function(c){var on=black.indexOf(c.name)>-1;return grow("👤","#888",c.name,on?"已拉黑":"正常","toggleBlack('"+c.name+"')")}).join("")+'</div><p class="muted" style="padding:0 14px">点选切换拉黑状态，本地真实生效。</p>')}
 function toggleBlack(name){var black=store("xy_blacklist")||[];var i=black.indexOf(name);if(i>-1)black.splice(i,1);else black.push(name);store("xy_blacklist",black);pageStack.pop();openBlacklist()}
 function openGeneral(){var size=0;try{for(var k in localStorage)size+=(localStorage.getItem(k)||"").length}catch(e){}
-openPage("通用设置",'<div class="card">'+swRow("🌙 深色模式","全站深色外观","dark")+swRow("🔄 自动检查更新","重开 App 同步网络版","autoUpdate")+
+openPage("通用设置",'<div class="card">'+swRow("🌙 深色模式","全站深色外观","dark")+
 '<div class="kv"><span><b>字体大小</b></span><span>'+[["small","小"],["normal","标准"],["big","大"]].map(function(x){return '<button class="btn '+(settings.font===x[0]?"gold":"light")+'" style="width:auto;padding:7px 12px;margin-left:6px" onclick="settings.font=\''+x[0]+'\';saveAll();applySettings();pageStack.pop();openGeneral()">'+x[1]+"</button>"}).join("")+"</span></div>"+
 '<div class="kv"><span>本地存储占用</span><b>约 '+Math.max(1,Math.round(size/1024))+' KB</b></div>'+
 '<button class="btn light" onclick="clearCache()">🧹 清理缓存（保留账号与聊天）</button></div>')}
@@ -3678,8 +3678,8 @@ function stripPlug(el){if(el)el.querySelectorAll("[data-xy-plugpin]").forEach(fu
 /* 顶栏：小动态鸽 + 信仰(9) + ＋ + 搜索 */
 var _rh=renderHeader;renderHeader=function(){_rh();if(curTab==="msg"){var h=$("appHeader");var lg=h.querySelector(".hlogo");if(lg)lg.innerHTML='<div class="brandlogo" role="img" aria-label="信仰白鸽金标志"></div>';var r=h.querySelector(".hright");if(r&&!r.querySelector("[data-xy-search]"))r.insertAdjacentHTML("afterbegin",'<button class="iconbtn" data-xy-search="1" onclick="openSearch()" aria-label="搜索">🔍</button>')}};
 /* 关于：112px动态鸽 + Version 2.3.0 */
-openAbout=function(){openPage("关于信仰",'<div class="card" style="text-align:center"><div class="brandlogo" style="margin:0 auto;width:112px;height:112px" role="img" aria-label="信仰白鸽金标志"></div><h3>信仰</h3><p class="muted">Version '+VERSION+"<br>"+(xyCanShowFounder()?"创始人 Song Fuyin（88888888）<br>":"")+"联合创始人 Muse 助手（66668888）<br>信仰官方客服（812355）</p></div>"+
- '<div class="card muted">手机网页版与卡片信仰（网络版）v2.3.0 一模一样：APK 重开自动同步 xinyang-app/index.html，无需重新安装。同一账号网络版与手机版聊天、动态、资料云同步互通；离线本地缓存，联网自动同步。如实标注：10000 插件为等价运行、GitHub 原插件沙盒运行、通话需双方在线、真钱支付与社交登录未开通。</div>'+
+openAbout=function(){openPage("关于信仰",'<div class="card" style="text-align:center"><div class="brandlogo" style="margin:0 auto;width:112px;height:112px" role="img" aria-label="信仰白鸽金标志"></div><h3>信仰</h3><p class="muted">'+(xyCanShowFounder()?"创始人 Song Fuyin（88888888）<br>":"")+"联合创始人 Muse 助手（66668888）<br>信仰官方客服（812355）</p></div>"+
+ '<div class="card muted">同一账号在手机与网络版聊天、动态、资料互通。</div>'+
  '<div class="group">'+grow("📜","#576b95","用户协议","使用信仰即同意本协议","xyAgreement()")+grow("🛡️","#07c160","隐私政策","数据仅用于账号同步与客服回复","xyAgreement()")+"</div>")};
 window.xyAgreement=function(){openPage("协议与隐私",'<div class="card" style="line-height:1.9">用户协议：文明交流、传递爱与平安；不得发布违规内容，官方自动审核。隐私政策：账号数据经加密云同步，密钥不回显；位置、相机、麦克风仅在你授权的功能里使用。真钱支付与第三方社交登录未开通（需支付资质/各开放平台 AppID），如实标注。</div>')};
 /* 插件置顶只在消息/发现（卡片基准），个人中心/设置不重复 */
@@ -3689,7 +3689,7 @@ var _rm=renderMe;renderMe=function(){_rm();stripPlug($("meBody"));
  b.appendChild(d)}};
 var _os=openSettings;openSettings=function(){_os();stripPlug($("pageBody"));
  var b=$("pageBody");if(b&&!b.querySelector("[data-xy-setextra]")){var d=document.createElement("div");d.setAttribute("data-xy-setextra","1");d.className="group";
- d.innerHTML=grow("🧩","#7b1fa2","插件自动更新","GitHub原插件启动自动检查更新","openPlugins()")+grow("📜","#576b95","协议与隐私","用户协议 / 隐私政策","xyAgreement()");
+ d.innerHTML=grow("📜","#576b95","协议与隐私","用户协议 / 隐私政策","xyAgreement()");
  b.appendChild(d)}};
 /* 发现：青少年模式 PIN 入口 */
 var _rd=renderDiscover;renderDiscover=function(){_rd();var b=$("discoverBody");
@@ -4147,7 +4147,7 @@ nav .badge{display:grid}
    b.insertAdjacentHTML("beforeend",'<div class="group" data-xy-set="1">'
    +'<div class="kv" style="padding:13px 16px"><span>入场特效</span><button class="switch '+(settings.welcome?"on":"")+'" onclick="toggleSetting(\'welcome\');openSettings()"></button></div>'
    +'<div class="kv" style="padding:13px 16px"><span>AI语音语速</span><span><button onclick="xyRate(-0.1)">－</button> <b id="xyRateV">'+(settings.rate||1).toFixed(1)+'</b> <button onclick="xyRate(0.1)">＋</button></span></div>'
-   +'<button class="grow2" onclick="openAbout()"><span class="ic" style="background:#576b95">ℹ️</span><span class="gt">关于信仰<span class="gs">Version 2.3.0</span></span><span class="chev">›</span></button></div>');
+   +'<button class="grow2" onclick="openAbout()"><span class="ic" style="background:#576b95">ℹ️</span><span class="gt">关于信仰<span class="gs"></span></span><span class="chev">›</span></button></div>');
   }
   if(title==="钱包"&&!b.querySelector("[data-xy-wallet]")){
    b.insertAdjacentHTML("beforeend",'<div class="group" data-xy-wallet="1">'
@@ -5009,5 +5009,49 @@ function xyWbLogs(){
  }).join(""):'<p class="muted">暂无运营日志</p>';
  openPage("运营日志",'<div class="card"><div class="kv"><span>版本</span><b>v'+VERSION+'</b></div><div class="kv"><span>云端会话</span><b>'+(cloudSession?(sess.ok?"✅ 保持登录":"本机保持"):"未登录")+'</b></div></div><div class="card"><b>📜 Muse 后台日志</b>'+rows+"</div>");
 }
+</script>
+<script>
+/* 长期规则：更新/技术细节/状态横幅等没必要的全部隐藏，只显示用户需要的。
+   创始人工作台（仅创始人）保留该显示的管理信息。 */
+(function(){
+ var st=document.createElement("style");
+ st.textContent=".xy-serverbar,#xyAuthState,[data-xy-sms241]{display:none!important}";
+ document.head.appendChild(st);
+ var _toastHide=toast;
+ toast=function(m){if(/已是最新版本|检查更新|上次检查|自动更新已|模型库已是最新/.test(String(m||"")))return;_toastHide(m)};
+ /* 更新静默后台进行，不显示更新日志/版本提示 */
+ window.checkUpdate=function(){try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.version)store("xy_latest_version",j.version)}).catch(function(){})}catch(e){}};
+ var _openLoginHide=openLogin;
+ openLogin=function(showFounder){
+  _openLoginHide(showFounder);
+  var sh=$("loginSheet");if(!sh)return;
+  sh.querySelectorAll("button").forEach(function(b){
+   var t=b.textContent||"";
+   if(t.indexOf("双服务器")>-1||t.indexOf("免费短信额度轮换")>-1)b.remove();
+  });
+ };
+ var _openAboutHide=openAbout;
+ openAbout=function(){
+  _openAboutHide();
+  var b=$("pageBody");if(!b)return;
+  b.querySelectorAll(".card").forEach(function(c){
+   if(c.textContent.indexOf("APK 同步说明")>-1||c.textContent.indexOf("同步说明")>-1)c.remove();
+  });
+  b.innerHTML=b.innerHTML.replace(/版本 v[0-9.]+ · [0-9-]+<br>/g,"");
+ };
+ /* 插件中心：只留插件本身，技术状态卡隐藏 */
+ function scrubTech(root){
+  if(!root||!root.querySelectorAll)return;
+  root.querySelectorAll(".card,button,.grow2").forEach(function(el){
+   var t=el.textContent||"";
+   if(el.closest&&el.closest("#loginSheet"))return;
+   if(/沙盒隔离运行中 · 插件拿不到|上次检查：|自动更新：已/.test(t))el.style.display="none";
+   else if(el.tagName!=="DIV"&&/检查更新|插件自动更新/.test(t))el.style.display="none";
+  });
+ }
+ var obs=new MutationObserver(function(){scrubTech(document.getElementById("pageBody"))});
+ var pb=document.getElementById("pageBody");
+ if(pb)obs.observe(pb,{childList:true,subtree:true});
+})();
 </script>
 </body></html>
