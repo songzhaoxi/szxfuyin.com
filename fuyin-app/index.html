@@ -7145,4 +7145,200 @@ window.fyTrue100Info=function(){
 })();
 </script>
 
+
+<style id="fy-cardgift-style">
+/* 卡片福音礼物面板同步(2026-12-14截图):全部100款/真3D/福音币签到/搜索 */
+#sheet:has(.fy-cardgift-panel){background:#111!important;border-top:1px solid #2a2a2a;max-height:86dvh;padding:8px 12px calc(150px + env(safe-area-inset-bottom))}
+.fy-cardgift-panel{color:#fff;font-family:inherit}
+.fy-cg-handle{width:64px;height:6px;border-radius:99px;background:#3a3a3a;margin:2px auto 14px}
+.fy-cg-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fy-cg-coins{background:#3a2c08;color:#f5b93f;border-radius:99px;padding:9px 16px;font-weight:900;font-size:16px}
+.fy-cg-checkin{background:#fe2c55;color:#fff;border:0;border-radius:99px;padding:10px 18px;font-weight:900;font-size:16px}
+.fy-cg-earned{color:#9a9a9a;font-size:15px}
+.fy-cg-rec{background:#2a2a2a;color:#eee;border:0;border-radius:99px;padding:9px 18px;font-size:15px;margin-top:12px}
+.fy-cg-mini{background:#1d1d1d;color:#ffd76a;border:1px solid #4a3a12;border-radius:99px;padding:8px 13px;font-size:13px;font-weight:800;margin-top:12px}
+.fy-cg-div{height:3px;background:#2c2c2c;border-radius:99px;margin:16px 0}
+.fy-cg-search{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.fy-cg-search input[type=search]{flex:1 1 auto;min-width:0;background:#262626;border:0;border-radius:99px;color:#fff;padding:13px 18px;font-size:15px;outline:none}
+.fy-cg-search input::placeholder{color:#8a8a8a}
+.fy-cg-snd{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:15px;color:#eee}
+.fy-cg-snd input[type=checkbox]{width:20px;height:20px;accent-color:#2f7bff}
+.fy-cg-vol{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:15px;color:#eee}
+.fy-cg-vol input{width:96px;accent-color:#5b8cff}
+.fy-cg-tabs{display:flex;align-items:center;gap:10px;margin:16px 0 12px;overflow-x:auto;scrollbar-width:none}
+.fy-cg-tabs::-webkit-scrollbar{display:none}
+.fy-cg-tab{flex:none;background:#262626;color:#ddd;border:0;border-radius:99px;padding:11px 20px;font-size:16px;font-weight:800}
+.fy-cg-tab.on{background:#f7b500;color:#111}
+.fy-cg-count{margin-left:auto;flex:none;color:#9a9a9a;font-size:15px}
+.fy-cg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fy-cg-card{position:relative;overflow:hidden;border:2px solid transparent;border-radius:16px;padding:8px 4px 10px;text-align:center;color:#fff;min-height:168px;display:flex;flex-direction:column;align-items:center;background:radial-gradient(120% 90% at 50% 0%,hsl(var(--hue) 75% 42%),hsl(calc(var(--hue) + 55) 70% 20%) 78%)}
+.fy-cg-card.sel{border-color:#fff;box-shadow:0 0 0 2px #f7b500,0 8px 22px #000a}
+.fy-cg-badges{display:flex;gap:0;align-self:flex-start;max-width:100%}
+.fy-cg-badge{background:rgba(0,0,0,.45);color:#ffe9a8;font-size:10px;font-weight:900;padding:3px 7px;border-radius:99px;white-space:nowrap}
+.fy-cg-cat{background:#f7b500;color:#3a2700;font-size:10px;font-weight:900;padding:3px 7px;border-radius:99px;margin-left:-6px;white-space:nowrap}
+.fy-cg-icon{width:64px;height:64px;border-radius:50%;margin:8px auto 6px;display:flex;align-items:center;justify-content:center;font-size:40px;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.9),hsl(var(--hue) 80% 55%) 72%);border:2px solid rgba(255,255,255,.75);box-shadow:0 6px 18px #0008}
+.fy-cg-name{font-size:16px;font-weight:900;line-height:1.2}
+.fy-cg-src{font-size:11px;color:#ffe9c9;margin-top:4px;line-height:1.35;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fy-cg-sound{font-size:11px;color:#dbeafe;line-height:1.35;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fy-cg-price{margin-top:auto;background:#f7b500;color:#231600;font-weight:1000;border-radius:99px;padding:4px 14px;font-size:14px}
+.fy-cg-sent{font-size:11px;color:#ddd;margin-top:4px;min-height:14px}
+.fy-cg-sendbar{position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:9999;display:flex;gap:6px;align-items:center;background:rgba(10,10,10,.97);border:1px solid rgba(247,181,0,.55);border-radius:16px;padding:9px 10px;box-shadow:0 10px 34px rgba(0,0,0,.65)}
+.fy-cg-sendbar .mut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;color:#eee;font-size:13px}
+.fy-cg-sendbar button{flex:none;background:#262626;color:#ffd76a;border:1px solid #4a3a12;border-radius:12px;padding:9px 11px;font-weight:900}
+.fy-cg-sendbar button.on{background:#f7b500;color:#111}
+.fy-cg-sendbar .fy-cg-send{background:#f7b500;color:#111;border:0;padding:11px 24px;font-size:16px;border-radius:14px}
+@media (max-width:380px){.fy-cg-vol input{width:64px}.fy-cg-card{min-height:156px}.fy-cg-icon{width:54px;height:54px;font-size:34px}.fy-cg-name{font-size:14px}}
+</style>
+<script>
+(function(){
+/* ===== 卡片福音礼物面板同步层 build 20261214-1125 =====
+   依据用户2026-12-14截图:链接版旧面板
+   同步为卡片版(福音币+签到/搜索/全部100款/橄榄枝麦穗葡萄串石榴/低级·真3D·物品)。
+   只改礼物数据展示与面板,送礼/预览/图鉴巡演/真3D360链不变。 */
+var FIRST=[
+ {name:'橄榄枝',icon:'🌿',book:'腓利门书',price:1,sound:'微风沙沙声',cat:'物品'},
+ {name:'麦穗',icon:'🌾',book:'利未记',price:2,sound:'花开轻响',cat:'物品'},
+ {name:'葡萄串',icon:'🍇',book:'民数记',price:3,sound:'花开轻响',cat:'物品'},
+ {name:'石榴',icon:'🍎',book:'出埃及记',price:5,sound:'花开轻响',cat:'物品'}
+];
+var SOUNDS=['微风沙沙声','花开轻响','竖琴轻拨','泉水叮咚','鸽翼扑扇','号角轻鸣','钟声悠扬','雨滴轻敲','星光闪烁声','海浪轻涌'];
+var BLESS=['愿你平安喜乐','愿恩典常与你同在','愿主的爱充满你','愿你信心坚固','愿盼望如锚稳固','愿慈爱环绕你','愿平安如江河','愿喜乐如泉源','愿主与你同行','愿你得胜有余'];
+function priceOf(i){
+ if(i<4)return FIRST[i].price;
+ if(i<40)return Math.round(5+(i-3)*2.2);
+ if(i<70)return Math.round(90+(i-40)*7);
+ if(i<90)return Math.round(320+(i-70)*24);
+ return Math.round(850+(i-90)*72);
+}
+function catOf(g){
+ if(/羔羊|狮|鹰|鸽|鱼|马|鹿|狐|蜂|蝶|鲤/.test(g.name))return '动物';
+ if(/天使|牧人|博士|圣徒|君王|王后|先知|乐师|守望|大祭司|米迦勒|撒拉弗|基路伯/.test(g.name))return '人物';
+ if(/天门|宝座|圣城|新天新地|城墙|圣殿|山|海|河|泉|井|塔|门/.test(g.name))return '场景';
+ return '物品';
+}
+if(typeof GIFTS!=='undefined'&&GIFTS.length){
+ GIFTS.forEach(function(g,i){
+  if(i<4){g.name=FIRST[i].name;g.icon=FIRST[i].icon;g.book=FIRST[i].book;g.cat=FIRST[i].cat;g.soundName=FIRST[i].sound}
+  else{g.cat=catOf(g);g.soundName=SOUNDS[i%SOUNDS.length]}
+  g.price=priceOf(i);g.idx=i;g.mode='真3D';g.series='真3D360环绕';
+  g.bless=BLESS[i%BLESS.length];
+  g.hue=(i*47+95)%360;
+ });
+}
+window.fyGiftBookInfo=function(){return GIFTS.map(function(g){
+ return {idx:g.idx,book:g.book,name:g.name,tier:g.tier,cat:g.cat,price:g.price,mode:'真3D'};})};
+var tab='全部',query='';
+function escH(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function sentMap(){try{return LS.get('giftSent',{})||{}}catch(e){return{}}}
+function filtered(){
+ return GIFTS.map(function(g,i){return Object.assign({},g,{i:i})}).filter(function(g){
+  if(tab!=='全部'&&g.tier!==tab)return false;
+  if(query&&((g.name+g.book+g.tier+g.cat).indexOf(query)<0))return false;
+  return true;});
+}
+function cardsHtml(){
+ var sent=sentMap();
+ var list=filtered();
+ if(!list.length)return '<div style="grid-column:1/-1;text-align:center;color:#999;padding:28px">没有找到这个礼物</div>';
+ return list.map(function(g){
+  var n=sent[g.i]||0;
+  return '<button class="fy-cg-card'+(selGift===g.i?' sel':'')+'" style="--hue:'+g.hue+'" onclick="fyGiftSelect('+g.i+')">'
+   +'<span class="fy-cg-badges"><span class="fy-cg-badge">'+g.tier+' · 真3D</span><span class="fy-cg-cat">'+g.cat+'</span></span>'
+   +'<span class="fy-cg-icon">'+g.icon+'</span>'
+   +'<span class="fy-cg-name">'+escH(g.name)+'</span>'
+   +'<span class="fy-cg-src">出自《'+escH(g.book)+'》· 真3D360环绕</span>'
+   +'<span class="fy-cg-sound">🔊'+escH(g.soundName)+' · '+escH(g.bless)+'</span>'
+   +'<span class="fy-cg-price">🪙 '+g.price+'</span>'
+   +'<span class="fy-cg-sent">'+(n?'已送 ×'+n:'')+'</span></button>';
+ }).join('');
+}
+function sendbarHtml(){
+ var g=GIFTS[selGift]||GIFTS[0];var f=false;try{f=isFounder()}catch(e){}
+ return '<div class="fy-cg-sendbar"><span class="mut">已选 '+g.icon+' '+escH(g.name)+' ×'+combo+(f?'（创始人免币）':' · 🪙'+g.price*combo)+'</span>'
+  +[1,10,66,99].map(function(n){return '<button class="'+(combo===n?'on':'')+'" onclick="fyGiftCombo('+n+')">×'+n+'</button>'}).join('')
+  +'<button class="fy-cg-send" onclick="sendGift()">送出</button></div>';
+}
+window.fyGiftSelect=function(i){
+ selGift=i;
+ var sheet=document.getElementById('sheet');if(!sheet)return;
+ sheet.querySelectorAll('.fy-cg-card.sel').forEach(function(c){c.classList.remove('sel')});
+ var cards=sheet.querySelectorAll('.fy-cg-card');
+ cards.forEach(function(c){if((c.getAttribute('onclick')||'')==='fyGiftSelect('+i+')')c.classList.add('sel')});
+ var bar=sheet.querySelector('.fy-cg-sendbar');if(bar)bar.outerHTML=sendbarHtml();
+};
+window.fyGiftCombo=function(n){
+ combo=n;
+ var sheet=document.getElementById('sheet');if(!sheet)return;
+ var bar=sheet.querySelector('.fy-cg-sendbar');if(bar)bar.outerHTML=sendbarHtml();
+};
+window.fyGiftTabSet=function(t){tab=t;giftSheet()};
+window.fyGiftSearch=function(v){
+ query=String(v||'').trim();
+ var grid=document.getElementById('fyCgGrid');if(grid)grid.innerHTML=cardsHtml();
+ var c=document.getElementById('fyCgCount');if(c)c.textContent='共 '+filtered().length+' 款';
+};
+window.fyGiftCheckin=function(){
+ var d=new Date().toDateString();
+ if(LS.get('checkin','')===d)return toast('今日已签到');
+ LS.set('checkin',d);coins+=50;LS.set('coins',coins);
+ var el=document.getElementById('fyCgCoins');if(el)el.textContent='🪙 福音币 '+coins;
+ toast('签到成功 +50福音币');
+};
+window.fyGiftRecords=function(){
+ var sent=sentMap(),total=Object.keys(sent).reduce(function(a,k){return a+(sent[k]||0)},0);
+ toast('收支记录:福音币 '+coins+' · 已送礼物 '+total+' 件');
+};
+giftSheet=function(){
+ var f=false;try{f=isFounder()}catch(e){}
+ var earned=0;try{earned=LS.get('earnedToday',0)||0}catch(e){}
+ var tabs=['全部','低级','中级','高级','荣耀'];
+ openSheet('<div class="fy-cardgift-panel">'
+  +'<div class="fy-cg-handle"></div>'
+  +'<div class="fy-cg-row"><span class="fy-cg-coins" id="fyCgCoins">🪙 福音币 '+(f?'∞ 创始人免币':coins)+'</span>'
+  +'<button class="fy-cg-checkin" onclick="fyGiftCheckin()">每日签到 +50</button>'
+  +'<span class="fy-cg-earned">今日已赚 '+earned+'/309 币</span>'
+  +'<button onclick="closeSheet()" style="margin-left:auto;background:none;border:0;color:#ccc;font-size:20px">✕</button></div>'
+  +'<div class="fy-cg-row"><button class="fy-cg-rec" onclick="fyGiftRecords()">收支记录</button>'
+  +'<button class="fy-cg-mini giftprev" onclick="previewGift()">▶ 预览特效</button>'
+  +'<button class="fy-cg-mini fy-atlas-btn" onclick="fyGiftAtlasOpen()">🎁 100礼物图鉴巡演</button></div>'
+  +'<div class="fy-cg-div"></div>'
+  +'<div class="fy-cg-search"><input type="search" placeholder="🔍 搜索礼物，如：耶稣 / 米..." value="'+escH(query)+'" oninput="fyGiftSearch(this.value)">'
+  +'<label class="fy-cg-snd"><input type="checkbox" '+(LS.get('snd',true)?'checked':'')+' onchange="LS.set(\'snd\',this.checked)">礼物音效</label>'
+  +'<label class="fy-cg-vol">音量 <input type="range" min="0" max="100" value="'+LS.get('vol',80)+'" oninput="LS.set(\'vol\',+this.value)"></label></div>'
+  +'<div class="fy-cg-tabs">'+tabs.map(function(t){
+     return '<button class="fy-cg-tab'+(tab===t?' on':'')+'" onclick="fyGiftTabSet(\''+t+'\')">'+(t==='全部'?'全部100款':t)+'</button>'}).join('')
+  +'<span class="fy-cg-count" id="fyCgCount">共 '+filtered().length+' 款</span></div>'
+  +'<div class="fy-cg-grid" id="fyCgGrid">'+cardsHtml()+'</div>'
+  +sendbarHtml()
+  +'</div>');
+ var sheet=document.getElementById('sheet');
+ if(sheet)sheet.classList.add('fy-gift-open');
+};
+/* 送出成功记已送次数(卡片版卡面显示已送×N);失败不记 */
+if(typeof window.sendGift==='function'&&!window.sendGift.__fyCardGift){
+ var oldSend=window.sendGift;
+ window.sendGift=function(){
+  var idx=selGift,n=combo;
+  var r=oldSend.apply(this,arguments);
+  var sheet=document.getElementById('sheet');
+  if(sheet&&!sheet.classList.contains('open')){
+   var sent=sentMap();sent[idx]=(sent[idx]||0)+n;try{LS.set('giftSent',sent)}catch(e){}
+  }
+  return r;
+ };
+ window.sendGift.__fyCardGift=1;
+}
+window.fyCardGiftInfo=function(){
+ return {build:window.FY_BUILD,total:GIFTS.length,
+  first4:GIFTS.slice(0,4).map(function(g){return g.name+'/'+g.book+'/'+g.price+'/'+g.tier+'·真3D·'+g.cat}),
+  allTrue3D:GIFTS.every(function(g){return g.mode==='真3D'}),
+  tiers:['低级','中级','高级','荣耀'].map(function(t){return t+':'+GIFTS.filter(function(g){return g.tier===t}).length}),
+  panel:'卡片版:福音币签到/搜索/全部100款/真3D卡/固定送出栏'};
+};
+window.FY_BUILD='20261214-1125';
+var tag=document.getElementById('fyBuildTag');
+if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+})();
+</script>
+
 </body></html>

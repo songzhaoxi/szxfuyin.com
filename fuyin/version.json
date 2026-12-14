@@ -1,6 +1,6 @@
 {
   "app": "福音",
-  "changelog": "真整改100礼物:逐款独立人物(天使/其他)+动物+其他形象+场景,全部真3D360环绕五官全貌,声音音乐逐款播全,天门仅一款,新增100礼物图鉴巡演预览。APK打开自动同步。",
+  "changelog": "链接版礼物面板同步卡片福音:福音币签到/搜索/全部100款,橄榄枝麦穗葡萄串石榴开头,全部真3D卡面,去掉低级2D中级2.5D旧文案。APK/链接打开自动同步。",
   "downloadNote": "新版APK由创始人Song Fuyin通过官方渠道发布，下载后直接覆盖安装，本地数据保留。请勿从不明来源下载。",
   "forceUpdate": false,
   "latestVersionCode": 12,
@@ -13,6 +13,6 @@
   "autoUpdate": true,
   "downloadUrl": "",
   "versionCode": 16,
-  "build": "20261214-0900",
+  "build": "20261214-1125",
   "shareUrl": "https://songzhaoxi.github.io/szxfuyin-web/"
 }
