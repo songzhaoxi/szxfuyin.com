@@ -9265,4 +9265,40 @@ window.fyLoginFixInfo=function(){return{build:window.FY_BUILD,
 })();
 </script>
 
+
+<style id="fy-soft-founder">
+/* ===== 创始人闪烁柔和优化 20261214-2140:慢速流动+柔光,不刺眼,排面保留 ===== */
+@keyframes fySoftGoldFlow{0%,100%{background-position:18% 50%}50%{background-position:82% 50%}}
+@keyframes fySoftGoldGlow{0%,100%{filter:drop-shadow(0 0 2px rgba(232,200,119,.38))}50%{filter:drop-shadow(0 0 4px rgba(232,200,119,.55))}}
+@keyframes fySoftWing{0%,100%{background-position:20% 50%;filter:drop-shadow(0 0 2px rgba(232,200,119,.35))}50%{background-position:80% 50%;filter:drop-shadow(0 0 3px rgba(232,200,119,.5))}}
+.fy-rainbow-num,.fy-rainbow-name,.fy-sixwing .fy-sixnum{
+ background-image:linear-gradient(90deg,#9a6b1c,#c79a3a,#e8c877,#f3dfae,#d9b45c,#b98a2e)!important;
+ background-size:200% 100%!important;
+ animation:fySoftGoldFlow 9s ease-in-out infinite,fySoftGoldGlow 6s ease-in-out infinite!important}
+.fy-rainbow-badge{
+ background-image:linear-gradient(90deg,#a87c28,#d9b45c,#ecd28f,#d9b45c,#a87c28)!important;
+ background-size:200% 100%!important;border-color:rgba(243,223,174,.55)!important;
+ animation:fySoftGoldFlow 10s ease-in-out infinite,fySoftGoldGlow 6.5s ease-in-out infinite!important}
+.fy-rainbow-medal{animation:fySoftGoldGlow 6s ease-in-out infinite!important}
+.fy-rainbow-mount{
+ background-image:linear-gradient(90deg,#3a2a0c,#8a6420,#c79a3a,#ecd28f,#b98a2e,#3a2a0c)!important;
+ background-size:200% 100%!important;text-shadow:0 1px 3px #000,0 0 5px rgba(217,180,92,.45)!important;
+ animation:fySoftGoldFlow 11s ease-in-out infinite,fySoftGoldGlow 7s ease-in-out infinite!important}
+.fy-sixwing .fy-wing,.meno .wing{
+ background-image:linear-gradient(100deg,#9a6b1c,#c79a3a,#e8c877,#f3dfae,#d9b45c,#b98a2e)!important;
+ background-size:200% 100%!important;opacity:.82}
+.fy-sixwing .fy-wings.l .fy-wing{animation:fyFlapL 2.8s ease-in-out infinite,fySoftWing 9s ease-in-out infinite!important}
+.fy-sixwing .fy-wings.r .fy-wing{animation:fyFlapR 2.8s ease-in-out infinite,fySoftWing 9s ease-in-out infinite!important}
+.meno .wing{animation:fyFlapL 2.8s ease-in-out infinite,fySoftWing 9s ease-in-out infinite!important}
+.meno .wing.r{animation-name:fyFlapR,fySoftWing!important}
+.fy-sixwing .fy-angel{opacity:.88;animation:fyAngelFloat 3.8s ease-in-out infinite,fySoftGoldGlow 6s ease-in-out infinite!important;filter:drop-shadow(0 0 2px rgba(232,200,119,.4))}
+.fy-sixwing .fy-angel::after{border-color:rgba(243,223,174,.75);box-shadow:0 0 0 .05em rgba(232,200,119,.45),0 0 .32em .08em rgba(217,180,92,.35);animation:fySoftGoldGlow 6s ease-in-out infinite!important}
+.fy-restore{background:linear-gradient(135deg,#33240a,#7d5c1c 48%,#c9a44e)!important;box-shadow:0 8px 24px rgba(201,164,78,.28)!important;border-color:rgba(243,223,174,.6)!important}
+.fy-restore .fy-sixwing{opacity:.85}
+@media (prefers-reduced-motion:reduce){.fy-rainbow-num,.fy-rainbow-name,.fy-rainbow-badge,.fy-rainbow-mount,.fy-rainbow-medal,.fy-sixwing .fy-sixnum,.fy-sixwing .fy-angel,.fy-sixwing .fy-wing{animation-duration:14s!important}}
+</style>
+<script>
+(function(){window.FY_BUILD='20261214-2140';var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+window.fySoftFounderInfo=function(){return{build:window.FY_BUILD,fix:'创始人闪烁太闪眼柔和优化:金色流动2.2秒改9秒慢速,强光晕改柔光,六翼扇动1.15秒改2.8秒,天使浮动放慢,金卡亮度降低,排面保留不刺眼'}};})();
+</script>
 </body></html>
