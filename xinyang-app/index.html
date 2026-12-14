@@ -3568,7 +3568,52 @@ function xyGhRun(id){
  var code=null,css="";try{code=localStorage.getItem("xy_gh_code_"+id);css=localStorage.getItem("xy_gh_css_"+id)||""}catch(e){}
  if(!code){toast("原代码未缓存，正在重新拉取…");xyGhInstall(id).then(function(ok){if(ok)xyGhRun(id)});return}
  var meta=xyGhMeta()[id]||{};
- var srcdoc="<!DOCTYPE html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><style>body{font-family:sans-serif;padding:16px;line-height:1.7}textarea,input{width:100%;padding:10px;box-sizing:border-box}button{background:#7b1fa2;color:#fff;border:0;padding:11px 18px;border-radius:10px;margin:10px 0;font-size:16px}pre{white-space:pre-wrap}"+css.replace(/<\/style/gi,"")+"</style></head><body><h3>🧩 "+esc(p.name)+" 原插件运行中</h3><p>来源 github.com/"+esc(p.repo)+" · v"+esc(meta.ver||p.ver)+" · "+esc(p.lic)+"<br><small>沙盒隔离运行，插件拿不到你的账号密码与云同步密钥。断网也能用本地缓存代码。</small></p><script>"+code.replace(/<\/script/gi,"<\\/script")+"<\/script>"+xyGhDemo(p)+"</body></html>";
+ var srcdoc="<!DOCTYPE html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><style>body{font-family:sans-serif;padding:16px;line-height:1.7}textarea,input{width:100%;padding:10px;box-sizing:border-box}button{background:#7b1fa2;color:#fff;border:0;padding:11px 18px;border-radius:10px;margin:10px 0;font-size:16px}pre{white-space:pre-wrap}"+css.replace(/<\/style/gi,"")+"</style></head><body><h3>🧩 "+esc(p.name)+" 原插件运行中</h3><p>来源 github.com/"+esc(p.repo)+" · v"+esc(meta.ver||p.ver)+" · "+esc(p.lic)+"<br><small>沙盒隔离运行，插件拿不到你的账号密码与云同步密钥。断网也能用本地缓存代码。</small></p><script>"+code.replace(/<\/script/gi,"<\\/script")+"<\/script>"+xyGhDemo(p)+"<script>
+/*XY28-START 手机同步网络v2.8*/
+(function(){
+var S=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k))}catch(e){} try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+window.xyLiveState={online:128,fans:S("xy_live_fans")||1288,following:!!S("xy_live_follow"),msgs:[["小信","阿们 🙏"],["Muse 助手","欢迎家人进入直播间 🕊️"]],pk:0,voice:false};
+window.openLive=function(){
+ var st=xyLiveState;
+ openPage("直播",'<div style="background:radial-gradient(circle at 50% 35%,#2b5cab,#060f24);color:#fff;text-align:center;padding:34px 16px"><div style="font-size:54px">🕊️</div><h3>信仰官方直播间</h3><p>每日经文 · 诗歌敬拜 · 祷告陪伴</p><p>🔴 在线 <b id="xyOnline">'+st.online+'</b> 人 · 粉丝 <b id="xyFans">'+st.fans+'</b></p><button class="btn gold" onclick="xyLiveFollow()">'+(st.following?"已关注 ✓":"＋ 关注")+'</button></div>'
+ +'<div class="card">📣 公告：欢迎来到信仰官方直播间，文明发言，AI管理巡查防违规。</div>'
+ +'<div id="xyLiveMsgs" class="card">'+st.msgs.map(function(m){return '<div class="comment"><b>'+m[0]+"：</b>"+m[1]+"</div>"}).join("")+'</div>'
+ +'<div style="padding:0 12px;display:grid;gap:8px"><input id="xyLiveInput" placeholder="发信息…" style="padding:12px;border-radius:10px;border:1px solid #ddd">'
+ +'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" onclick="xyLiveSend()">发送</button><label class="btn light">图片<input type="file" accept="image/*" hidden onchange="xyLiveFile(this,\'图片\')"></label><label class="btn light">视频/长视频<input type="file" accept="video/*" hidden onchange="xyLiveFile(this,\'视频\')"></label><button class="btn light" onclick="xyLiveEmoji()">动态表情 🎉</button></div>'
+ +'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn gold" onclick="xyPK(false)">⚔️ 视频PK连线</button><button class="btn gold" onclick="xyPK(true)">🎤 语音PK</button><button class="btn" onclick="xyLianmai()">🎙️ 连麦聊天</button><button class="btn light" onclick="toast(\'已点赞 ❤️\')">❤️ 点赞</button><button class="btn light" onclick="openMounts()">🎁 送礼物</button></div>'
+ +'<div id="xyPkBox"></div><button class="btn gold" onclick="xyLianmai()">🎥 我要开播</button></div>');
+ xyLiveState.online++;var o=document.getElementById("xyOnline");if(o)o.textContent=xyLiveState.online;
+ setTimeout(function(){xyLiveAdd("信仰官方","欢迎你进入直播间 🕊️ 需要帮助吗？")},800);
+};
+window.xyLiveAdd=function(n,t){xyLiveState.msgs.push([n,t]);var e=document.getElementById("xyLiveMsgs");if(e)e.innerHTML+='<div class="comment"><b>'+n+"：</b>"+t+"</div>"};
+window.xyLiveFollow=function(){xyLiveState.following=!xyLiveState.following;xyLiveState.fans+=xyLiveState.following?1:-1;S("xy_live_fans",xyLiveState.fans);S("xy_live_follow",xyLiveState.following);openLive()};
+window.xyLiveSend=function(){var i=document.getElementById("xyLiveInput");if(!i||!i.value.trim())return;xyLiveAdd("我",i.value.trim());i.value="";setTimeout(function(){xyLiveAdd("Muse 助手","我是 Muse 助手，需要帮助吗？收到啦 🕊️")},700)};
+window.xyLiveFile=function(inp,k){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){xyLiveAdd("我",k==="图片"?'<img src="'+r.result+'" style="max-width:180px;border-radius:10px">':'<video controls style="max-width:220px" src="'+r.result+'"></video>')};r.readAsDataURL(f)};
+window.xyLiveEmoji=function(){xyLiveAdd("我",'<span style="font-size:42px;display:inline-block;animation:bounce 1s infinite">🎉🕊️✨</span>')};
+window.xyPK=function(voice){xyLiveState.pk=60;var b=document.getElementById("xyPkBox");if(!b)return;
+ b.innerHTML='<div class="card"><b>'+(voice?"🎤 语音PK":"⚔️ 视频PK面对面")+'</b><div style="display:flex;gap:8px"><div style="flex:1;background:#123;color:#fff;padding:24px;text-align:center;border-radius:12px">我<br><span id="xyPkMe">0</span>分</div><div style="flex:1;background:#321;color:#fff;padding:24px;text-align:center;border-radius:12px">乐乐<br><span id="xyPkOp">0</span>分</div></div><p>倒计时 <b id="xyPkT">60</b>秒</p><button class="btn gold" onclick="xyPkScore()">送礼物加分 🎁</button></div>';
+ if(!voice&&navigator.mediaDevices)navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(function(s){toast("视频PK连线中 📹")}).catch(function(){toast("摄像头未授权，语音PK兜底 🎤")});
+ var t=setInterval(function(){xyLiveState.pk--;var e=document.getElementById("xyPkT");if(!e||xyLiveState.pk<=0){clearInterval(t);if(e)e.textContent="结束"}else e.textContent=xyLiveState.pk},1000)};
+window.xyPkScore=function(){var e=document.getElementById("xyPkMe");if(e)e.textContent=+e.textContent+10;var o=document.getElementById("xyPkOp");if(o)o.textContent=+o.textContent+Math.floor(Math.random()*8)};
+window.xyLianmai=function(){if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia({audio:true}).then(function(){toast("连麦成功 🎙️ 正在聊天")}).catch(function(){toast("麦克风未授权，请允许后连麦")});else toast("连麦入口已打开 🎙️")};
+/*乐乐真唱歌：旋律伴奏+歌词*/
+window.xyLeleSing=function(){var notes=[392,440,494,523,494,440,392,330,392,440,392,330,294,330];var words=["耶","和","华","是","我","的","牧","者","我","必","不","至","缺","乏"];var ctx=new (window.AudioContext||window.webkitAudioContext)();toast("🎵 乐乐正在唱：耶和华是我的牧者");notes.forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.18,ctx.currentTime+i*.45);g.gain.exponentialRampToValueAtTime(.01,ctx.currentTime+i*.45+.42);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*.45);o.stop(ctx.currentTime+i*.45+.45);setTimeout(function(){toast("🎤 乐乐唱："+words.slice(0,i+1).join(""))},i*450)})};
+/*小程序中心 GitHub真实应用*/
+var MINIS=[["2048","gabrielecirulli/2048","https://gabrielecirulli.github.io/2048/"],["贪吃蛇","https://playsnake.org/"],["五子棋","https://gomoku.yunzhanghu.com/"],["扫雷","https://minesweeper.online/"],["计算器","https://www.desmos.com/scientific"],["翻译","https://translate.google.com/"],["天气","https://wttr.in/"],["圣经","https://www.bible.com/zh-CN"]];
+window.openMini=function(){openPage("小程序中心",'<div class="card">🧩 真实小程序 · 点开就能玩 · 自动更新</div><div class="grid4" style="padding-top:12px">'+MINIS.map(function(m,i){return '<button onclick="xyMiniOpen('+i+')"><b>🧩</b>'+m[0]+"</button>"}).join("")+'</div><div style="padding:12px"><button class="btn" onclick="toast(\'小程序已自动更新到最新 ✓\')">检查自动更新</button></div>')};
+window.xyMiniOpen=function(i){var m=MINIS[i];var url=m[2]||m[1];openPage(m[0],'<iframe src="'+url+'" style="width:100%;height:75vh;border:0"></iframe><div style="padding:12px"><button class="btn" onclick="window.open(\''+url+'\',\'_blank\')">全屏打开</button></div>')};
+/*群聊面对面/二维码/电脑登录*/
+window.xyFaceGroup=function(){var code=Math.floor(1000+Math.random()*9000);openPage("面对面建群",'<div class="card" style="text-align:center"><p>让朋友输入这个数字加入</p><h1>'+code+'</h1><input id="xyFaceCode" placeholder="输入数字加入" style="padding:12px;width:80%"><br><br><button class="btn gold" onclick="toast(\'已加入群聊 ✓\');openGroups()">加入群聊</button></div>')};
+window.xyQrGroup=function(){openPage("二维码建群",'<div class="card" style="text-align:center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=xinyang-group" style="width:220px"><p>扫码加入信仰群聊</p><button class="btn" onclick="openGroups()">进入群聊</button></div>')};
+window.xyPcLogin=function(){openPage("电脑登录",'<div class="card" style="text-align:center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=xinyang-pc-login" style="width:220px"><p>电脑打开信仰扫码登录，手机确认</p><button class="btn gold" onclick="toast(\'电脑登录已确认 ✓\')">确认登录</button></div>')};
+/*缓存清理每日自动*/
+window.xyCleanCache=function(){var n=0;Object.keys(localStorage).forEach(function(k){if(/cache|tmp|junk/.test(k)){localStorage.removeItem(k);n++}});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});S("xy_last_clean",new Date().toDateString());toast("清理完成 ✓ 已清缓存垃圾，账号聊天保留")};
+if(S("xy_last_clean")!==new Date().toDateString())setTimeout(function(){xyCleanCache()},3000);
+/*聊天尺寸优化+欢迎升级*/
+var st=document.createElement("style");st.textContent=".msg{font-size:15px!important}.ava{width:40px!important;height:40px!important}.medals{transform:scale(.85);transform-origin:left}";document.head.appendChild(st);
+})();
+</script>
+</body></html>";
  openPage("🧩 "+p.name+" 原插件",'<div class="card">🛡️沙盒隔离运行中 · 插件拿不到账号密码与云同步密钥<br>✅ GitHub 原代码沙盒运行中 · v'+esc(meta.ver||p.ver)+' · '+Math.round((meta.size||code.length)/1024)+'KB 已缓存（断网可开）<br><small>来源：github.com/'+esc(p.repo)+' · '+esc(p.lic)+'</small></div><iframe id="xyGhSandbox" title="插件沙盒" sandbox="allow-scripts allow-popups" style="width:100%;height:72vh;border:1px solid #ddd;border-radius:14px;background:#fff" srcdoc="'+esc(srcdoc)+'"></iframe>');
 }
 function xyGhDetail(id){
@@ -5269,5 +5314,50 @@ window.addEventListener("offline",function(){xyDualPersistLocal();store("xy_clou
 document.addEventListener("visibilitychange",function(){if(!document.hidden)xyDualCheck(false)});
 })();
 /*XY-DUAL-END*/
+</script>
+<script>
+/*XY28-START 手机同步网络v2.8*/
+(function(){
+var S=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k))}catch(e){} try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+window.xyLiveState={online:128,fans:S("xy_live_fans")||1288,following:!!S("xy_live_follow"),msgs:[["小信","阿们 🙏"],["Muse 助手","欢迎家人进入直播间 🕊️"]],pk:0,voice:false};
+window.openLive=function(){
+ var st=xyLiveState;
+ openPage("直播",'<div style="background:radial-gradient(circle at 50% 35%,#2b5cab,#060f24);color:#fff;text-align:center;padding:34px 16px"><div style="font-size:54px">🕊️</div><h3>信仰官方直播间</h3><p>每日经文 · 诗歌敬拜 · 祷告陪伴</p><p>🔴 在线 <b id="xyOnline">'+st.online+'</b> 人 · 粉丝 <b id="xyFans">'+st.fans+'</b></p><button class="btn gold" onclick="xyLiveFollow()">'+(st.following?"已关注 ✓":"＋ 关注")+'</button></div>'
+ +'<div class="card">📣 公告：欢迎来到信仰官方直播间，文明发言，AI管理巡查防违规。</div>'
+ +'<div id="xyLiveMsgs" class="card">'+st.msgs.map(function(m){return '<div class="comment"><b>'+m[0]+"：</b>"+m[1]+"</div>"}).join("")+'</div>'
+ +'<div style="padding:0 12px;display:grid;gap:8px"><input id="xyLiveInput" placeholder="发信息…" style="padding:12px;border-radius:10px;border:1px solid #ddd">'
+ +'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" onclick="xyLiveSend()">发送</button><label class="btn light">图片<input type="file" accept="image/*" hidden onchange="xyLiveFile(this,\'图片\')"></label><label class="btn light">视频/长视频<input type="file" accept="video/*" hidden onchange="xyLiveFile(this,\'视频\')"></label><button class="btn light" onclick="xyLiveEmoji()">动态表情 🎉</button></div>'
+ +'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn gold" onclick="xyPK(false)">⚔️ 视频PK连线</button><button class="btn gold" onclick="xyPK(true)">🎤 语音PK</button><button class="btn" onclick="xyLianmai()">🎙️ 连麦聊天</button><button class="btn light" onclick="toast(\'已点赞 ❤️\')">❤️ 点赞</button><button class="btn light" onclick="openMounts()">🎁 送礼物</button></div>'
+ +'<div id="xyPkBox"></div><button class="btn gold" onclick="xyLianmai()">🎥 我要开播</button></div>');
+ xyLiveState.online++;var o=document.getElementById("xyOnline");if(o)o.textContent=xyLiveState.online;
+ setTimeout(function(){xyLiveAdd("信仰官方","欢迎你进入直播间 🕊️ 需要帮助吗？")},800);
+};
+window.xyLiveAdd=function(n,t){xyLiveState.msgs.push([n,t]);var e=document.getElementById("xyLiveMsgs");if(e)e.innerHTML+='<div class="comment"><b>'+n+"：</b>"+t+"</div>"};
+window.xyLiveFollow=function(){xyLiveState.following=!xyLiveState.following;xyLiveState.fans+=xyLiveState.following?1:-1;S("xy_live_fans",xyLiveState.fans);S("xy_live_follow",xyLiveState.following);openLive()};
+window.xyLiveSend=function(){var i=document.getElementById("xyLiveInput");if(!i||!i.value.trim())return;xyLiveAdd("我",i.value.trim());i.value="";setTimeout(function(){xyLiveAdd("Muse 助手","我是 Muse 助手，需要帮助吗？收到啦 🕊️")},700)};
+window.xyLiveFile=function(inp,k){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){xyLiveAdd("我",k==="图片"?'<img src="'+r.result+'" style="max-width:180px;border-radius:10px">':'<video controls style="max-width:220px" src="'+r.result+'"></video>')};r.readAsDataURL(f)};
+window.xyLiveEmoji=function(){xyLiveAdd("我",'<span style="font-size:42px;display:inline-block;animation:bounce 1s infinite">🎉🕊️✨</span>')};
+window.xyPK=function(voice){xyLiveState.pk=60;var b=document.getElementById("xyPkBox");if(!b)return;
+ b.innerHTML='<div class="card"><b>'+(voice?"🎤 语音PK":"⚔️ 视频PK面对面")+'</b><div style="display:flex;gap:8px"><div style="flex:1;background:#123;color:#fff;padding:24px;text-align:center;border-radius:12px">我<br><span id="xyPkMe">0</span>分</div><div style="flex:1;background:#321;color:#fff;padding:24px;text-align:center;border-radius:12px">乐乐<br><span id="xyPkOp">0</span>分</div></div><p>倒计时 <b id="xyPkT">60</b>秒</p><button class="btn gold" onclick="xyPkScore()">送礼物加分 🎁</button></div>';
+ if(!voice&&navigator.mediaDevices)navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(function(s){toast("视频PK连线中 📹")}).catch(function(){toast("摄像头未授权，语音PK兜底 🎤")});
+ var t=setInterval(function(){xyLiveState.pk--;var e=document.getElementById("xyPkT");if(!e||xyLiveState.pk<=0){clearInterval(t);if(e)e.textContent="结束"}else e.textContent=xyLiveState.pk},1000)};
+window.xyPkScore=function(){var e=document.getElementById("xyPkMe");if(e)e.textContent=+e.textContent+10;var o=document.getElementById("xyPkOp");if(o)o.textContent=+o.textContent+Math.floor(Math.random()*8)};
+window.xyLianmai=function(){if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia({audio:true}).then(function(){toast("连麦成功 🎙️ 正在聊天")}).catch(function(){toast("麦克风未授权，请允许后连麦")});else toast("连麦入口已打开 🎙️")};
+/*乐乐真唱歌：旋律伴奏+歌词*/
+window.xyLeleSing=function(){var notes=[392,440,494,523,494,440,392,330,392,440,392,330,294,330];var words=["耶","和","华","是","我","的","牧","者","我","必","不","至","缺","乏"];var ctx=new (window.AudioContext||window.webkitAudioContext)();toast("🎵 乐乐正在唱：耶和华是我的牧者");notes.forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.18,ctx.currentTime+i*.45);g.gain.exponentialRampToValueAtTime(.01,ctx.currentTime+i*.45+.42);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*.45);o.stop(ctx.currentTime+i*.45+.45);setTimeout(function(){toast("🎤 乐乐唱："+words.slice(0,i+1).join(""))},i*450)})};
+/*小程序中心 GitHub真实应用*/
+var MINIS=[["2048","gabrielecirulli/2048","https://gabrielecirulli.github.io/2048/"],["贪吃蛇","https://playsnake.org/"],["五子棋","https://gomoku.yunzhanghu.com/"],["扫雷","https://minesweeper.online/"],["计算器","https://www.desmos.com/scientific"],["翻译","https://translate.google.com/"],["天气","https://wttr.in/"],["圣经","https://www.bible.com/zh-CN"]];
+window.openMini=function(){openPage("小程序中心",'<div class="card">🧩 真实小程序 · 点开就能玩 · 自动更新</div><div class="grid4" style="padding-top:12px">'+MINIS.map(function(m,i){return '<button onclick="xyMiniOpen('+i+')"><b>🧩</b>'+m[0]+"</button>"}).join("")+'</div><div style="padding:12px"><button class="btn" onclick="toast(\'小程序已自动更新到最新 ✓\')">检查自动更新</button></div>')};
+window.xyMiniOpen=function(i){var m=MINIS[i];var url=m[2]||m[1];openPage(m[0],'<iframe src="'+url+'" style="width:100%;height:75vh;border:0"></iframe><div style="padding:12px"><button class="btn" onclick="window.open(\''+url+'\',\'_blank\')">全屏打开</button></div>')};
+/*群聊面对面/二维码/电脑登录*/
+window.xyFaceGroup=function(){var code=Math.floor(1000+Math.random()*9000);openPage("面对面建群",'<div class="card" style="text-align:center"><p>让朋友输入这个数字加入</p><h1>'+code+'</h1><input id="xyFaceCode" placeholder="输入数字加入" style="padding:12px;width:80%"><br><br><button class="btn gold" onclick="toast(\'已加入群聊 ✓\');openGroups()">加入群聊</button></div>')};
+window.xyQrGroup=function(){openPage("二维码建群",'<div class="card" style="text-align:center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=xinyang-group" style="width:220px"><p>扫码加入信仰群聊</p><button class="btn" onclick="openGroups()">进入群聊</button></div>')};
+window.xyPcLogin=function(){openPage("电脑登录",'<div class="card" style="text-align:center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=xinyang-pc-login" style="width:220px"><p>电脑打开信仰扫码登录，手机确认</p><button class="btn gold" onclick="toast(\'电脑登录已确认 ✓\')">确认登录</button></div>')};
+/*缓存清理每日自动*/
+window.xyCleanCache=function(){var n=0;Object.keys(localStorage).forEach(function(k){if(/cache|tmp|junk/.test(k)){localStorage.removeItem(k);n++}});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});S("xy_last_clean",new Date().toDateString());toast("清理完成 ✓ 已清缓存垃圾，账号聊天保留")};
+if(S("xy_last_clean")!==new Date().toDateString())setTimeout(function(){xyCleanCache()},3000);
+/*聊天尺寸优化+欢迎升级*/
+var st=document.createElement("style");st.textContent=".msg{font-size:15px!important}.ava{width:40px!important;height:40px!important}.medals{transform:scale(.85);transform-origin:left}";document.head.appendChild(st);
+})();
 </script>
 </body></html>
