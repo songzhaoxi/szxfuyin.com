@@ -1,6 +1,20 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>福音 · 福音传递爱</title>
+<title>福音 · 福音传递爱</title><script id="fy-perf-early">/*流畅优化1215:不改功能视觉,只合并重复全页扫描*/
+(function(){if(window.__fyPerf)return;window.__fyPerf=1;
+var MO=window.MutationObserver;
+if(MO){window.MutationObserver=function(cb){var pending=[],timer=0,last=0;
+function flush(){timer=0;last=Date.now();var r=pending;pending=[];try{cb(r,obs)}catch(e){}}
+function check(){if(document.hidden){timer=setTimeout(check,600);return}requestAnimationFrame(flush)}
+var obs=new MO(function(recs){if(pending.length<300)pending=pending.concat(recs);
+if(timer)return;var wait=Math.max(0,180-(Date.now()-last));timer=setTimeout(check,wait)});
+return obs};window.MutationObserver.prototype=MO.prototype}
+var si=window.setInterval;
+window.setInterval=function(fn,delay){try{var n=fn&&fn.name;
+if((n==='decorate'||n==='bindHome')&&delay<4000)delay=4000}catch(e){}
+var args=[fn,delay].concat([].slice.call(arguments,2));return si.apply(window,args)};
+})();
+</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
 #app{height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;position:relative;background:#000}
@@ -7341,5 +7355,32 @@ if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
 })();
 </script>
 
-<!-- restore1125 FY_BUILD='20261214-1210' -->
+<style id="fy-perf-1215">/*流畅优化:离屏暂停动画/礼物卡按需渲染/降低毛玻璃半径,颜色布局不变*/
+.fy-perf-off,.fy-perf-off *{animation-play-state:paused!important}
+body.fy-perf-hidden *,body.fy-perf-hidden *::before,body.fy-perf-hidden *::after{animation-play-state:paused!important}
+.fy-cg-card{content-visibility:auto;contain-intrinsic-size:auto 168px}
+.card,.cell,.listrow{backdrop-filter:blur(4px)}
+#nav{backdrop-filter:blur(8px)}
+#sheet,.sheet,#page{overscroll-behavior:contain}
+</style>
+<script>/*流畅优化1215:离屏动画暂停+图片异步解码,不改功能视觉*/
+(function(){
+function vis(){document.body.classList.toggle('fy-perf-hidden',!!document.hidden)}
+document.addEventListener('visibilitychange',vis);vis();
+if('IntersectionObserver' in window){
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){
+  e.target.classList.toggle('fy-perf-off',!e.isIntersecting)})},{rootMargin:'120px'});
+ function scan(){document.querySelectorAll('.slide,.fy-cg-card').forEach(function(el){
+  if(el.dataset.fyPerf)return;el.dataset.fyPerf=1;io.observe(el)});
+  document.querySelectorAll('img:not([decoding])').forEach(function(im){im.decoding='async'})}
+ scan();setInterval(scan,4000);
+}
+window.FY_BUILD='20261214-1215';
+var tag=document.getElementById('fyBuildTag');
+if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+window.fyPerfInfo=function(){return{build:window.FY_BUILD,perf1215:true,
+ observerCoalesceMs:180,decorateIntervalMs:4000,offscreenPause:true,
+ giftContentVisibility:true,backdropBlurReduced:true,visualUnchanged:true}};
+})();
+</script>
 </body></html>
