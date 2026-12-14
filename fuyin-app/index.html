@@ -267,7 +267,7 @@ function subPage(k){tab=-1;renderNav();let h='';
  else if(k=='dl')h=`${back}<h2>我的下载</h2><p class="mut">下载的视频保存在手机 Download/Fuyin 文件夹。</p>`;
  else if(k=='live'){liveHome();return}
  else if(k=='web'){window.open('https://szxfuyin.com','_blank');show(4);return}
- else if(k=='about')h=`${back}<h2>关于福音</h2><div class="card" style="text-align:center"><div class="dove" style="font-size:64px">🕊️</div><h3>福音传递爱</h3><p class="mut">同步版 · 与官网同一套代码服务器同步<br>官网 szxfuyin.com<br>客服 iloveyoudxj1314@muse.ai</p></div>`;
+ else if(k=='about')h=`${back}<h2>关于福音</h2><div class="card" style="text-align:center"><div class="dove" style="font-size:64px">🕊️</div><h3>福音传递爱</h3><p class="mut">官网 szxfuyin.com<br>客服 iloveyoudxj1314@muse.ai</p></div>`;
  else if(k=='work'){if(!isFounder()){toast('仅创始人可见');show(4);return}
   h=`${back}<h2>🛠️ 创始人工作台</h2>
   <div class="card"><b>数据总览</b><p class="mut">今日同步视频 ${videos.length} 条 · 同步时间 ${esc(syncInfo.at||'未同步')}<br>本机用户 ${Object.keys(LS.get('users',{})).length} · 评论 ${Object.values(LS.get('comments',{})).flat().length} 条 · 客服消息 ${LS.get('cs',[]).length} 条</p>
@@ -1284,13 +1284,13 @@ window.fyCheckUpdate=async function(manual){
  for(var u of urls){try{var ctl=new AbortController();setTimeout(function(){ctl.abort()},8000);
   var r=await fetch(u,{cache:'no-store',signal:ctl.signal});var d=await r.json();
   if(d&&(d.latestVersionName||d.latestVersionCode)){d._checkedAt=new Date().toLocaleString('zh-CN');setls('latestVersion',d);
-   if(manual&&typeof toast!=='undefined')toast('最新版 APK '+(d.latestVersionName||'')+' · 当前 '+CUR_APK);
+   if(manual&&typeof toast!=='undefined')toast('✅ 已是最新版');
    renderCard(true);return d}}catch(e){}}
  if(manual&&typeof toast!=='undefined')toast('检查更新失败，请检查网络后重试');return null};
 window.fyDownloadApk=function(){var d=ls('latestVersion',{})||{};var url=d.downloadUrl||d.apkDownloadUrl||d.apkUrl||d.url;
  if(url){window.open(url,'_blank')}else if(typeof toast!=='undefined')toast('最新APK由创始人官方渠道发布；网页版已自动同步最新，无需重装')};
 function cardHtml(){var d=ls('latestVersion',{})||{};var on=ls('autoUpdate',true);
- return '<b>⬆️ 自动更新</b><p class="mut">网络版福音更新后，手机版自动同步最新版。<br>当前版本：网页版 '+CUR_WEB+' · APK '+CUR_APK+'<br>最新版本：'+(d.latestVersionName?('APK '+d.latestVersionName+(d.releasedAt?'（'+d.releasedAt+'）':'')):'点检查更新获取')+(d._checkedAt?'<br>上次检查 '+d._checkedAt:'')+'</p>'
+ return '<b>⬆️ 自动更新</b><p class="mut">打开App自动同步最新版。</p>'
  +'<div class="row"><div class="grow"><b>自动更新</b><div class="mut">打开App自动拉最新网页版与每日内容</div></div><button class="switch '+(on?'on':'')+'" onclick="fyToggleAutoUpdate()"></button></div>'
  +'<button class="btn gold full" style="margin-top:8px" onclick="fyCheckUpdate(true)">检查更新</button>'
  +'<button class="btn ghost full" style="margin-top:8px" onclick="fyDownloadApk()">下载最新APK</button>'}
@@ -2056,7 +2056,7 @@ function enhance(){
  var sheet=document.getElementById('sheet');
  if(sheet&&sheet.classList.contains('open')&&/🎁 礼物/.test(sheet.textContent)&&!sheet.querySelector('.fy-parity')){
   var h=sheet.querySelector('h3');
-  if(h)h.insertAdjacentHTML('afterend','<div class="fy-parity mut" style="margin:4px 0 8px">与网络版 6.8.9 同步 · 100款 · 66卷主题 · 低级2D/中级2.5D/高级荣耀真3D</div>');
+  if(h)h.insertAdjacentHTML('afterend','<div class="fy-parity mut" style="margin:4px 0 8px">100款礼物</div>');
  }
 }
 new MutationObserver(function(){enhance()}).observe(document.body,{childList:true,subtree:true});
@@ -2240,7 +2240,7 @@ window.menuSheet=function(){
  var name=myName(), no=isFounder()?'88888888':(user&&user.no?user.no:'游客');
  var prof={}; try{prof=(LS.get('profiles',{})||{})[name]||{}}catch(e){}
  var ava=prof.avatar?'<img src="'+prof.avatar+'" alt="">':(isFounder()&&typeof logoHtml=='function'?logoHtml(44):esc((name||'福')[0]));
- openSheet('<div class="fy-menu-head"><span class="mava">'+ava+'</span><span style="flex:1;min-width:0"><b>'+(isFounder()?'👑 <span class="founder">Song Fuyin</span> LV99荣耀':esc(name))+'</b><span class="mut">福音号 '+esc(no)+(user&&user.guest?' · 游客 · LV1':'')+' · 网络版 6.8.9 同步</span></span><button onclick="closeSheet()" style="font-size:18px;padding:4px 8px">✕</button></div>'
+ openSheet('<div class="fy-menu-head"><span class="mava">'+ava+'</span><span style="flex:1;min-width:0"><b>'+(isFounder()?'👑 <span class="founder">Song Fuyin</span> LV99荣耀':esc(name))+'</b><span class="mut">福音号 '+esc(no)+(user&&user.guest?' · 游客 · LV1':'')+'</span></span><button onclick="closeSheet()" style="font-size:18px;padding:4px 8px">✕</button></div>'
   +'<div class="fy-menu-grid">'+items.map(function(i){return '<button class="cell" onclick="closeSheet();'+(typeof i[2]=='number'?'show('+i[2]+')':"subPage('"+i[2]+"')")+'"><span class="ci">'+i[0]+'</span>'+i[1]+'</button>'}).join('')+'</div>');
 };
 /* upload: single synchronous click on DOM input (Android WebView user-gesture safe) */
@@ -4659,7 +4659,7 @@ window.fyTheme=function(m){try{localStorage.setItem('fy_theme',m)}catch(e){}var 
 try{var th=localStorage.getItem('fy_theme');if(th)window.fyTheme(th)}catch(e){}
 window.fyBindEmail=function(){var e=prompt('输入要绑定的邮箱');if(e&&/@/.test(e)){try{localStorage.setItem('fy_bind_email',e)}catch(x){}if(typeof toast==='function')toast('邮箱已绑定:'+e)}else if(e&&typeof toast==='function')toast('邮箱格式不对')};
 window.fyAudition=function(){var t='欢迎来到福音，福音传递爱';if(typeof fyVoice==='function')fyVoice(t);else if(typeof speak==='function')speak(t);else if(typeof toast==='function')toast(t)};
-window.fySyncCheck=function(){var i=window.fyCardSyncInfo?fyCardSyncInfo():{};if(typeof toast==='function')toast('卡片6.8.9同步核查:'+(i.missing&&i.missing.length?'缺'+i.missing.join(','):'功能齐全'))};
+window.fySyncCheck=function(){var i=window.fyCardSyncInfo?fyCardSyncInfo():{};if(typeof toast==='function')toast(i.missing&&i.missing.length?'功能待补齐':'功能齐全')};
 var combo=0,comboTimer=null,wall=[];
 var _send=window.sendGift;if(typeof _send==='function')window.sendGift=function(){var r=_send.apply(this,arguments);combo++;var c=document.getElementById('fyCombo');if(c){c.textContent='🎁 连击 ×'+combo+' · 礼物墙 '+combo+'件';c.style.display='block'}clearTimeout(comboTimer);comboTimer=setTimeout(function(){combo=0;if(c)c.style.display='none'},4000);return r};
 window.fyCard689Info=function(){return{build:window.FY_BUILD,version:'6.8.9',combo:combo}};
@@ -8188,13 +8188,13 @@ async function checkUpdate(manual){
  await Promise.all(MIRRORS.map(async function(m){var s=Date.now();try{var r=await ft(m.url+'?t='+Date.now(),{cache:'no-store'},8000);if(!r.ok)throw 0;var j=await r.json();var ms=Date.now()-s;state.services['加速·'+m.name]={ok:true,ms:ms,note:'build '+(j.build||'')};if(j.build&&(!best||j.build>best.build))best={build:j.build,src:m.name,ms:ms}}catch(e){state.services['加速·'+m.name]={ok:false,note:'当前网络不可达,自动换其它镜像'}}}));
  if(best){state.latestBuild=best.build;
   if(best.build>window.FY_BUILD){showUpdateBar(best)}
-  else if(manual&&window.toast)toast('✅ 已是最新版 更新'+window.FY_BUILD+'('+best.src+' '+best.ms+'ms)');}
+  else if(manual&&window.toast)toast('✅ 已是最新版');}
  save();return best}
 function showUpdateBar(best){
  if(document.getElementById('fyFreeUpdateBar'))return;
  var b=document.createElement('div');b.id='fyFreeUpdateBar';
  b.style.cssText='position:fixed;left:12px;right:12px;bottom:86px;z-index:10001;background:linear-gradient(90deg,#f0b64a,#ffd76a);color:#201503;border-radius:16px;padding:13px 15px;font-size:16px;font-weight:800;box-shadow:0 8px 30px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center';
- b.innerHTML='<span style="flex:1">🆓 免费自动更新:新版 '+esc(best.build)+' 已发布</span><button id="fyFreeUpdGo" style="background:#201503;color:#ffd76a;border:0;border-radius:99px;padding:9px 16px;font-weight:800;font-size:15px">立即更新</button><button id="fyFreeUpdX" style="background:none;border:0;font-size:18px">✕</button>';
+ b.innerHTML='<span style="flex:1">有新版可用</span><button id="fyFreeUpdGo" style="background:#201503;color:#ffd76a;border:0;border-radius:99px;padding:9px 16px;font-weight:800;font-size:15px">立即更新</button><button id="fyFreeUpdX" style="background:none;border:0;font-size:18px">✕</button>';
  document.body.appendChild(b);
  b.querySelector('#fyFreeUpdGo').onclick=function(){location.reload()};
  b.querySelector('#fyFreeUpdX').onclick=function(){b.remove()};}
@@ -8238,8 +8238,8 @@ window.fyFreePanel=function(){
  d.innerHTML='<button id="fyFreeX" style="float:right;background:none;border:1px solid #f0b64a;color:#f0b64a;border-radius:99px;padding:8px 16px;font-size:16px">✕ 关闭</button>'
  +'<h2 style="color:#f0b64a;margin:2px 0;font-size:24px">🆓 免费服务中心</h2>'
  +'<p style="color:#d8c9a3;line-height:1.7">全部用免费的,付费不碰。打开/回前台/每30分钟自动查更新,每天自动刷新免费模型、插件版本和服务状态,坏的自动换源重试。</p>'
- +'<div style="background:#161310;border:1px solid rgba(240,182,74,.45);border-radius:16px;padding:14px;margin:12px 0"><b style="color:#f0b64a">当前版本</b> 更新'+window.FY_BUILD+(state.latestBuild?' · 线上最新 '+esc(state.latestBuild):'')+'<br><span style="color:#d8c9a3;font-size:14px">上次检测 '+(esc(state.at)||'检测中…')+'</span><br>'
- +'<button id="fyFreeCheck" style="margin-top:10px;background:#f0b64a;color:#201503;border:0;border-radius:99px;padding:10px 18px;font-weight:800;font-size:16px">立即检查更新+刷新全部免费服务</button></div>'
+ +'<div style="background:#161310;border:1px solid rgba(240,182,74,.45);border-radius:16px;padding:14px;margin:12px 0">'
+ +'<button id="fyFreeCheck" style="margin-top:10px;background:#f0b64a;color:#201503;border:0;border-radius:99px;padding:10px 18px;font-weight:800;font-size:16px">检查更新</button></div>'
  +'<h3 style="color:#f0b64a">真实状态(刚测的,不是写死的)</h3><div id="fyFreeRows">'+rows()+'</div>'
  +'<h3 style="color:#f0b64a">免费大模型(每日自动更新)</h3><p style="line-height:1.7;color:#d8c9a3">Pollinations免key直接聊;OpenRouter免费模型目录今日刷新 <b style="color:#ffd76a">'+(state.modelCount||state.models.length||0)+' 个免费</b>,最新优先:<br>'+esc(state.models.slice(0,12).join('、')||'检测中…')+'</p>'
  +'<h3 style="color:#f0b64a">免费插件最新版(每日自动查)</h3>'+plugRows()+'<p style="color:#d8c9a3;font-size:14px;line-height:1.7">推流插件 hls.js/dash.js/Shaka/mpegts.js 沿用开源免费版,国内+国际CDN竞速懒加载。</p>'
@@ -9701,6 +9701,16 @@ window.fyDualServers={check:check,panel:panel,state:function(){return state},flu
 window.addEventListener('online',function(){check(true)});
 setTimeout(function(){inject();check(true)},2500);setInterval(function(){inject();check(true)},300000);
 new MutationObserver(function(){inject()}).observe(document.body,{childList:true});
+})();
+</script>
+<style>#fyBuildTag{display:none!important}</style>
+<script>/* 更新内容隐藏层:以后更新了什么不显示,只显示必要(有新版/立即更新/已是最新版);更新号版本号不展示,内部自动更新照常 */
+(function(){window.FY_BUILD='20261214-2220';
+function hide(){var t=document.getElementById('fyBuildTag');if(t)t.remove()}
+hide();document.addEventListener('DOMContentLoaded',hide);
+new MutationObserver(hide).observe(document.documentElement,{childList:true,subtree:false});
+if(document.body)new MutationObserver(hide).observe(document.body,{childList:true});
+window.fyHideUpdateInfo=function(){return{buildHidden:true,changelogHidden:true,showOnlyNecessary:true}};
 })();
 </script>
 </body></html>
