@@ -5497,4 +5497,27 @@ new MutationObserver(function(){scan()}).observe(document.body,{childList:true,s
 setInterval(scan,3000);scan();
 })();
 </script>
+<script>
+/*信仰浏览器：多引擎隐藏切换 页内浏览不跳转*/
+(function(){
+var ENG=[["百度","https://www.baidu.com/s?wd="],["必应","https://www.bing.com/search?q="],["搜狗","https://www.sogou.com/web?query="],["谷歌","https://www.google.com/search?q="]];
+var eng=0;
+window.xyBrowser=function(q){
+ openPage("信仰浏览器",
+ '<div style="display:flex;flex-direction:column;height:calc(100dvh - 118px);min-height:480px;background:#0b1630">'
+ +'<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;color:#fff"><span style="font-size:22px">🕊️</span><b>信仰浏览器</b><span style="opacity:.7;font-size:12px">页内浏览 · 不跳转</span><span style="flex:1"></span><button onclick="xyEngToggle()" style="border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:6px 10px" id="xyEngBtn">'+ENG[eng][0]+' ▾</button></div>'
+ +'<div id="xyEngList" style="display:none;padding:0 12px 8px;gap:6px">'+ENG.map(function(e,i){return '<button onclick="xyEngSet('+i+')" style="border:0;border-radius:999px;padding:7px 14px;background:'+(i===eng?"#ffd76a":"rgba(255,255,255,.15)")+';color:'+(i===eng?"#333":"#fff")+'">'+e[0]+'</button>'}).join("")+'</div>'
+ +'<iframe id="xyWebFrame" title="信仰浏览器" style="flex:1;width:100%;border:0;background:#fff" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>'
+ +'<div style="display:flex;gap:8px;padding:10px 12px;background:#0b1630"><input id="xyWebQ" placeholder="搜索或输入网址…" onkeydown="if(event.key===\'Enter\')xyWebGo()" style="flex:1;min-width:0;border:0;border-radius:999px;padding:12px 16px;outline:none"><button onclick="xyWebGo()" style="border:0;border-radius:999px;background:#07c160;color:#fff;padding:12px 20px;font-weight:700">搜索</button></div>'
+ +'</div>');
+ if(q){document.getElementById("xyWebQ").value=q;xyWebGo()}
+ else document.getElementById("xyWebFrame").srcdoc='<div style="font-family:sans-serif;text-align:center;padding:60px 20px;color:#334"><div style="font-size:64px">🕊️</div><h2>信仰浏览器</h2><p>在底部输入关键词搜索，或输入网址直接打开</p><p style="color:#889">综合各大搜索引擎 · 页内浏览不跳转</p></div>';
+};
+window.xyEngToggle=function(){var e=document.getElementById("xyEngList");if(e)e.style.display=e.style.display==="none"?"flex":"none"};
+window.xyEngSet=function(i){eng=i;var b=document.getElementById("xyEngBtn");if(b)b.textContent=ENG[i][0]+" ▾";xyEngToggle();var q=document.getElementById("xyWebQ");if(q&&q.value.trim())xyWebGo()};
+window.xyWebGo=function(){var q=document.getElementById("xyWebQ").value.trim();if(!q)return;var url=/^https?:\/\//.test(q)?q:(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(q)?"https://"+q:ENG[eng][1]+encodeURIComponent(q));document.getElementById("xyWebFrame").src=url};
+var _os=window.openSearch;
+window.openSearch=function(cat){if(_os)_os(cat);setTimeout(function(){var r=document.getElementById("searchResult");if(r&&!document.getElementById("xyBrowserEntry")){var d=document.createElement("div");d.id="xyBrowserEntry";d.className="card";d.style.cssText="display:flex;align-items:center;gap:10px;cursor:pointer";d.innerHTML="<span style='font-size:26px'>🕊️</span><b>信仰浏览器</b><span style='opacity:.65;font-size:13px'>百度等综合搜索 · 页内浏览不跳转</span>";d.onclick=function(){xyBrowser()};r.parentNode.insertBefore(d,r)}},60)};
+})();
+</script>
 </body></html>
