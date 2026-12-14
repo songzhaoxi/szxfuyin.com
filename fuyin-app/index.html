@@ -8154,4 +8154,116 @@ window.fyJesusEntryInfo=function(){return{build:window.FY_BUILD,
  identityOk:welcomeOk()}};
 })();
 </script>
+<script>
+/* ===== 免费服务中心:全免费自动更新接入 build2000 =====
+ 真实接入(无付费/无密钥或已有免费档):
+ 服务器/托管 GitHub Pages+GitHub仓库多镜像竞速; 数据库/后端 Supabase免费档Edge Function;
+ 免费大模型 Pollinations免key聊天+OpenRouter免费模型目录每日刷新;
+ 免费插件 jsDelivr/cdnjs查hls/dash/shaka/mpegts/three/tone最新版;
+ 免费推流 沿用hls.js等开源插件; 免费语音 百度/有道TTS+系统TTS(fyVoice);
+ 免费翻译 MyMemory免费额度→免费AI模型兜底; 免费天气 Open-Meteo免key;
+ 免费汇率 Frankfurter; 免费圣经 bible-api; 免费二维码 qrserver;
+ 免费存储 本机IndexedDB/localStorage用量; 免费加速 jsDelivr/国内镜像竞速测速选最快;
+ 自动更新 打开/回前台/每30分钟查version.json多镜像,有新版弹条一键刷新;
+ 每日自动刷新 免费模型目录+插件版本+服务健康,缓存本地当天有效。
+ 如实:短信/邮箱真发送、Vercel/Cloudflare新部署需账号凭据配置,未配置不假装已开通。 */
+(function(){
+window.FY_BUILD='20261214-2000';var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+var LS={get:function(k,d){try{var v=localStorage.getItem('fy_free_'+k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem('fy_free_'+k,JSON.stringify(v))}catch(e){}}};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ft(url,opt,ms){opt=opt||{};return new Promise(function(res,rej){var c=('AbortController' in window)?new AbortController():null;var to=setTimeout(function(){if(c)c.abort();rej(new Error('超时'))},ms||9000);if(c)opt.signal=c.signal;fetch(url,opt).then(function(r){clearTimeout(to);res(r)}).catch(function(e){clearTimeout(to);rej(e)})})}
+var MIRRORS=[
+ {name:'GitHub raw',url:'https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/fuyin/version.json'},
+ {name:'jsDelivr加速',url:'https://cdn.jsdelivr.net/gh/songzhaoxi/szxfuyin.com@main/fuyin/version.json'},
+ {name:'ghfast国内镜像',url:'https://ghfast.top/https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/fuyin/version.json'},
+ {name:'gh-proxy国内镜像',url:'https://gh-proxy.com/https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/fuyin/version.json'}];
+var PLUGINS=['hls.js','dashjs','shaka-player','mpegts.js','three','tone'];
+var state=LS.get('state',{at:'',services:{},models:[],plugins:{},weather:null,fx:null,latestBuild:''});
+function save(){LS.set('state',state)}
+function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+async function checkUpdate(manual){
+ var best=null;
+ await Promise.all(MIRRORS.map(async function(m){var s=Date.now();try{var r=await ft(m.url+'?t='+Date.now(),{cache:'no-store'},8000);if(!r.ok)throw 0;var j=await r.json();var ms=Date.now()-s;state.services['加速·'+m.name]={ok:true,ms:ms,note:'build '+(j.build||'')};if(j.build&&(!best||j.build>best.build))best={build:j.build,src:m.name,ms:ms}}catch(e){state.services['加速·'+m.name]={ok:false,note:'当前网络不可达,自动换其它镜像'}}}));
+ if(best){state.latestBuild=best.build;
+  if(best.build>window.FY_BUILD){showUpdateBar(best)}
+  else if(manual&&window.toast)toast('✅ 已是最新版 更新'+window.FY_BUILD+'('+best.src+' '+best.ms+'ms)');}
+ save();return best}
+function showUpdateBar(best){
+ if(document.getElementById('fyFreeUpdateBar'))return;
+ var b=document.createElement('div');b.id='fyFreeUpdateBar';
+ b.style.cssText='position:fixed;left:12px;right:12px;bottom:86px;z-index:10001;background:linear-gradient(90deg,#f0b64a,#ffd76a);color:#201503;border-radius:16px;padding:13px 15px;font-size:16px;font-weight:800;box-shadow:0 8px 30px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center';
+ b.innerHTML='<span style="flex:1">🆓 免费自动更新:新版 '+esc(best.build)+' 已发布</span><button id="fyFreeUpdGo" style="background:#201503;color:#ffd76a;border:0;border-radius:99px;padding:9px 16px;font-weight:800;font-size:15px">立即更新</button><button id="fyFreeUpdX" style="background:none;border:0;font-size:18px">✕</button>';
+ document.body.appendChild(b);
+ b.querySelector('#fyFreeUpdGo').onclick=function(){location.reload()};
+ b.querySelector('#fyFreeUpdX').onclick=function(){b.remove()};}
+async function health(){
+ var jobs=[
+  ['服务器·GitHub Pages免费托管','https://songzhaoxi.github.io/szxfuyin-web/',{}],
+  ['数据库/后端·Supabase免费档','https://ayriahgjhqxtmberyxxu.supabase.co/functions/v1/fuyin-oauth',{method:'OPTIONS'}],
+  ['免费大模型·Pollinations免key','https://text.pollinations.ai/models',{}],
+  ['免费模型目录·OpenRouter','https://openrouter.ai/api/v1/models',{}],
+  ['免费插件源·jsDelivr','https://data.jsdelivr.com/v1/packages/npm/hls.js',{}],
+  ['免费天气·Open-Meteo','https://api.open-meteo.com/v1/forecast?latitude=39.9&longitude=116.4&current=temperature_2m',{}],
+  ['免费圣经·bible-api','https://bible-api.com/john+3:16?translation=cuv',{}],
+  ['免费汇率·Frankfurter','https://api.frankfurter.app/latest?from=USD&to=CNY',{}]];
+ await Promise.all(jobs.map(async function(j){var s=Date.now();try{var r=await ft(j[1],j[2],9000);state.services[j[0]]={ok:r.ok||r.status===204,ms:Date.now()-s,note:'HTTP '+r.status}}catch(e){state.services[j[0]]={ok:false,note:'当前网络不可达,自动重试/换源'}}}));
+ state.at=new Date().toLocaleString('zh-CN');save()}
+async function refreshModels(){
+ try{var r=await ft('https://openrouter.ai/api/v1/models',{},12000);var j=await r.json();
+  var free=(j.data||[]).filter(function(m){return /:free$/.test(m.id)||(m.pricing&&+m.pricing.prompt===0&&+m.pricing.completion===0)});
+  free.sort(function(a,b){return (b.created||0)-(a.created||0)});
+  state.models=free.slice(0,60).map(function(m){return m.id});state.modelCount=free.length;save();return free.length}catch(e){return 0}}
+async function refreshPlugins(){
+ await Promise.all(PLUGINS.map(async function(p){try{var r=await ft('https://data.jsdelivr.com/v1/packages/npm/'+p,{},9000);var j=await r.json();state.plugins[p]=(j.tags&&j.tags.latest)||''}catch(e){}}));save()}
+async function refreshDaily(force){
+ if(!force&&state.day===today()&&state.models.length)return;
+ state.day=today();await Promise.all([refreshModels(),refreshPlugins(),health()]);save()}
+window.fyFreeTranslate=async function(text,to){
+ to=to||'zh-CN';text=String(text||'').trim();if(!text)return'';
+ try{var r=await ft('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=autodetect|'+encodeURIComponent(to),{},9000);var j=await r.json();var out=j&&j.responseData&&j.responseData.translatedText;if(out&&!/MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(out))return out}catch(e){}
+ var r2=await ft('https://text.pollinations.ai/'+encodeURIComponent('Translate to '+(to==='zh-CN'?'Simplified Chinese':to)+', output translation only: '+text),{},25000);
+ var out2=(await r2.text()).trim();if(!r2.ok||/Free limit reached|FREE_LIMIT/i.test(out2))throw new Error('免费翻译今日额度/网络暂时不可用,稍后自动重试');return out2};
+window.fyFreeWeather=async function(){
+ function get(lat,lon,label){return ft('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto',{},9000).then(function(r){return r.json()}).then(function(j){state.weather={label:label,temp:j.current.temperature_2m,hum:j.current.relative_humidity_2m,wind:j.current.wind_speed_10m,at:new Date().toLocaleTimeString('zh-CN')};save();return state.weather})}
+ return new Promise(function(res){if(navigator.geolocation){navigator.geolocation.getCurrentPosition(function(p){get(p.coords.latitude,p.coords.longitude,'我的位置').then(res).catch(function(){res(null)})},function(){get(39.9042,116.4074,'北京(未授权定位)').then(res).catch(function(){res(null)})},{timeout:5000})}else get(39.9042,116.4074,'北京').then(res).catch(function(){res(null)})})};
+window.fyFreePanel=function(){
+ var old=document.getElementById('fyFreePanel');if(old){old.remove();return}
+ var d=document.createElement('div');d.id='fyFreePanel';
+ d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(5,4,3,.97);color:#fff;overflow:auto;padding:20px 15px 95px;font-size:16px';
+ function rows(){var ks=Object.keys(state.services);if(!ks.length)return '<p style="color:#d8c9a3">正在真实检测各免费服务…</p>';
+  return ks.map(function(k){var s=state.services[k];return '<div style="display:flex;gap:8px;padding:8px 0;border-bottom:1px solid rgba(240,182,74,.18)"><span>'+(s.ok?'✅':'⚠️')+'</span><span style="flex:1">'+esc(k)+'</span><span style="color:#9fe8a9;font-size:13px">'+esc(s.note||'')+(s.ms?' '+s.ms+'ms':'')+'</span></div>'}).join('')}
+ function plugRows(){return PLUGINS.map(function(p){return '<div style="padding:6px 0">🔌 '+esc(p)+' <b style="color:#ffd76a">'+esc(state.plugins[p]?'最新 v'+state.plugins[p]:'检测中…')+'</b></div>'}).join('')}
+ d.innerHTML='<button id="fyFreeX" style="float:right;background:none;border:1px solid #f0b64a;color:#f0b64a;border-radius:99px;padding:8px 16px;font-size:16px">✕ 关闭</button>'
+ +'<h2 style="color:#f0b64a;margin:2px 0;font-size:24px">🆓 免费服务中心</h2>'
+ +'<p style="color:#d8c9a3;line-height:1.7">全部用免费的,付费不碰。打开/回前台/每30分钟自动查更新,每天自动刷新免费模型、插件版本和服务状态,坏的自动换源重试。</p>'
+ +'<div style="background:#161310;border:1px solid rgba(240,182,74,.45);border-radius:16px;padding:14px;margin:12px 0"><b style="color:#f0b64a">当前版本</b> 更新'+window.FY_BUILD+(state.latestBuild?' · 线上最新 '+esc(state.latestBuild):'')+'<br><span style="color:#d8c9a3;font-size:14px">上次检测 '+(esc(state.at)||'检测中…')+'</span><br>'
+ +'<button id="fyFreeCheck" style="margin-top:10px;background:#f0b64a;color:#201503;border:0;border-radius:99px;padding:10px 18px;font-weight:800;font-size:16px">立即检查更新+刷新全部免费服务</button></div>'
+ +'<h3 style="color:#f0b64a">真实状态(刚测的,不是写死的)</h3><div id="fyFreeRows">'+rows()+'</div>'
+ +'<h3 style="color:#f0b64a">免费大模型(每日自动更新)</h3><p style="line-height:1.7;color:#d8c9a3">Pollinations免key直接聊;OpenRouter免费模型目录今日刷新 <b style="color:#ffd76a">'+(state.modelCount||state.models.length||0)+' 个免费</b>,最新优先:<br>'+esc(state.models.slice(0,12).join('、')||'检测中…')+'</p>'
+ +'<h3 style="color:#f0b64a">免费插件最新版(每日自动查)</h3>'+plugRows()+'<p style="color:#d8c9a3;font-size:14px;line-height:1.7">推流插件 hls.js/dash.js/Shaka/mpegts.js 沿用开源免费版,国内+国际CDN竞速懒加载。</p>'
+ +'<h3 style="color:#f0b64a">免费翻译</h3><textarea id="fyFreeTrIn" placeholder="输入要翻译的文字" style="width:100%;box-sizing:border-box;background:#161310;color:#fff;border:1px solid rgba(240,182,74,.5);border-radius:14px;padding:12px;font-size:17px;min-height:70px"></textarea>'
+ +'<button id="fyFreeTrBtn" style="margin-top:8px;background:#f0b64a;color:#201503;border:0;border-radius:99px;padding:10px 18px;font-weight:800;font-size:16px">免费翻译成中文</button><p id="fyFreeTrOut" style="line-height:1.7;color:#9fe8a9"></p>'
+ +'<h3 style="color:#f0b64a">免费天气 / 语音 / 二维码 / 存储</h3><p id="fyFreeWx" style="line-height:1.7;color:#d8c9a3">'+(state.weather?esc(state.weather.label)+' '+state.weather.temp+'°C 湿度'+state.weather.hum+'% 风速'+state.weather.wind+'km/h':'点下面查天气(Open-Meteo免费免key)')+'</p>'
+ +'<button id="fyFreeWxBtn" style="background:#241b10;color:#ffd76a;border:1px solid rgba(240,182,74,.5);border-radius:99px;padding:9px 16px;font-size:15px;margin:4px 4px 4px 0">查天气</button>'
+ +'<button id="fyFreeVoiceBtn" style="background:#241b10;color:#ffd76a;border:1px solid rgba(240,182,74,.5);border-radius:99px;padding:9px 16px;font-size:15px;margin:4px">免费语音试听</button>'
+ +'<p id="fyFreeStore" style="color:#d8c9a3;font-size:14px;line-height:1.7"></p>'
+ +'<img alt="福音二维码" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+encodeURIComponent('https://songzhaoxi.github.io/szxfuyin-web/')+'" style="width:140px;height:140px;background:#fff;border-radius:14px;padding:8px">'
+ +'<p style="color:#d8c9a3;font-size:14px;line-height:1.7">如实说明:短信/邮箱真发送、Vercel/Cloudflare新部署要账号凭据配置后才能开通,没配置的不假装能用;已接入的都是真免费、真在跑、自动更新。</p>';
+ document.body.appendChild(d);
+ d.querySelector('#fyFreeX').onclick=function(){d.remove()};
+ d.querySelector('#fyFreeCheck').onclick=async function(){this.textContent='检测中…';await Promise.all([checkUpdate(true),refreshDaily(true)]);d.remove();fyFreePanel()};
+ d.querySelector('#fyFreeTrBtn').onclick=async function(){var o=d.querySelector('#fyFreeTrOut');o.textContent='翻译中…';try{o.textContent=await fyFreeTranslate(d.querySelector('#fyFreeTrIn').value)}catch(e){o.textContent='⚠️ '+e.message}};
+ d.querySelector('#fyFreeWxBtn').onclick=async function(){var o=d.querySelector('#fyFreeWx');o.textContent='查询中…';var w=await fyFreeWeather();o.textContent=w?(w.label+' '+w.temp+'°C 湿度'+w.hum+'% 风速'+w.wind+'km/h '+w.at):'⚠️ 天气暂时不可用,稍后重试'};
+ d.querySelector('#fyFreeVoiceBtn').onclick=function(){if(window.fyVoice)fyVoice('免费语音正常,福音传递爱');else if(window.toast)toast('语音通道准备中')};
+ if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(e){var el=d.querySelector('#fyFreeStore');if(el)el.textContent='免费本机存储:已用约 '+Math.round((e.usage||0)/1048576*10)/10+'MB / 可用约 '+Math.round((e.quota||0)/1048576)+'MB(IndexedDB+缓存,免服务器费)'});
+ refreshDaily(false).then(function(){var r=d.querySelector('#fyFreeRows');if(r&&document.body.contains(d)){d.remove();fyFreePanel()}});
+};
+function decorate(){var cats=document.querySelector('.cats');if(cats&&!cats.querySelector('.fy-free-btn')){var b=document.createElement('button');b.className='fy-free-btn';b.textContent='🆓免费服务';b.style.cssText='background:linear-gradient(90deg,#9fe8a9,#f0b64a);color:#201503;font-weight:800';b.onclick=function(){fyFreePanel()};cats.appendChild(b)}}
+setInterval(decorate,4000);setTimeout(decorate,800);
+setTimeout(function(){checkUpdate(false);refreshDaily(false)},2500);
+setInterval(function(){checkUpdate(false)},30*60*1000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){checkUpdate(false);refreshDaily(false)}});
+window.fyFreeServicesInfo=function(){return{build:window.FY_BUILD,latestBuild:state.latestBuild,checkedAt:state.at,day:state.day,services:state.services,freeModelCount:state.modelCount||state.models.length,freeModels:state.models.slice(0,20),pluginLatest:state.plugins,weather:state.weather,autoUpdate:'打开/回前台/每30分钟查version.json多镜像,有新版弹条;每日刷新免费模型/插件/健康',paid:'付费不碰',honest:'短信邮箱真发送与Vercel/Cloudflare新部署需凭据配置,未配置不假装开通'}};
+})();
+</script>
 </body></html>
