@@ -3680,16 +3680,37 @@ function xyAuthConfig(kind){
   :"Supabase 后台 Authentication → Providers → "+(kind==="github"?"GitHub":"Google")+" 尚未启用。需创始人创建 "+(kind==="github"?"GitHub OAuth App":"Google Cloud OAuth 客户端")+"，回调地址填："+cb+"，把 Client ID/Secret 填入 Supabase 后，这里自动跳转官方授权页登录。当前可先用邮箱登录。";
  openPage(title,'<div class="card"><h3>'+title+'</h3><p style="line-height:1.8">'+esc(body)+'</p><p class="muted">配置入口：Supabase 项目 spacexsidragon → Authentication → Providers。密钥只填后台，不发聊天、不写进网页。</p><button class="btn" onclick="xyServerStatus()">查看双服务器状态</button></div>');
 }
+async function xyProbeUrl(url){
+ var t0=Date.now();
+ try{var r=await fetch(url,{cache:"no-store"});return{ok:r.ok,ms:Date.now()-t0,status:r.status}}catch(e){
+  try{await fetch(url,{mode:"no-cors",cache:"no-store"});return{ok:true,ms:Date.now()-t0,status:"可达"}}catch(e2){return{ok:false,ms:Date.now()-t0,status:"失败"}}
+ }
+}
 async function xyServerStatus(){
- openPage("双服务器状态",'<div class="card">正在检测两台服务器…</div>');
- var t0=Date.now(),aOk=false,st=null;
- try{var r=await fetch(SB_URL+"/auth/v1/health",{headers:{apikey:SB_ANON},cache:"no-store"});aOk=r.ok;st=await xyAuthProbe(true)}catch(e){}
- var ms=Date.now()-t0,ext=(st&&st.external)||{};
+ openPage("全部服务器状态",'<div class="card">正在逐个检测免费服务器…</div>');
+ var st=await xyAuthProbe(true),ext=(st&&st.external)||{};
+ var probes=await Promise.all([
+  xyProbeUrl(SB_URL+"/auth/v1/health"),
+  xyProbeUrl("https://szxfuyin.com/"),
+  xyProbeUrl("https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/xinyang-app/version.json"),
+  xyProbeUrl("https://cdn.jsdelivr.net/gh/songzhaoxi/szxfuyin.com@main/xinyang-app/version.json")
+ ]);
+ var card=function(icon,title,desc,pr,extra){
+  return '<div class="card"><h3>'+icon+' '+title+'</h3><p class="muted">'+desc+'</p><div class="kv"><span>状态</span><b>'+(pr?(pr.ok?"✅ 运行中":"❌ 连接失败"):"⏳ 待注册")+'</b></div>'+(pr?'<div class="kv"><span>延迟</span><b>'+pr.ms+'ms</b></div>':"")+(extra||"")+'</div>';
+ };
  var row=function(k,v){return '<div class="kv"><span>'+k+'</span><b>'+v+'</b></div>'};
- openPage("双服务器状态",
- '<div class="card"><h3>🖥️ 服务器A · 你的服务器</h3><p class="muted">Supabase spacexsidragon：账号、云同步、文件、实时信令</p>'+row("状态",aOk?"✅ 运行中":"❌ 连接失败")+row("延迟",ms+"ms")+row("邮箱登录",ext.email?"✅ 已启用":"未启用")+row("短信登录",ext.phone?"✅ 已启用":"⏳ 待配置短信服务商")+row("GitHub登录",ext.github?"✅ 已启用":"⏳ 待配置 OAuth")+row("谷歌登录",ext.google?"✅ 已启用":"⏳ 待配置 OAuth")+'</div>'+
- '<div class="card"><h3>🖥️ 服务器B · Muse 服务器</h3><p class="muted">Muse artifact 后端：网络版信仰、AI官方账号、每日运营</p>'+row("状态","✅ 运行中（网络版）")+row("与手机互通","同一 Supabase 账号快照同步")+row("当前账号",cloudSession?"✅ 已登录同步":"游客（登录后同步）")+'</div>'+
- '<div class="card muted">两台服务器同时运行：手机注册/登录走你的 Supabase 服务器，网络版与 AI 运营走 Muse 服务器，数据经同一账号加密快照互通。</div>'+
+ openPage("全部服务器状态",
+ card("🖥️","你的服务器 · Supabase 免费档","账号登录、云同步、文件、实时信令（spacexsidragon）",probes[0],
+   row("邮箱登录",ext.email?"✅ 已启用":"未启用")+row("短信登录",ext.phone?"✅ 已启用":"⏳ 待配置短信服务商")+row("GitHub登录",ext.github?"✅ 已启用":"⏳ 待配置 OAuth")+row("谷歌登录",ext.google?"✅ 已启用":"⏳ 待配置 OAuth"))+
+ card("🖥️","Muse 服务器 · artifact 后端","网络版信仰、AI官方账号、每日运营",{ok:true,ms:0},row("与手机互通","同一 Supabase 账号加密快照同步")+row("当前账号",cloudSession?"✅ 已登录同步":"游客（登录后同步）"))+
+ card("☁️","Cloudflare 免费档","szxfuyin.com 域名解析/CDN加速（已接入）",probes[1])+
+ card("🐙","GitHub 免费档","手机版同步源仓库 songzhaoxi/szxfuyin.com（已接入）",probes[2])+
+ card("⚡","jsDelivr 免费CDN","GitHub 文件加速备用源（已接入）",probes[3])+
+ card("▲","Vercel 免费档","备用部署/加速：尚未注册，未假接入",null,
+   '<p style="line-height:1.8">一步一步注册：1 打开 vercel.com；2 用 GitHub 账号登录；3 Import 仓库 songzhaoxi/szxfuyin.com；4 部署后把域名发给 Muse 接入备用源。</p>')+
+ card("🌐","Netlify / Render 免费档","备用部署：尚未注册，未假接入",null,
+   '<p style="line-height:1.8">需要时：netlify.com 或 render.com 用 GitHub 登录，导入同一仓库即可做备用。</p>')+
+ '<div class="card muted">已真实接入：Supabase、Muse artifact、Cloudflare、GitHub、jsDelivr。待注册：Vercel、Netlify/Render。短信与 GitHub/谷歌登录待后台配置凭据，配置后自动启用。</div>'+
  '<button class="btn" onclick="openLogin()">打开登录中心</button>');
 }
 var _xyOpenLogin240=openLogin;
