@@ -7656,7 +7656,7 @@ $('#page').innerHTML='<div class="scroll fy-auth" style="padding-top:34px">'
 +'<div class="oauth"><button onclick="fyOAuth(\'github\')">🐙 GitHub 登录</button><button onclick="fyOAuth(\'google\')">🔵 谷歌登录</button></div>'
 +'<div class="note">GitHub/谷歌在官方页面输入账号密码，福音不接触你的第三方密码。'
 +(c.githubClientId||c.googleClientId?'已配置 Client ID，点按钮去官方授权。':'<b>需配置</b>：先在下方登录配置填 Client ID（和后端换令牌接口）才能真登录。')
-+'<br>账号保存在本机浏览器，跨设备云同步待后端开通；可用设置里的同步码搬家。</div>'
++'<br>☁️ 云同步已开通：注册/账号密码登录自动上云，换手机/APK/浏览器用同一账号密码登录，还是你本人，不是游客。</div>'
 +cfgHtml()
 +'</div>'};
 window.fyResetSend=function(){var id=val('acc'),f=findUser(id);
@@ -8847,7 +8847,7 @@ function decorateMe(){
  var card=document.createElement('div');card.id='fy-recover-card';
  card.innerHTML='<b>现在是游客身份</b><br>'
   +(isReal(cand)?('本机有已登录账号：'+String(cand.name).replace(/[<>&"]/g,'')+'，点下面恢复，不用重新登录。')
-    :'如果刚在浏览器里用GitHub/谷歌登录、重开APK还是游客，是因为APK和浏览器登录记录不互通。请在这里登录一次，之后保持登录。')
+    :'☁️ 云同步已开通：在这里用你注册的账号+密码登录一次（或点GitHub/谷歌图标），云端会恢复你的身份，之后保持登录，换设备也是同一账号。')
   +'<button onclick="fyRecoverLogin()">'+(isReal(cand)?'恢复已登录账号':'去登录（登录后保持）')+'</button>'
   +(isReal(cand)?'<button class="ghost" onclick="loginPage()">换账号登录</button>':'');
  head.insertAdjacentElement('afterend',card);
@@ -8927,6 +8927,140 @@ tick();
 window.fySizePerfInfo=function(){var v=document.querySelector('.fy-jw-video');
  return{build:window.FY_BUILD,style:'欢迎紧凑46dvh圆角+GPU平移+卡片按钮缩小,去全屏模糊,删旧内嵌视频瘦身,欢迎开暂停信息流/关停解码',
   videoH:v?Math.round(v.getBoundingClientRect().height):null,winH:innerHeight,showing:!!v}};
+})();
+</script>
+<script>
+/* ===== 云同步账号 build2120:别人登录也游客的根治 =====
+   根源:账号只存本机(localStorage),浏览器/APK/换手机各存各的,换个地方打开就是游客。
+   解决:注册/账号密码登录自动同步到免费云后端(Supabase Auth,邮箱免确认);
+   任何设备/APK/浏览器用同一账号+密码登录,云端校验后恢复同一身份(名字/福音号),
+   不再是游客。GitHub/谷歌身份按邮箱确定性生成福音号,换设备点同一图标登录
+   也是同一身份。创始人身份不走云同步,普通账号绝不串创始人。付费不碰,免费档。 */
+(function(){
+window.FY_BUILD='20261214-2120';var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+var BASE='https://ayriahgjhqxtmberyxxu.supabase.co/auth/v1';
+var ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5cmlhaGdqaHF4dG1iZXJ5eHh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MjEyMDIsImV4cCI6MjExMjE5NzIwMn0.eK-zRn4_LndG-IGlEpgmdwr8gGat-G71CSDypifTa5w';
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function isReal(u){return !!(u&&u.name&&!u.guest&&u.name!=='游客')}
+function isEmail(s){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s||'').trim())}
+async function sha(s){try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fuyin-cloud:'+s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return 'h'+h}}
+async function cloudEmail(id,email){
+ if(email&&isEmail(email))return String(email).trim().toLowerCase();
+ if(isEmail(id))return String(id).trim().toLowerCase();
+ return 'u_'+(await sha(String(id||'').trim().toLowerCase())).slice(0,24)+'@users.szxfuyin.com';
+}
+async function api(path,body,token){
+ var r=await fetch(BASE+path,{method:'POST',headers:{'apikey':ANON,'Content-Type':'application/json','Authorization':'Bearer '+(token||ANON)},body:JSON.stringify(body||{})});
+ var d=null;try{d=await r.json()}catch(e){}
+ return{ok:r.ok,status:r.status,data:d};
+}
+function saveSession(d,email){
+ if(d&&d.refresh_token)lsSet('fy_cloud_session',{refresh:d.refresh_token,email:email||'',at:Date.now()});
+}
+function metaOf(d){return (d&&d.user&&d.user.user_metadata)||{}}
+/* 注册/登录成功后把账号同步上云:云端没有就建,有就校验密码并更新资料 */
+async function cloudSync(id,email,pwd,profile){
+ if(!pwd||pwd.length<6||!profile||!isReal(profile))return false;
+ if(profile.founder||profile.name==='Song Fuyin')return false;
+ try{
+  var ce=await cloudEmail(id,email||profile.email);
+  var meta={name:profile.name,no:String(profile.no||''),phone:profile.phone||'',email:profile.email||'',provider:profile.provider||'福音账号',account:String(id||profile.name)};
+  var r=await api('/signup',{email:ce,password:pwd,data:meta});
+  if(!r.ok||!r.data||!r.data.access_token){
+   r=await api('/token?grant_type=password',{email:ce,password:pwd});
+  }
+  if(r.ok&&r.data&&r.data.access_token){
+   saveSession(r.data,ce);
+   /* 资料以本次登录为准同步到云端(名字/福音号跨设备一致) */
+   try{await fetch(BASE+'/user',{method:'PUT',headers:{'apikey':ANON,'Content-Type':'application/json','Authorization':'Bearer '+r.data.access_token},body:JSON.stringify({data:meta})})}catch(e){}
+   lsSet('fy_cloud_synced',{name:profile.name,at:Date.now()});
+   if(window.toast)toast('☁️ 云账号已同步：换手机/APK用同一账号密码登录，还是 '+profile.name+'，不是游客');
+   return true;
+  }
+ }catch(e){}
+ return false;
+}
+/* 本机没这个账号时走云端登录:换设备/APK/浏览器第一次登录靠它恢复身份 */
+async function cloudLogin(id,pwd){
+ if(!id||!pwd)return null;
+ try{
+  var ce=await cloudEmail(id,'');
+  var r=await api('/token?grant_type=password',{email:ce,password:pwd});
+  if(!r.ok||!r.data||!r.data.access_token)return null;
+  saveSession(r.data,ce);
+  var m=metaOf(r.data);
+  var u={name:m.name||id,no:m.no||'100003',phone:m.phone||'',email:m.email||(isEmail(id)?id:''),provider:m.provider||'福音账号'};
+  if(/^(Song Fuyin|宋福音)$/.test(u.name))return null; /* 云端普通账号绝不串创始人 */
+  var users=lsGet('fy_users',{});users[u.name]={name:u.name,no:u.no,phone:u.phone,email:u.email,provider:u.provider,created:Date.now(),cloud:true};
+  lsSet('fy_users',users);lsSet('fy_user',u);
+  try{user=u}catch(e){}
+  lsSet('fy_last_login',{name:u.name,no:u.no,phone:u.phone,email:u.email,provider:u.provider,founder:false,at:Date.now()});
+  if(window.toast)toast('☁️ 云端登录成功，欢迎 '+u.name+'（已同步，不是游客）');
+  if(window.show)show(0);
+  return u;
+ }catch(e){return null}
+}
+/* 打开App:本机是游客但有云会话,自动刷新恢复身份 */
+async function cloudRestore(){
+ var s=lsGet('fy_cloud_session',null);
+ if(!s||!s.refresh)return;
+ var cur=lsGet('fy_user',null);
+ if(isReal(cur))return;
+ var guestAt=lsGet('fy_guest_at',0)||0;
+ if(guestAt&&(s.at||0)&&guestAt>s.at)return; /* 主动游客浏览就尊重 */
+ try{
+  var r=await api('/token?grant_type=refresh_token',{refresh_token:s.refresh});
+  if(!r.ok||!r.data||!r.data.access_token)return;
+  saveSession(r.data,s.email);
+  var m=metaOf(r.data);if(!m.name||/^(Song Fuyin|宋福音)$/.test(m.name))return;
+  var u={name:m.name,no:m.no||'100003',phone:m.phone||'',email:m.email||'',provider:m.provider||'福音账号'};
+  lsSet('fy_user',u);try{user=u}catch(e){}
+  lsSet('fy_last_login',{name:u.name,no:u.no,phone:u.phone,email:u.email,provider:u.provider,founder:false,at:Date.now()});
+  if(window.toast)toast('☁️ 已从云端恢复登录：'+u.name);
+  if(window.renderNav)renderNav();
+  if(window.show&&typeof tab!=='undefined'&&tab===4)show(4);
+ }catch(e){}
+}
+function val(id){var e=document.getElementById(id);return e?String(e.value||'').trim():''}
+function pwdVal(){var e=document.getElementById('pwd');return e?e.value:''}
+/* 包装注册:本地注册成功后自动上云 */
+var _reg=window.doRegister;
+if(typeof _reg==='function'&&!_reg._fyCloud){
+ var wrappedReg=async function(){
+  var acc=val('acc'),em=val('fyEmail'),pwd=pwdVal();
+  var r=await _reg.apply(this,arguments);
+  var u=lsGet('fy_user',null);
+  if(isReal(u)&&u.name===acc)cloudSync(acc,em,pwd,u);
+  return r;
+ };
+ wrappedReg._fyCloud=true;window.doRegister=wrappedReg;
+}
+/* 包装登录:本地登录成功自动上云;本地没有账号(换设备)走云端登录恢复 */
+var _login=window.doLogin;
+if(typeof _login==='function'&&!_login._fyCloud){
+ var wrappedLogin=async function(){
+  var acc=val('acc'),pwd=pwdVal();
+  var before=lsGet('fy_user',null);
+  var r=await _login.apply(this,arguments);
+  var u=lsGet('fy_user',null);
+  if(acc&&pwd&&isReal(u)&&(!isReal(before)||before.name!==u.name||true)){
+   if(isReal(u)&&u.provider!=='GitHub'&&u.provider!=='谷歌')cloudSync(acc,u.email,pwd,u);
+  }
+  if(acc&&pwd&&!isReal(u)){
+   await cloudLogin(acc,pwd);
+  }
+  return r;
+ };
+ wrappedLogin._fyCloud=true;window.doLogin=wrappedLogin;
+}
+window.fyCloudSyncInfo=function(){
+ var s=lsGet('fy_cloud_session',null),sy=lsGet('fy_cloud_synced',null);
+ return{build:window.FY_BUILD,cloud:'Supabase Auth 免费档(邮箱免确认)',
+  session:!!(s&&s.refresh),syncedName:sy?sy.name:null,
+  note:'注册/账号密码登录自动上云;换手机/APK/浏览器同一账号密码登录恢复同一身份不是游客;GitHub/谷歌换设备点同一图标登录同一身份;创始人不走云同步不串号'};
+};
+setTimeout(cloudRestore,600);
 })();
 </script>
 </body></html>
