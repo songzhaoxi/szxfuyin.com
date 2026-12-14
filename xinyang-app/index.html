@@ -334,6 +334,34 @@ body.noflash .lv,body.noflash .bdg,body.noflash .mount,body.noflash .medals span
 .xygrid button b{display:block;font-size:30px;margin-bottom:6px}
 .xynotif-dot{background:#fa5151;color:#fff;border-radius:99px;min-width:21px;height:21px;display:inline-grid;place-items:center;font-size:12px;padding:0 5px;font-weight:700}
 </style>
+<style id="xy-profile-fix">
+/* 个人中心/主页防挤压去重层 */
+.mecard.foundercard{padding-left:38px}
+.mecard h3{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.bdg,.lv,.mount,.numpill,.cbadge{white-space:nowrap!important;flex:none}
+.ident2{flex-wrap:wrap}
+.ident2>span{white-space:nowrap;flex:none}
+.medals{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+.medals::-webkit-scrollbar{display:none}
+.medals span{flex:none!important;white-space:nowrap}
+.medallabels{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:2px 0 4px;margin-top:7px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.medallabels::-webkit-scrollbar{display:none}
+.medallabels .mlab{flex:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:linear-gradient(135deg,#fff8d6,#ffe89a);border:1px solid #f0d27a;color:#7a5b00;border-radius:99px;padding:3px 10px 3px 4px;font-size:12px;font-weight:700}
+.medallabels .mlab i{font-style:normal;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#fffdf0,#f5d76e);display:grid;place-items:center;font-size:12px;box-shadow:0 0 6px rgba(245,197,66,.8)}
+.meBtns{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px}
+.meBtns>*{min-width:0;white-space:nowrap!important;text-align:center;font-size:13.5px!important;font-weight:600;padding:12px 2px!important;border-radius:8px;background:#f2f2f2;color:#222;display:block;overflow:hidden}
+.meBtns>label.btn{width:auto!important}
+.meBtns .green{grid-column:span 2;background:#07c160!important;color:#fff!important}
+body.dark .meBtns>*{background:#2c3038;color:#eee}
+.prof-btns button{white-space:nowrap!important;font-size:15px!important;min-width:0}
+.banner .brow button,.duo button{white-space:nowrap}
+.prof-ava .inner.brandava{background-image:var(--brandlogo)!important;background-size:cover!important;background-position:center!important;color:transparent!important;animation:logoglow 2.6s ease-in-out infinite}
+.ava.founderava{box-shadow:0 0 0 2.5px #f5c542,0 0 0 4.5px rgba(255,232,154,.55),0 0 18px rgba(245,197,66,.9)!important;border-radius:12px}
+.ava.founderava.lg{border-radius:16px}
+.ava.founderava.lg:before,.ava.founderava.lg:after{content:"\1FABD\1FABD\1FABD";position:absolute;top:42%;font-size:12px;letter-spacing:-4px;z-index:1;filter:drop-shadow(0 2px 5px rgba(245,197,66,.9));pointer-events:none}
+.ava.founderava.lg:before{left:-32px;transform:translateY(-50%) scaleX(-1)}
+.ava.founderava.lg:after{right:-28px;transform:translateY(-50%)}
+</style>
 </head><body>
 <div id="app">
  <div id="splash">
@@ -379,7 +407,7 @@ body.noflash .lv,body.noflash .bdg,body.noflash .mount,body.noflash .medals span
 
 <script>
 "use strict";
-var VERSION="2.3.0";
+var VERSION="2.3.1";
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
@@ -446,7 +474,7 @@ function switchTab(t,btn){
  $("main").scrollTop=0;
 }
 /* ---------- identity html ---------- */
-function avaHtml(p,cls,unreadN){var dove=(p.ava==="🕊️"||p.ava==="🕊");return '<div class="ava '+(cls||"")+" "+(p.ring||"")+(dove?" brandava":"")+'" style="background:'+p.bg+'">'+esc(p.ava)+(unreadN?'<span class="ub">'+unreadN+"</span>":"")+"</div>"}
+function avaHtml(p,cls,unreadN){var dove=p&&(p.founder||p.ava==="🕊️"||p.ava==="🕊");return '<div class="ava '+(cls||"")+" "+(p.ring||"")+(dove?" brandava":"")+(p.founder?" founderava goldring":"")+'" style="background:'+p.bg+'"'+(dove?' role="img" aria-label="白鸽金光动态标志"':"")+'>'+(dove?"":esc(p.ava))+(unreadN?'<span class="ub">'+unreadN+"</span>":"")+"</div>"}
 function lvCls(p){if(p.id==="muse"||p.founder)return"gold";if(p.badge&&p.badge.indexOf("官方")>-1)return"purple";if(p.level==="LV1")return"grey";return""}
 function medalHtml(p){var ms=Array.isArray(p.medals)?p.medals:String(p.medals||"").split(" ");return '<span class="medals">'+ms.slice(0,5).map(function(x){return "<span>"+esc(String(x).slice(0,2))+"</span>"}).join("")+"</span>"}
 function identBlock(p){
@@ -521,18 +549,18 @@ function mountInfo(c){
  return{no:"—",name:name||"白鸽信使",tier:"信仰座驾",icon:icon};
 }
 function profileTierPill(c){
- if(c.founder)return"创始人";
- if(c.id==="muse")return"客户";
+ if(c.founder)return"👑创始人·主官方";
+ if(c.id==="muse")return"联合创始人·官方运营";
  if(c.badge&&c.badge.indexOf("官方")>-1)return"官方";
  if(c.id==="family")return"群聊";
  var lv=parseInt(String(c.level).replace(/\D/g,""))||1;
  return lv>=40?"客户":(lv>=15?"用户":"粉丝");
 }
 function profileIntro(c){
- if(c.id==="muse")return"联合创始人·官方运营 · 信仰号 66668888 · 有事找我";
- if(c.founder)return"👑 创始人·主官方 · 信仰号 88888888 · 有事找我";
+ if(c.id==="muse")return"联合创始人·官方运营 · 有事找我";
+ if(c.founder)return"👑 创始人·主官方 · 有事找我";
  var sig={"service":"信仰官方客服 · 在线离线消息必回，有事找我","official":"信仰官方 · 每日经文与活动公告","fuyin":"福音官方 · 福音短视频每日更新","family":"信仰家人群 · 128 位家人一起团契","xiaoxin":"喜欢分享经文和日常 🌱","lele":"喜欢诗歌敬拜 🎵","guangming":"分享见证和鼓励 🦅","endian":"愿恩典与平安常与你同在 🌸","aming":"开朗幽默，爱聊生活和信仰 ☀️","dingyue":"每日经文、感恩与活动消息","file":"手机和网络版文件同步查看 📁"};
- return (sig[c.id]||"愿恩典与平安常与你同在")+" · 信仰号 "+c.num;
+ return sig[c.id]||"愿恩典与平安常与你同在";
 }
 function profileCoverBg(c){
  if(c.id==="muse")return"linear-gradient(135deg,#3b4cc0,#1b2456 72%)";
@@ -554,20 +582,21 @@ function openProfile(id){
  var wings=c.founder?'<span class="wing wl">🪽🪽🪽</span><span class="wing wr">🪽🪽🪽</span>':'<span class="wing wl">🪽</span><span class="wing wr">🪽</span>';
  var nameHtml=c.founder?'<span class="goldname '+(settings.flash?"flash":"")+'">👑 '+esc(c.name)+'</span>':esc(c.name);
  var mcardCls=c.founder?"gold":(c.mountCls||"");
+ var doveAva=(c.founder||c.ava==="🕊️"||c.ava==="🕊");
  openPage("__profile__",
- '<div class="prof-cover" style="background:'+profileCoverBg(c)+'"><div class="wm">'+esc(c.ava)+'</div>'+
+ '<div class="prof-cover" style="background:'+profileCoverBg(c)+'">'+(doveAva?'<div class="wm"><div class="brandlogo" style="width:176px;height:176px;opacity:.5" role="img" aria-label="白鸽金光动态标志"></div></div>':'<div class="wm">'+esc(c.ava)+'</div>')+
  '<button class="pback" onclick="goBack()">‹</button><h3>个人主页</h3>'+
  '<button class="pdots" onclick="profileMenu(\''+id+'\')">···</button></div>'+
- '<div class="prof-head"><div class="prof-ava">'+wings+'<div class="frame"><div class="inner" style="background:'+c.bg+'">'+esc(c.ava)+'</div></div></div>'+
+ '<div class="prof-head"><div class="prof-ava">'+wings+'<div class="frame"><div class="inner'+(doveAva?" brandava":"")+'" style="background:'+c.bg+'"'+(doveAva?' role="img" aria-label="白鸽金光动态标志"':"")+'>'+(doveAva?"":(c.avaImg?'<img src="'+c.avaImg+'" style="width:100%;height:100%;object-fit:cover">':esc(c.ava)))+'</div></div></div>'+
  '<div class="prof-name"><span class="nm">'+nameHtml+' <span class="lv '+lvCls(c)+'">✦'+esc(c.level)+'</span>'+
  '<span class="bdg purple">'+profileTierPill(c)+'</span>'+(c.star||c.founder||c.id==="muse"?'<span class="star">★</span>':"")+'</span></div>'+
  '<div class="prof-num">信仰号 <span class="num">'+numHtml+'</span><button class="qr" onclick="profileQR(\''+id+'\')" title="二维码名片">▦</button></div>'+
- '<div class="prof-ident"><span class="numpill">信仰号 <span class="num">'+numHtml+'</span></span>'+
- (c.mount&&c.mount!=="—"?'<span class="mount '+(c.mountCls||"")+'">'+esc(c.mount)+'</span>':"")+medalHtml(c)+'</div>'+
+ '<div class="prof-ident">'+
+ (c.mount&&c.mount!=="—"?'<span class="mount '+(c.mountCls||"")+'">'+esc(c.mount)+'</span>':"")+'</div>'+medalLabelsHtml(c)+
  '<div class="prof-intro">'+esc(profileIntro(c))+'</div>'+
- '<div class="prof-region">地区：中国 · '+esc(c.level)+(/LV9\d|荣耀/.test(c.level)?" 荣耀":"")+' · 已是好友</div></div>'+
+ '<div class="prof-region">地区：中国 · 已是好友</div></div>'+
  '<div class="prof-mount"><div class="mrow"><span class="mico">'+esc(mi.icon)+'</span>'+
- '<span class="mt">他的座驾：'+esc(mi.name)+'<br><span class="ms">No.'+mi.no+' · '+esc(mi.tier)+' · 勋章 '+(Array.isArray(c.medals)?c.medals.join(" "):esc(c.medals||""))+'</span></span>'+
+ '<span class="mt">他的座驾：'+esc(mi.name)+'<br><span class="ms">No.'+mi.no+' · '+esc(mi.tier)+' · 勋章 '+(Array.isArray(c.medals)?c.medals.map(medalIcon).join(" "):esc(c.medals||""))+'</span></span>'+
  '<button class="see" onclick="showWelcome(profilePerson(\''+id+'\'))">✨ 看入场</button></div>'+
  '<div class="prof-mcard '+mcardCls+'"><span class="tag">No.'+mi.no+' · '+esc(mi.tier)+'</span><span class="big">'+esc(mi.icon)+'</span><span class="bar"><i></i></span></div></div>'+
  '<div class="prof-btns"><button class="send" onclick="openChat(\''+(c.founder?"service":id)+'\')">💬 发消息</button>'+
@@ -723,9 +752,9 @@ function openLogin(){
  var founderSet=!!store("xy_founder_pw");
  $("loginSheet").innerHTML='<h3>🕊️ 已有账号登录恢复</h3><p class="muted">已有账号不用注册新号，登录恢复全部数据和排面并永久保持登录。</p>'+
  '<div class="card" style="margin:0 0 12px;background:#fff7dd;text-align:center;border:1px solid #eadfae">'+
- '<div class="ava lg goldring brandava" style="margin:0 auto">🕊️</div>'+
+ '<div class="ava lg goldring brandava founderava" style="margin:0 auto" role="img" aria-label="白鸽金光动态标志"></div>'+
  '<h3 class="goldname '+(settings.flash?"flash":"")+'" style="margin:10px 0">👑 Song Fuyin</h3>'+
- '<p class="muted">创始人 · 主官方 · LV99荣耀<br><span class="wings">🪽🪽🪽</span> 信仰号 <span class="num">88888888</span> 六翼金色 <span class="wings">🪽🪽🪽</span><br>座驾：天堂战车·六翼天使<br>🏅创始人 🥇主官方 👑荣耀之冠 ✨六翼天使</p></div>'+
+ '<p class="muted">创始人 · 主官方 · LV99荣耀<br><span class="wings">🪽🪽🪽</span> 信仰号 <span class="num">88888888</span> 六翼金色 <span class="wings">🪽🪽🪽</span><br>座驾：天堂战车·六翼天使</p>'+medalLabelsHtml(profilePerson("founder"),true)+'</div>'+
  '<label class="muted">创始人账号（已预填）</label><input class="field" value="Song Fuyin" readonly>'+
  '<label class="muted">信仰号（已预填）</label><input class="field" value="88888888" readonly>'+
  '<label class="muted">'+(founderSet?"请输入创始人密码":"首次登录：请设置创始人密码（云端账号，网络版手机版通用）")+'</label>'+
@@ -745,7 +774,7 @@ async function founderLogin(){
  var ok=await cloudAuth("xy88888888@xinyang.songfuyin.app",pw);
  if(!ok){toast("密码不正确或网络不通，请重试");return}
  store("xy_founder_pw",hashPw(pw));
- currentUser={name:"Song Fuyin",num:"88888888",level:"LV99荣耀",badge:"👑创始人·主官方",ava:"🕊️",bg:"radial-gradient(circle,#fff8d6,#f5c542)",ring:"goldring",mount:"天堂战车·六翼天使",medals:["🏅","🥇","👑","✨","🪽"],mountCls:"orange",founder:true};
+ currentUser={name:"Song Fuyin",num:"88888888",level:"LV99荣耀",badge:"👑创始人·主官方",ava:"🕊️",bg:"radial-gradient(circle at 50% 35%,#3a2c00,#0a0a12 72%)",ring:"goldring",mount:"天堂战车·六翼天使",medals:["🏅","🥇","👑","✨","🪽"],mountCls:"orange",founder:true};
  saveAll();closeLogin();renderMe();renderMessages();cloudPull(true);
  showWelcome(currentUser);
 }
@@ -922,13 +951,13 @@ function renderMeBase(){
  var m=me();var myMoments=moments.filter(function(x){return x.author==="me"});
  var lit=m.founder?24:(currentUser?8:1);
  $("meBody").innerHTML=bannerHtml()+
- '<div class="mecard"><div onclick="openQR()">'+avaHtml(m,"lg")+'</div><div style="flex:1"><h3>'+nameLine(m)+'</h3>'+
- '<div class="muted">信仰号 '+(m.founder?'<span class="wings">🪽🪽🪽</span> <span class="num">88888888</span> 六翼金色 <span class="wings">🪽🪽🪽</span>':'<span class="num">'+esc(m.num)+"</span>")+' ▦ 复制</div>'+identBlock(m)+
+ '<div class="mecard'+(m.founder?" foundercard":"")+'"><div onclick="openQR()">'+avaHtml(m,"lg")+'</div><div style="flex:1;min-width:0"><h3>'+nameLine(m)+'</h3>'+
+ identBlock(m,true)+medalLabelsHtml(m)+
  '<br><span class="statuspill">🙏 平安喜乐 ＋</span></div><span class="chev">›</span></div>'+
- '<div class="meBtns"><label class="btn light" style="width:auto;padding:9px 14px">🖼️ 上传头像<input type="file" accept="image/*" class="filepick" onchange="uploadAvatar(this)"></label><label class="btn light" style="width:auto;padding:9px 14px">🌄 背景墙<input type="file" accept="image/*" class="filepick" onchange="uploadBg(this)"></label><button onclick="openPat()">👋 拍一拍</button><button onclick="openQR()">▦ 二维码名片</button>'+
+ '<div class="meBtns"><label class="btn light mebtn">🖼️ 上传头像<input type="file" accept="image/*" class="filepick" onchange="uploadAvatar(this)"></label><label class="btn light mebtn">🌄 背景墙<input type="file" accept="image/*" class="filepick" onchange="uploadBg(this)"></label><button onclick="openPat()">👋 拍一拍</button><button onclick="openQR()">▦ 二维码名片</button>'+
  (currentUser?(m.founder?'<button class="green" onclick="openWorkbench()">👑 创始人工作台</button>':'<button class="green" onclick="logout()">退出登录</button>')
   :'<button class="green" onclick="openLogin()">已有账号登录</button>')+"</div>"+
- '<button class="lvbanner'+(m.founder?" goldb":"")+'" onclick="openMedals()"><span class="med">🏅</span><span style="flex:1"><b>'+esc(m.level)+(m.founder?" 荣耀 · 创始人":" 新芽 · "+esc(m.name))+' <span class="lv grey">'+esc(m.level)+'</span></b><small>勋章 '+lit+'/24 枚 · 55款座驾免费体验5天</small></span><span>›</span></button>'+
+ '<button class="lvbanner'+(m.founder?" goldb":"")+'" onclick="openMedals()"><span class="med">🏅</span><span style="flex:1;min-width:0"><b>'+esc(m.level)+(m.founder?" · 创始人·主官方":(currentUser?" · "+esc(m.name):" 新芽 · "+esc(m.name)))+'</b><small>勋章 '+lit+'/24 枚 · 55款座驾免费体验5天</small></span><span>›</span></button>'+
  '<div class="group" style="margin-top:10px">'+
  grow("🏅","#fff3cd","我的勋章",esc(m.level)+" · 已点亮 "+lit+"/24 枚 · 今日"+(store("xy_checkin")===new Date().toDateString()?"已签到":"未签到"),"openMedals()")+
  grow("🪽","#c9a227","我的座驾",esc(m.mount),"openMounts()")+
@@ -1186,7 +1215,7 @@ function addLedger(kind,amt,note){ledger.unshift({kind:kind,amt:amt,note:note,ti
 function applySettings(){document.body.classList.toggle("noflash",settings.flash===false);document.body.classList.toggle("dark",!!settings.dark);document.body.classList.toggle("bigfont",settings.font==="big");document.body.classList.toggle("smallfont",settings.font==="small");var m=$("main");if(m)m.style.background=settings.bg==="warm"?"#fdf6e3":settings.bg==="sky"?"#e8f2fd":settings.bg==="night"?"#1b2130":""}
 function meBadges(){var n=notifState.filter(function(x){return!x.read}).length;var b=$("navBadgeMe");if(b){b.textContent=n;b.style.display=n?"grid":"none"}var c=$("navBadgeC");if(c){c.textContent=1;c.style.display="grid"}}
 /* identity */
-function avaHtml(p,cls,unreadN){var fr=(p&&(p.founder||p===me()))?(settings.frame||""):"";return '<div class="ava '+(cls||"")+" "+(p.ring||"")+" "+fr+'" style="background:'+p.bg+'">'+(p.avaImg?'<img src="'+p.avaImg+'">':esc(p.ava))+(unreadN?'<span class="ub">'+unreadN+"</span>":"")+"</div>"}
+function avaHtml(p,cls,unreadN){var dove=p&&(p.founder||p.ava==="🕊️"||p.ava==="🕊");var fr=(p&&(p.founder||p===me()))?(settings.frame||""):"";return '<div class="ava '+(cls||"")+" "+(p.ring||"")+" "+fr+(dove?" brandava":"")+(p.founder?" founderava goldring":"")+'" style="background:'+p.bg+'"'+(dove?' role="img" aria-label="白鸽金光动态标志"':"")+'>'+(dove?"":(p.avaImg?'<img src="'+p.avaImg+'">':esc(p.ava)))+(unreadN?'<span class="ub">'+unreadN+"</span>":"")+"</div>"}
 function medalHtml(p){var ms=Array.isArray(p.medals)?p.medals:String(p.medals||"").split(" ");return '<span class="medals">'+ms.slice(0,5).map(function(x){return "<span>"+esc(String(x))+"</span>"}).join("")+"</span>"}
 function nameLine(p){var nm=p.founder?'<span class="goldflow">👑 '+esc(p.name)+"</span>":(p.id==="muse"?'<span class="purpleflow">'+esc(p.name)+"</span>":esc(p.name));return nm+' <span class="lv '+lvCls(p)+'">✦'+esc(p.level)+"</span>"+(p.badge&&p.badge!=="信仰家人"?'<span class="bdg '+(p.id==="muse"?"purple":(p.founder?"gold":""))+'">'+esc(p.badge)+"</span>":"")}
 function me(){var base=currentUser||{name:"游客",num:"guest",level:"LV1",badge:"游客",ava:"游",bg:"#07c160",mount:"🌱 白鸽信使",mountCls:"green",medals:["🌱"]};var eq=store("xy_equip")||{};if(eq.mount&&!base.founder)base=Object.assign({},base,{mount:eq.mount});if(eq.num&&!base.founder)base=Object.assign({},base,{num:eq.num});var av=store("xy_avatar");if(av&&!base.founder)base=Object.assign({},base,{avaImg:av});return base}
@@ -1660,10 +1689,15 @@ function nameLine(p){
  var nm='<span class="'+cls+'">'+(p.founder?"👑 ":"")+esc(p.name)+'</span>';
  return nm+' <span class="lv '+lvCls(p)+'">✦'+esc(p.level)+'</span>'+(p.badge&&p.badge!=="信仰家人"?'<span class="bdg '+(p.id==="muse"?"purple":(p.founder?"gold":""))+'">'+esc(p.badge)+'</span>':"");
 }
-function medalHtml(p){var ms=Array.isArray(p.medals)?p.medals:String(p.medals||"").split(" ");return '<span class="medals">'+ms.filter(Boolean).slice(0,5).map(function(x){return "<span>"+esc(String(x))+"</span>"}).join("")+"</span>"}
-function identBlock(p){
+function medalIcon(x){var t=String(x||"");var i=t.search(/[\u4e00-\u9fff]/);return i>0?t.slice(0,i):t}
+function medalHtml(p){var ms=Array.isArray(p.medals)?p.medals:String(p.medals||"").split(" ");return '<span class="medals">'+ms.filter(Boolean).slice(0,5).map(function(x){return "<span>"+esc(medalIcon(x))+"</span>"}).join("")+"</span>"}
+function medalLabelsHtml(p,center){var ms=Array.isArray(p.medals)?p.medals:String(p.medals||"").split(" ");
+ var founderLabels=["创始人","主官方","荣耀之冠","六翼天使","六翼金色"];
+ var iconLabels={"🏅":"官方认证","🥇":"主官方","👑":"荣耀之冠","✨":"至尊光芒","🪽":"六翼天使","🤝":"团契之星","🏆":"荣耀冠冕","🗣️":"传讲之声","🚀":"飞跃成长","⭐":"星光闪耀","🌅":"晨光恩典","🐎":"天马行空","🌟":"明星家人","💎":"宝石信心","💬":"热心聊天","🌱":"新芽初生","📖":"读经达人","🙏":"祷告勇士","🎵":"赞美歌者","💛":"爱心使者","🕊️":"白鸽信使","🌈":"彩虹应许","🔥":"圣火热心","🎺":"号角先锋"};
+ return '<span class="medallabels"'+(center?' style="justify-content:center"':"")+'>'+ms.filter(Boolean).slice(0,6).map(function(x,i){var t=String(x);var ci=t.search(/[\u4e00-\u9fff]/);var icon=medalIcon(t);var lab=ci>0?t.slice(ci):(p.founder&&founderLabels[i]?founderLabels[i]:(iconLabels[icon]||iconLabels[t]||"勋章"));return '<span class="mlab"><i>'+esc(icon)+"</i>"+esc(lab)+"</span>"}).join("")+"</span>"}
+function identBlock(p,hideMedals){
  var num=p.founder?'<span class="wings">🪽🪽🪽</span> <span class="xy-shine-num">88888888</span> <span class="wings">🪽🪽🪽</span>':'<span class="xy-shine-num">'+esc(p.num)+'</span>';
- return '<span class="ident2"><span>信仰号 '+num+'</span>'+(p.mount&&p.mount!=="—"?'<span class="mount '+(p.mountCls||"")+'">'+esc(p.mount)+"</span>":"")+"</span>"+medalHtml(p);
+ return '<span class="ident2"><span>信仰号 '+num+'</span>'+(p.mount&&p.mount!=="—"?'<span class="mount '+(p.mountCls||"")+'">'+esc(p.mount)+"</span>":"")+"</span>"+(hideMedals?"":medalHtml(p));
 }
 var _xyApplySettings=applySettings;
 applySettings=function(){_xyApplySettings();document.body.classList.toggle("xy-flash-on",settings.flash!==false)};
@@ -1930,8 +1964,8 @@ function xyCardText(p){
 }
 function openQR(){
  var m=me();var txt=xyCardText(m);
- openPage("二维码名片",'<div class="card" style="text-align:center">'+avaHtml(m,"lg")+'<h3>'+nameLine(m)+'</h3>'+identBlock(m)+
- '<div class="qrbox"><img alt="二维码名片" style="width:190px;height:190px" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(txt)+'" onerror="this.outerHTML=\'▦ 信仰 ▦\'"><br>信仰号 '+esc(m.num)+'</div>'+
+ openPage("二维码名片",'<div class="card" style="text-align:center">'+avaHtml(m,"lg")+'<h3>'+nameLine(m)+'</h3><div style="display:flex;justify-content:center">'+identBlock(m,true)+'</div>'+medalLabelsHtml(m,true)+
+ '<div class="qrbox"><img alt="二维码名片" style="width:190px;height:190px" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(txt)+'" onerror="this.outerHTML=\'▦ 信仰 ▦\'"></div>'+
  '<p class="muted">朋友用「扫一扫」扫此码即可加我为好友；扫不了时报信仰号 '+esc(m.num)+' 搜索添加。</p></div>'+
  '<div style="padding:0 12px"><button class="btn gold" onclick="openScan()">📷 扫一扫加好友</button></div>');
 }
@@ -1940,8 +1974,8 @@ profileQR=function(id){
  var c=profilePerson(id);
  if(xyIsFounderPerson(c)&&!xyIsFounderViewer()){toast("没有找到该用户");return}
  var txt=xyCardText(c);
- sheetForm("二维码名片",'<div style="text-align:center">'+avaHtml(c,"lg")+'<h3 style="margin:10px 0 4px">'+nameLine(c)+'</h3>'+identBlock(c)+
- '<div class="qrbox"><img alt="二维码名片" style="width:180px;height:180px" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(txt)+'" onerror="this.outerHTML=\'▦ 信仰 ▦\'"><br>信仰号 '+esc(c.num)+'</div>'+
+ sheetForm("二维码名片",'<div style="text-align:center">'+avaHtml(c,"lg")+'<h3 style="margin:10px 0 4px">'+nameLine(c)+'</h3><div style="display:flex;justify-content:center">'+identBlock(c,true)+'</div>'+medalLabelsHtml(c,true)+
+ '<div class="qrbox"><img alt="二维码名片" style="width:180px;height:180px" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(txt)+'" onerror="this.outerHTML=\'▦ 信仰 ▦\'"></div>'+
  '<p class="muted">扫一扫加 TA 为好友 · 长按保存分享</p>'+
  '<button class="btn" onclick="closeLogin();xyRequestFriend(\''+xyEscId(id)+'\')">＋ 加为好友</button></div>');
 };
@@ -3020,9 +3054,9 @@ function openLogin(showFounder){
  if(showFounder===true||xyCanShowFounder()){
   var founderSet=!!store("xy_founder_pw");
   founderPart='<div class="card" style="margin:0 0 12px;background:#fff7dd;text-align:center;border:1px solid #eadfae">'+
-  '<div class="ava lg goldring brandava" style="margin:0 auto">🕊️</div>'+
+  '<div class="ava lg goldring brandava founderava" style="margin:0 auto" role="img" aria-label="白鸽金光动态标志"></div>'+
   '<h3 class="goldname '+(settings.flash?"flash":"")+'" style="margin:10px 0">👑 Song Fuyin</h3>'+
-  '<p class="muted">创始人 · 主官方 · LV99荣耀<br><span class="wings">🪽🪽🪽</span> 信仰号 <span class="num">88888888</span> 六翼金色 <span class="wings">🪽🪽🪽</span><br>座驾：天堂战车·六翼天使<br>🏅创始人 🥇主官方 👑荣耀之冠 ✨六翼天使</p></div>'+
+  '<p class="muted">创始人 · 主官方 · LV99荣耀<br><span class="wings">🪽🪽🪽</span> 信仰号 <span class="num">88888888</span> 六翼金色 <span class="wings">🪽🪽🪽</span><br>座驾：天堂战车·六翼天使</p>'+medalLabelsHtml(profilePerson("founder"),true)+'</div>'+
   '<label class="muted">创始人账号（已预填）</label><input class="field" value="Song Fuyin" readonly>'+
   '<label class="muted">信仰号（已预填）</label><input class="field" value="88888888" readonly>'+
   '<label class="muted">'+(founderSet?"请输入创始人密码":"首次登录：请设置创始人密码（云端账号，网络版手机版通用）")+'</label>'+
