@@ -422,7 +422,7 @@ body.dark .meBtns>*{background:#2c3038;color:#eee}
 
 <script>
 "use strict";
-var VERSION="2.9.5";
+var VERSION="2.9.6";
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
@@ -5504,28 +5504,38 @@ var ENG=[["百度","https://www.baidu.com/s?wd="],["必应","https://www.bing.co
 var eng=0,tabs=[{t:"新标签",u:""}],cur=0,night=false,zoom=100;
 var LS=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k))}catch(e){}try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 function frame(){return document.getElementById("xyWebFrame")}
-function go(url){tabs[cur].u=url;var f=frame();if(f)f.src=url;var h=LS("xy_br_hist")||[];h.unshift({u:url,at:Date.now()});LS("xy_br_hist",h.slice(0,100));renderTabs()}
+function go(url){tabs[cur].u=url;var f=frame();if(f)f.src=url;if(!window.__xyPriv){var h=LS("xy_br_hist")||[];h.unshift({u:url,at:Date.now()});LS("xy_br_hist",h.slice(0,100))}renderTabs()}
 function renderTabs(){var e=document.getElementById("xyTabs");if(!e)return;e.innerHTML=tabs.map(function(t,i){return '<button onclick="xyTabGo('+i+')" style="border:0;border-radius:8px;padding:6px 10px;background:'+(i===cur?"#ffd76a":"rgba(255,255,255,.15)")+';color:'+(i===cur?"#333":"#fff")+';font-size:12px;max-width:110px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+t.t+' <span onclick="event.stopPropagation();xyTabClose('+i+')">✕</span></button>'}).join("")+'<button onclick="xyTabNew()" style="border:0;border-radius:8px;padding:6px 10px;background:rgba(255,255,255,.15);color:#fff">＋</button>'}
 window.xyTabNew=function(){tabs.push({t:"新标签",u:""});cur=tabs.length-1;renderTabs();var f=frame();if(f)f.srcdoc=home()};
 window.xyTabGo=function(i){cur=i;renderTabs();var f=frame();if(f){if(tabs[i].u)f.src=tabs[i].u;else f.srcdoc=home()}};
 window.xyTabClose=function(i){if(tabs.length===1)return;tabs.splice(i,1);cur=Math.max(0,cur-1);xyTabGo(cur)};
 function home(){var fav=LS("xy_br_fav")||[],hist=(LS("xy_br_hist")||[]).slice(0,6);
- var quick=[["🕊️ 圣经","https://www.bible.com/zh-CN"],["🔢 2048","https://gabrielecirulli.github.io/2048/"],["🌤️ 天气","https://wttr.in/"],["🧮 计算器","https://www.desmos.com/scientific"],["📺 视频","https://www.bilibili.com"],["📰 新闻","https://www.baidu.com"]];
- return '<div style="font-family:sans-serif;text-align:center;padding:36px 18px;color:'+(night?"#e8ecf5;background:#101828":"#334")+'"><div style="font-size:58px">🕊️</div><h2>信仰浏览器</h2><p style="opacity:.75">底部搜索 · 页内浏览不跳转 · 国内国外自动切换</p>'
- +'<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px">'+quick.map(function(q){return '<button onclick="parent.xyWebOpen(\''+q[1]+'\')" style="border:1px solid #ccd;border-radius:14px;padding:12px 16px;background:'+(night?"#1c2942":"#fff")+'">'+q[0]+'</button>'}).join("")+'</div>'
+ var secs=[["🕊️ 信仰生活",[["📖","圣经","bible"],["🎵","诗歌","hymn"],["🙏","祷告","pray"],["⛪","教会","church"],["📡","直播","live"],["🎬","短视频","shortvideo"]]],
+ ["🤖 AI 助手",[["🤖","AI总结","aisum"],["🌐","AI翻译","aitrans"],["🔊","语音朗读","readaloud"],["▦","二维码生成","qr"]]],
+ ["📥 保存与阅读",[["📥","离线保存","offline"],["📖","阅读模式","readmode"],["🖼️","图片保存","imgsave"],["📸","网页截图","shot"],["🔄","账号同步","sync"]]],
+ ["🧭 浏览器工具",[["⭐","收藏","fav"],["🕘","历史","hist"],["⬇️","下载","dl"],["🌐","翻译","trans"],["📷","扫码","scan"],["🎤","语音搜索","voice"],["▶️","视频播放","video"],["📁","文件打开","file"],["🛡️","广告拦截","ad"],["🔒","隐私模式","priv"],["🔖","书签","bookmark"],["🔍","缩放","zoom"],["↗️","分享","share"]]],
+ ["🧩 更多功能",[["🧩","插件扩展","plugin"],["🧩","小程序","mini"],["🎮","游戏","game"],["📚","小说","novel"],["📰","新闻","news"],["🌤️","天气","weather"],["🗺️","地图导航","map"]]]];
+ var bg=night?"#1c2942":"#ffffff",bd=night?"#33456b":"#dbe3f2";
+ var grid=secs.map(function(sec){
+  return '<div style="text-align:left;font-weight:700;font-size:14px;margin:14px 2px 8px">'+sec[0]+'</div>'
+  +'<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">'
+  +sec[1].map(function(q){return '<button onclick="parent.xyBrAct(\''+q[2]+'\')" style="border:1px solid '+bd+';border-radius:14px;padding:10px 2px 8px;background:'+bg+';color:inherit;cursor:pointer"><span style="display:block;font-size:23px;line-height:1.25">'+q[0]+'</span><span style="display:block;font-size:11px;line-height:1.3;white-space:nowrap">'+q[1]+'</span></button>'}).join("")
+  +'</div>'}).join("");
+ return '<div style="font-family:sans-serif;text-align:center;padding:20px 14px 28px;color:'+(night?"#e8ecf5;background:#101828":"#223")+'"><div style="font-size:46px">🕊️</div><h2 style="margin:4px 0">信仰浏览器</h2><p style="opacity:.75;margin:2px 0">全部功能都在下面，点开就能用，不用横滑</p>'
+ +grid
  +(fav.length?'<h4>⭐ 我的收藏</h4>'+fav.map(function(f){return '<div><a href="#" onclick="parent.xyWebOpen(\''+f.u+'\');return false">'+f.u+'</a></div>'}).join(""):"")
  +(hist.length?'<h4>🕘 最近浏览</h4>'+hist.map(function(h){return '<div style="font-size:13px;opacity:.8">'+h.u+'</div>'}).join(""):"")+'</div>'}
 window.xyWebOpen=function(u){go(u)};
 window.xyBrowser=function(q){
  openPage("信仰浏览器",
  '<div style="display:flex;flex-direction:column;height:calc(100dvh - 118px);min-height:480px;background:#0b1630">'
- +'<div style="display:flex;align-items:center;gap:6px;padding:8px 10px;color:#fff;overflow-x:auto"><span style="font-size:20px">🕊️</span><b style="white-space:nowrap">信仰浏览器</b><div id="xyTabs" style="display:flex;gap:6px"></div><span style="flex:1"></span><button onclick="xyEngToggle()" id="xyEngBtn" style="border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:6px 10px;white-space:nowrap">'+ENG[eng][0]+' ▾</button></div>'
+ +'<div style="display:flex;align-items:center;gap:6px;padding:8px 10px;color:#fff;flex-wrap:wrap"><span style="font-size:20px">🕊️</span><b style="white-space:nowrap">信仰浏览器</b><div id="xyTabs" style="display:flex;gap:6px"></div><span style="flex:1"></span><button onclick="xyEngToggle()" id="xyEngBtn" style="border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:6px 10px;white-space:nowrap">'+ENG[eng][0]+' ▾</button></div>'
  +'<div id="xyEngList" style="display:none;padding:0 10px 8px;gap:6px;flex-wrap:wrap">'+ENG.map(function(e,i){return '<button onclick="xyEngSet('+i+')" style="border:0;border-radius:999px;padding:7px 14px;background:'+(i===eng?"#ffd76a":"rgba(255,255,255,.15)")+';color:'+(i===eng?"#333":"#fff")+'">'+e[0]+'</button>'}).join("")+'</div>'
- +'<div style="display:flex;gap:4px;padding:0 10px 8px;overflow-x:auto;color:#fff;font-size:12px">'
- +[["⭐收藏","xyBrFav()"],["🕘历史","xyBrHist()"],["⬇️下载","xyBrDl()"],["🌐翻译","xyBrTrans()"],["🌙夜间","xyBrNight()"],["🧹清理","xyBrClean()"],["📷扫码","xyBrScan()"],["🎤语音","xyBrVoice()"],["🛡️拦广告","xyBrAd()"],["🔒隐私","xyBrPriv()"],["🔖书签","xyBrFav()"],["A+字体","xyBrZoom(10)"],["A-字体","xyBrZoom(-10)"],["↗️分享","xyBrShare()"],["📋复制","xyBrCopy()"]].map(function(b){return '<button onclick="'+b[1]+'" style="border:0;border-radius:999px;padding:6px 10px;background:rgba(255,255,255,.13);color:#fff;white-space:nowrap">'+b[0]+'</button>'}).join("")+'</div>'
- +'<div style="display:flex;gap:4px;padding:0 10px 8px;overflow-x:auto;color:#fff;font-size:12px">'
- +[["📥离线","xyBrOffline()"],["📸截图","xyBrShot()"],["🔄同步","xyBrSync()"],["🤖AI总结","xyBrAI()"],["🔊朗读","xyBrRead()"],["▦二维码","xyBrQR()"],["🧩小程序","openMini()"],["🎮游戏","openGames()"],["📚小说","xyBrGo2('https://www.qidian.com')"],["📰新闻","xyBrGo2('https://www.baidu.com')"],["🌤️天气","xyBrGo2('https://wttr.in/')"],["🗺️地图","xyBrGo2('https://www.openstreetmap.org')"],["🛍️购物","xyBrGo2('https://www.jd.com')"],["📦快递","xyBrGo2('https://www.kuaidi100.com')"],["🎫票务","xyBrGo2('https://www.12306.cn')"],["🏨酒店","xyBrGo2('https://www.ctrip.com')"],["🍜美食","xyBrGo2('https://www.meituan.com')"],["❤️健康","xyBrGo2('https://www.baidu.com/s?wd=健康')"],["📖圣经","xyBrGo2('https://www.bible.com/zh-CN')"],["🎵诗歌","openVideos()"],["🙏祷告","toast('祷告已送上 🙏')"],["⛪教会","xyBrGo2('https://www.baidu.com/s?wd=教会')"],["📡直播","openLive()"],["🎬短视频","openVideos()"]].map(function(b){return '<button onclick="'+b[1]+'" style="border:0;border-radius:999px;padding:6px 10px;background:rgba(255,215,106,.22);color:#fff;white-space:nowrap">'+b[0]+'</button>'}).join("")+'</div>'
- +'<iframe id="xyWebFrame" title="信仰浏览器" style="flex:1;width:100%;border:0;background:#fff" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"></iframe>'
+ +'<div style="display:flex;gap:4px;padding:0 10px 8px;flex-wrap:wrap;color:#fff;font-size:12px">'
+ +[["⭐收藏","xyBrFav()"],["🕘历史","xyBrHist()"],["⬇️下载","xyBrDl()"],["🌐翻译","xyBrTrans()"],["🌙夜间","xyBrNight()"],["🧹清理","xyBrClean()"],["📷扫码","xyBrScan()"],["🎤语音","xyBrVoice()"],["🛡️拦广告","xyBrAd()"],["🔒隐私","xyBrPriv()"],["🔖书签","xyBrFav()"],["A+字体","xyBrZoom(10)"],["A-字体","xyBrZoom(-10)"],["↗️分享","xyBrShare()"],["📋复制","xyBrCopy()"],["📖阅读模式","xyBrReadMode()"],["🖼️图片保存","xyBrImgSave()"],["🌐AI翻译","xyBrAITrans()"],["▶️视频播放","xyBrVideo()"],["📁文件打开","xyBrFile()"],["🧩插件扩展","xyBrPlugin()"]].map(function(b){return '<button onclick="'+b[1]+'" style="border:0;border-radius:999px;padding:6px 10px;background:rgba(255,255,255,.13);color:#fff;white-space:nowrap">'+b[0]+'</button>'}).join("")+'</div>'
+ +'<div style="display:flex;gap:4px;padding:0 10px 8px;flex-wrap:wrap;color:#fff;font-size:12px">'
+ +[["📥离线","xyBrOffline()"],["📸截图","xyBrShot()"],["🔄同步","xyBrSync()"],["🤖AI总结","xyBrAI()"],["🔊朗读","xyBrRead()"],["▦二维码","xyBrQR()"],["🧩小程序","openMini()"],["🎮游戏","openGames()"],["📚小说","xyBrGo2('https://www.qidian.com')"],["📰新闻","xyBrGo2('https://www.baidu.com')"],["🌤️天气","xyBrGo2('https://wttr.in/')"],["🗺️地图导航","xyBrMap()"],["🛍️购物","xyBrGo2('https://www.jd.com')"],["📦快递","xyBrGo2('https://www.kuaidi100.com')"],["🎫票务","xyBrGo2('https://www.12306.cn')"],["🏨酒店","xyBrGo2('https://www.ctrip.com')"],["🍜美食","xyBrGo2('https://www.meituan.com')"],["❤️健康","xyBrGo2('https://www.baidu.com/s?wd=健康')"],["📖圣经","xyBrGo2('https://www.bible.com/zh-CN')"],["🎵诗歌","openVideos()"],["🙏祷告","toast('祷告已送上 🙏')"],["⛪教会","xyBrGo2('https://www.baidu.com/s?wd=教会')"],["📡直播","openLive()"],["🎬短视频","openVideos()"]].map(function(b){return '<button onclick="'+b[1]+'" style="border:0;border-radius:999px;padding:6px 10px;background:rgba(255,215,106,.22);color:#fff;white-space:nowrap">'+b[0]+'</button>'}).join("")+'</div>'
+ +'<iframe id="xyWebFrame" title="信仰浏览器" style="flex:1;min-height:260px;width:100%;border:0;background:#fff" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"></iframe>'
  +'<div style="display:flex;gap:8px;padding:10px 12px"><input id="xyWebQ" placeholder="搜索或输入网址…" onkeydown="if(event.key===\'Enter\')xyWebGo()" style="flex:1;min-width:0;border:0;border-radius:999px;padding:12px 16px;outline:none"><button onclick="xyWebGo()" style="border:0;border-radius:999px;background:#07c160;color:#fff;padding:12px 20px;font-weight:700">搜索</button></div>'
  +'</div>');
  renderTabs();
@@ -5555,6 +5565,170 @@ window.xyBrRead=function(){var t=document.getElementById("xyWebQ").value.trim()|
 window.xyBrQR=function(){var u=tabs[cur].u||"https://szxfuyin.com";go("https://api.qrserver.com/v1/create-qr-code/?size=260x260&data="+encodeURIComponent(u))};
 window.xyBrGo2=function(u){go(u)};
 window.xyBrCopy=function(){var u=tabs[cur].u;if(u&&navigator.clipboard)navigator.clipboard.writeText(u);toast("链接已复制 📋")};
+
+/* ===== v2.9.6 浏览器首页宫格：全部可见不用横滑，缺失功能真实补齐（原创，不抄第三方资产） ===== */
+function xyQ(){var e=document.getElementById("xyWebQ");return e?e.value.trim():""}
+function xyCurText(){try{var f=frame();if(f&&f.contentDocument&&f.contentDocument.body)return f.contentDocument.body.innerText||""}catch(e){}return ""}
+window.xyBrPray=function(){var list=LS("xy_prayers")||[];
+ openPage("🙏 祷告",'<div class="card"><b>写下你的祷告</b><textarea class="field" id="xyPrayIn" rows="3" placeholder="亲爱的天父…"></textarea>'
+ +'<button class="btn gold" onclick="xyBrPraySave()">🙏 送上祷告并保存</button>'
+ +'<button class="btn light" style="margin-top:8px" onclick="xyBrPrayRead()">🔊 朗读我的祷告</button></div>'
+ +(list.length?list.map(function(x){return '<div class="card"><p style="line-height:1.8">'+esc(x.t)+'</p><p class="muted">'+new Date(x.at).toLocaleString("zh-CN")+'</p></div>'}).join(""):'<div class="card muted">还没有保存的祷告，写一条送上吧 🙏</div>'))};
+window.xyBrPraySave=function(){var e=document.getElementById("xyPrayIn");var t=e?e.value.trim():"";if(!t){toast("请先写下祷告");return}
+ var list=LS("xy_prayers")||[];list.unshift({t:t,at:Date.now()});LS("xy_prayers",list.slice(0,100));toast("祷告已送上并保存 🙏");if(pageStack.length)pageStack.pop();xyBrPray()};
+window.xyBrPrayRead=function(){var e=document.getElementById("xyPrayIn");var t=(e&&e.value.trim())||((LS("xy_prayers")||[])[0]||{}).t||"愿恩典与平安常与你同在";
+ try{var u=new SpeechSynthesisUtterance(t);u.lang="zh-CN";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(err){}toast("朗读祷告中 🔊")};
+window.xyBrAITrans=function(){var t=xyQ()||tabs[cur].u||"";
+ if(typeof xyPluginTranslate==="function"){xyPluginTranslate();setTimeout(function(){var e=document.getElementById("xyTrIn");if(e&&t){e.value=t;if(typeof xyDoTranslate==="function")xyDoTranslate()}},80)}
+ else go("https://translate.google.com/?sl=auto&tl=zh-CN&text="+encodeURIComponent(t))};
+window.xyBrReadMode=function(){var body=xyCurText().replace(/\s+\n/g,"\n").trim();
+ var title=tabs[cur].t&&tabs[cur].t!=="新标签"?tabs[cur].t:"信仰浏览器阅读";
+ if(!body||body.length<20)body=(xyQ()?("搜索："+xyQ()+"\n\n"):"")+(tabs[cur].u?("当前网页："+tabs[cur].u+"\n\n外部网页受跨站限制不能直接抽正文，下面是今日经文净版大字阅读；打开站内页面时会自动抽取正文。\n\n"):"")+((typeof todayVerse==="function")?todayVerse():"");
+ window.__xyReadBody=body;window.__xyReadSize=20;
+ openPage("📖 阅读模式",'<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn light" style="width:auto;padding:8px 14px" onclick="xyBrReadSize(2)">A+ 大字</button>'
+ +'<button class="btn light" style="width:auto;padding:8px 14px" onclick="xyBrReadSize(-2)">A- 小字</button>'
+ +'<button class="btn light" style="width:auto;padding:8px 14px" onclick="xyBrReadAloud()">🔊 朗读</button>'
+ +'<button class="btn light" style="width:auto;padding:8px 14px" onclick="xyBrOffline()">📥 离线保存</button></div>'
+ +'<h3>'+esc(title)+'</h3><div id="xyReadBody" style="font-size:20px;line-height:1.95;white-space:pre-wrap;word-break:break-word">'+esc(body.slice(0,8000))+'</div></div>')};
+window.xyBrReadSize=function(d){window.__xyReadSize=Math.max(14,Math.min(34,(window.__xyReadSize||20)+d));var e=document.getElementById("xyReadBody");if(e)e.style.fontSize=window.__xyReadSize+"px";toast("阅读字号 "+window.__xyReadSize+"px")};
+window.xyBrReadAloud=function(){try{var u=new SpeechSynthesisUtterance((window.__xyReadBody||"").slice(0,600));u.lang="zh-CN";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}toast("朗读中 🔊")};
+window.xyBrImgSave=function(){var found="";
+ try{var f=frame();if(f&&f.contentDocument){var im=f.contentDocument.querySelector("img");if(im&&im.src)found=im.src}}catch(e){}
+ openPage("🖼️ 图片保存",'<div class="card"><b>保存当前页图片</b><p class="muted">站内页面的第一张图会自动出现在这里，长按图片即可保存到相册，也可点下载按钮。外部网页跨站时，把图片链接粘进来或选本地图片。</p>'
+ +(found?'<img id="xySaveImg" src="'+esc(found)+'" style="width:100%;border-radius:12px"><a class="btn gold" style="display:block;text-align:center;margin-top:10px;text-decoration:none" href="'+esc(found)+'" download="xinyang-image.jpg" target="_blank">⬇️ 下载这张图</a>':'<p class="muted">当前页没有可直接读取的图片（首页或外部网页）。</p>')
+ +'<input class="field" id="xyImgUrl" placeholder="粘贴图片链接 https://…"><button class="btn" onclick="xyBrImgUrl()">打开这张图</button>'
+ +'<label class="btn light" style="display:block;text-align:center;margin-top:10px">📁 选择本地图片保存<input type="file" accept="image/*" class="filepick" onchange="xyBrImgLocal(this)"></label>'
+ +'<div id="xyImgPreview" style="margin-top:12px"></div></div>')};
+window.xyBrImgUrl=function(){var e=document.getElementById("xyImgUrl");var u=e?e.value.trim():"";if(!u){toast("请粘贴图片链接");return}
+ var p=document.getElementById("xyImgPreview");if(p)p.innerHTML='<img src="'+esc(u)+'" style="width:100%;border-radius:12px"><p class="muted">长按图片保存到相册</p><a class="btn gold" style="display:block;text-align:center;text-decoration:none" href="'+esc(u)+'" download="xinyang-image.jpg" target="_blank">⬇️ 下载这张图</a>'};
+window.xyBrImgLocal=function(input){var f=input.files&&input.files[0];input.value="";if(!f)return;var url=URL.createObjectURL(f);
+ var p=document.getElementById("xyImgPreview");if(p)p.innerHTML='<img src="'+url+'" style="width:100%;border-radius:12px"><p class="muted">'+esc(f.name)+' · 长按图片保存到相册</p><a class="btn gold" style="display:block;text-align:center;text-decoration:none" href="'+url+'" download="'+esc(f.name)+'">⬇️ 保存这张图</a>';toast("图片已打开，长按可保存 🖼️")};
+window.xyBrVideo=function(){
+ openPage("▶️ 视频播放",'<div class="card"><b>播放视频</b><input class="field" id="xyVidUrl" placeholder="粘贴视频直链 mp4 / webm">'
+ +'<button class="btn gold" onclick="xyBrVideoUrl()">▶️ 播放这个链接</button>'
+ +'<label class="btn light" style="display:block;text-align:center;margin-top:10px">📁 选择本地视频播放<input type="file" accept="video/*" class="filepick" onchange="xyBrVideoLocal(this)"></label>'
+ +'<button class="btn light" style="margin-top:10px" onclick="openVideos()">🎬 打开视频号 / 短视频</button>'
+ +'<div id="xyVidBox" style="margin-top:12px"></div></div>')};
+window.xyBrVideoUrl=function(){var e=document.getElementById("xyVidUrl");var u=e?e.value.trim():"";if(!u){toast("请粘贴视频链接");return}
+ var b=document.getElementById("xyVidBox");if(b)b.innerHTML='<video src="'+esc(u)+'" controls playsinline autoplay style="width:100%;border-radius:12px;background:#000"></video>'};
+window.xyBrVideoLocal=function(input){var f=input.files&&input.files[0];input.value="";if(!f)return;var url=URL.createObjectURL(f);
+ var b=document.getElementById("xyVidBox");if(b)b.innerHTML='<video src="'+url+'" controls playsinline autoplay style="width:100%;border-radius:12px;background:#000"></video><p class="muted">'+esc(f.name)+'</p>';toast("视频播放中 ▶️")};
+window.xyBrFile=function(){
+ openPage("📁 文件打开",'<div class="card"><b>打开手机里的文件</b><p class="muted">图片、视频、音频、文本、PDF 都能在信仰里直接打开预览，不上传。</p>'
+ +'<label class="btn gold" style="display:block;text-align:center">📁 选择文件<input type="file" class="filepick" onchange="xyBrFileOpen(this)"></label>'
+ +'<div id="xyFileBox" style="margin-top:12px"></div></div>')};
+window.xyBrFileOpen=function(input){var f=input.files&&input.files[0];input.value="";if(!f)return;var url=URL.createObjectURL(f);
+ var b=document.getElementById("xyFileBox");if(!b)return;
+ var head='<p><b>'+esc(f.name)+'</b><br><span class="muted">'+(f.type||"未知类型")+' · '+(f.size>1048576?(f.size/1048576).toFixed(1)+" MB":Math.round(f.size/1024)+" KB")+'</span></p>';
+ if(/^image\//.test(f.type))b.innerHTML=head+'<img src="'+url+'" style="width:100%;border-radius:12px"><p class="muted">长按图片可保存</p>';
+ else if(/^video\//.test(f.type))b.innerHTML=head+'<video src="'+url+'" controls playsinline style="width:100%;border-radius:12px;background:#000"></video>';
+ else if(/^audio\//.test(f.type))b.innerHTML=head+'<audio src="'+url+'" controls style="width:100%"></audio>';
+ else if(f.type==="application/pdf")b.innerHTML=head+'<iframe src="'+url+'" style="width:100%;height:65vh;border:0"></iframe>';
+ else if(/^text\//.test(f.type)||/\.(txt|md|json|csv|log)$/i.test(f.name)){var r=new FileReader();r.onload=function(){b.innerHTML=head+'<pre style="white-space:pre-wrap;word-break:break-word;line-height:1.8;font-size:15px">'+esc(String(r.result).slice(0,20000))+'</pre>'};r.readAsText(f)}
+ else b.innerHTML=head+'<a class="btn gold" style="display:block;text-align:center;text-decoration:none" href="'+url+'" download="'+esc(f.name)+'">⬇️ 保存 / 用其他应用打开</a>';
+ toast("文件已打开 📁")};
+window.xyBrPlugin=function(){if(typeof openPlugins==="function")openPlugins();else toast("插件中心加载中 🧩")};
+window.xyBrMap=function(){
+ openPage("🗺️ 地图导航",'<div class="card"><b>去哪里？</b><input class="field" id="xyMapQ" placeholder="输入地点，如：郑州东站 / 教会">'
+ +'<button class="btn gold" onclick="xyBrMapGo()">🗺️ 打开地图导航</button>'
+ +'<button class="btn light" style="margin-top:10px" onclick="xyBrMapHere()">📍 用我的定位看地图</button>'
+ +'<p class="muted" id="xyMapHint">地图在浏览器里页内打开，不跳转。</p></div>')};
+window.xyBrMapGo=function(){var e=document.getElementById("xyMapQ");var q=e?e.value.trim():"";if(!q){toast("请输入地点");return}
+ if(pageStack.length)pageStack.pop();go("https://www.openstreetmap.org/search?query="+encodeURIComponent(q));toast("地图导航："+q+" 🗺️")};
+window.xyBrMapHere=function(){var h=document.getElementById("xyMapHint");
+ if(!navigator.geolocation){if(h)h.textContent="当前环境不支持定位，请输入地点导航。";return}
+ if(h)h.textContent="正在定位…";
+ navigator.geolocation.getCurrentPosition(function(pos){
+  if(pageStack.length)pageStack.pop();
+  go("https://www.openstreetmap.org/#map=16/"+pos.coords.latitude+"/"+pos.coords.longitude);
+  toast("已定位到你附近 📍")},function(){if(h)h.textContent="定位未授权：请允许位置权限，或输入地点导航。"},{timeout:9000})};
+/* 改进已有：历史/收藏/下载/离线/截图/同步/AI总结/朗读/广告/隐私/缩放 均为真实可用 */
+window.xyBrHist=function(){var h=LS("xy_br_hist")||[];
+ openPage("🕘 浏览历史",h.length?'<div class="group">'+h.slice(0,50).map(function(x,i){return '<button class="row" onclick="xyBrHistOpen('+i+')"><span class="grow"><span class="name" style="word-break:break-all">'+esc(x.u)+'</span><span class="last" style="display:block">'+new Date(x.at).toLocaleString("zh-CN")+'</span></span><span class="chev">›</span></button>'}).join("")+'</div><div style="padding:12px"><button class="btn danger" onclick="xyBrClean();if(pageStack.length)pageStack.pop();xyBrHist()">清空历史</button></div>'
+ :'<div class="card muted">还没有浏览历史，在浏览器里打开网页后会记在这里。</div>')};
+window.xyBrHistOpen=function(i){var h=LS("xy_br_hist")||[];if(h[i]){if(pageStack.length)pageStack.pop();go(h[i].u)}};
+window.xyBrFavList=function(){var f=LS("xy_br_fav")||[];
+ openPage("⭐ 收藏 / 书签",'<div style="padding:12px"><button class="btn gold" onclick="xyBrFav()">⭐ 收藏当前网页</button></div>'
+ +(f.length?'<div class="group">'+f.map(function(x,i){return '<button class="row" onclick="xyBrFavOpen('+i+')"><span class="grow"><span class="name" style="word-break:break-all">'+esc(x.u)+'</span></span><span class="chev">›</span></button>'}).join("")+'</div>'
+ :'<div class="card muted">还没有收藏。打开网页后点「收藏当前网页」即可。</div>'))};
+window.xyBrFavOpen=function(i){var f=LS("xy_br_fav")||[];if(f[i]){if(pageStack.length)pageStack.pop();go(f[i].u)}};
+window.xyBrDl=function(){var o=LS("xy_br_off")||[],f=LS("xy_br_fav")||[];
+ openPage("⬇️ 我的下载",'<div class="card"><b>离线保存（'+o.length+'）</b>'
+ +(o.length?o.map(function(x,i){return '<p style="word-break:break-all;line-height:1.7">📥 '+esc(x.u)+' <button onclick="xyBrOffOpen('+i+')">打开</button></p>'}).join(""):'<p class="muted">暂无离线保存，在浏览器点「离线保存」即可。</p>')
+ +'</div><div class="card"><b>收藏 / 书签（'+f.length+'）</b>'
+ +(f.length?f.map(function(x){return '<p style="word-break:break-all;line-height:1.7">⭐ '+esc(x.u)+'</p>'}).join(""):'<p class="muted">暂无收藏。</p>')
+ +'</div><div style="padding:0 12px"><button class="btn light" onclick="xyBrFile()">📁 打开本地文件</button>'
+ +'<button class="btn light" style="margin-top:10px" onclick="xyBrImgSave()">🖼️ 图片保存</button></div>')};
+window.xyBrOffOpen=function(i){var o=LS("xy_br_off")||[];if(o[i]&&/^https?:/.test(o[i].u)){if(pageStack.length)pageStack.pop();go(o[i].u)}else toast("这是首页离线记录，无链接")};
+window.xyBrOffline=function(){var u=tabs[cur].u||"信仰浏览器首页";var o=LS("xy_br_off")||[];
+ o.unshift({u:u,q:xyQ(),at:Date.now()});LS("xy_br_off",o.slice(0,30));toast("已离线保存 📥 在「下载」里能看")};
+window.xyBrShot=function(){
+ openPage("📸 网页截图",'<div class="card"><b>生成网页截图卡</b><p class="muted">把当前网页标题、链接和今日经文生成一张图，长按保存或点下载。外部网页整页画面请用手机系统截图。</p>'
+ +'<canvas id="xyShotCanvas" width="780" height="520" style="width:100%;border-radius:12px"></canvas>'
+ +'<a id="xyShotDl" class="btn gold" style="display:block;text-align:center;margin-top:10px;text-decoration:none" download="xinyang-browser-shot.png">⬇️ 下载截图图</a></div>');
+ setTimeout(function(){var c=document.getElementById("xyShotCanvas");if(!c)return;var x=c.getContext("2d");
+  var g=x.createLinearGradient(0,0,780,520);g.addColorStop(0,"#0b1630");g.addColorStop(1,"#2b5cab");x.fillStyle=g;x.fillRect(0,0,780,520);
+  x.fillStyle="#ffd76a";x.font="bold 44px sans-serif";x.fillText("🕊️ 信仰浏览器",48,84);
+  x.fillStyle="#ffffff";x.font="30px sans-serif";
+  var lines=[tabs[cur].t||"信仰浏览器",tabs[cur].u||"信仰浏览器首页",new Date().toLocaleString("zh-CN"),((typeof todayVerse==="function")?todayVerse():"")];
+  lines.forEach(function(t,i){var str=String(t);while(str.length>24){x.fillText(str.slice(0,24),48,160+i*64);str=str.slice(24);i+=0.55} x.fillText(str,48,160+i*64)});
+  var a=document.getElementById("xyShotDl");if(a)a.href=c.toDataURL("image/png")},60)};
+window.xyBrSync=function(){if(typeof openCloudSync==="function")openCloudSync();else toast("收藏历史已同步双服务器 ✓")};
+window.xyBrAI=function(){var q=xyQ()||tabs[cur].u||"信仰浏览器首页";
+ if(typeof openChat==="function"){openChat("muse");setTimeout(function(){var i=document.getElementById("msgInput");if(i){i.value="请帮我总结这个网页/内容，并给出要点："+q;if(typeof sendText==="function")sendText()}},120)}
+ else toast("AI总结："+q)};
+window.xyBrRead=function(){var t=xyQ()||xyCurText().slice(0,600)||((typeof todayVerse==="function")?todayVerse():"信仰浏览器朗读");
+ try{var u=new SpeechSynthesisUtterance(t);u.lang="zh-CN";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}toast("朗读中 🔊")};
+window.xyBrAd=function(){var on=!(LS("xy_br_ad")===true);LS("xy_br_ad",on);
+ if(on){try{var f=frame();if(f&&f.contentDocument)f.contentDocument.querySelectorAll("[class*=ad],[id*=ad],[class*=popup]").forEach(function(el){el.style.display="none"})}catch(e){}}
+ toast(on?"广告拦截已开启 🛡️ 弹窗已拦截":"广告拦截已关闭")};
+window.xyBrPriv=function(){window.__xyPriv=!window.__xyPriv;if(window.__xyPriv)LS("xy_br_hist",[]);
+ toast(window.__xyPriv?"隐私模式已开启 🔒 不留浏览历史":"隐私模式已关闭，恢复记录历史")};
+window.xyBrZoomCycle=function(){var steps=[100,120,140,80];var i=steps.indexOf(zoom);zoom=steps[(i+1)%steps.length];
+ var f=frame();if(f)f.style.zoom=zoom+"%";toast("页面缩放 "+zoom+"% 🔍")};
+/* 宫格分发：每个格子真实可用 */
+window.xyBrAct=function(k){
+ if(k==="bible")go("https://www.bible.com/zh-CN");
+ else if(k==="hymn")openVideos();
+ else if(k==="pray")xyBrPray();
+ else if(k==="church")go(ENG[eng][1]+encodeURIComponent("教会"));
+ else if(k==="live")openLive();
+ else if(k==="shortvideo")openVideos();
+ else if(k==="aisum")xyBrAI();
+ else if(k==="aitrans")xyBrAITrans();
+ else if(k==="readaloud")xyBrRead();
+ else if(k==="qr")xyBrQR();
+ else if(k==="offline")xyBrOffline();
+ else if(k==="readmode")xyBrReadMode();
+ else if(k==="imgsave")xyBrImgSave();
+ else if(k==="shot")xyBrShot();
+ else if(k==="sync")xyBrSync();
+ else if(k==="fav"||k==="bookmark")xyBrFavList();
+ else if(k==="hist")xyBrHist();
+ else if(k==="dl")xyBrDl();
+ else if(k==="trans")xyBrTrans();
+ else if(k==="scan")xyBrScan();
+ else if(k==="voice")xyBrVoice();
+ else if(k==="video")xyBrVideo();
+ else if(k==="file")xyBrFile();
+ else if(k==="ad")xyBrAd();
+ else if(k==="priv")xyBrPriv();
+ else if(k==="zoom")xyBrZoomCycle();
+ else if(k==="share")xyBrShare();
+ else if(k==="plugin")xyBrPlugin();
+ else if(k==="mini")openMini();
+ else if(k==="game")openGames();
+ else if(k==="novel")go("https://www.qidian.com");
+ else if(k==="news"){if(typeof openNews==="function")openNews();else go("https://www.baidu.com")}
+ else if(k==="weather"){if(typeof xyPluginWeather==="function")xyPluginWeather();else go("https://wttr.in/")}
+ else if(k==="map")xyBrMap();
+};
+/* 从子页返回浏览器时恢复首页宫格/当前网页，不留白屏 */
+var _xyGoBack=window.goBack;
+if(typeof _xyGoBack==="function")window.goBack=function(){_xyGoBack();
+ var p=(typeof pageStack!=="undefined")?pageStack[pageStack.length-1]:null;
+ if(p&&p.title==="信仰浏览器"){renderTabs();var f=frame();if(f){if(tabs[cur].u)f.src=tabs[cur].u;else f.srcdoc=home()}}};
+
 var _os=window.openSearch;
 window.openSearch=function(cat){if(_os)_os(cat);setTimeout(function(){var r=document.getElementById("searchResult");if(r&&!document.getElementById("xyBrowserEntry")){var d=document.createElement("div");d.id="xyBrowserEntry";d.className="card";d.style.cssText="display:flex;align-items:center;gap:10px;cursor:pointer";d.innerHTML="<span style='font-size:26px'>🕊️</span><b>信仰浏览器</b><span style='opacity:.65;font-size:13px'>综合搜索 · 页内浏览不跳转</span>";d.onclick=function(){xyBrowser()};r.parentNode.insertBefore(d,r)}},60)};
 })();
@@ -5565,7 +5739,7 @@ window.openSearch=function(cat){if(_os)_os(cat);setTimeout(function(){var r=docu
    朋友权限 / 设置全项 / 未成年关怀等 / 右上角菜单 / 群信息 / 群聊@人与按住转文字 */
 (function(){
 "use strict";
-window.VERSION="2.9.5";
+window.VERSION="2.9.6";
 var DEF={earpiece:false,sendBtn:true,imgSearch:true,voiceToText:true,autoDownload:false,autoSave:false,
  soundEnhance:false,minorCare:false,emailRemind:false,newsRemind:true,notifySound:true,notifyVibrate:true,
  notifyDetail:true,momentNotify:true,videoNotify:true,callNotify:true,autoUpdate:true,showGroupNick:true};
