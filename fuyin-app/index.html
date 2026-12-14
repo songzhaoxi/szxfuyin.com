@@ -8085,4 +8085,73 @@ var prev=window.fyPlatformLoginInfo;
 window.fyPlatformLoginInfo=function(){var r=prev?prev():{};r.build=window.FY_BUILD;r.brandLogos=Object.keys(LOGOS);r.logoSource='Simple Icons CC0内嵌SVG';return r};
 })();
 </script>
+
+<script>
+/* ===== 欢迎耶稣进去没有修复 20261214-1945 =====
+   根源:登录/注册/游客/创始人/OAuth成功后只 show(0) 进首页,从没调用 fyWelcome2;
+   1845/1900 耶稣视频层只装饰/播报已存在的 .fy-wel2,欢迎没创建就永远不出现。
+   修复:从登录页(或开屏已登录)进入首页时自动创建欢迎,身份不对的旧欢迎换掉,
+   被2.5秒去重挡住时自动重试;用户点掉后不再重弹;登录页上不弹欢迎。 */
+(function(){
+window.FY_BUILD='20261214-1945';var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+function curUser(){try{if(typeof user!=='undefined'&&user)return user}catch(e){}
+ try{return JSON.parse(localStorage.getItem('fy_user')||'null')}catch(e){return null}}
+function welcomeOk(){var h=document.querySelector('.fy-wel2');if(!h)return false;
+ var u=curUser();if(!u)return false;var txt=h.textContent||'';
+ if(u.founder)return txt.indexOf('Song Fuyin')>-1;
+ if(u.guest||u.name==='游客')return txt.indexOf('游客')>-1&&txt.indexOf('88888888')<0;
+ return !!u.name&&txt.indexOf(u.name)>-1}
+var entrySeq=0,lastOk={key:'',at:0};
+function curKey(){var u=curUser();return u?(u.founder?'founder':(u.name||'')+'|'+(u.no||'')):''}
+function ensureWelcome(reason){
+ if(reason==='reopen'&&lastOk.key===curKey()&&Date.now()-lastOk.at<20000)return reason; /* 开屏倒计时重复enter不重弹 */
+ var seq=++entrySeq,satisfied=false;
+ var poll=setInterval(function(){if(seq!==entrySeq){clearInterval(poll);return}
+  if(welcomeOk()){satisfied=true;lastOk={key:curKey(),at:Date.now()};clearInterval(poll)}},200);
+ setTimeout(function(){clearInterval(poll)},6000);
+ [300,1300,2800,4300].forEach(function(ms){setTimeout(function(){
+  if(seq!==entrySeq||satisfied)return;
+  if(document.querySelector('.fy-auth'))return; /* 还在登录页不弹 */
+  if(welcomeOk()){satisfied=true;return}
+  var h=document.querySelector('.fy-wel2');if(h)h.remove(); /* 旧身份欢迎换掉 */
+  try{if(window.fyWelcome2)fyWelcome2('me')}catch(e){}
+  if(welcomeOk())satisfied=true;
+ },ms)});
+ return reason}
+window.fyJesusEntryWelcome=ensureWelcome;
+/* 旧 enter/founder 包装会在900ms后重复调用欢迎:同身份15秒内只出一次,点掉不重弹(进直播间 where=live 不受限) */
+if(typeof window.fyWelcome2==='function'&&!window.fyWelcome2.__fyJesusOnce){
+ var _fw=window.fyWelcome2,lastMe={key:'',at:0};
+ window.fyWelcome2=function(where){
+  if(where==='me'&&lastMe.key===curKey()&&Date.now()-lastMe.at<15000)return;
+  var r=_fw.apply(this,arguments);
+  if(where==='me'&&document.querySelector('.fy-wel2'))lastMe={key:curKey(),at:Date.now()};
+  return r};
+ window.fyWelcome2.__fyJesusOnce=1;
+}
+/* 开屏 enter 只执行一次:已登录进去后倒计时再触发不重复进首页/不重弹欢迎 */
+if(typeof enter==='function'&&!enter.__fyJesusOnce){var _enter=enter,entered=false;
+ enter=function(){if(entered)return;entered=true;return _enter.apply(this,arguments)};enter.__fyJesusOnce=1}
+/* 登录页上误弹的欢迎(开屏进登录页时旧 enter 包装触发)立即收起,登录成功后再按新身份弹 */
+new MutationObserver(function(){
+ if(document.querySelector('.fy-auth')){var h=document.querySelector('.fy-wel2');if(h)h.remove()}
+}).observe(document.body,{childList:true,subtree:true});
+/* 关键触发:登录/注册/游客/创始人/OAuth 成功都是从登录页 show(0);开屏已登录是带开屏 show(0) */
+if(typeof show==='function'&&!show.__fyJesusEntry){
+ var _show=show;
+ show=function(i){
+  var fromAuth=!!document.querySelector('.fy-auth');
+  var fromSplash=!!document.getElementById('splash');
+  var r=_show.apply(this,arguments);
+  if(i===0&&(fromAuth||(fromSplash&&curUser())))ensureWelcome(fromAuth?'login':'reopen');
+  return r};
+ show.__fyJesusEntry=1;
+}
+window.fyJesusEntryInfo=function(){return{build:window.FY_BUILD,
+ rule:'登录/注册/游客/创始人/OAuth/重开已登录进入首页自动欢迎耶稣,登录页不弹,点掉不重弹',
+ showing:!!document.querySelector('.fy-wel2'),
+ jesusVideo:!!document.querySelector('.fy-jesus-live'),
+ identityOk:welcomeOk()}};
+})();
+</script>
 </body></html>

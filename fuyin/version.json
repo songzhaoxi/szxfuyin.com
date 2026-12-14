@@ -1,6 +1,6 @@
 {
   "app": "福音",
-  "changelog": "登录各大平台真实品牌logo:GitHub/QQ/抖音/快手/微信/微博/B站/Google/Apple官方品牌SVG内嵌(Simple Icons CC0),不依赖外网国内可显示,GitHub/Google可登录其余开通中。手机登录页同步卡片各大平台图标:GitHub/QQ/抖音/快手/微信/微博/B站/Google/Apple九宫格,GitHub/Google可官方授权登录,其余开放平台配置后开通。GitHub/谷歌换令牌后端:Supabase Edge Function fuyin-oauth已接前端默认接口,部署+密钥后完成登录。用户客户游客关注注册登录自动欢迎:语音欢迎某某来到福音,耶稣视频重播口型同段。欢迎天门耶稣活灵活现真人视频:动作走动说话嘴型对上+指定真实中文声音祝福,压缩嵌入;身份卡保留。欢迎天门换耶稣画面:金色天门+耶稣居中+天使云海海报帧+推镜光晕,身份卡语音保留,礼物天门款不变。GitHub/谷歌登录Client ID已填入登录配置:点按钮去官方授权页登录;完成登录仍需后端换令牌接口。全球推流插件:GitHub开源hls.js(Apache-2.0)/dash.js(BSD-3)/Shaka(Apache-2.0)/mpegts.js(Apache-2.0)合法集成,国内+国际CDN竞速懒加载,HLS/DASH/FLV/TS国内外推流,插件中心+合法测试流;不绕区域限制/DRM。",
+  "changelog": "欢迎耶稣进去没有修复:登录/注册/游客/创始人/OAuth/重开已登录进入首页自动出天门耶稣欢迎画面说话,登录页不误弹,点掉不重弹。登录各大平台真实品牌logo:GitHub/QQ/抖音/快手/微信/微博/B站/Google/Apple官方品牌SVG内嵌(Simple Icons CC0),不依赖外网国内可显示,GitHub/Google可登录其余开通中。手机登录页同步卡片各大平台图标:GitHub/QQ/抖音/快手/微信/微博/B站/Google/Apple九宫格,GitHub/Google可官方授权登录,其余开放平台配置后开通。GitHub/谷歌换令牌后端:Supabase Edge Function fuyin-oauth已接前端默认接口,部署+密钥后完成登录。用户客户游客关注注册登录自动欢迎:语音欢迎某某来到福音,耶稣视频重播口型同段。欢迎天门耶稣活灵活现真人视频:动作走动说话嘴型对上+指定真实中文声音祝福,压缩嵌入;身份卡保留。欢迎天门换耶稣画面:金色天门+耶稣居中+天使云海海报帧+推镜光晕,身份卡语音保留,礼物天门款不变。GitHub/谷歌登录Client ID已填入登录配置:点按钮去官方授权页登录;完成登录仍需后端换令牌接口。全球推流插件:GitHub开源hls.js(Apache-2.0)/dash.js(BSD-3)/Shaka(Apache-2.0)/mpegts.js(Apache-2.0)合法集成,国内+国际CDN竞速懒加载,HLS/DASH/FLV/TS国内外推流,插件中心+合法测试流;不绕区域限制/DRM。",
   "downloadNote": "新版APK由创始人Song Fuyin通过官方渠道发布，下载后直接覆盖安装，本地数据保留。请勿从不明来源下载。",
   "forceUpdate": false,
   "latestVersionCode": 12,
@@ -13,6 +13,6 @@
   "autoUpdate": true,
   "downloadUrl": "",
   "versionCode": 16,
-  "build": "20261214-1935",
+  "build": "20261214-1945",
   "shareUrl": "https://songzhaoxi.github.io/szxfuyin-web/"
 }
