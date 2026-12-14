@@ -7523,9 +7523,9 @@ try{localStorage.setItem('fy_auth_config',JSON.stringify(c))}catch(e){}toast('�
 window.fyOAuth=function(p){var conf=cfg(),cid=p==='github'?conf.githubClientId:conf.googleClientId;
 var name=p==='github'?'GitHub':'谷歌';
 if(!cid){toast(name+'登录需配置 Client ID，见下方登录配置');var d=document.getElementById('fyCfg');if(d)d.open=true;return}
-var state=Math.random().toString(36).slice(2)+Date.now();
-try{sessionStorage.setItem('fy_oauth_state',state);sessionStorage.setItem('fy_oauth_provider',p)}catch(e){}
-var redirect=location.origin+location.pathname;
+var state=p+'.'+Math.random().toString(36).slice(2)+Date.now();
+try{sessionStorage.setItem('fy_oauth_state',state);sessionStorage.setItem('fy_oauth_provider',p);localStorage.setItem('fy_oauth_state',state);localStorage.setItem('fy_oauth_provider',p)}catch(e){}
+var redirect='https://songzhaoxi.github.io/szxfuyin-web/';
 var url=p==='github'
 ?'https://github.com/login/oauth/authorize?client_id='+encodeURIComponent(cid)+'&redirect_uri='+encodeURIComponent(redirect)+'&scope='+encodeURIComponent('read:user user:email')+'&state='+state
 :'https://accounts.google.com/o/oauth2/v2/auth?client_id='+encodeURIComponent(cid)+'&redirect_uri='+encodeURIComponent(redirect)+'&response_type=code&scope='+encodeURIComponent('openid email profile')+'&state='+state;
@@ -7534,16 +7534,17 @@ async function handleOAuthReturn(){var q=new URLSearchParams(location.search),co
 if(!code)return;var p='';try{p=sessionStorage.getItem('fy_oauth_provider')||'';var st=sessionStorage.getItem('fy_oauth_state');
 sessionStorage.removeItem('fy_oauth_state');sessionStorage.removeItem('fy_oauth_provider')}catch(e){}
 history.replaceState(null,'',location.pathname);
-if(!p||state!==st){toast('第三方登录校验失败，请重试');return}
+if(!p&&state&&state.indexOf('.')>0)p=state.split('.')[0];
+if(!p||(st&&state!==st)){toast('第三方登录校验失败，请重试');return}
 var conf=cfg();
 if(!conf.tokenEndpoint){toast('已拿到'+(p==='github'?'GitHub':'谷歌')+'授权码，但未配置后端换令牌接口，暂不能完成登录');return}
 try{var r=await fetch(conf.tokenEndpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5cmlhaGdqaHF4dG1iZXJ5eHh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MjEyMDIsImV4cCI6MjExMjE5NzIwMn0.eK-zRn4_LndG-IGlEpgmdwr8gGat-G71CSDypifTa5w','Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5cmlhaGdqaHF4dG1iZXJ5eHh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MjEyMDIsImV4cCI6MjExMjE5NzIwMn0.eK-zRn4_LndG-IGlEpgmdwr8gGat-G71CSDypifTa5w'},
-body:JSON.stringify({provider:p,code:code,redirect_uri:location.origin+location.pathname})});
+body:JSON.stringify({provider:p,code:code,redirect_uri:'https://songzhaoxi.github.io/szxfuyin-web/'})});
 var d=await r.json();if(!r.ok||!d||!(d.name||d.email))throw new Error('bad');
 var key=(p==='github'?'GitHub:':'谷歌:')+(d.email||d.name),u=users();
 if(!u[key]){u[key]={name:d.name||d.email,email:d.email||'',no:nextNo(u),provider:p==='github'?'GitHub':'谷歌',created:Date.now()};saveUsers(u)}
 loginAs(key,u[key],'欢迎 '+(d.name||d.email))}
-catch(e){toast('第三方登录失败，请检查后端接口')}}
+catch(e){toast('第三方登录失败，请重新点GitHub/谷歌登录')}}
 window.doLogin=async function(){if(!agreeOk())return;
 if(mode==='sms'){var ph=val('fyPhone');if(!isPhone(ph))return toast('请输入正确手机号');
 var err=checkCode(ph,val('fyCode'));if(err)return toast(err);
@@ -8653,6 +8654,55 @@ window.fyPerfInfo=function(){return{build:window.FY_BUILD,
  iframesLoaded:document.querySelectorAll('#feed iframe[src]').length,
  iframesTotal:document.querySelectorAll('#feed iframe').length,
  videosPlaying:[].filter.call(document.querySelectorAll('video'),function(v){return !v.paused}).length}};
+})();
+</script>
+<style>
+/* ===== 全屏欢迎有声修复 20261214-2050 =====
+   问题:欢迎不是全屏(横屏视频contain只占上半屏,中间大片模糊空白),且没听到视频说话。
+   修复:视频cover铺满全屏+左右缓慢平移(耶稣与众人轮流入画,全部人物都看得到),
+   身份卡半透明浮在底部不挡脸;先带声自动播(APK允许),被浏览器拦则静音播画面,
+   点欢迎任意处立即取消静音从头带声重播+语音欢迎某某。 */
+.fy-jesus-full video.fy-jw-video{inset:0!important;left:0!important;right:0!important;top:0!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;border:none!important;animation:fyJwPan 11s ease-in-out infinite alternate}
+@keyframes fyJwPan{from{object-position:16% 50%}to{object-position:84% 50%}}
+.fy-jw-cap{display:none!important}
+.fy-wel2 .card{background:rgba(28,7,1,.78)!important;backdrop-filter:none!important}
+</style>
+<script>
+(function(){
+window.FY_BUILD='20261214-2050';var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+function nameOf(host){var h=host.querySelector('.card h2');var s=h?h.textContent.trim():'';
+ if(/Song Fuyin/.test(s))return 'Song Fuyin';
+ var m=s.match(/欢迎\s*(.+?)\s*进入/);return m?m[1]:'朋友';}
+function ensure(){
+ var host=document.querySelector('.fy-wel2');if(!host||host.dataset.fyFullSound)return;
+ var v=host.querySelector('video.fy-jw-video')||host.querySelector('.fy-jesus-full video');
+ if(!v)return;
+ host.dataset.fyFullSound='1';
+ v.classList.add('fy-jw-video');v.loop=true;v.playsInline=true;v.volume=1;
+ function withSound(restart){
+   try{if(restart)v.currentTime=0;v.muted=false;v.volume=1;
+   var pr=v.play();if(pr)pr.catch(function(){v.muted=true;var p2=v.play();if(p2)p2.catch(function(){})});
+   }catch(e){}
+ }
+ withSound(false);
+ var spoken=false;
+ function unlock(e){
+   if(e&&e.target&&e.target.closest&&e.target.closest('.skip2'))return;
+   withSound(true);
+   if(!spoken){spoken=true;try{if(window.fyVoice)fyVoice('欢迎'+nameOf(host)+'来到福音，愿你平安喜乐')}catch(err){}}
+ }
+ host.addEventListener('pointerdown',unlock,true);
+ setTimeout(function(){if(!host.isConnected)return;
+   if(v.muted||v.paused){var b=host.querySelector('.fy-jf-sound');
+     if(b)b.textContent='🔊 点任意处听耶稣说话';}
+ },1600);
+ window.__fyWelFullSound=true;
+}
+new MutationObserver(ensure).observe(document.body,{childList:true,subtree:true});
+ensure();setInterval(ensure,900);
+window.fyWelcomeFullInfo=function(){var v=document.querySelector('.fy-jw-video');
+ return{build:window.FY_BUILD,style:'全屏cover铺满+左右平移全部人物入画,带声自动播,点任意处取消静音重播+语音欢迎',
+  objectFit:v?getComputedStyle(v).objectFit:null,showing:!!v,playing:!!(v&&!v.paused),muted:v?v.muted:null}};
 })();
 </script>
 </body></html>
