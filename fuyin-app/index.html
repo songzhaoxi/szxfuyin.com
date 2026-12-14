@@ -8001,4 +8001,59 @@ window.fyPersonalWelcomeInfo=function(){return{build:window.FY_BUILD,rule:'用�
 })();
 </script>
 <script>(function(){window.FY_BUILD='20261214-1915';var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;window.fyOAuthBackendInfo=function(){return{build:window.FY_BUILD,tokenEndpoint:'https://ayriahgjhqxtmberyxxu.supabase.co/functions/v1/fuyin-oauth',note:'GitHub/谷歌换令牌后端Supabase Edge Function fuyin-oauth已接前端默认接口;部署函数+设置密钥后完成登录'}}})();</script>
+
+<style id="fy-platforms1925">
+.fy-auth .oauth.fy-platforms{display:block!important;margin:22px 0 8px!important}
+.fy-auth .fy-third-title{display:flex;align-items:center;gap:14px;color:#9b958c;font-size:15px;margin:0 0 18px}
+.fy-auth .fy-third-title:before,.fy-auth .fy-third-title:after{content:"";height:1px;background:#3a332b;flex:1}
+.fy-auth .fy-platform-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 8px;align-items:start}
+.fy-auth .fy-platform{appearance:none;border:0;background:transparent;color:#eee;padding:0;margin:0;min-width:0;cursor:pointer;font-family:inherit}
+.fy-auth .fy-platform-icon{width:58px;height:58px;max-width:15vw;aspect-ratio:1;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800;color:#fff;box-shadow:0 5px 16px rgba(0,0,0,.35);border:2px solid transparent;box-sizing:border-box}
+.fy-auth .fy-platform:active .fy-platform-icon{transform:scale(.94)}
+.fy-auth .fy-platform-name{display:block;margin-top:8px;font-size:15px;line-height:1.25;color:#f2eee8;white-space:nowrap}
+.fy-auth .fy-platform-state{display:block;margin-top:3px;font-size:12px;line-height:1.25;color:#8f887f;white-space:nowrap}
+.fy-auth .fy-platform-state.on{color:#ffd76a}
+@media(max-width:380px){.fy-auth .fy-platform-icon{width:52px;height:52px;font-size:19px}.fy-auth .fy-platform-name{font-size:14px}}
+</style>
+<script>
+(function(){
+window.FY_BUILD='20261214-1925';var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+var P=[
+ ['github','GH','GitHub','可登录','#24292f','#fff'],
+ ['qq','QQ','QQ','开通中','#1296db','#fff'],
+ ['douyin','抖','抖音','开通中','#111','#666'],
+ ['kuaishou','快','快手','开通中','#ff6a00','#fff'],
+ ['wechat','微','微信','开通中','#07a653','#fff'],
+ ['weibo','博','微博','开通中','#e6162d','#fff'],
+ ['bilibili','B','B站','开通中','#fb7299','#fff'],
+ ['google','G','Google','可登录','#f1f1f1','#fff'],
+ ['apple','Apple','Apple','开通中','#111','#777']
+];
+window.fyPlatformLogin=function(k){
+ if(k==='github'||k==='google'){if(window.fyOAuth)return fyOAuth(k);return toast&&toast('登录组件加载中，请稍后再试')}
+ var x=P.filter(function(a){return a[0]===k})[0];var name=x?x[2]:k;
+ if(window.toast)toast(name+'登录开通中：需该平台开放平台 App ID/密钥配置后开通');
+};
+function mount(){
+ var box=document.querySelector('.fy-auth .oauth');
+ if(!box||box.classList.contains('fy-platforms'))return;
+ box.classList.add('fy-platforms');
+ box.innerHTML='<div class="fy-third-title">第三方账号登录</div><div class="fy-platform-grid">'
+  +P.map(function(a){
+    var fs=a[0]==='apple'?'font-size:15px;':'';
+    return '<button type="button" class="fy-platform" aria-label="'+a[2]+'登录" onclick="fyPlatformLogin(\''+a[0]+'\')">'
+      +'<span class="fy-platform-icon" style="background:'+a[4]+';border-color:'+a[5]+';'+fs+'">'+a[1]+'</span>'
+      +'<span class="fy-platform-name">'+a[2]+'</span>'
+      +'<span class="fy-platform-state'+(a[3]==='可登录'?' on':'')+'">'+a[3]+'</span></button>';
+  }).join('')+'</div>';
+ var note=box.parentElement&&box.parentElement.querySelector('.note');
+ if(note)note.innerHTML='GitHub/Google 点图标去官方页面授权登录，福音不接触你的第三方密码。<br>QQ/抖音/快手/微信/微博/B站/Apple 图标已同步卡片版，开放平台配置后开通。';
+}
+var queued=false;
+function queue(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;mount()})}
+new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});
+mount();
+window.fyPlatformLoginInfo=function(){return{build:window.FY_BUILD,platforms:P.map(function(a){return a[2]}),githubGoogle:true,others:'开通中',showing:document.querySelectorAll('.fy-platform').length}};
+})();
+</script>
 </body></html>
