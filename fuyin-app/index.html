@@ -9602,4 +9602,62 @@ window.fyGoogleEmailLoginInfo=function(){return{build:window.FY_BUILD,
  fixedNo:'谷歌/GitHub/邮箱验证码登录福音号按邮箱固定,换设备同一号码'}};
 })();
 </script>
+
+<style id="fy2200css">
+/* 2200 founder login hidden from everyone; secret logo gesture only */
+body:not(.fy-founder-secret) .fy-restore,
+body:not(.fy-founder-secret) #fy-restore-card,
+body:not(.fy-founder-secret) #fbtn{display:none!important}
+</style>
+<script>
+/* ===== 2200 创始人登录入口全隐藏:任何手机登录页/个人中心都不展示,点logo7次才显现 ===== */
+(function(){
+window.FY_BUILD='20261214-2200';
+var tag=document.getElementById('fyBuildTag');
+if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+var revealed=false,taps=0,lastTap=0,hideTimer=null;
+function isFounderEntrance(el){
+ if(!el||el.nodeType!==1)return false;
+ if(el.id==='fbtn'||el.id==='fy-restore-card')return true;
+ if(el.classList&&el.classList.contains('fy-restore'))return true;
+ var t=(el.textContent||'').trim();
+ return /^(👑\s*)?(创始人 Song Fuyin (恢复登录|进入)|恢复创始人登录)$/.test(t);
+}
+function guard(){
+ if(revealed)return;
+ document.querySelectorAll('#fbtn,#fy-restore-card,.fy-restore,button').forEach(function(el){
+  if(isFounderEntrance(el)){el.style.setProperty('display','none','important');el.setAttribute('aria-hidden','true');}
+ });
+ /* guest profile hint must not mention founder restore */
+ document.querySelectorAll('#fy-profile p').forEach(function(el){
+  if(el.textContent.indexOf('登录/恢复创始人后')>-1)
+   el.textContent=el.textContent.replace('登录/恢复创始人后拥有专属福音号与等级','登录后拥有专属福音号与等级');
+ });
+}
+function reveal(){
+ revealed=true;document.body.classList.add('fy-founder-secret');
+ var b=document.getElementById('fbtn');
+ if(b){b.style.display='block';b.removeAttribute('aria-hidden');}
+ document.querySelectorAll('#fy-restore-card,.fy-restore').forEach(function(el){el.style.display='';el.removeAttribute('aria-hidden')});
+ if(typeof toast==='function')toast('创始人入口已显现');
+ clearTimeout(hideTimer);
+ hideTimer=setTimeout(function(){revealed=false;document.body.classList.remove('fy-founder-secret');guard();},60000);
+}
+/* secret gesture: tap login logo 7 times quickly; intercept old dove handler so it cannot reveal early / toast */
+document.addEventListener('click',function(e){
+ var logo=e.target.closest&&e.target.closest('.dove,.fylogo');
+ var onLogin=!!document.querySelector('#fbtn')||/游客浏览|第三方账号登录/.test((document.getElementById('page')||{}).textContent||'');
+ if(!logo||!onLogin||revealed)return;
+ e.stopPropagation();e.preventDefault();
+ var now=Date.now();
+ if(now-lastTap>3000)taps=0;
+ lastTap=now;taps++;
+ if(taps>=7){taps=0;reveal();}
+},true);
+guard();
+new MutationObserver(function(){guard();}).observe(document.body,{childList:true,subtree:true});
+setInterval(guard,1500);
+window.fyFounderHiddenInfo=function(){return{build:window.FY_BUILD,hidden:!revealed,gesture:'login logo tap 7 times'}};
+})();
+</script>
 </body></html>
