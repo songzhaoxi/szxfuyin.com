@@ -8419,4 +8419,155 @@ window.fyJesusWideInfo=function(){var v=document.querySelector('.fy-jw-video');
   voices:VOICES.map(function(x){return x.label}),currentVoice:window.__fyWelVoice||null,videoKB:700}};
 })();
 </script>
+<script>
+/* ===== 免费短信/邮箱额度轮换 20261214-2030 =====
+ 用户指令:免费额度调换用,你来操作。规则:付费不碰,只用免费/试用额度,哪家用完自动换下一家。
+ 邮箱长期免费池(2026-12核实):Brevo 300封/天、Mailjet 6000封/月(200/天)、Resend 3000封/月(100/天)。
+ 短信只有试用池:Twilio试用100条/30天(只能发已验证号码)、阿里云短信试用包(需实名+签名/模板审核)。
+ 真发送必须经后端接口(密钥只放服务器,如Supabase Edge Function fuyin-send-code的Secrets),
+ 前端只填接口地址不填密钥;没配置接口时如实显示演示码,绝不假装已发到手机/邮箱。
+ 轮换:按剩余额度排序逐家试,成功记账扣额度;429/额度不足/失败自动标记冷却并换下一家;
+ 周期到了额度自动重置;全部用完/未开通则演示码+提示改用邮箱/GitHub/谷歌免费登录。 */
+(function(){
+window.FY_BUILD='20261214-2030';var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+var CATALOG={
+ sms:[
+  {id:'aliyun-sms',name:'阿里云短信试用包',quota:100,periodDays:30,note:'需实名+签名/模板审核,国内号码优先'},
+  {id:'twilio-sms',name:'Twilio试用短信',quota:100,periodDays:30,note:'试用只能发已验证号码(最多5个),30天到期'}],
+ email:[
+  {id:'brevo',name:'Brevo免费邮箱',quota:300,periodDays:1,note:'300封/天长期免费,账号需审核开通发送'},
+  {id:'mailjet',name:'Mailjet免费邮箱',quota:6000,periodDays:30,note:'6000封/月·200封/天长期免费'},
+  {id:'resend',name:'Resend免费邮箱',quota:3000,periodDays:30,note:'3000封/月·100封/天长期免费,需验证发信域名'}]};
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function isPhone(s){return /^1[3-9]\d{9}$/.test(s)}
+function isEmail(s){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)}
+function val(id){var e=document.getElementById(id);return e?String(e.value||'').trim():''}
+function poolCfg(){return lsGet('fy_quota_pool',{sms:[],email:[]})}
+function usage(){return lsGet('fy_quota_usage',{})}
+function saveUsage(u){lsSet('fy_quota_usage',u)}
+/* 接口池来源:1)登录配置里多行填写 名称|接口地址|额度|周期天 2)旧单接口字段兼容为池中第一家 */
+function providers(kind){
+ var list=[],seen={};
+ (poolCfg()[kind]||[]).forEach(function(p){if(p&&p.url&&!seen[p.url]){seen[p.url]=1;list.push({id:p.id||('custom-'+list.length),name:p.name||'免费接口',url:p.url,quota:+p.quota||0,periodDays:+p.periodDays||30,note:p.note||''})}});
+ var c=lsGet('fy_auth_config',{});
+ var single=kind==='sms'?c.smsEndpoint:c.emailEndpoint;
+ if(single&&!seen[single])list.unshift({id:'configured-'+kind,name:kind==='sms'?'已配置短信接口':'已配置邮箱接口',url:single,quota:0,periodDays:30,note:'旧单接口已并入轮换池'});
+ return list}
+function stateOf(p){
+ var u=usage(),s=u[p.id+'|'+p.url]||{used:0,windowStart:Date.now(),cooldownUntil:0,fails:0,last:''};
+ if(p.periodDays&&Date.now()-s.windowStart>=p.periodDays*864e5){s={used:0,windowStart:Date.now(),cooldownUntil:0,fails:0,last:'周期重置'}}
+ return s}
+function putState(p,s){var u=usage();u[p.id+'|'+p.url]=s;saveUsage(u)}
+function remaining(p){if(!p.quota)return Infinity;return Math.max(0,p.quota-stateOf(p).used)}
+function available(p){var s=stateOf(p);return Date.now()>=(s.cooldownUntil||0)&&remaining(p)>0}
+function sorted(kind){return providers(kind).slice().sort(function(a,b){
+ var aa=available(a)?0:1,bb=available(b)?0:1;if(aa!==bb)return aa-bb;
+ var ra=remaining(a),rb=remaining(b);return (rb===Infinity?1e12:rb)-(ra===Infinity?1e12:ra)})}
+function statusLines(kind){
+ var ps=sorted(kind),cat=CATALOG[kind];
+ var lines=ps.map(function(p){var s=stateOf(p);
+  return (available(p)?'✅':'⏸️')+' '+p.name+':'+(p.quota?('剩 '+remaining(p)+'/'+p.quota+' 免费额度'):'已配置接口(额度未知)')+(Date.now()<(s.cooldownUntil||0)?' · 冷却到 '+new Date(s.cooldownUntil).toLocaleString('zh-CN'):'')});
+ cat.forEach(function(c){if(!ps.some(function(p){return p.id===c.id}))lines.push('⬜ '+c.name+':免费'+c.quota+'/'+c.periodDays+'天,未开通('+c.note+')')});
+ return lines}
+async function trySend(p,target,code,purpose){
+ var ctrl=('AbortController' in window)?new AbortController():null;
+ var to=setTimeout(function(){if(ctrl)ctrl.abort()},9000);
+ try{
+  var r=await fetch(p.url,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl?ctrl.signal:undefined,
+   body:JSON.stringify({to:target,code:code,purpose:purpose||'login',app:'福音',provider:p.id,
+    text:'【福音】验证码 '+code+'，5分钟内有效。福音传递爱。'})});
+  clearTimeout(to);
+  var txt='';try{txt=await r.text()}catch(e){}
+  var quotaErr=r.status===429||/quota|limit exceeded|insufficient|额度|余额不足|free.*exhaust/i.test(txt);
+  var badJson=false;try{var j=JSON.parse(txt);if(j&&(j.ok===false||j.error))badJson=true}catch(e){}
+  if(r.ok&&!quotaErr&&!badJson)return{ok:true};
+  return{ok:false,quota:quotaErr,status:r.status,msg:txt.slice(0,120)};
+ }catch(e){clearTimeout(to);return{ok:false,quota:false,status:0,msg:String(e&&e.message||e)}}}
+async function sendRotated(target,purpose){
+ target=String(target||'').trim();
+ if(!isPhone(target)&&!isEmail(target)){if(window.toast)toast('先填正确的手机号或邮箱');return}
+ var kind=isPhone(target)?'sms':'email',kindName=kind==='sms'?'短信':'邮箱';
+ var code=String(Math.floor(100000+Math.random()*900000));
+ var codes=lsGet('fy_auth_codes',{});codes[target]={code:code,exp:Date.now()+5*60*1000,purpose:purpose||'login',tries:0};lsSet('fy_auth_codes',codes);
+ var hint=document.getElementById('fyCodeHint'),ps=sorted(kind),tried=[];
+ for(var i=0;i<ps.length;i++){
+  var p=ps[i];if(!available(p)){tried.push(p.name+' 额度用完/冷却中,已跳过');continue}
+  if(hint)hint.innerHTML='🔄 免费额度轮换中:正在用 <b>'+esc(p.name)+'</b> 发送'+kindName+'验证码…';
+  var r=await trySend(p,target,code,purpose),s=stateOf(p);
+  if(r.ok){s.used=(s.used||0)+1;s.fails=0;s.last='成功 '+new Date().toLocaleString('zh-CN');putState(p,s);
+   if(hint)hint.innerHTML='✅ '+kindName+'验证码已通过 <b>'+esc(p.name)+'</b> 真发送到 '+esc(target)+'。'+(p.quota?'<br>该家免费额度剩 '+remaining(p)+'/'+p.quota+',用完自动换下一家。':'')+'<br>'+statusLines(kind).map(esc).join('<br>');
+   if(window.toast)toast(kindName+'验证码已发送('+p.name+')');return}
+  s.fails=(s.fails||0)+1;
+  s.cooldownUntil=r.quota?(s.windowStart+(p.periodDays||1)*864e5):Date.now()+10*60*1000;
+  s.last=(r.quota?'额度用完':'发送失败 HTTP '+r.status)+' '+new Date().toLocaleString('zh-CN');putState(p,s);
+  tried.push(p.name+(r.quota?' 免费额度用完':' 发送失败')+',自动换下一家');
+ }
+ if(hint)hint.innerHTML='⚠️ 免费'+kindName+'额度池暂无可用真发送(未开通或全部用完/冷却),验证码<b>没有</b>发到'+(kind==='sms'?'手机':'邮箱')+'。<br>'
+  +(tried.length?esc(tried.join('；'))+'<br>':'')
+  +statusLines(kind).map(esc).join('<br>')
+  +'<br>本机演示码:<b style="font-size:22px;color:#ffd76a">'+code+'</b>(5分钟有效)'
+  +'<br>免费真发送开通后自动轮换;也可改用邮箱/GitHub/谷歌免费登录,不花钱。';
+ if(window.toast)toast('免费'+kindName+'池未开通/已用完,演示码已显示')}
+window.fySendCode=function(kind){
+ var target=kind==='sms'?val('fyPhone'):kind==='email'?val('fyEmail'):(val('fyPhone')||val('fyEmail'));
+ sendRotated(target,'login')};
+window.fyResetSend=function(){
+ var id=val('acc'),users=lsGet('fy_users',{}),f=null;
+ if(users[id])f={key:id,rec:users[id]};
+ else for(var k in users){if(users[k]&&(users[k].phone===id||users[k].email===id)){f={key:k,rec:users[k]};break}}
+ if(!f){if(window.toast)toast('先填注册时的账号/手机号/邮箱');return}
+ sendRotated(f.rec.phone||f.rec.email||id,'reset')};
+window.fySaveQuotaPool=function(){
+ function parse(id,kind){return val(id).split(/\n+/).map(function(line){
+   var a=line.split('|').map(function(x){return x.trim()});if(!a[1]||!/^https:\/\//.test(a[1]))return null;
+   var cat=CATALOG[kind].filter(function(c){return a[0]&&c.name.indexOf(a[0].slice(0,4))>-1})[0];
+   return{id:cat?cat.id:'custom-'+kind+'-'+Math.abs(a[1].split('').reduce(function(h,ch){return(h*31+ch.charCodeAt(0))|0},0)),
+    name:a[0]||(cat?cat.name:'免费接口'),url:a[1],quota:+a[2]||(cat?cat.quota:0),periodDays:+a[3]||(cat?cat.periodDays:30)}}).filter(Boolean)}
+ lsSet('fy_quota_pool',{sms:parse('cfgSmsPool','sms'),email:parse('cfgEmailPool','email')});
+ if(window.toast)toast('免费额度轮换池已保存,发送时自动轮换');
+ if(window.loginPage)loginPage()};
+window.fyResetQuotaUsage=function(){lsSet('fy_quota_usage',{});if(window.toast)toast('本机额度记账已清零(服务商真实额度以其后台为准)');if(window.loginPage)loginPage()};
+function poolText(kind){return (poolCfg()[kind]||[]).map(function(p){return p.name+'|'+p.url+'|'+(p.quota||'')+'|'+(p.periodDays||'')}).join('\n')}
+function decorateCfg(){
+ var box=document.getElementById('fyCfg');if(!box||box.querySelector('#fyQuotaPool'))return;
+ var d=document.createElement('div');d.id='fyQuotaPool';
+ d.innerHTML='<div class="note" style="display:block;line-height:1.8"><b>🆓 免费额度轮换池(付费不碰,用完自动换下一家)</b><br>'
+  +'📱 短信试用池:<br>'+statusLines('sms').map(esc).join('<br>')
+  +'<br>📧 邮箱长期免费池:<br>'+statusLines('email').map(esc).join('<br>')
+  +'<br>开通办法:在服务商免费注册后,把密钥只放服务器(Supabase Secrets),这里只填后端接口地址,不要填密钥。'
+  +'后端轮换接口已备好:fuyin-send-code(部署后填 https://ayriahgjhqxtmberyxxu.supabase.co/functions/v1/fuyin-send-code)。</div>'
+  +'<label>短信免费池接口(每行:名称|接口地址|免费额度|周期天)</label>'
+  +'<textarea class="inp" id="cfgSmsPool" rows="3" placeholder="阿里云短信试用包|https://你的后端/sms|100|30">'+esc(poolText('sms'))+'</textarea>'
+  +'<label>邮箱免费池接口(每行:名称|接口地址|免费额度|周期天)</label>'
+  +'<textarea class="inp" id="cfgEmailPool" rows="4" placeholder="Brevo免费邮箱|https://你的后端/email|300|1">'+esc(poolText('email'))+'</textarea>'
+  +'<button class="btn full" style="margin-top:12px" onclick="fySaveQuotaPool()">保存免费额度轮换池</button>'
+  +'<button class="btn ghost full" style="margin-top:8px" onclick="fyResetQuotaUsage()">清零本机额度记账</button>';
+ box.appendChild(d)}
+function decorateHints(){
+ var hint=document.getElementById('fyCodeHint');
+ if(hint&&!hint.dataset.fyQuota&&/未配置|演示码/.test(hint.textContent)){
+  hint.dataset.fyQuota='1';
+  hint.innerHTML='🆓 免费额度轮换:点获取验证码后按剩余额度逐家试,用完自动换下一家。<br>'
+   +'📱 '+statusLines('sms').map(esc).join('<br>')+'<br>📧 '+statusLines('email').map(esc).join('<br>')
+   +'<br>未开通真发送前会如实显示演示码,不假装已发。'}}
+function decorateFreePanel(){
+ var p=document.getElementById('fyFreePanel');if(!p||p.querySelector('#fyQuotaFree'))return;
+ var d=document.createElement('div');d.id='fyQuotaFree';
+ d.innerHTML='<h3 style="color:#f0b64a">🆓 免费短信/邮箱额度轮换</h3>'
+  +'<p style="color:#d8c9a3;line-height:1.8">付费不碰。邮箱长期免费池 Brevo 300/天、Mailjet 6000/月、Resend 3000/月轮换;'
+  +'短信只有试用池 Twilio 100条/30天(已验证号码)、阿里云试用包(实名+签名模板),用完自动换下一家,全用完如实演示码并提示邮箱/GitHub/谷歌免费登录。<br>'
+  +'📱 '+statusLines('sms').map(esc).join('<br>')+'<br>📧 '+statusLines('email').map(esc).join('<br>')+'</p>';
+ p.appendChild(d)}
+new MutationObserver(function(){decorateCfg();decorateHints();decorateFreePanel()}).observe(document.body,{childList:true,subtree:true});
+decorateCfg();decorateHints();
+window.fyQuotaInfo=function(){return{build:window.FY_BUILD,paid:'付费不碰,只用免费/试用额度轮换',
+ smsCatalog:CATALOG.sms,emailCatalog:CATALOG.email,
+ smsProviders:sorted('sms').map(function(p){return{name:p.name,quota:p.quota,remaining:remaining(p)===Infinity?'未知':remaining(p),available:available(p)}}),
+ emailProviders:sorted('email').map(function(p){return{name:p.name,quota:p.quota,remaining:remaining(p)===Infinity?'未知':remaining(p),available:available(p)}}),
+ smsStatus:statusLines('sms'),emailStatus:statusLines('email'),
+ honest:'真发送需服务商免费注册+后端接口(密钥只放服务器);未开通/全用完时如实演示码,不假装已发'}};
+})();
+</script>
 </body></html>
