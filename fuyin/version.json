@@ -1,6 +1,6 @@
 {
   "app": "福音",
-  "changelog": "1125流畅优化:合并重复全页扫描/离屏暂停动画/礼物卡按需渲染,不改功能视觉。",
+  "changelog": "手机尺寸优化:顶栏分类作者标题简介右栏底栏字体图标放大,右栏留位不遮挡。",
   "downloadNote": "新版APK由创始人Song Fuyin通过官方渠道发布，下载后直接覆盖安装，本地数据保留。请勿从不明来源下载。",
   "forceUpdate": false,
   "latestVersionCode": 12,
@@ -13,6 +13,6 @@
   "autoUpdate": true,
   "downloadUrl": "",
   "versionCode": 16,
-  "build": "20261214-1215",
+  "build": "20261214-1620",
   "shareUrl": "https://songzhaoxi.github.io/szxfuyin-web/"
 }
