@@ -1,6 +1,6 @@
 {
   "app": "福音",
-  "changelog": "链接版礼物面板同步卡片福音:福音币签到/搜索/全部100款,橄榄枝麦穗葡萄串石榴开头,全部真3D卡面,去掉低级2D中级2.5D旧文案。APK/链接打开自动同步。",
+  "changelog": "欢迎画面换天门耶稣动画:生成视频压缩海报帧(39KB)嵌入+缓拉镜光晕粒子,旧天门天使欢迎退场;指定人物欢迎同图背景,身份卡语音跳过保留。APK/链接打开自动同步。",
   "downloadNote": "新版APK由创始人Song Fuyin通过官方渠道发布，下载后直接覆盖安装，本地数据保留。请勿从不明来源下载。",
   "forceUpdate": false,
   "latestVersionCode": 12,
@@ -13,6 +13,6 @@
   "autoUpdate": true,
   "downloadUrl": "",
   "versionCode": 16,
-  "build": "20261214-1125",
+  "build": "20261214-jesus-video1155",
   "shareUrl": "https://songzhaoxi.github.io/szxfuyin-web/"
 }
