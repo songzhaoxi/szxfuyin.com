@@ -7766,4 +7766,180 @@ setTimeout(decorate,600);
 if(typeof tab!=='undefined'&&tab===0&&typeof homePage!=='undefined')homePage();
 })();
 </script>
+<script>
+/* ===== 全球推流插件:GitHub开源合法集成 build1730 =====
+   hls.js(video-dev,Apache-2.0) HLS/m3u8 国内外直播点播
+   dash.js(Dash-Industry-Forum,BSD-3) MPEG-DASH/mpd 国际
+   Shaka Player(shaka-project,Apache-2.0) DASH+HLS 兜底
+   mpegts.js(xqq,Apache-2.0) HTTP-FLV/MPEG-TS 国内直播常用
+   懒加载多CDN竞速(国内bootcdn/staticfile+jsDelivr/unpkg),只在遇到对应流格式时下载,不拖慢首页。
+   边界:只播合法公开/已授权/官方嵌入流,不绕平台区域限制/DRM/付费墙,不去水印。 */
+(function(){
+window.FY_BUILD='20261214-1730';
+var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+var PLUGINS={
+ hls:{name:'hls.js',repo:'https://github.com/video-dev/hls.js',license:'Apache-2.0',fmt:'HLS .m3u8',region:'国内+国际',global:'Hls',
+  cdns:['https://cdn.bootcdn.net/ajax/libs/hls.js/1.5.20/hls.min.js','https://cdn.staticfile.org/hls.js/1.5.20/hls.min.js','https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js','https://unpkg.com/hls.js@1.5.20/dist/hls.min.js']},
+ dash:{name:'dash.js',repo:'https://github.com/Dash-Industry-Forum/dash.js',license:'BSD-3-Clause',fmt:'MPEG-DASH .mpd',region:'国际为主',global:'dashjs',
+  cdns:['https://cdn.bootcdn.net/ajax/libs/dashjs/4.7.4/dash.all.min.js','https://cdn.staticfile.org/dashjs/4.7.4/dash.all.min.js','https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.all.min.js','https://unpkg.com/dashjs@4.7.4/dist/dash.all.min.js']},
+ shaka:{name:'Shaka Player',repo:'https://github.com/shaka-project/shaka-player',license:'Apache-2.0',fmt:'DASH+HLS 兜底',region:'国内+国际',global:'shaka',
+  cdns:['https://cdn.bootcdn.net/ajax/libs/shaka-player/4.10.9/shaka-player.compiled.js','https://cdn.jsdelivr.net/npm/shaka-player@4.10.9/dist/shaka-player.compiled.js','https://unpkg.com/shaka-player@4.10.9/dist/shaka-player.compiled.js']},
+ mpegts:{name:'mpegts.js',repo:'https://github.com/xqq/mpegts.js',license:'Apache-2.0',fmt:'HTTP-FLV / MPEG-TS .flv/.ts',region:'国内直播常用',global:'mpegts',
+  cdns:['https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js','https://unpkg.com/mpegts.js@1.7.3/dist/mpegts.js']}
+};
+var loading={};
+function loadOne(url,globalName,timeout){
+ return new Promise(function(resolve,reject){
+  if(window[globalName])return resolve(window[globalName]);
+  var s=document.createElement('script');s.src=url;s.async=true;
+  var tm=setTimeout(function(){s.remove();reject(new Error('timeout '+url))},timeout||7000);
+  s.onload=function(){clearTimeout(tm);window[globalName]?resolve(window[globalName]):reject(new Error('no global '+globalName))};
+  s.onerror=function(){clearTimeout(tm);s.remove();reject(new Error('load fail '+url))};
+  document.head.appendChild(s);
+ });
+}
+function loadPlugin(key){
+ var p=PLUGINS[key];if(!p)return Promise.reject(new Error('unknown plugin'));
+ if(window[p.global])return Promise.resolve(window[p.global]);
+ if(loading[key])return loading[key];
+ /* 多CDN竞速:国内源与国际源同时试,谁先好用谁;全失败才报错 */
+ loading[key]=new Promise(function(resolve,reject){
+  var done=false,fails=0;
+  p.cdns.forEach(function(u){
+   loadOne(u,p.global,7000).then(function(g){if(!done){done=true;p.loadedFrom=u;resolve(g)}})
+   .catch(function(){fails++;if(fails>=p.cdns.length&&!done){done=true;loading[key]=null;reject(new Error(p.name+' 全部CDN加载失败'))}});
+  });
+ });
+ return loading[key];
+}
+window.fyLoadStreamPlugin=loadPlugin;
+function fmtOf(url){
+ var u=String(url||'').split('?')[0].toLowerCase();
+ if(/\.m3u8$/.test(u))return 'hls';
+ if(/\.mpd$/.test(u))return 'dash';
+ if(/\.(flv|ts|m2ts)$/.test(u))return 'mpegts';
+ if(/\.(mp4|webm|mov|m4v)$/.test(u))return 'native';
+ return '';
+}
+window.fyStreamFormat=fmtOf;
+function destroyOld(v){
+ try{if(v._fyHls){v._fyHls.destroy();v._fyHls=null}}catch(e){}
+ try{if(v._fyDash){v._fyDash.reset();v._fyDash=null}}catch(e){}
+ try{if(v._fyMpegts){v._fyMpegts.destroy();v._fyMpegts=null}}catch(e){}
+ try{if(v._fyShaka){v._fyShaka.destroy();v._fyShaka=null}}catch(e){}
+}
+async function playStream(v,url){
+ if(!v||!url)return false;
+ var fmt=fmtOf(url);destroyOld(v);v.dataset.fyStreamUrl=url;v.dataset.fyStreamFmt=fmt||'native';
+ try{
+  if(fmt==='hls'){
+   if(v.canPlayType&&v.canPlayType('application/vnd.apple.mpegurl')){v.src=url;return true}
+   var Hls=await loadPlugin('hls');
+   if(Hls.isSupported()){var h=new Hls({enableWorker:true,lowLatencyMode:true});v._fyHls=h;h.loadSource(url);h.attachMedia(v);
+    h.on(Hls.Events.ERROR,function(ev,d){if(d&&d.fatal){if(d.type===Hls.ErrorTypes.NETWORK_ERROR)h.startLoad();else if(d.type===Hls.ErrorTypes.MEDIA_ERROR)h.recoverMediaError();else playShaka(v,url)}});
+    return true}
+   return playShaka(v,url);
+  }
+  if(fmt==='dash'){
+   var dashjs=await loadPlugin('dash');
+   var player=dashjs.MediaPlayer().create();v._fyDash=player;
+   player.on(dashjs.MediaPlayer.events.ERROR,function(){playShaka(v,url)});
+   player.initialize(v,url,false);return true;
+  }
+  if(fmt==='mpegts'){
+   var mpegts=await loadPlugin('mpegts');
+   if(mpegts.isSupported&&mpegts.isSupported()){
+    var isFlv=/\.flv(\?|$)/i.test(url);
+    var mp=mpegts.createPlayer({type:isFlv?'flv':'mpegts',isLive:true,url:url},{enableWorker:true,liveBufferLatencyChasing:true});
+    v._fyMpegts=mp;mp.attachMediaElement(v);mp.load();return true;
+   }
+   v.src=url;return true;
+  }
+  v.src=url;return true;
+ }catch(e){
+  /* 插件CDN全挂时兜底原生/原平台,不黑屏死等 */
+  try{v.src=url}catch(_){}
+  if(typeof toast!=='undefined')toast('推流插件加载失败,已切原生播放/原平台');
+  return false;
+ }
+}
+async function playShaka(v,url){
+ try{
+  var shaka=await loadPlugin('shaka');
+  if(shaka.polyfill)shaka.polyfill.installAll();
+  if(!shaka.Player.isBrowserSupported()){v.src=url;return false}
+  var player=new shaka.Player();v._fyShaka=player;
+  await player.attach(v);await player.load(url);return true;
+ }catch(e){try{v.src=url}catch(_){}return false}
+}
+window.fyPlayStream=playStream;
+/* 自动接管信息流里出现的流地址视频(m3u8/mpd/flv/ts),mp4/webm原生不动 */
+function scan(){
+ document.querySelectorAll('video').forEach(function(v){
+  var url=v.dataset.fyStreamUrl||v.getAttribute('data-stream')||v.currentSrc||v.getAttribute('src')||'';
+  var fmt=fmtOf(url);
+  if(!fmt||fmt==='native')return;
+  if(v.dataset.fyStreamAttached===url)return;
+  v.dataset.fyStreamAttached=url;
+  v.removeAttribute('src');
+  playStream(v,url).then(function(){if(v.autoplay||v.muted){var p=v.play&&v.play();if(p&&p.catch)p.catch(function(){})}});
+ });
+}
+var scanTm=null;
+function scanSoon(){if(scanTm)return;scanTm=setTimeout(function(){scanTm=null;scan()},250)}
+try{new MutationObserver(scanSoon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setInterval(scan,4000);setTimeout(scan,800);
+/* 推流插件中心:分类栏入口+面板(插件/许可证/GitHub/合法测试流) */
+var TESTS=[
+ {name:'HLS测试流(Mux公开测试)',fmt:'hls',url:'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'},
+ {name:'DASH测试流(Akamai BBB公开)',fmt:'dash',url:'https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd'}
+];
+window.fyStreamPanel=function(){
+ var old=document.getElementById('fyStreamPanel');if(old){old.remove();return}
+ var d=document.createElement('div');d.id='fyStreamPanel';
+ d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(5,4,3,.96);color:#fff;overflow:auto;padding:22px 16px 90px';
+ var rows=Object.keys(PLUGINS).map(function(k){var p=PLUGINS[k];
+  return '<div style="background:#161310;border:1px solid rgba(240,182,74,.45);border-radius:16px;padding:14px;margin:10px 0">'
+  +'<div style="font-size:19px;font-weight:800;color:#f0b64a">🔌 '+p.name+' <span style="font-size:13px;color:#9fe8a9">'+(window[p.global]?'已加载':'已安装·懒加载')+'</span></div>'
+  +'<div style="font-size:15px;line-height:1.7;margin-top:4px">'+p.fmt+' · '+p.region+'<br>许可证 '+p.license+' · GitHub <a href="'+p.repo+'" target="_blank" rel="noopener" style="color:#ffd76a">'+p.repo.replace('https://github.com/','')+'</a>'
+  +(p.loadedFrom?'<br>加载源 '+p.loadedFrom:'')+'</div>'
+  +'<button data-load="'+k+'" style="margin-top:8px;background:#f0b64a;color:#201503;border:0;border-radius:99px;padding:9px 18px;font-size:15px;font-weight:800">加载验证</button></div>'}).join('');
+ d.innerHTML='<button onclick="document.getElementById(\'fyStreamPanel\').remove()" style="float:right;background:none;border:1px solid #f0b64a;color:#f0b64a;border-radius:99px;padding:8px 16px;font-size:16px">✕ 关闭</button>'
+ +'<h2 style="color:#f0b64a;margin:4px 0">🌍 全球推流插件中心</h2>'
+ +'<p style="font-size:15px;line-height:1.7;color:#d8c9a3">GitHub开源合法插件,国内+国际CDN竞速懒加载:HLS/DASH/FLV/MPEG-TS流国内外有网就能播,自动换节点。只播合法公开/已授权/官方嵌入内容,不绕平台区域限制/DRM/付费墙,受限内容走原平台。</p>'
+ +rows
+ +'<h3 style="color:#f0b64a">合法公开测试流</h3>'
+ +TESTS.map(function(x,i){return '<button data-test="'+i+'" style="display:block;width:100%;text-align:left;margin:8px 0;background:#241b10;color:#ffd76a;border:1px solid rgba(240,182,74,.5);border-radius:14px;padding:13px;font-size:16px">▶ '+x.name+'</button>'}).join('')
+ +'<video id="fyStreamTest" controls playsinline style="width:100%;border-radius:16px;background:#000;margin-top:10px"></video>'
+ +'<p id="fyStreamMsg" style="font-size:14px;color:#9fe8a9"></p>';
+ document.body.appendChild(d);
+ d.querySelectorAll('[data-load]').forEach(function(b){b.onclick=function(){
+  var msg=d.querySelector('#fyStreamMsg');msg.textContent='加载 '+PLUGINS[b.dataset.load].name+' 中…';
+  loadPlugin(b.dataset.load).then(function(){msg.textContent='✅ '+PLUGINS[b.dataset.load].name+' 加载成功 '+(PLUGINS[b.dataset.load].loadedFrom||'');fyStreamPanel();fyStreamPanel()})
+  .catch(function(e){msg.textContent='❌ '+e.message});
+ }});
+ d.querySelectorAll('[data-test]').forEach(function(b){b.onclick=function(){
+  var x=TESTS[+b.dataset.test],v=d.querySelector('#fyStreamTest'),msg=d.querySelector('#fyStreamMsg');
+  msg.textContent='播放 '+x.name+' …';
+  playStream(v,x.url).then(function(ok){v.play&&v.play().catch(function(){});msg.textContent=ok?'✅ 已用 '+PLUGINS[x.fmt].name+' 接管播放':'⚠️ 插件未接管,已切原生'});
+ }});
+};
+function decorateBtn(){
+ var cats=document.querySelector('.cats');
+ if(cats&&!cats.querySelector('.fy-stream-btn')){
+  var b=document.createElement('button');b.className='fy-stream-btn';b.textContent='🔌推流插件';
+  b.style.cssText='background:linear-gradient(90deg,#7ee0ff,#f0b64a);color:#201503;font-weight:800';
+  b.onclick=function(){fyStreamPanel()};
+  cats.appendChild(b);
+ }
+}
+setInterval(decorateBtn,4000);setTimeout(decorateBtn,700);
+window.fyStreamPluginsInfo=function(){
+ return{build:window.FY_BUILD,
+  plugins:Object.keys(PLUGINS).map(function(k){var p=PLUGINS[k];return{name:p.name,repo:p.repo,license:p.license,format:p.fmt,region:p.region,loaded:!!window[p.global],loadedFrom:p.loadedFrom||'',cdns:p.cdns}}),
+  formats:['HLS .m3u8','MPEG-DASH .mpd','HTTP-FLV .flv','MPEG-TS .ts','MP4/WebM原生'],
+  tests:TESTS,boundary:'合法公开/已授权/官方嵌入;不绕区域限制/DRM/付费墙'};
+};
+})();
+</script>
 </body></html>
