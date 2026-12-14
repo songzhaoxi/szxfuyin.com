@@ -422,7 +422,7 @@ body.dark .meBtns>*{background:#2c3038;color:#eee}
 
 <script>
 "use strict";
-var VERSION="2.9.6";
+var VERSION="2.9.7";
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
@@ -5510,7 +5510,15 @@ window.xyTabNew=function(){tabs.push({t:"新标签",u:""});cur=tabs.length-1;ren
 window.xyTabGo=function(i){cur=i;renderTabs();var f=frame();if(f){if(tabs[i].u)f.src=tabs[i].u;else f.srcdoc=home()}};
 window.xyTabClose=function(i){if(tabs.length===1)return;tabs.splice(i,1);cur=Math.max(0,cur-1);xyTabGo(cur)};
 function home(){var fav=LS("xy_br_fav")||[],hist=(LS("xy_br_hist")||[]).slice(0,6);
- var secs=[["🕊️ 信仰生活",[["📖","圣经","bible"],["🎵","诗歌","hymn"],["🙏","祷告","pray"],["⛪","教会","church"],["📡","直播","live"],["🎬","短视频","shortvideo"]]],
+ var secs=[["🕊️ 福音传递爱 · 总站舞台",[["🏠","总站首页","fy_home","品牌·4D舞台·入口选择"],["🧍","原创数字人","fy_human","全身舞台·眨眼口型表情动作·欢迎语"],["⚙️","数字人设置","fy_human_set","声音/语速/动作/表情/形象/语言"],["💬","向数字人提问","fy_aiask","AI问答·对应信仰AI助手"],["🗂️","四入口卡","fy_four","原主页/博客/潼视/灵阅"]]],
+ ["🤖 数字人AI · FAQ · 公告 · 公开发现",[["❓","FAQ知识库","fy_faq","公开FAQ·快捷分类·对应客服FAQ"],["🕘","本机对话记录","fy_hist8","最多8条"],["🔎","公开发现","fy_discover","博客+潼视公开汇总·对应发现页"],["📣","公开公告","fy_notice","对应信仰公告"],["🛡️","管理员数据","fy_admin","旧主页摘要·仅管理员"]]],
+ ["🏠 原主页 · 福音传递爱",[["🕊️","原主页","fy_legacy","福音·圣经·影视·对应圣经"],["✅","认证体验","fy_legacy2","视频·阅读·对应视频号"],["📖","每日经文","fy_verse","诗篇23:1-2·对应信仰经文"]]],
+ ["✍️ 兆西福音博客",[["📝","博客","fy_blog","文章·见证·创作·对应公众号"],["🧭","博客互动管理","fy_blog_admin","内容/互动/管理/公开数据隔离"]]],
+ ["🎬 视频 · 潼视PoTV",[["🎬","潼视PoTV","fy_potv","视频作品·对应视频号"],["🕘","潼视观看历史","fy_potv_hist","观看历史"],["🧭","潼视互动管理","fy_potv_admin","互动/管理/公开数据"]]],
+ ["📚 兆西 · 灵阅",[["📚","进入灵阅","fy_lingyue","公开资源·专题策展"]]],
+ ["📡 原创直播 · 🎵 音乐 · 🌿 社区同行",[["📡","原创直播","fy_live","公开房间·节目单·审核回放·对应信仰直播"],["🎵","音乐中心","fy_music","授权音频·歌词·播放队列·对应诗歌音乐"],["🌿","社区同行","fy_community","主题挑战·公开活动·互动入口·对应朋友圈"]]],
+ ["🔗 友情链接",[["🤝","友情链接申请","fy_friends","游客用户客户粉丝可申请·审核后公开"],["🌐","已确认站点","fy_friends_list","站点入口与申请分开管理"]]],
+ ["🕊️ 信仰生活",[["📖","圣经","bible"],["🎵","诗歌","hymn"],["🙏","祷告","pray"],["⛪","教会","church"],["📡","直播","live"],["🎬","短视频","shortvideo"]]],
  ["🤖 AI 助手",[["🤖","AI总结","aisum"],["🌐","AI翻译","aitrans"],["🔊","语音朗读","readaloud"],["▦","二维码生成","qr"]]],
  ["📥 保存与阅读",[["📥","离线保存","offline"],["📖","阅读模式","readmode"],["🖼️","图片保存","imgsave"],["📸","网页截图","shot"],["🔄","账号同步","sync"]]],
  ["🧭 浏览器工具",[["⭐","收藏","fav"],["🕘","历史","hist"],["⬇️","下载","dl"],["🌐","翻译","trans"],["📷","扫码","scan"],["🎤","语音搜索","voice"],["▶️","视频播放","video"],["📁","文件打开","file"],["🛡️","广告拦截","ad"],["🔒","隐私模式","priv"],["🔖","书签","bookmark"],["🔍","缩放","zoom"],["↗️","分享","share"]]],
@@ -5519,9 +5527,9 @@ function home(){var fav=LS("xy_br_fav")||[],hist=(LS("xy_br_hist")||[]).slice(0,
  var grid=secs.map(function(sec){
   return '<div style="text-align:left;font-weight:700;font-size:14px;margin:14px 2px 8px">'+sec[0]+'</div>'
   +'<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">'
-  +sec[1].map(function(q){return '<button onclick="parent.xyBrAct(\''+q[2]+'\')" style="border:1px solid '+bd+';border-radius:14px;padding:10px 2px 8px;background:'+bg+';color:inherit;cursor:pointer"><span style="display:block;font-size:23px;line-height:1.25">'+q[0]+'</span><span style="display:block;font-size:11px;line-height:1.3;white-space:nowrap">'+q[1]+'</span></button>'}).join("")
+  +sec[1].map(function(q){return '<button onclick="parent.xyBrAct(\''+q[2]+'\')" style="border:1px solid '+bd+';border-radius:14px;padding:10px 2px 8px;background:'+bg+';color:inherit;cursor:pointer"><span style="display:block;font-size:23px;line-height:1.25">'+q[0]+'</span><span style="display:block;font-size:11px;line-height:1.3;word-break:break-all">'+q[1]+'</span>'+(q[3]?'<span style="display:block;font-size:9px;line-height:1.35;opacity:.65;word-break:break-all;margin-top:2px">'+q[3]+'</span>':"")+'</button>'}).join("")
   +'</div>'}).join("");
- return '<div style="font-family:sans-serif;text-align:center;padding:20px 14px 28px;color:'+(night?"#e8ecf5;background:#101828":"#223")+'"><div style="font-size:46px">🕊️</div><h2 style="margin:4px 0">信仰浏览器</h2><p style="opacity:.75;margin:2px 0">全部功能都在下面，点开就能用，不用横滑</p>'
+ return '<div style="font-family:sans-serif;text-align:center;padding:20px 14px 28px;color:'+(night?"#e8ecf5;background:#101828":"#223")+'"><div style="font-size:46px">🕊️</div><h2 style="margin:4px 0">信仰 · 福音传递爱</h2><p style="opacity:.75;margin:2px 0">兆西原创空间 · 信仰浏览器，全部功能都在下面，点开就能用，不用横滑</p>'
  +grid
  +(fav.length?'<h4>⭐ 我的收藏</h4>'+fav.map(function(f){return '<div><a href="#" onclick="parent.xyWebOpen(\''+f.u+'\');return false">'+f.u+'</a></div>'}).join(""):"")
  +(hist.length?'<h4>🕘 最近浏览</h4>'+hist.map(function(h){return '<div style="font-size:13px;opacity:.8">'+h.u+'</div>'}).join(""):"")+'</div>'}
@@ -5688,6 +5696,7 @@ window.xyBrZoomCycle=function(){var steps=[100,120,140,80];var i=steps.indexOf(z
  var f=frame();if(f)f.style.zoom=zoom+"%";toast("页面缩放 "+zoom+"% 🔍")};
 /* 宫格分发：每个格子真实可用 */
 window.xyBrAct=function(k){
+ if(k.indexOf("fy_")===0){var FY={fy_home:"https://szxfuyin.com/",fy_human:"https://szxfuyin.com/",fy_human_set:"https://szxfuyin.com/",fy_aiask:"https://szxfuyin.com/",fy_four:"https://szxfuyin.com/",fy_faq:"https://szxfuyin.com/",fy_hist8:"https://szxfuyin.com/",fy_discover:"https://szxfuyin.com/",fy_notice:"https://szxfuyin.com/",fy_admin:"https://szxfuyin.com/",fy_legacy:"https://szxfuyin.com/fuyin-legacy.html",fy_legacy2:"https://szxfuyin.com/fuyin-legacy.html",fy_verse:"https://szxfuyin.com/fuyin-legacy.html",fy_blog:"https://szxfuyin.com/blog",fy_blog_admin:"https://szxfuyin.com/blog",fy_potv:"https://szxfuyin.com/potv",fy_potv_hist:"https://szxfuyin.com/potv",fy_potv_admin:"https://szxfuyin.com/potv",fy_lingyue:"https://szxfuyin.com/",fy_live:"https://szxfuyin.com/",fy_music:"https://szxfuyin.com/",fy_community:"https://szxfuyin.com/",fy_friends:"https://szxfuyin.com/friends",fy_friends_list:"https://szxfuyin.com/friends"};go(FY[k]||"https://szxfuyin.com/");return}
  if(k==="bible")go("https://www.bible.com/zh-CN");
  else if(k==="hymn")openVideos();
  else if(k==="pray")xyBrPray();
@@ -5731,6 +5740,8 @@ if(typeof _xyGoBack==="function")window.goBack=function(){_xyGoBack();
 
 var _os=window.openSearch;
 window.openSearch=function(cat){if(_os)_os(cat);setTimeout(function(){var r=document.getElementById("searchResult");if(r&&!document.getElementById("xyBrowserEntry")){var d=document.createElement("div");d.id="xyBrowserEntry";d.className="card";d.style.cssText="display:flex;align-items:center;gap:10px;cursor:pointer";d.innerHTML="<span style='font-size:26px'>🕊️</span><b>信仰浏览器</b><span style='opacity:.65;font-size:13px'>综合搜索 · 页内浏览不跳转</span>";d.onclick=function(){xyBrowser()};r.parentNode.insertBefore(d,r)}},60)};
+var _rdFy=renderDiscover;
+renderDiscover=function(){_rdFy();var b=$("discoverBody");if(b&&!b.querySelector("[data-xy-fy]"))b.insertAdjacentHTML("afterbegin",'<div class="group" data-xy-fy="1" style="margin-top:2px">'+grow("🕊️","#c9a227","福音传递爱 · 兆西原创空间","总站/数字人/博客/潼视/灵阅/直播/音乐/社区/友情链接","xyBrowser()")+"</div>")};
 })();
 </script>
 <script>
@@ -5739,7 +5750,7 @@ window.openSearch=function(cat){if(_os)_os(cat);setTimeout(function(){var r=docu
    朋友权限 / 设置全项 / 未成年关怀等 / 右上角菜单 / 群信息 / 群聊@人与按住转文字 */
 (function(){
 "use strict";
-window.VERSION="2.9.6";
+window.VERSION="2.9.7";
 var DEF={earpiece:false,sendBtn:true,imgSearch:true,voiceToText:true,autoDownload:false,autoSave:false,
  soundEnhance:false,minorCare:false,emailRemind:false,newsRemind:true,notifySound:true,notifyVibrate:true,
  notifyDetail:true,momentNotify:true,videoNotify:true,callNotify:true,autoUpdate:true,showGroupNick:true};
