@@ -9612,7 +9612,7 @@ body:not(.fy-founder-secret) #fbtn{display:none!important}
 <script>
 /* ===== 2200 创始人登录入口全隐藏:任何手机登录页/个人中心都不展示,点logo7次才显现 ===== */
 (function(){
-window.FY_BUILD='20261214-2200';
+window.FY_BUILD='20261214-2210';
 var tag=document.getElementById('fyBuildTag');
 if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
 var revealed=false,taps=0,lastTap=0,hideTimer=null;
@@ -9658,6 +9658,49 @@ guard();
 new MutationObserver(function(){guard();}).observe(document.body,{childList:true,subtree:true});
 setInterval(guard,1500);
 window.fyFounderHiddenInfo=function(){return{build:window.FY_BUILD,hidden:!revealed,gesture:'login logo tap 7 times'}};
+})();
+</script>
+
+<script>
+/* ===== 双服务器互通通用 build2210: 创始人服务器(A) + Muse服务器(B),一个用不了自动换能用的 ===== */
+(function(){
+var BUILD='20261214-2210';
+var A={id:'A',name:'创始人服务器',desc:'GitHub Pages入口+Supabase云后端(账号/登录)+官网仓库',health:'https://ayriahgjhqxtmberyxxu.supabase.co/auth/v1/health',page:'https://songzhaoxi.github.io/szxfuyin-web/'};
+var B={id:'B',name:'Muse服务器',desc:'国内镜像加速+本机缓存+免费AI/推流节点(卡片后台无公开接口,数据经同一云账号互通)',health:'https://gh-proxy.com/https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/fuyin/version.json',page:'https://ghfast.top/https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/fuyin-app/index.html'};
+var MIRRORS=['https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/','https://gh-proxy.com/https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/','https://ghfast.top/https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/','https://cdn.jsdelivr.net/gh/songzhaoxi/szxfuyin.com@main/'];
+var state={A:{ok:null,ms:null},B:{ok:null,ms:null},active:localStorage.getItem('fy_active_server')||'A',checked:0};
+function save(){try{localStorage.setItem('fy_active_server',state.active);localStorage.setItem('fy_dual_state',JSON.stringify(state))}catch(e){}}
+function ping(url,ms){var t=Date.now();return new Promise(function(res){var c=new AbortController();var to=setTimeout(function(){c.abort();res({ok:false,ms:ms})},ms||6000);fetch(url,{method:'GET',cache:'no-store',signal:c.signal}).then(function(r){clearTimeout(to);res({ok:r.status<500,ms:Date.now()-t,status:r.status})}).catch(function(){clearTimeout(to);res({ok:false,ms:Date.now()-t})})})}
+function check(silent){return Promise.all([ping(A.health),ping(B.health)]).then(function(r){state.A=r[0];state.B=r[1];state.checked=Date.now();var prev=state.active;
+ if(state.A.ok&&state.B.ok)state.active=(state.A.ms<=state.B.ms*1.5)?'A':'B';
+ else if(state.A.ok)state.active='A';else if(state.B.ok)state.active='B';
+ save();if(!silent&&typeof toast==='function')toast(state.A.ok||state.B.ok?('双服务器:当前用'+(state.active==='A'?A.name:B.name)):'双服务器都连不上,已切本机缓存');
+ if(prev!==state.active&&typeof toast==='function')toast('已自动切换到'+(state.active==='A'?A.name:B.name));
+ if(state.A.ok)flushQueue();return state})}
+/* GET镜像自动换源: daily/version等仓库文件一源失败换下一源 */
+var _fetch=window.fetch.bind(window);
+window.fetch=function(input,init){var url=typeof input==='string'?input:(input&&input.url)||'';
+ var m=url.match(/szxfuyin\.com\/(?:main\/)?(fuyin\/[a-z]+\.json|fuyin-app\/index\.html)/);
+ if(m&&(!init||!init.method||init.method==='GET')){var path=m[1];var i=0;var tryNext=function(){return _fetch(MIRRORS[i]+path,init).then(function(r){if(!r.ok&&i<MIRRORS.length-1){i++;return tryNext()}return r}).catch(function(e){if(i<MIRRORS.length-1){i++;return tryNext()}throw e})};return tryNext()}
+ if(/supabase\.co/.test(url)){return _fetch(input,init).then(function(r){if(r.status>=500){state.A.ok=false;if(state.B.ok!==false){state.active='B';save()}}return r}).catch(function(e){state.A.ok=false;state.active='B';save();queueReq(url,init);if(typeof toast==='function')toast('创始人服务器连不上,已切Muse服务器/缓存,恢复后自动同步');throw e})}
+ return _fetch(input,init)};
+function queueReq(url,init){try{if(!init||!init.method||init.method==='GET')return;if(/auth\/v1\/(token|signup)/.test(url))return;var q=JSON.parse(localStorage.getItem('fy_offline_queue')||'[]');q.push({url:url,method:init.method,headers:init.headers||{},body:typeof init.body==='string'?init.body:null,t:Date.now()});localStorage.setItem('fy_offline_queue',JSON.stringify(q.slice(-50)))}catch(e){}}
+function flushQueue(){try{var q=JSON.parse(localStorage.getItem('fy_offline_queue')||'[]');if(!q.length)return Promise.resolve(0);var done=0;var chain=Promise.resolve();q.forEach(function(it){chain=chain.then(function(){return _fetch(it.url,{method:it.method,headers:it.headers,body:it.body}).then(function(r){if(r.status<500)done++}).catch(function(){})})});return chain.then(function(){if(done===q.length)localStorage.removeItem('fy_offline_queue');return done})}catch(e){return Promise.resolve(0)}}
+function panel(){check(true).then(function(){var q=[];try{q=JSON.parse(localStorage.getItem('fy_offline_queue')||'[]')}catch(e){}
+ var old=document.getElementById('fy-dual-panel');if(old)old.remove();
+ var d=document.createElement('div');d.id='fy-dual-panel';d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:18px';
+ function card(s,st){var on=state.active===s.id;return '<div style="border:2px solid '+(on?'#f0b64a':'#444')+';border-radius:16px;padding:14px;margin:10px 0;background:#161310"><b style="font-size:19px">'+(s.id==='A'?'👑 ':'🤖 ')+s.name+(on?' · 当前使用':'')+'</b><div style="color:#ccc;margin:6px 0">'+s.desc+'</div><div>'+(st.ok===null?'检测中…':st.ok?'✅ 正常 '+st.ms+'ms':'❌ 连不上')+'</div><button data-srv="'+s.id+'" style="margin-top:10px;padding:10px 18px;border-radius:999px;border:0;background:#f0b64a;font-weight:800">切换到这个</button></div>'}
+ d.innerHTML='<div style="max-width:520px;width:100%;max-height:88dvh;overflow:auto;background:#0a0908;color:#fff;border-radius:20px;padding:20px;border:1px solid #f0b64a"><h2 style="margin:0">🖥 双服务器互通</h2><p style="color:#ddd">你的服务器和Claude服务器互通通用:同一账号、同一每日视频、同一版本。一个用不了自动换能用的,恢复后自动同步。待同步队列:'+q.length+'条</p>'+card(A,state.A)+card(B,state.B)+'<button id="fy-dual-sync" style="width:100%;padding:13px;border-radius:999px;border:0;background:#fe2c55;color:#fff;font-weight:800;font-size:17px">立即检测并同步</button><button id="fy-dual-close" style="width:100%;padding:12px;margin-top:10px;border-radius:999px;border:1px solid #666;background:transparent;color:#fff">关闭</button></div>';
+ document.body.appendChild(d);
+ d.querySelector('#fy-dual-close').onclick=function(){d.remove()};
+ d.querySelector('#fy-dual-sync').onclick=function(){check(false).then(function(){panel()})};
+ d.querySelectorAll('[data-srv]').forEach(function(b){b.onclick=function(){state.active=b.getAttribute('data-srv');save();panel()}});
+ d.onclick=function(e){if(e.target===d)d.remove()};})}
+function inject(){if(document.getElementById('fy-dual-btn'))return;var cats=document.querySelector('.cats,#cats,.fy-cats');var host=cats||document.body;var b=document.createElement('button');b.id='fy-dual-btn';b.textContent='🖥双服务器';b.style.cssText=cats?'background:linear-gradient(90deg,#f0b64a,#9fe8a9);color:#201503;font-weight:800;border-radius:999px;padding:7px 13px;border:0;white-space:nowrap':'position:fixed;right:12px;bottom:150px;z-index:9998;background:#f0b64a;color:#201503;font-weight:800;border-radius:999px;padding:9px 13px;border:0';b.onclick=panel;host.appendChild(b)}
+window.fyDualServers={check:check,panel:panel,state:function(){return state},flush:flushQueue,build:BUILD};
+window.addEventListener('online',function(){check(true)});
+setTimeout(function(){inject();check(true)},2500);setInterval(function(){inject();check(true)},300000);
+new MutationObserver(function(){inject()}).observe(document.body,{childList:true});
 })();
 </script>
 </body></html>
