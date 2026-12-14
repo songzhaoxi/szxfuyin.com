@@ -7986,4 +7986,18 @@ window.fyJesusLiveInfo=function(){return{build:window.FY_BUILD,videoKB:591,style
 body{font-size:17px}
 </style>
 <script>(function(){window.FY_BUILD='20261214-1850';var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;})();</script>
+<script>
+(function(){window.FY_BUILD='20261214-1900';var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+var last='';
+function nameOf(){try{var u=JSON.parse(localStorage.getItem('fy_user')||localStorage.getItem('fy_current_user')||'null');if(u&&(u.name||u.nickname||u.username))return u.name||u.nickname||u.username}catch(e){}
+var el=document.querySelector('.fy-wel2 .fy-wel-name,.fy-wel2 h1,.fy-wel2 .fy-tm-name');var s=el?el.textContent.trim():'';
+s=s.replace(/欢迎|进入直播间|来到福音|驾临/g,'').trim();return s||'朋友'}
+function greet(){var n=nameOf();var key=n+location.hash;if(last===key)return;last=key;
+var v=document.querySelector('.fy-jesus-live');if(v){try{v.currentTime=0;v.play()}catch(e){}}
+setTimeout(function(){try{if(window.fyVoice)fyVoice('欢迎'+n+'来到福音，平安与你们同在，愿主赐福给你。')}catch(e){}},700)}
+new MutationObserver(function(){if(document.querySelector('.fy-wel2'))greet()}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',function(e){var s=(e.target.textContent||'');if(/登录|注册|游客|关注/.test(s))setTimeout(greet,1200)},true);
+window.fyPersonalWelcomeInfo=function(){return{build:window.FY_BUILD,rule:'用户客户游客关注注册登录自动欢迎,语音欢迎某某来到福音,耶稣视频重播口型同段',name:nameOf()}};
+})();
+</script>
 </body></html>
