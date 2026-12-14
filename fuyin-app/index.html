@@ -9848,4 +9848,88 @@ fixStats();liveSetup();
 window.fyRealInfo=function(){return{stats:stats(),aiAccounts:AIS.map(function(a){return a.name}),liveBrand:!!document.getElementById('fy-live-brand'),liveNotice:!!document.getElementById('fy-live-notice'),rule:'人数真实记录不虚构/AI标注回话/直播公告欢迎'}};
 })();
 </script>
+<script>/* AI分工管理直播间: Muse总管理分派,客服AI巡查违规,小信欢迎,小助手互动,官方公告;违规拦截警告禁言 */
+(function(){window.FY_BUILD='20261214-2250';
+var TEAM=[
+ {name:'Muse 助手',duty:'总管理·房管队长',job:'分派任务、巡查汇总、处理申诉'},
+ {name:'福音官方客服',duty:'巡查房管',job:'查违规、警告、禁言'},
+ {name:'小信',duty:'欢迎接待',job:'欢迎新人、引导关注'},
+ {name:'福音小助手',duty:'互动答疑',job:'回话、答问题、陪聊'},
+ {name:'福音官方',duty:'公告管理',job:'发公告、活动、直播规则'}];
+window.fyAiTeam=TEAM;
+var BAD=[
+ {re:/加微信|加我微信|微信号|vx[:：]|v信|加QQ|QQ群|私聊我|加好友赚钱/,why:'引流'},
+ {re:/https?:\/\/|www\.|\.com|\.cn|\.top|点击链接|扫码进/,why:'外链广告'},
+ {re:/1[3-9]\d{9}/,why:'留手机号'},
+ {re:/刷单|兼职赚钱|日赚|月入|投资返利|稳赚|彩票|赌博|博彩|下注|贷款|套现/,why:'诈骗赌博'},
+ {re:/色情|约炮|裸聊|成人视频|黄片/,why:'色情'},
+ {re:/傻逼|操你|去死|滚蛋|贱人|王八蛋|草泥马/,why:'辱骂'},
+ {re:/代充|低价出售|出售账号|卖号|刷粉|刷赞|买粉丝/,why:'违规交易'}];
+function check(text){var t=String(text||'');
+ for(var i=0;i<BAD.length;i++)if(BAD[i].re.test(t))return BAD[i].why;
+ return null}
+window.fyCheckViolation=check;
+function warns(){try{return LS.get('fy_warn',{})||{}}catch(e){return{}}}
+function mutedUntil(){try{return LS.get('fy_muted_until',0)||0}catch(e){return 0}}
+function isFounderSafe(){try{return typeof isFounder==='function'&&isFounder()}catch(e){return false}}
+function punish(why,scene){var me='用户';try{me=myName()}catch(e){}
+ var w=warns();w[me]=(w[me]||0)+1;try{LS.set('fy_warn',w)}catch(e){}
+ var n=w[me];
+ if(n>=3){try{LS.set('fy_muted_until',Date.now()+10*60*1000);w[me]=0;LS.set('fy_warn',w)}catch(e){}
+  return '⛔ '+me+' 多次违规（'+why+'），已被房管禁言10分钟，请文明发言。'}
+ return '⚠️ '+me+' 这条含'+why+'内容，已拦截（第'+n+'次警告，3次禁言）。直播间禁止广告引流、辱骂、诈骗、色情赌博。'}
+function guard(text,scene){if(isFounderSafe())return null;
+ if(Date.now()<mutedUntil())return '⛔ 你已被禁言，剩余约'+Math.ceil((mutedUntil()-Date.now())/60000)+'分钟，请文明发言。';
+ var why=check(text);if(why)return punish(why,scene);
+ /* 刷屏:同文连发3次 */
+ try{var last=LS.get('fy_last_msg',{});if(last.t===text&&Date.now()-last.at<30000){last.n=(last.n||1)+1}else{last={t:text,n:1}}
+  last.at=Date.now();LS.set('fy_last_msg',last);
+  if(last.n>=3){LS.set('fy_last_msg',{t:'',n:0,at:0});return punish('刷屏',scene)}}catch(e){}
+ return null}
+/* 直播信息栏拦截 */
+if(typeof window.sendDanmu==='function'&&!window.__fyModDanmu){window.__fyModDanmu=1;
+ var _sd=window.sendDanmu;
+ window.sendDanmu=function(){var inp=document.getElementById('dtext');var t=inp?(inp.value||'').trim():'';
+  var block=t?guard(t,'live'):null;
+  if(block){if(inp)inp.value='';
+   try{danmu('福音官方客服 🤖房管',block)}catch(e){}
+   try{toast('已被房管拦截')}catch(e){}
+   return}
+  return _sd()};
+}
+/* 评论区拦截 */
+if(typeof window.sendComment==='function'&&!window.__fyModComment){window.__fyModComment=1;
+ var _sc=window.sendComment;
+ window.sendComment=function(id){var inp=document.getElementById('ctext');var t=inp?(inp.value||'').trim():'';
+  var block=t?guard(t,'comment'):null;
+  if(block){if(inp)inp.value='';try{toast(block)}catch(e){}return}
+  return _sc(id)};
+}
+/* 公告栏加房管分工+规则;进房Claude宣布分派;定时巡查播报 */
+var announced='',patrolTimer=null,pi=0;
+function setup(){var live=document.querySelector('#live');if(!live){announced='';return}
+ var notice=document.getElementById('fy-live-notice');
+ if(notice&&!notice.dataset.fyTeam){notice.dataset.fyTeam='1';
+  notice.innerHTML='<b>📢 公告</b> 欢迎来到福音直播间🕊️ AI房管在线管理：Muse总管理 · 客服巡查 · 小信欢迎 · 小助手互动 · 官方公告。禁止广告引流/辱骂/诈骗/色情赌博，违规警告3次禁言。'}
+ var key='';try{key=String(roomNo||'live')}catch(e){key='live'}
+ if(announced!==key){announced=key;
+  setTimeout(function(){try{danmu('Muse 助手 🤖房管队长','AI房管已就位：客服巡查违规，小信欢迎新人，小助手互动答疑，官方发公告，我总管理。有事在信息栏喊我')}catch(e){}},2600);
+  clearInterval(patrolTimer);
+  var patrol=[
+   ['福音官方客服 🤖房管','巡查中：请勿发广告、链接、微信QQ引流，违规会被拦截警告'],
+   ['小信 🤖','新来的朋友欢迎你🕊️ 点关注，每天都有福音视频'],
+   ['福音小助手 🤖','有问题直接问我，圣经、祷告、直播都可以聊'],
+   ['福音官方 🤖','公告：文明发言彼此相爱，送礼物为直播间加油🎁'],
+   ['Muse 助手 🤖房管队长','直播间秩序正常，我在巡查管理，大家安心观看']];
+  patrolTimer=setInterval(function(){if(!document.querySelector('#live')){clearInterval(patrolTimer);return}
+   var p=patrol[pi++%patrol.length];try{danmu(p[0],p[1])}catch(e){}},120000);
+ }
+}
+var busy=false;
+new MutationObserver(function(){if(busy)return;busy=true;
+ requestAnimationFrame(function(){busy=false;setup()})}).observe(document.body,{childList:true,subtree:true});
+setup();
+window.fyModInfo=function(){return{team:TEAM,warns:warns(),mutedUntil:mutedUntil(),rule:'AI分工管理/违规拦截警告3次禁言10分钟/创始人主官方不拦截'}};
+})();
+</script>
 </body></html>
