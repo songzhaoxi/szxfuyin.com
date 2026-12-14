@@ -8893,17 +8893,17 @@ window.fyIdentityInfo=function(){
    删除已被全景版取代的1845/2010两段内嵌旧欢迎视频(文件瘦身约1.2MB,
    打开解析更快);欢迎打开时暂停信息流视频,欢迎关闭即停欢迎视频解码。 */
 .fy-jesus-full{background:linear-gradient(180deg,#2a0d02,#160601 60%,#0d0300)!important}
-.fy-jesus-full img{filter:brightness(.45)!important;transform:none!important;opacity:.55}
-.fy-jesus-full video.fy-jw-video{inset:auto!important;top:7dvh!important;left:-30%!important;right:auto!important;width:160%!important;max-width:none!important;height:46dvh!important;max-height:46dvh!important;object-fit:cover!important;object-position:center 42%!important;border:none!important;border-radius:0 0 26px 26px;box-shadow:0 10px 34px rgba(0,0,0,.55);animation:fyJwSlide 13s ease-in-out infinite alternate;will-change:transform}
+.fy-jesus-full img{filter:brightness(.4)!important;transform:none!important;opacity:.4;object-fit:contain!important}
+.fy-jesus-full video.fy-jw-video{inset:auto!important;top:6dvh!important;left:0!important;right:auto!important;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:16/9!important;max-height:40dvh!important;object-fit:contain!important;object-position:center!important;background:#140801;border:none!important;border-radius:0 0 22px 22px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:none!important;transform:none!important}
 @keyframes fyJwSlide{from{transform:translateX(7.5%)}to{transform:translateX(-7.5%)}}
 .fy-jw-dot{display:none!important}
-.fy-jw-cap{display:block!important;top:calc(7dvh + 46dvh + 8px)!important;font-size:13px!important;letter-spacing:1px}
+.fy-jw-cap{display:block!important;top:calc(6dvh + min(56.25vw,40dvh) + 8px)!important;font-size:13px!important;letter-spacing:1px}
 .fy-wel2 .card{left:14px!important;right:14px!important;bottom:2dvh!important;max-height:36dvh!important;padding:9px 14px 8px!important;border-radius:18px!important;box-shadow:0 8px 26px rgba(0,0,0,.5)!important}
 .fy-wel2 .card .top{font-size:12px!important;letter-spacing:2px!important}
 .fy-wel2 .card h2{font-size:clamp(19px,5.4vw,24px)!important;margin:3px 0!important;line-height:1.25!important}
 .fy-jf-sound{top:calc(8px + env(safe-area-inset-top))!important;font-size:13px!important;padding:7px 12px!important;max-width:64vw;box-shadow:0 4px 14px rgba(0,0,0,.45)!important}
 .fy-wel2 .skip2{font-size:13px!important;padding:7px 12px!important}
-@media(max-height:700px){.fy-jesus-full video.fy-jw-video{top:6dvh!important;height:42dvh!important;max-height:42dvh!important}.fy-jw-cap{top:calc(6dvh + 42dvh + 6px)!important}}
+@media(max-height:700px){.fy-jesus-full video.fy-jw-video{top:5dvh!important;max-height:36dvh!important}.fy-jw-cap{top:calc(5dvh + min(56.25vw,36dvh) + 6px)!important}}
 /* 流畅:离屏幻灯片跳过渲染,图片异步,点按无延迟 */
 #feed .slide{content-visibility:auto;contain-intrinsic-size:auto 100dvh}
 img{content-visibility:auto}
@@ -9352,11 +9352,47 @@ new MutationObserver(function(){
  var h=document.querySelector('.fy-wel2');if(!h)return;
  var u=curUser();
  if(document.querySelector('.fy-auth')||!u||(isGuestU(u)&&!explicitGuest()))h.remove();
-}).observe(document.body,{childList:true,subtree:true});
+}).observe(document.body,{childList:true,subtree:false});
 window.fyExplicitGuestInfo=function(){var u=curUser();return{build:window.FY_BUILD,
  rule:'没点游客浏览不自动游客登录、不弹游客欢迎,回登录页自己选;亲手点游客才游客欢迎;已登录/创始人重开欢迎不变',
  explicitGuest:explicitGuest(),current:u?(isGuestU(u)?'游客':u.name):'未登录',
  showing:!!document.querySelector('.fy-wel2')}};
+})();
+</script>
+<style>
+/* ===== 欢迎全部人物同框+流畅+登录保持 20261214-2160 =====
+   耶稣全景视频完整16:9 contain同框:耶稣+众人+市集同一画面全部看得见,
+   不放大、不平移、不裁切;尺寸适中上部画面,身份卡在下不挡人。
+   流畅:欢迎关全屏旋转光线/羽毛雨(最吃GPU),手机关毛玻璃,
+   离屏幻灯片动画暂停。 */
+.fy-wel2 .rays,.fy-wel2 .feather,.fy-wel2 .beam{display:none!important}
+@media(max-width:640px){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+#feed .slide{contain:layout paint}
+#feed .slide:not(.active) *{animation-play-state:paused!important}
+</style>
+<script>
+(function(){
+window.FY_BUILD='20261214-2160';var t=document.getElementById('fyBuildTag');
+if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+/* 登录保持:真账号在 fy_user 就清游客标记并同步全局身份,绝不被游客覆盖/串号;
+   没点游客的旧游客欢迎立即收起(2150门禁的轻量兜底,1.5秒一次不扫全页) */
+function guard(){
+ var u=lsGet('fy_user',null);
+ if(u&&u.name&&!u.guest&&u.name!=='游客'){
+  try{sessionStorage.removeItem('fy_guest_explicit')}catch(e){}
+  try{if(localStorage.getItem('fy_guest_at')&&JSON.parse(localStorage.getItem('fy_guest_at'))>0)localStorage.setItem('fy_guest_at','0')}catch(e){}
+  try{if(typeof user==='undefined'||!user||user.name!==u.name||String(user.no||'')!==String(u.no||''))user=u}catch(e){}
+ }else if(u&&(u.guest||u.name==='游客')){
+  var explicit=false;try{explicit=sessionStorage.getItem('fy_guest_explicit')==='1'}catch(e){}
+  if(!explicit){var h=document.querySelector('.fy-wel2');if(h)h.remove()}
+ }
+}
+guard();setInterval(guard,1500);
+window.fyWelcomeAllInfo=function(){var v=document.querySelector('video.fy-jw-video');
+ return{build:window.FY_BUILD,fix:'欢迎耶稣完整16:9全部人物同框不裁切不平移,尺寸适中身份卡不挡;关旋转光线羽毛雨+手机毛玻璃+离屏动画暂停流畅优化;真账号清游客标记同步身份不串号,没点游客不弹欢迎',
+ showing:!!v,fit:v?getComputedStyle(v).objectFit:null,
+ videoW:v?Math.round(v.getBoundingClientRect().width):null,winW:innerWidth}};
 })();
 </script>
 </body></html>
