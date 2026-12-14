@@ -8082,4 +8082,49 @@ window.fyTianmenWelcomeInfo=window.fyJesusVideoWelcomeInfo;
 })();
 </script>
 
+
+<style id="fy-upgrade1200">
+/* 收尾整合:天使+圣经人物同台不重叠,旧粗糙层隐藏 */
+.fy-ga{display:none!important}
+.fy-ga2 .angel2{left:27%!important;width:min(50vw,250px)!important;top:15%!important}
+.fy-ga2 .bubble{display:none!important}
+.fy-char .fig{left:73%!important;width:min(52vw,260px)!important;top:13%!important}
+.fy-char .bubble{top:auto!important;bottom:calc(96px + env(safe-area-inset-bottom))!important}
+@media(max-width:420px){.fy-ga2 .angel2{left:26%!important}.fy-char .fig{left:74%!important}}
+</style>
+<script>
+/* ===== 升级收尾 20261214-1200:100礼物天使+人物/欢迎指定不重复/真实号角 ===== */
+(function(){
+/* 天使层被人物层移除时保留为同台陪衬(左天使右人物,五官眨眼说话都在) */
+var savedAngel=null;
+new MutationObserver(function(muts){
+ muts.forEach(function(m){
+  m.removedNodes.forEach(function(n){
+   if(n.classList&&n.classList.contains('fy-ga2'))savedAngel=n;
+  });
+  m.addedNodes.forEach(function(n){
+   if(n.classList&&n.classList.contains('fy-char')&&savedAngel&&!document.querySelector('.fy-ga2')){
+    document.body.appendChild(savedAngel);
+    setTimeout(function(){if(savedAngel)savedAngel.remove()},4500);
+   }
+  });
+ });
+}).observe(document.body,{childList:true});
+/* 号角统一真实铜管版 */
+if(window.fyRealHorn){window.horn=window.fyRealHorn;try{horn=window.fyRealHorn}catch(e){}}
+window.FY_BUILD='20261214-1200';
+var tag=document.getElementById('fyBuildTag');if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+window.fyUpgrade1200Info=function(){
+ var out={build:window.FY_BUILD};
+ try{out.true100=window.fyTrue100Info&&{total:fyTrue100Info().total,uniqueSignatures:fyTrue100Info().uniqueSignatures,gateCount:fyTrue100Info().gateCount}}catch(e){}
+ try{out.angel=window.fyAngelFaceInfo&&{gifts:fyAngelFaceInfo().gifts,blink:fyAngelFaceInfo().blink,talk:fyAngelFaceInfo().talk,horn:fyAngelFaceInfo().horn,unique:new Set(fyAngelFaceInfo().signatures).size}}catch(e){}
+ try{out.persons=window.fyBible100Info&&{total:fyBible100Info().total,unique:fyBible100Info().unique}}catch(e){}
+ try{out.welcome=window.fyDesignWelcomeInfo&&fyDesignWelcomeInfo()}catch(e){}
+ out.hornReal=typeof window.fyRealHorn==='function';
+ out.welcomeRoles=['用户','关注','粉丝','游客','注册','登录','创始人'];
+ return out;
+};
+})();
+</script>
+
 </body></html>

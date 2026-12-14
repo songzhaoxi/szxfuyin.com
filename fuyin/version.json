@@ -1,6 +1,6 @@
 {
   "app": "福音",
-  "changelog": "欢迎画面换天门耶稣动画:生成视频压缩海报帧(39KB)嵌入+缓拉镜光晕粒子,旧天门天使欢迎退场;指定人物欢迎同图背景,身份卡语音跳过保留。APK/链接打开自动同步。",
+  "changelog": "100礼物升级:天使肢体语言五官精致眨眼说话+100圣经人物不重复+场景音乐逐款不重复;欢迎指定人物天使不重复,用户关注粉丝游客注册登录专属欢迎置顶;真实铜管号角声。天门耶稣欢迎保留。",
   "downloadNote": "新版APK由创始人Song Fuyin通过官方渠道发布，下载后直接覆盖安装，本地数据保留。请勿从不明来源下载。",
   "forceUpdate": false,
   "latestVersionCode": 12,
@@ -13,6 +13,6 @@
   "autoUpdate": true,
   "downloadUrl": "",
   "versionCode": 16,
-  "build": "20261214-jesus-video1155",
+  "build": "20261214-1200",
   "shareUrl": "https://songzhaoxi.github.io/szxfuyin-web/"
 }
