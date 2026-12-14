@@ -7484,7 +7484,7 @@ GitHub/谷歌走官方授权页(不在福音里输第三方密码),需配置 Cli
 window.FY_BUILD='20261214-1645';
 var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
 var mode='pwd'; /* pwd|sms|email|register|reset */
-function cfg(){try{return JSON.parse(localStorage.getItem('fy_auth_config')||'{}')}catch(e){return{}}}
+function cfg(){var d={githubClientId:'Ov23liybKOl8VFAvVhf8',googleClientId:'1014637444044-4atjf043c0315qeviubecd165itdt5h0.apps.googleusercontent.com'};try{var c=JSON.parse(localStorage.getItem('fy_auth_config')||'{}');c.githubClientId=c.githubClientId||d.githubClientId;c.googleClientId=c.googleClientId||d.googleClientId;return c}catch(e){return d}}
 function users(){return LS.get('users',{})}
 function saveUsers(u){LS.set('users',u)}
 function norm(s){return String(s||'').trim()}
@@ -7942,4 +7942,5 @@ window.fyStreamPluginsInfo=function(){
 };
 })();
 </script>
+<script>(function(){window.FY_BUILD='20261214-1740';var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;window.fyOAuthConfigInfo=function(){return{build:window.FY_BUILD,githubClientId:'Ov23liybKOl8VFAvVhf8',googleClientId:'1014637444044-4atjf043c0315qeviubecd165itdt5h0.apps.googleusercontent.com',note:'Client ID已内置登录配置,点GitHub/谷歌去官方授权页;完成登录仍需后端换令牌接口(tokenEndpoint)配置'}}})();</script>
 </body></html>

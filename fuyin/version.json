@@ -1,6 +1,6 @@
 {
   "app": "福音",
-  "changelog": "全球推流插件:GitHub开源hls.js(Apache-2.0)/dash.js(BSD-3)/Shaka(Apache-2.0)/mpegts.js(Apache-2.0)合法集成,国内+国际CDN竞速懒加载,HLS/DASH/FLV/TS国内外推流,插件中心+合法测试流;不绕区域限制/DRM。",
+  "changelog": "GitHub/谷歌登录Client ID已填入登录配置:点按钮去官方授权页登录;完成登录仍需后端换令牌接口。全球推流插件:GitHub开源hls.js(Apache-2.0)/dash.js(BSD-3)/Shaka(Apache-2.0)/mpegts.js(Apache-2.0)合法集成,国内+国际CDN竞速懒加载,HLS/DASH/FLV/TS国内外推流,插件中心+合法测试流;不绕区域限制/DRM。",
   "downloadNote": "新版APK由创始人Song Fuyin通过官方渠道发布，下载后直接覆盖安装，本地数据保留。请勿从不明来源下载。",
   "forceUpdate": false,
   "latestVersionCode": 12,
@@ -13,6 +13,6 @@
   "autoUpdate": true,
   "downloadUrl": "",
   "versionCode": 16,
-  "build": "20261214-1730",
+  "build": "20261214-1740",
   "shareUrl": "https://songzhaoxi.github.io/szxfuyin-web/"
 }
