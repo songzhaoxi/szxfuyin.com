@@ -1,17 +1,18 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>福音 · 福音传递爱</title><script id="fy-perf-early">/*流畅优化1215:不改功能视觉,只合并重复全页扫描*/
+<title>福音 · 福音传递爱</title><script id="fy-perf-early">/*流畅优化1215+2040:合并重复全页扫描,欢迎/登录靠MutationObserver即时触发*/
 (function(){if(window.__fyPerf)return;window.__fyPerf=1;
 var MO=window.MutationObserver;
 if(MO){window.MutationObserver=function(cb){var pending=[],timer=0,last=0;
 function flush(){timer=0;last=Date.now();var r=pending;pending=[];try{cb(r,obs)}catch(e){}}
 function check(){if(document.hidden){timer=setTimeout(check,600);return}requestAnimationFrame(flush)}
 var obs=new MO(function(recs){if(pending.length<300)pending=pending.concat(recs);
-if(timer)return;var wait=Math.max(0,180-(Date.now()-last));timer=setTimeout(check,wait)});
+if(timer)return;var wait=Math.max(0,260-(Date.now()-last));timer=setTimeout(check,wait)});
 return obs};window.MutationObserver.prototype=MO.prototype}
 var si=window.setInterval;
 window.setInterval=function(fn,delay){try{var n=fn&&fn.name;
-if((n==='decorate'||n==='bindHome')&&delay<4000)delay=4000}catch(e){}
+if(/^(decorate|bindHome|scan|bindCovers)/.test(n||'')&&delay<5000)delay=5000;
+if((n==='ensure'||n==='mount')&&delay<3000)delay=3000}catch(e){}
 var args=[fn,delay].concat([].slice.call(arguments,2));return si.apply(window,args)};
 })();
 </script>
@@ -8568,6 +8569,90 @@ window.fyQuotaInfo=function(){return{build:window.FY_BUILD,paid:'付费不碰,�
  emailProviders:sorted('email').map(function(p){return{name:p.name,quota:p.quota,remaining:remaining(p)===Infinity?'未知':remaining(p),available:available(p)}}),
  smsStatus:statusLines('sms'),emailStatus:statusLines('email'),
  honest:'真发送需服务商免费注册+后端接口(密钥只放服务器);未开通/全用完时如实演示码,不假装已发'}};
+})();
+</script>
+
+<style id="fy-perf-css-2040">
+/* 流畅再优化2040:手机端关毛玻璃(最吃GPU),离屏动画暂停,点按无延迟,不改排版功能 */
+@media (max-width:640px){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+html{touch-action:manipulation}
+body.fy-hidden *, .fy-off, .fy-off *{animation-play-state:paused!important}
+#feed .slide{contain:layout style}
+img{content-visibility:auto}
+.fy-gift-card,.gcard,.giftcard{content-visibility:auto;contain-intrinsic-size:auto 132px}
+</style>
+<script id="fy-perf-2040">
+/* ===== 福音太卡 流畅再优化 20261214-2040 =====
+   根源:①旧欢迎视频.fy-jesus-live在display:none场景里仍autoplay解码,与新全景耶稣双路解码
+   ②信息流多条B站/AcFun嵌入iframe+视频同时加载解码 ③45个监听/多定时器反复扫全页(已在head合并)
+   ④手机毛玻璃backdrop-filter大面积重绘。修复:停隐藏视频、嵌入/视频近屏才加载远屏卸载暂停、
+   离屏动画暂停、图片懒加载、切后台全停。功能/画面/身份/欢迎声音不变。 */
+(function(){
+window.FY_BUILD='20261214-2040';var t=document.getElementById('fyBuildTag');
+if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+var stats={hiddenVideoStopped:0,embLoaded:0,embUnloaded:0,vidPaused:0};
+function stopHidden(){
+ document.querySelectorAll('.fy-jesus-live').forEach(function(v){
+  if(v.dataset.fyPerfStop)return;v.dataset.fyPerfStop='1';
+  try{v.pause();v.removeAttribute('autoplay');v.preload='none';
+   if(v.src){v.removeAttribute('src');v.load()}stats.hiddenVideoStopped++}catch(e){}
+ });
+}
+var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){
+ es.forEach(function(e){
+  var el=e.target;
+  if(el.classList&&el.classList.contains('slide')){el.classList.toggle('fy-off',!e.isIntersecting);return}
+  if(el.tagName==='IFRAME'){
+   if(e.isIntersecting){if(!el.src&&el.dataset.fySrc){el.src=el.dataset.fySrc;stats.embLoaded++}}
+  }else if(el.tagName==='VIDEO'){
+   if(!e.isIntersecting&&!el.paused&&!el.classList.contains('cam')){try{el.pause();stats.vidPaused++}catch(err){}}
+  }
+ });
+},{rootMargin:'120% 0px 120% 0px',threshold:0.01}):null;
+function arm(){
+ stopHidden();
+ document.querySelectorAll('#feed iframe').forEach(function(f){
+  if(f.dataset.fyArmed)return;f.dataset.fyArmed='1';
+  var r=f.getBoundingClientRect(),near=r.bottom>-innerHeight&&r.top<innerHeight*2;
+  if(f.src&&!near){f.dataset.fySrc=f.src;f.removeAttribute('src');stats.embUnloaded++}
+  else if(f.src)f.dataset.fySrc=f.src;
+  if(io)io.observe(f);
+ });
+ document.querySelectorAll('#feed video').forEach(function(v){
+  if(v.dataset.fyArmed)return;v.dataset.fyArmed='1';
+  var r=v.getBoundingClientRect(),near=r.bottom>-innerHeight&&r.top<innerHeight*2;
+  if(!near){v.preload='none';if(!v.paused){try{v.pause()}catch(e){}}}
+  if(io)io.observe(v);
+ });
+ document.querySelectorAll('#feed .slide').forEach(function(sl){
+  if(sl.dataset.fyArmed)return;sl.dataset.fyArmed='1';if(io)io.observe(sl);
+ });
+ document.querySelectorAll('img:not([loading])').forEach(function(im){
+  im.loading='lazy';im.decoding='async'});
+}
+/* 远屏嵌入卸载:滚动时节流检查,只卸离屏2屏以上的,当前/相邻保留 */
+var scrollTimer=0;
+document.addEventListener('scroll',function(){
+ if(scrollTimer)return;scrollTimer=setTimeout(function(){scrollTimer=0;
+  document.querySelectorAll('#feed iframe[src]').forEach(function(f){
+   var r=f.getBoundingClientRect();
+   if(r.bottom<-innerHeight*2||r.top>innerHeight*3){
+    f.dataset.fySrc=f.src;f.removeAttribute('src');stats.embUnloaded++}});
+ },400);
+},true);
+document.addEventListener('visibilitychange',function(){
+ document.body.classList.toggle('fy-hidden',document.hidden);
+ if(document.hidden)document.querySelectorAll('video').forEach(function(v){
+  if(!v.paused&&!v.classList.contains('cam')){try{v.pause()}catch(e){}}});
+});
+new MutationObserver(arm).observe(document.body,{childList:true,subtree:true});
+arm();setTimeout(arm,1200);
+window.fyPerfInfo=function(){return{build:window.FY_BUILD,
+ style:'流畅再优化:停隐藏旧欢迎视频双路解码+信息流嵌入/视频近屏加载远屏卸载暂停+离屏动画暂停+手机关毛玻璃+图片懒加载+监听扫描合并',
+ stats:stats,
+ iframesLoaded:document.querySelectorAll('#feed iframe[src]').length,
+ iframesTotal:document.querySelectorAll('#feed iframe').length,
+ videosPlaying:[].filter.call(document.querySelectorAll('video'),function(v){return !v.paused}).length}};
 })();
 </script>
 </body></html>
