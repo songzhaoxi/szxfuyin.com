@@ -7457,4 +7457,214 @@ window.fyPerfInfo=function(){return{build:window.FY_BUILD,perf1215:true,
 @media (max-width:380px){.topbar{padding-left:7px!important;padding-right:7px!important}.topbar .tabs{gap:4px!important}.topbar .brand{font-size:20px!important}.topbar .brand .fylogo{width:36px!important;height:36px!important}.topbar .tabs>button{font-size:18px!important}.topbar .tabs button.ic{width:26px!important;font-size:21px!important}.cats button{font-size:16px!important;padding:9px 15px!important}.meta{right:90px!important;max-width:calc(100vw - 105px)!important}.meta .author{font-size:21px!important}.meta .title{font-size:19px!important}.meta .desc{font-size:16px!important}.rail{width:64px!important}.rail .ric{font-size:38px!important}.rail button{font-size:14px!important;min-width:56px!important}}
 </style>
 <script>(function(){window.FY_BUILD='20261214-1630';var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;window.fyBigFontInfo=function(){return{build:window.FY_BUILD,bigFont:true,topTab:20,cat:18,author:23,title:21,desc:18,railIcon:42,railLabel:16,navLabel:16,navIcon:30,page:19,metaRightClearance:100}}})();</script>
+<style>
+.fy-auth{max-width:520px;margin:0 auto;text-align:left;padding:6px 18px 40px}
+.fy-auth h2{text-align:center}
+.fy-auth.tabs2{display:flex;gap:8px;margin:16px 0}
+.fy-auth.tabs2 button{flex:1;padding:13px 4px;border-radius:12px;border:1px solid #6b5320;background:#211a10;color:#e8dcc0;font-size:17px}
+.fy-auth.tabs2 button.on{background:linear-gradient(90deg,#f0b64a,#ffe9a8);color:#201503;font-weight:800}
+.fy-auth label{display:block;font-size:16px;color:#d8c9a3;margin:13px 2px 6px}
+.fy-auth.inp{width:100%;box-sizing:border-box;font-size:18px;padding:15px 14px}
+.fy-auth.codeRow{display:flex;gap:8px}.fy-auth.codeRow.inp{flex:1}
+.fy-auth.codeRow button{white-space:nowrap;padding:0 16px;border-radius:12px;border:1px solid #f0b64a;background:#2a2113;color:#ffd76a;font-size:16px}
+.fy-auth.oauth{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.fy-auth.oauth button{padding:16px 6px;border-radius:14px;border:1px solid #555;background:#171717;color:#fff;font-size:18px;font-weight:700}
+.fy-auth.note{font-size:15px;line-height:1.65;color:#cbbd97;background:rgba(240,182,74,.09);border:1px solid rgba(240,182,74,.35);border-radius:12px;padding:11px 13px;margin-top:14px}
+.fy-auth details{margin-top:16px;border:1px solid #4a3a18;border-radius:12px;padding:12px}
+.fy-auth summary{font-size:17px;color:#ffd76a;cursor:pointer}
+.fy-auth.linkRow{display:flex;justify-content:space-between;margin:14px 2px}
+.fy-auth.linkRow button{background:none;border:0;color:#ffd76a;font-size:17px}
+.fy-auth.agree{font-size:15px;color:#cbbd97;margin:12px 2px}
+</style>
+<script>
+/* ===== 账号体系 20261214-1645:注册/找回/短信/邮箱/GitHub/谷歌 =====
+本机账号真实可用(密码哈希保存,不存明文);短信/邮箱真发送需配置发送服务接口;
+GitHub/谷歌走官方授权页(不在福音里输第三方密码),需配置 Client ID + 后端换令牌接口。 */
+(function(){
+window.FY_BUILD='20261214-1645';
+var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+var mode='pwd'; /* pwd|sms|email|register|reset */
+function cfg(){try{return JSON.parse(localStorage.getItem('fy_auth_config')||'{}')}catch(e){return{}}}
+function users(){return LS.get('users',{})}
+function saveUsers(u){LS.set('users',u)}
+function norm(s){return String(s||'').trim()}
+function isPhone(s){return /^1[3-9]\d{9}$/.test(s)}
+function isEmail(s){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)}
+async function hash(s){try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fuyin:'+s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return 'h'+h}}
+function findUser(id){id=norm(id);var u=users();if(u[id])return{key:id,rec:u[id]};
+for(var k in u){if(u[k]&&(u[k].phone===id||u[k].email===id))return{key:k,rec:u[k]}}return null}
+function nextNo(u){var mx=100000;for(var k in u){var n=parseInt(u[k]&&u[k].no,10);if(n>mx&&n<88888888)mx=n}return String(mx+1)}
+function loginAs(key,rec,msg){user={name:rec.name||key,no:rec.no,phone:rec.phone||'',email:rec.email||'',provider:rec.provider||'福音账号'};
+LS.set('user',user);toast(msg||('欢迎 '+user.name));show(0)}
+function codes(){try{return JSON.parse(localStorage.getItem('fy_auth_codes')||'{}')}catch(e){return{}}}
+function saveCodes(c){try{localStorage.setItem('fy_auth_codes',JSON.stringify(c))}catch(e){}}
+async function sendCode(target,purpose){
+target=norm(target);if(!isPhone(target)&&!isEmail(target))return toast('先填正确的手机号或邮箱');
+var code=String(Math.floor(100000+Math.random()*900000));
+var c=codes();c[target]={code:code,exp:Date.now()+5*60*1000,purpose:purpose||'login',tries:0};saveCodes(c);
+var conf=cfg(),ep=isPhone(target)?conf.smsEndpoint:conf.emailEndpoint,kind=isPhone(target)?'短信':'邮箱';
+if(ep){try{var r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:target,code:code,purpose:purpose||'login',app:'福音',text:'验证码 '+code+'，5分钟内有效'})});
+if(!r.ok)throw new Error(r.status);toast(kind+'验证码已发送到 '+target);return}
+catch(e){toast(kind+'发送失败，请检查发送服务配置');return}}
+var hint=document.getElementById('fyCodeHint');
+if(hint)hint.innerHTML='⚠️ 未配置'+kind+'发送服务，验证码<b>没有</b>发到'+(isPhone(target)?'手机':'邮箱')+'。<br>本机演示码：<b style="font-size:22px;color:#ffd76a">'+code+'</b>（5分钟有效）<br>在下方「登录配置」填发送服务接口后即真发送。';
+toast('未配置'+kind+'服务，演示码已显示在页面上')}
+function checkCode(target,code){target=norm(target);code=norm(code);var c=codes(),r=c[target];
+if(!r)return'请先获取验证码';if(Date.now()>r.exp)return'验证码已过期，请重新获取';
+r.tries=(r.tries||0)+1;saveCodes(c);if(r.tries>5)return'尝试太多次，请重新获取验证码';
+if(r.code!==code)return'验证码不正确';delete c[target];saveCodes(c);return''}
+function val(id){var e=document.getElementById(id);return e?norm(e.value):''}
+function agreeOk(){var e=document.getElementById('fyAgree');return!e||e.checked||(toast('请先勾选同意用户协议'),false)}
+window.fyAuthMode=function(m){mode=m;loginPage()};
+window.fySendCode=function(kind){var target=kind==='sms'?val('fyPhone'):kind==='email'?val('fyEmail'):(val('fyPhone')||val('fyEmail'));sendCode(target,mode)};
+window.fySaveAuthCfg=function(){var c={smsEndpoint:val('cfgSms'),emailEndpoint:val('cfgEmail'),githubClientId:val('cfgGh'),googleClientId:val('cfgGg'),tokenEndpoint:val('cfgToken')};
+try{localStorage.setItem('fy_auth_config',JSON.stringify(c))}catch(e){}toast('登录配置已保存到本机');loginPage()};
+window.fyOAuth=function(p){var conf=cfg(),cid=p==='github'?conf.githubClientId:conf.googleClientId;
+var name=p==='github'?'GitHub':'谷歌';
+if(!cid){toast(name+'登录需配置 Client ID，见下方登录配置');var d=document.getElementById('fyCfg');if(d)d.open=true;return}
+var state=Math.random().toString(36).slice(2)+Date.now();
+try{sessionStorage.setItem('fy_oauth_state',state);sessionStorage.setItem('fy_oauth_provider',p)}catch(e){}
+var redirect=location.origin+location.pathname;
+var url=p==='github'
+?'https://github.com/login/oauth/authorize?client_id='+encodeURIComponent(cid)+'&redirect_uri='+encodeURIComponent(redirect)+'&scope='+encodeURIComponent('read:user user:email')+'&state='+state
+:'https://accounts.google.com/o/oauth2/v2/auth?client_id='+encodeURIComponent(cid)+'&redirect_uri='+encodeURIComponent(redirect)+'&response_type=code&scope='+encodeURIComponent('openid email profile')+'&state='+state;
+toast('正在打开'+name+'官方登录页，密码只在官方页输入');location.href=url};
+async function handleOAuthReturn(){var q=new URLSearchParams(location.search),code=q.get('code'),state=q.get('state');
+if(!code)return;var p='';try{p=sessionStorage.getItem('fy_oauth_provider')||'';var st=sessionStorage.getItem('fy_oauth_state');
+sessionStorage.removeItem('fy_oauth_state');sessionStorage.removeItem('fy_oauth_provider')}catch(e){}
+history.replaceState(null,'',location.pathname);
+if(!p||state!==st){toast('第三方登录校验失败，请重试');return}
+var conf=cfg();
+if(!conf.tokenEndpoint){toast('已拿到'+(p==='github'?'GitHub':'谷歌')+'授权码，但未配置后端换令牌接口，暂不能完成登录');return}
+try{var r=await fetch(conf.tokenEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({provider:p,code:code,redirect_uri:location.origin+location.pathname})});
+var d=await r.json();if(!r.ok||!d||!(d.name||d.email))throw new Error('bad');
+var key=(p==='github'?'GitHub:':'谷歌:')+(d.email||d.name),u=users();
+if(!u[key]){u[key]={name:d.name||d.email,email:d.email||'',no:nextNo(u),provider:p==='github'?'GitHub':'谷歌',created:Date.now()};saveUsers(u)}
+loginAs(key,u[key],'欢迎 '+(d.name||d.email))}
+catch(e){toast('第三方登录失败，请检查后端接口')}}
+window.doLogin=async function(){if(!agreeOk())return;
+if(mode==='sms'){var ph=val('fyPhone');if(!isPhone(ph))return toast('请输入正确手机号');
+var err=checkCode(ph,val('fyCode'));if(err)return toast(err);
+var f=findUser(ph),u=users();
+if(!f){var key='手机'+ph.slice(-4)+Math.floor(Math.random()*90+10);
+u[key]={name:'手机用户'+ph.slice(-4),phone:ph,no:nextNo(u),provider:'短信登录',created:Date.now()};saveUsers(u);f={key:key,rec:u[key]}}
+loginAs(f.key,f.rec,'短信登录成功，欢迎 '+ (f.rec.name||f.key));return}
+if(mode==='email'){var em=val('fyEmail');if(!isEmail(em))return toast('请输入正确邮箱');
+var err2=checkCode(em,val('fyCode'));if(err2)return toast(err2);
+var f2=findUser(em),u2=users();
+if(!f2){var key2=em;u2[key2]={name:em.split('@')[0],email:em,no:nextNo(u2),provider:'邮箱登录',created:Date.now()};saveUsers(u2);f2={key:key2,rec:u2[key2]}}
+loginAs(f2.key,f2.rec,'邮箱登录成功，欢迎 '+(f2.rec.name||f2.key));return}
+var a=val('acc'),p=document.getElementById('pwd')?document.getElementById('pwd').value:'';
+if(!a||!p)return toast('请输入账号和密码');
+var f3=findUser(a);if(!f3)return toast('账号不存在，请先注册');
+var u3=users(),rec=f3.rec;
+if(rec.pwHash){if(rec.pwHash!==await hash(p))return toast('密码不正确')}
+else if(rec.pw){if(rec.pw!==p)return toast('密码不正确');rec.pwHash=await hash(p);delete rec.pw;u3[f3.key]=rec;saveUsers(u3)}
+else return toast('该账号用短信/邮箱/第三方登录，没有密码');
+loginAs(f3.key,rec)};
+window.doRegister=async function(){if(!agreeOk())return;
+var a=val('acc'),ph=val('fyPhone'),em=val('fyEmail');
+var p=document.getElementById('pwd')?document.getElementById('pwd').value:'';
+var p2=document.getElementById('pwd2')?document.getElementById('pwd2').value:'';
+if(a.length<2)return toast('账号至少2个字');
+if(/^(Song Fuyin|宋福音|福音官方|88888888)$/i.test(a))return toast('该名字为创始人/官方保留，不能注册');
+if(p.length<6)return toast('密码至少6位');if(p!==p2)return toast('两次密码不一致');
+if(ph&&!isPhone(ph))return toast('手机号格式不对');if(em&&!isEmail(em))return toast('邮箱格式不对');
+if(findUser(a))return toast('账号已存在，请登录');
+if(ph&&findUser(ph))return toast('手机号已注册，请登录');
+if(em&&findUser(em))return toast('邮箱已注册，请登录');
+if(ph||em){var target=ph||em,err=checkCode(target,val('fyCode'));
+if(err&&em&&ph)err=checkCode(em,val('fyCode'));
+if(err)return toast('手机/邮箱验证：'+err)}
+var u=users(),rec={name:a,phone:ph,email:em,no:nextNo(u),pwHash:await hash(p),provider:'福音账号',created:Date.now()};
+var sq=val('fySecQ'),sa=val('fySecA');if(sq&&sa){rec.secQ=sq;rec.secAHash=await hash(sa)}
+u[a]=rec;saveUsers(u);coins+=50;LS.set('coins',coins);
+loginAs(a,rec,'注册成功 +50福音币，欢迎 '+a)};
+window.fyReset=async function(){var id=val('acc'),f=findUser(id);
+if(!f)return toast('找不到该账号/手机号/邮箱');
+var p=document.getElementById('pwd')?document.getElementById('pwd').value:'';
+var p2=document.getElementById('pwd2')?document.getElementById('pwd2').value:'';
+if(p.length<6)return toast('新密码至少6位');if(p!==p2)return toast('两次新密码不一致');
+var ok=false,sa=val('fySecA');
+if(f.rec.secAHash&&sa&&f.rec.secAHash===await hash(sa))ok=true;
+if(!ok){var target=f.rec.phone||f.rec.email||id,err=checkCode(target,val('fyCode'));if(!err)ok=true;else if(!f.rec.secAHash)return toast(err)}
+if(!ok)return toast('密保答案不对，或改用验证码找回');
+var u=users();u[f.key].pwHash=await hash(p);delete u[f.key].pw;saveUsers(u);
+toast('密码已重置，请用新密码登录');mode='pwd';loginPage()};
+function cfgHtml(){var c=cfg();
+return '<details id="fyCfg"><summary>⚙️ 登录配置（短信/邮箱/GitHub/谷歌）</summary>'
++'<div class="note">短信真发送需短信服务接口；邮箱真发送需邮件服务接口；GitHub/谷歌需在官方开放平台建应用拿 Client ID，并有后端接口用授权码换用户信息。只填 Client ID 和接口地址，<b>不要填任何密钥/密码</b>，密钥只放服务器。</div>'
++'<label>短信发送接口地址</label><input class="inp" id="cfgSms" placeholder="https://你的服务器/sms" value="'+esc(c.smsEndpoint||'')+'">'
++'<label>邮箱发送接口地址</label><input class="inp" id="cfgEmail" placeholder="https://你的服务器/email" value="'+esc(c.emailEndpoint||'')+'">'
++'<label>GitHub Client ID</label><input class="inp" id="cfgGh" placeholder="GitHub OAuth App 的 Client ID" value="'+esc(c.githubClientId||'')+'">'
++'<label>谷歌 Client ID</label><input class="inp" id="cfgGg" placeholder="Google OAuth 的 Client ID" value="'+esc(c.googleClientId||'')+'">'
++'<label>后端换令牌接口地址</label><input class="inp" id="cfgToken" placeholder="https://你的服务器/oauth" value="'+esc(c.tokenEndpoint||'')+'">'
++'<button class="btn full" style="margin-top:14px" onclick="fySaveAuthCfg()">保存登录配置</button></details>'}
+loginPage=function(){tab=-1;renderNav();var bound=!!LS.get('founder_pw',''),c=cfg();
+var tabs=[['pwd','账号密码'],['sms','短信登录'],['email','邮箱登录']];
+var body='';
+if(mode==='register'){
+body='<label>账号 *</label><input class="inp" id="acc" placeholder="起个账号名" autocomplete="username">'
++'<label>手机号（选填，填了要验证码验证）</label><input class="inp" id="fyPhone" placeholder="11位手机号" inputmode="tel" autocomplete="tel">'
++'<label>邮箱（选填，填了要验证码验证）</label><input class="inp" id="fyEmail" placeholder="you@example.com" inputmode="email" autocomplete="email">'
++'<label>验证码（填了手机/邮箱必填）</label><div class="codeRow"><input class="inp" id="fyCode" placeholder="6位验证码" inputmode="numeric"><button onclick="fySendCode(\'any\')">获取验证码</button></div>'
++'<div id="fyCodeHint" class="note" style="display:block">不填手机/邮箱可直接注册；填了点获取验证码验证。</div>'
++'<label>密码 *（至少6位）</label><input class="inp" id="pwd" type="password" placeholder="设置密码" autocomplete="new-password">'
++'<label>再输一次密码 *</label><input class="inp" id="pwd2" type="password" placeholder="确认密码" autocomplete="new-password">'
++'<label>密保问题（选填，找回密码用）</label><input class="inp" id="fySecQ" placeholder="如：我出生的城市">'
++'<label>密保答案</label><input class="inp" id="fySecA" placeholder="密保答案">'
++'<button class="btn full" style="margin-top:18px;font-size:19px" onclick="doRegister()">注册账号</button>'
++'<div class="linkRow"><button onclick="fyAuthMode(\'pwd\')">已有账号，去登录</button><button onclick="guest()">游客浏览</button></div>';
+}else if(mode==='reset'){
+body='<label>账号 / 手机号 / 邮箱</label><input class="inp" id="acc" placeholder="注册时的账号、手机号或邮箱">'
++'<label>密保答案（注册时设过密保填这里）</label><input class="inp" id="fySecA" placeholder="密保答案">'
++'<label>或验证码（发到绑定的手机/邮箱）</label><div class="codeRow"><input class="inp" id="fyCode" placeholder="6位验证码" inputmode="numeric"><button onclick="fyResetSend()">获取验证码</button></div>'
++'<div id="fyCodeHint" class="note">密保和验证码二选一即可。</div>'
++'<label>新密码 *（至少6位）</label><input class="inp" id="pwd" type="password" placeholder="新密码" autocomplete="new-password">'
++'<label>再输一次新密码 *</label><input class="inp" id="pwd2" type="password" placeholder="确认新密码" autocomplete="new-password">'
++'<button class="btn full" style="margin-top:18px;font-size:19px" onclick="fyReset()">重置密码</button>'
++'<div class="linkRow"><button onclick="fyAuthMode(\'pwd\')">返回登录</button><button onclick="fyAuthMode(\'register\')">注册账号</button></div>';
+}else if(mode==='sms'){
+body='<label>手机号</label><input class="inp" id="fyPhone" placeholder="11位手机号" inputmode="tel" autocomplete="tel">'
++'<label>短信验证码</label><div class="codeRow"><input class="inp" id="fyCode" placeholder="6位验证码" inputmode="numeric"><button onclick="fySendCode(\'sms\')">获取验证码</button></div>'
++'<div id="fyCodeHint" class="note">'+(c.smsEndpoint?'验证码将通过已配置的短信服务发送。':'⚠️ 未配置短信发送服务：点获取验证码后演示码显示在本页，不会发到手机。配置后真发送。')+'</div>'
++'<button class="btn full" style="margin-top:18px;font-size:19px" onclick="doLogin()">短信登录</button>'
++'<div class="linkRow"><button onclick="fyAuthMode(\'register\')">注册账号</button><button onclick="guest()">游客浏览</button></div>';
+}else if(mode==='email'){
+body='<label>邮箱</label><input class="inp" id="fyEmail" placeholder="you@example.com" inputmode="email" autocomplete="email">'
++'<label>邮箱验证码</label><div class="codeRow"><input class="inp" id="fyCode" placeholder="6位验证码" inputmode="numeric"><button onclick="fySendCode(\'email\')">获取验证码</button></div>'
++'<div id="fyCodeHint" class="note">'+(c.emailEndpoint?'验证码将通过已配置的邮件服务发送。':'⚠️ 未配置邮件发送服务：点获取验证码后演示码显示在本页，不会发到邮箱。配置后真发送。邮箱+密码登录在「账号密码」页。')+'</div>'
++'<button class="btn full" style="margin-top:18px;font-size:19px" onclick="doLogin()">邮箱登录</button>'
++'<div class="linkRow"><button onclick="fyAuthMode(\'register\')">注册账号</button><button onclick="guest()">游客浏览</button></div>';
+}else{
+body='<label>账号 / 手机号 / 邮箱</label><input class="inp" id="acc" placeholder="账号、手机号或邮箱" autocomplete="username">'
++'<label>密码</label><input class="inp" id="pwd" type="password" placeholder="密码" autocomplete="current-password">'
++'<button class="btn full" style="margin-top:18px;font-size:19px" onclick="doLogin()">登录</button>'
++'<div class="linkRow"><button onclick="fyAuthMode(\'reset\')">忘记密码 / 找回密码</button><button onclick="fyAuthMode(\'register\')">注册账号</button></div>'
++'<button class="btn ghost full" onclick="guest()">游客浏览</button>';
+}
+$('#page').innerHTML='<div class="scroll fy-auth" style="padding-top:34px">'
++'<div class="dove" style="font-size:64px;text-align:center" onclick="logoTaps++;if(logoTaps>=7){logoTaps=0;var b=document.getElementById(\'fbtn\');if(b)b.style.display=\'block\';toast(\'创始人入口已显现\')}">🕊️</div>'
++'<h2 style="letter-spacing:10px;font-size:30px;margin:6px 0">福音</h2><p class="mut" style="text-align:center">福音传递爱 · szxfuyin.com</p>'
++'<button id="fbtn" class="btn gold full" style="display:'+(bound?'block':'none')+';margin:16px 0 4px;font-size:17px" onclick="founderLogin()">👑 创始人 Song Fuyin 进入</button>'
++'<div class="tabs2">'+tabs.map(function(x){return '<button class="'+(mode===x[0]?'on':'')+'" onclick="fyAuthMode(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>'
++body
++'<label class="agree"><input type="checkbox" id="fyAgree" checked> 同意《用户协议》《隐私政策》</label>'
++'<div class="oauth"><button onclick="fyOAuth(\'github\')">🐙 GitHub 登录</button><button onclick="fyOAuth(\'google\')">🔵 谷歌登录</button></div>'
++'<div class="note">GitHub/谷歌在官方页面输入账号密码，福音不接触你的第三方密码。'
++(c.githubClientId||c.googleClientId?'已配置 Client ID，点按钮去官方授权。':'<b>需配置</b>：先在下方登录配置填 Client ID（和后端换令牌接口）才能真登录。')
++'<br>账号保存在本机浏览器，跨设备云同步待后端开通；可用设置里的同步码搬家。</div>'
++cfgHtml()
++'</div>'};
+window.fyResetSend=function(){var id=val('acc'),f=findUser(id);
+if(!f)return toast('先填注册时的账号/手机号/邮箱');
+sendCode(f.rec.phone||f.rec.email||id,'reset')};
+window.fyAuthInfo=function(){var c=cfg();return{build:window.FY_BUILD,register:true,reset:true,
+smsLogin:true,emailLogin:true,emailPassword:true,githubOAuth:!!c.githubClientId,googleOAuth:!!c.googleClientId,
+smsRealSend:!!c.smsEndpoint,emailRealSend:!!c.emailEndpoint,tokenExchange:!!c.tokenEndpoint,
+note:'未配置时短信/邮箱为本机演示码,GitHub/谷歌需Client ID+后端接口'}};
+handleOAuthReturn();
+})();
+</script>
 </body></html>
