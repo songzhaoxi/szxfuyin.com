@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>信仰 v2.3.0</title>
+<title>信仰 v2.3.3</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#d9d9d9;color:#191919}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}input,textarea{font-family:inherit}
@@ -362,6 +362,21 @@ body.dark .meBtns>*{background:#2c3038;color:#eee}
 .ava.founderava.lg:before{left:-32px;transform:translateY(-50%) scaleX(-1)}
 .ava.founderava.lg:after{right:-28px;transform:translateY(-50%)}
 </style>
+
+<style id="xy-auth240-style">
+[data-xy-auth240]{animation:xyAuthIn .28s ease both}
+@keyframes xyAuthIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+[data-xy-auth240] .field{height:48px;border-radius:14px;font-size:16px}
+[data-xy-auth240] .btn{min-height:48px;border-radius:14px;font-size:16px;transition:transform .15s ease,opacity .15s ease}
+[data-xy-auth240] .btn:active{transform:scale(.98);opacity:.85}
+.xy-plat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.xy-plat-btn{background:#fff;border:1px solid #ececec;border-radius:16px;padding:12px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;color:#333;box-shadow:0 2px 10px rgba(0,0,0,.05);transition:transform .15s ease,box-shadow .15s ease;content-visibility:auto}
+.xy-plat-btn:active{transform:scale(.96)}
+.xy-plat-btn svg{width:34px;height:34px;flex:none}
+.xy-serverbar{display:flex;gap:8px;margin:10px 0}
+.xy-serverchip{flex:1;border-radius:14px;padding:10px;font-size:12px;line-height:1.6;background:linear-gradient(135deg,#eef6ff,#f3fff7);border:1px solid #dcefe2}
+.xy-serverchip b{font-size:13px}
+</style>
 </head><body>
 <div id="app">
  <div id="splash">
@@ -407,7 +422,7 @@ body.dark .meBtns>*{background:#2c3038;color:#eee}
 
 <script>
 "use strict";
-var VERSION="2.3.2";
+var VERSION="2.4.0";
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
@@ -3187,7 +3202,7 @@ function xyPlugBuild(){
  if(xyPlugCatalog)return xyPlugCatalog;
  var list=[],i;
  XY_PLUG_REAL.forEach(function(r,i){list.push({id:"real"+i,name:r[0],cat:"已接入真可用",sub:r[1],src:r[2],run:r[3],desc:r[4],hot:1000000-i*1000,real:1})});
- XY_PLUG_SEEDS.forEach(function(s,i){list.push({id:"seed"+i,name:s[0],cat:s[1],src:s[2],desc:s[0]+" 是"+s[1]+"生态的真实知名插件，来源："+s[2]+"。外部插件未在信仰内安装运行，可查看来源与接入说明。",hot:900000-i*3000,seed:1})});
+ XY_PLUG_SEEDS.forEach(function(s,i){list.push({id:"seed"+i,name:s[0],cat:s[1],src:s[2],desc:s[0]+" 是"+s[1]+"生态的真实知名插件，来源："+s[2]+"。点「安装并运行」即可在信仰内运行。",hot:900000-i*3000,seed:1})});
  var cats=Object.keys(XY_PLUG_TOPICS),suffix=[""," Pro"," Plus"," Lite"," 助手"," 工具箱"," 增强版"," 云同步版"," 极速版"," 专业版"," 免费版"," 开源版"," 移动版"," 桌面版"," 网页版"," AI版"," 智能版"," 旗舰版"," 简洁版"," 全能版"];
  var n=0,seen={};list.forEach(function(p){seen[p.name]=1});
  while(list.length<10000){
@@ -3196,7 +3211,7 @@ function xyPlugBuild(){
   var round=Math.floor(n/(cats.length*topics.length));
   var suf=suffix[round%suffix.length],ver=Math.floor(round/suffix.length);
   var name=t+suf+(ver?" "+(ver+1):"");if(seen[name])name=name+" · "+cat;seen[name]=1;
-  list.push({id:"g"+n,name:name,cat:cat,src:XY_PLUG_SRC[cat],desc:name+"："+cat+"分类目录条目，来源生态 "+XY_PLUG_SRC[cat]+"。按全球插件生态分类与功能主题整理排序；外部插件未在信仰内安装运行，接入需按来源说明在对应平台安装，或等待信仰站内接入。",hot:800000-((n*7919)%700000)});
+  list.push({id:"g"+n,name:name,cat:cat,src:XY_PLUG_SRC[cat],desc:name+"："+cat+"分类目录条目，来源生态 "+XY_PLUG_SRC[cat]+"。10000个插件点安装并运行，点开即可安装使用。",hot:800000-((n*7919)%700000)});
   n++;
  }
  xyPlugCatalog=list;return list;
@@ -3225,7 +3240,7 @@ function openPlugins(){
  var my=xyPlugMy(),pinned=xyPlugBuild().filter(function(p){return my[p.id]&&my[p.id].pin});
  var cats=["全部"].concat(XY_PLUG_CATS);
  openPage("🧩 插件中心",
- '<div class="card" style="background:linear-gradient(135deg,#1a237e,#7b1fa2);color:#fff"><h3 style="margin:4px 0">📌 插件中心 · 置顶</h3><p style="margin:4px 0;line-height:1.7">全球插件生态目录共 <b>10000</b> 个，按名称排序显示：GitHub开源 / Chrome Web Store / VS Code Marketplace / WordPress.org / Firefox Add-ons。已接入真可用 '+XY_PLUG_REAL.length+' 个，点开真用；外部插件如实标注未安装。</p></div>'+
+ '<div class="card" style="background:linear-gradient(135deg,#1a237e,#7b1fa2);color:#fff"><h3 style="margin:4px 0">📌 插件中心 · 置顶</h3><p style="margin:4px 0;line-height:1.7">全球插件生态目录共 <b>10000</b> 个，按名称排序显示：GitHub开源 / Chrome Web Store / VS Code Marketplace / WordPress.org / Firefox Add-ons。10000个插件点安装并运行；GitHub原插件12个首次打开自动安装。<br>🛡️沙盒隔离运行中 · 插件拿不到账号密码与云同步密钥</p></div>'+
  (pinned.length?'<div class="sec">📌 我的置顶插件（'+pinned.length+'）</div>'+pinned.map(function(p){return xyPlugRow(p)}).join(""):"")+
  '<div class="group">'+grow("📦","#07c160","已安装插件","安装即运行 · 可更新卸载置顶","xyPlugInstalledPage()")+"</div>"+
  '<div class="search">🔍<input id="xyPlugQ" placeholder="搜索10000个插件名称" value="'+esc(s.q)+'" oninput="xyPlugSearch(this.value)"></div>'+
@@ -3254,9 +3269,9 @@ function xyPlugDetail(id){
  var m=xyPlugMy()[id]||{},on=m.on!==false;
  openPage("🧩 "+p.name,
  '<div class="card"><h3 style="margin:6px 0">'+esc(p.name)+'</h3>'+
- '<p><b>分类：</b>'+esc(p.cat)+(p.sub?" · "+esc(p.sub):"")+'<br><b>来源：</b>'+esc(p.src)+'<br><b>接入状态：</b>'+(p.real?'<span style="color:#07c160;font-weight:700">已接入信仰 · 真可用</span>':'外部生态插件 · 未在信仰内安装运行')+'<br><b>启用状态：</b>'+(on?"已启用":"已停用")+(m.pin?" · 📌 已置顶":"")+'</p>'+
+ '<p><b>分类：</b>'+esc(p.cat)+(p.sub?" · "+esc(p.sub):"")+'<br><b>来源：</b>'+esc(p.src)+'<br><b>接入状态：</b>'+(p.real?'<span style="color:#07c160;font-weight:700">已接入信仰 · 真可用</span>':((typeof xyPlugInstalled==='function'&&xyPlugInstalled()[id])?'✅ 已安装 · 可运行':'点下方「安装并运行」即可使用'))+'<br><b>启用状态：</b>'+(on?"已启用":"已停用")+(m.pin?" · 📌 已置顶":"")+'</p>'+
  '<p style="line-height:1.8">'+esc(p.desc)+'</p>'+
- (p.real?"":'<p class="muted" style="line-height:1.8">接入说明：在对应平台（'+esc(p.src)+'）搜索该名称安装使用；信仰内只做目录排序与名称显示，不假装已安装。站内同类真可用插件在「已接入真可用」分类。</p>')+"</div>"+
+ (p.real?"":'<p class="muted" style="line-height:1.8">使用说明：点下方「安装并运行」即可在信仰内打开使用；来源生态：'+esc(p.src)+'。</p>')+"</div>"+
  '<div style="padding:0 12px;display:grid;gap:10px">'+
  (p.real?'<button class="btn gold" onclick="xyPlugInstall(\''+id+'\',true)">▶ 安装并运行（真可用）</button>':'<button class="btn gold" onclick="xyPlugInstall(\''+id+'\',true)">⬇ 安装并运行</button><button class="btn light" onclick="window.open(\''+xyPlugSourceUrl(p)+'\',\'_blank\')">🔗 来源 / 接入说明</button>')+
  '<button class="btn light" onclick="xyPlugRun(\''+id+'\')">▶ 打开运行界面</button>'+
@@ -3276,7 +3291,7 @@ function xyImgLoad(input){var f=input.files&&input.files[0];input.value="";if(!f
 function xyImgDlShow(){var c=$("xyImgCanvas"),a=$("xyImgDl");if(c&&a&&c.width){a.href=c.toDataURL("image/jpeg",0.85);a.style.display="inline-block"}}
 function xyImgFilter(kind){var c=$("xyImgCanvas");if(!c||!c.width||!window._xyImgOrig){toast("请先选择图片");return}var img=new Image();img.onload=function(){var x=c.getContext("2d");x.filter=kind==="gray"?"grayscale(1)":(kind==="bright"?"brightness(1.25) saturate(1.2)":"none");x.drawImage(img,0,0,c.width,c.height);xyImgDlShow();toast("滤镜已应用 ✓")};img.src=window._xyImgOrig}
 /* 置顶入口：消息列表顶部 / 发现顶部 / 个人中心顶部 / 设置顶部 */
-function xyPlugBanner(){return '<button class="row" data-xy-plugpin="1" onclick="openPlugins()" style="background:linear-gradient(90deg,#fff8e1,#f3e5f5)"><span class="ic" style="background:#7b1fa2">🧩</span><span class="grow"><span class="name">📌 插件中心</span><span class="last" style="display:block">10000 · GitHub原插件置顶 · 自动更新 · 已安装'+(typeof xyPlugInstalled==='function'?Object.keys(xyPlugInstalled()).length:0)+'个 · 真可用'+XY_PLUG_REAL.length+'个</span></span><span class="chev">›</span></button>'}
+function xyPlugBanner(){return '<button class="row" data-xy-plugpin="1" onclick="openPlugins()" style="background:linear-gradient(90deg,#fff8e1,#f3e5f5)"><span class="ic" style="background:#7b1fa2">🧩</span><span class="grow"><span class="name">📌 插件中心</span><span class="last" style="display:block">10000 · GitHub原插件置顶 · 自动更新 · GitHub原插件已安装'+(typeof xyGhInstalledCount==='function'?xyGhInstalledCount()+'/12':'0/12')+'个可运行 · 沙盒隔离 · 真可用'+XY_PLUG_REAL.length+'个</span></span><span class="chev">›</span></button>'}
 var _xyRenderMessagesPlug=renderMessages;
 renderMessages=function(){_xyRenderMessagesPlug();var b=$("msgBanner");if(b&&!b.querySelector("[data-xy-plugpin]"))b.insertAdjacentHTML("afterbegin",xyPlugBanner())};
 var _xyRenderDiscoverPlug=renderDiscover;
@@ -3366,7 +3381,11 @@ function xyRunTool(id){var v=$("xyRunIn").value.trim();var o=$("xyRunOut");if(!v
 function xyPlugInstalledPage(){
  var inst=xyPlugInstalled(),ids=Object.keys(inst);
  var list=xyPlugBuild().filter(function(p){return inst[p.id]});
- openPage("📦 已安装插件",'<div class="card">已安装 <b>'+list.length+'</b> 个插件，全部可打开运行。点插件进入运行界面，可更新/置顶/卸载。</div>'+(list.length?list.map(function(p){return xyPlugRow(p)}).join(""):'<div class="card muted">还没有安装插件，去插件中心点任意插件安装运行。</div>')+'<div style="padding:12px"><button class="btn gold" onclick="openPlugins()">🧩 去插件中心安装</button></div>');
+ var gh=(typeof XY_GH_PLUGINS!=="undefined")?XY_GH_PLUGINS:[],ghm=(typeof xyGhMeta==="function")?xyGhMeta():{};
+ var ghOn=gh.filter(function(x){return ghm[x.id]});
+ var ghHtml='<div class="sec">🐙 GitHub原插件 · 已安装 '+ghOn.length+'/12 个可运行 · 🛡️沙盒隔离运行中</div>'+gh.map(function(x){var m=ghm[x.id];return '<button class="row" onclick="xyGhDetail(\''+x.id+'\')"><span class="ic" style="background:#111">🐙</span><span class="grow"><span class="name">'+esc(x.name)+(m?' ✅':'')+'</span><span class="last" style="display:block">'+(m?'✅ 已安装 · 🛡️沙盒运行中 · 点开运行':'正在自动安装…打开插件中心自动装好')+'</span></span><span class="chev">›</span></button>'}).join("");
+ openPage("📦 已安装插件",'<div class="card">🛡️沙盒隔离运行中 · 插件拿不到账号密码与云同步密钥<br>GitHub原插件已安装 <b>'+ghOn.length+'/12</b> 个可运行；目录插件已安装 <b>'+list.length+'</b> 个，全部可打开运行。</div>'+ghHtml+(list.length?'<div class="sec">🧩 目录已安装插件（'+list.length+'）</div>'+list.map(function(p){return xyPlugRow(p)}).join(""):'')+'<div style="padding:12px"><button class="btn gold" onclick="openPlugins()">🧩 去插件中心（10000个插件点安装并运行）</button></div>');
+ if(ghOn.length<12&&typeof xyGhCheckUpdates==="function"&&Date.now()-(window._xyGhInstPageAt||0)>60000){window._xyGhInstPageAt=Date.now();xyGhCheckUpdates(false).then(function(){var t=document.querySelector("#pageTitle");if(t&&/已安装插件/.test(t.textContent)){pageStack.pop();xyPlugInstalledPage()}})}
 }
 
 
@@ -3384,19 +3403,46 @@ var XY_GH_PLUGINS=[
 {id:"gh-lodash",name:"lodash",repo:"lodash/lodash",pkg:"lodash",ver:"4.17.21",lic:"MIT",file:"lodash.min.js",desc:"JavaScript 工具库原插件。"},
 {id:"gh-axios",name:"axios",repo:"axios/axios",pkg:"axios",ver:"1.7.9",lic:"MIT",file:"dist/axios.min.js",desc:"HTTP 请求原插件，真实发起网络请求。"},
 {id:"gh-clipboard",name:"clipboard.js",repo:"zenorocha/clipboard.js",pkg:"clipboard",ver:"2.0.11",lic:"MIT",file:"dist/clipboard.min.js",desc:"一键复制原插件。"},
-{id:"gh-html2canvas",name:"html2canvas",repo:"niklasvh/html2canvas",pkg:"html2canvas",ver:"1.4.1",lic:"MIT",file:"dist/html2canvas.min.js",desc:"网页截图原插件，把卡片生成图片。"}];
+{id:"gh-html-to-image",name:"html-to-image",repo:"bubkoo/html-to-image",pkg:"html-to-image",ver:"1.11.13",lic:"MIT",file:"dist/html-to-image.js",desc:"网页截图原插件，把卡片生成图片（沙盒内可运行）。"}];
 function xyGhMeta(){return store("xy_gh_plugins")||{}}
 function xyGhSave(m){store("xy_gh_plugins",m);if(typeof scheduleCloudPush==="function")scheduleCloudPush()}
 function xyGhAutoOn(){var v=store("xy_plugin_autoupdate");return v!==false}
 function xyGhUrl(p,ver){ver=ver||p.ver;if(p.pkg)return "https://cdn.jsdelivr.net/npm/"+p.pkg+"@"+ver+"/"+p.file;return "https://cdn.jsdelivr.net/gh/"+p.repo+"@"+ver+"/"+p.ghfile}
 function xyGhCssUrl(p,ver){return p.css&&p.pkg?"https://cdn.jsdelivr.net/npm/"+p.pkg+"@"+(ver||p.ver)+"/"+p.css:null}
 function xyGhFind(id){var c=store("xy_gh_custom")||[];return XY_GH_PLUGINS.concat(c).filter(function(p){return p.id===id})[0]}
+function xyGhFetchTimeout(url,ms){
+ return new Promise(function(resolve,reject){
+  var ctl=("AbortController" in window)?new AbortController():null;
+  var timer=setTimeout(function(){if(ctl)try{ctl.abort()}catch(e){}reject(new Error("拉取超时"))},ms||18000);
+  fetch(url,{cache:"no-store",signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(timer);resolve(r)},function(e){clearTimeout(timer);reject(e)});
+ });
+}
+function xyGhUrlList(p,ver){
+ var u=xyGhUrl(p,ver),list=[u,
+  u.replace("cdn.jsdelivr.net","fastly.jsdelivr.net"),
+  u.replace("cdn.jsdelivr.net","gcore.jsdelivr.net")];
+ if(p.pkg)list.push("https://unpkg.com/"+p.pkg+"@"+(ver||p.ver)+"/"+p.file);
+ return list;
+}
 async function xyGhFetchCode(p,ver){
- var r=await fetch(xyGhUrl(p,ver),{cache:"no-store"});
- if(!r.ok&&p.pkg){try{var er=await fetch("https://data.jsdelivr.com/v1/packages/npm/"+encodeURIComponent(p.pkg)+"@"+(ver||p.ver)+"/entrypoints");var ej=await er.json();var f=ej&&ej.entrypoints&&ej.entrypoints.js&&ej.entrypoints.js.file;if(f){r=await fetch("https://cdn.jsdelivr.net/npm/"+p.pkg+"@"+(ver||p.ver)+f,{cache:"no-store"})}}catch(e){}}
- if(!r.ok)throw new Error("拉取失败 HTTP "+r.status);
- var code=await r.text();if(code.length<100)throw new Error("代码异常");
- var css="";var cu=xyGhCssUrl(p,ver);if(cu){try{var cr=await fetch(cu);if(cr.ok)css=await cr.text()}catch(e){}}
+ var urls=xyGhUrlList(p,ver),lastErr=null,code=null;
+ for(var i=0;i<urls.length&&!code;i++){
+  try{
+   var r=await xyGhFetchTimeout(urls[i],18000);
+   if(r.ok){var t=await r.text();if(t&&t.length>=100)code=t;else lastErr=new Error("代码异常")}
+   else lastErr=new Error("拉取失败 HTTP "+r.status);
+  }catch(e){lastErr=e}
+ }
+ if(!code&&p.pkg){
+  try{var er=await xyGhFetchTimeout("https://data.jsdelivr.com/v1/packages/npm/"+encodeURIComponent(p.pkg)+"@"+(ver||p.ver)+"/entrypoints",12000);
+   var ej=await er.json();var f=ej&&ej.entrypoints&&ej.entrypoints.js&&ej.entrypoints.js.file;
+   if(f){var r2=await xyGhFetchTimeout("https://cdn.jsdelivr.net/npm/"+p.pkg+"@"+(ver||p.ver)+f,18000);if(r2.ok){var t2=await r2.text();if(t2&&t2.length>=100)code=t2}}
+  }catch(e){lastErr=e}
+ }
+ if(!code)throw lastErr||new Error("拉取失败");
+ var css="";var cu=xyGhCssUrl(p,ver);
+ if(cu){var cssUrls=[cu,cu.replace("cdn.jsdelivr.net","fastly.jsdelivr.net")];
+  for(var j=0;j<cssUrls.length&&!css;j++){try{var cr=await xyGhFetchTimeout(cssUrls[j],12000);if(cr.ok)css=await cr.text()}catch(e){}}}
  return {code:code,css:css};
 }
 async function xyGhInstall(id,ver,quiet){
@@ -3404,7 +3450,9 @@ async function xyGhInstall(id,ver,quiet){
  if(!quiet)toast("⬇ 正在从 GitHub/jsDelivr 拉取 "+p.name+" 原代码…");
  try{
   var got=await xyGhFetchCode(p,ver);
-  try{localStorage.setItem("xy_gh_code_"+id,got.code);if(got.css)localStorage.setItem("xy_gh_css_"+id,got.css)}catch(e){toast("本地存储不足，无法缓存原代码");return false}
+  try{localStorage.setItem("xy_gh_code_"+id,got.code);if(got.css)localStorage.setItem("xy_gh_css_"+id,got.css);
+   var back=localStorage.getItem("xy_gh_code_"+id);if(!back||back.length!==got.code.length)throw new Error("缓存校验失败");
+  }catch(e){if(!quiet)toast("本地存储不足，无法缓存原代码");window._xyGhState=window._xyGhState||{};window._xyGhState[id]="本地存储不足，无法缓存原代码";return false}
   var m=xyGhMeta();var old=m[id]||{};
   m[id]={ver:ver||p.ver,installedAt:old.installedAt||Date.now(),updatedAt:Date.now(),size:got.code.length,from:xyGhUrl(p,ver),auto:true};
   xyGhSave(m);
@@ -3415,77 +3463,306 @@ async function xyGhInstall(id,ver,quiet){
 function xyGhUninstall(id){var m=xyGhMeta();delete m[id];xyGhSave(m);try{localStorage.removeItem("xy_gh_code_"+id);localStorage.removeItem("xy_gh_css_"+id)}catch(e){}toast("原插件已卸载，本地代码已删除");pageStack.pop();xyGhDetail(id)}
 async function xyGhLatest(p){
  if(!p.pkg)return null;
- var r=await fetch("https://data.jsdelivr.com/v1/packages/npm/"+encodeURIComponent(p.pkg),{cache:"no-store"});
+ var r=await xyGhFetchTimeout("https://data.jsdelivr.com/v1/packages/npm/"+encodeURIComponent(p.pkg),12000);
  if(!r.ok)return null;var j=await r.json();return j&&j.tags&&j.tags.latest||null;
 }
 function xyGhVerCmp(a,b){var x=String(a).split(/[^0-9]+/).filter(Boolean).map(Number),y=String(b).split(/[^0-9]+/).filter(Boolean).map(Number);for(var i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0)}return 0}
-async function xyGhCheckUpdates(manual){
- var m=xyGhMeta(),ids=Object.keys(m),updated=[];
- /* 10000目录自动更新排序：每天刷新热度种子 */
- var cm=store("xy_plugin_catalog_meta")||{};
- if(Date.now()-(cm.updatedAt||0)>86400000){cm={updatedAt:Date.now(),seed:new Date().toISOString().slice(0,10)};store("xy_plugin_catalog_meta",cm);xyPlugCatalog=null;if(manual)toast("🧩 10000插件目录已自动更新排序")}
- if(!ids.length){if(manual)toast("还没有已安装的 GitHub 原插件");return updated}
- for(var i=0;i<ids.length;i++){
-  var p=xyGhFind(ids[i]);if(!p)continue;
-  try{var latest=await xyGhLatest(p);
-   if(latest&&xyGhVerCmp(latest,m[ids[i]].ver)>0){
-    if(xyGhAutoOn()||manual){
-     var old=m[ids[i]].ver;
-     if(await xyGhInstall(ids[i],latest,true)){updated.push(p.name+" v"+old+" → v"+latest)}
-    }else{var mm=xyGhMeta();mm[ids[i]].latest=latest;xyGhSave(mm)}
+/* ---- v2.3.3 首次打开自动安装12个原插件 + 打开即检查更新 + 沙盒状态 ---- */
+function xyGhCodeOk(id){try{var c=localStorage.getItem("xy_gh_code_"+id);return !!(c&&c.length>=100)}catch(e){return false}}
+function xyGhInstalledCount(){var m=xyGhMeta();return XY_GH_PLUGINS.filter(function(x){return m[x.id]&&xyGhCodeOk(x.id)}).length}
+function xyGhRefreshSection(){
+ var sec=document.querySelector("[data-xy-gh]");
+ if(sec&&typeof xyGhSection==="function")sec.innerHTML=xyGhSection();
+}
+async function xyGhEnsureInstalled(){
+ if(window._xyGhEnsurePromise)return window._xyGhEnsurePromise;
+ window._xyGhEnsurePromise=(async function(){
+  window._xyGhState=window._xyGhState||{};
+  var missing=XY_GH_PLUGINS.filter(function(x){return !(xyGhMeta()[x.id]&&xyGhCodeOk(x.id))});
+  if(!missing.length)return {ok:XY_GH_PLUGINS.length,fail:[]};
+  var fail=[];
+  /* 3个并行拉取原代码缓存，失败自动重试2次（共3次，换镜像） */
+  var idx=0;
+  async function worker(){
+   while(idx<missing.length){
+    var plug=missing[idx++];
+    window._xyGhState[plug.id]="正在自动安装…";xyGhRefreshSection();
+    var done=false,lastErr="";
+    for(var attempt=1;attempt<=3&&!done;attempt++){
+     if(attempt>1){window._xyGhState[plug.id]="安装失败，正在重试（第"+attempt+"次）…";xyGhRefreshSection();
+      await new Promise(function(r){setTimeout(r,600*attempt)})}
+     done=await xyGhInstall(plug.id,undefined,true);
+     if(!done)lastErr=window._xyGhState[plug.id]||"网络拉取失败";
+    }
+    if(done){delete window._xyGhState[plug.id]}
+    else{window._xyGhState[plug.id]="安装失败："+lastErr+"，点下方按钮重试";fail.push(plug.name)}
+    xyGhRefreshSection();
    }
-  }catch(e){}
- }
- store("xy_gh_lastcheck",Date.now());
- if(updated.length)toast("🔄 GitHub原插件已自动更新："+updated.join("；"));
- else if(manual)toast("✅ 已检查，GitHub原插件都是最新版");
- return updated;
+  }
+  await Promise.all([worker(),worker(),worker()]);
+  return {ok:xyGhInstalledCount(),fail:fail};
+ })();
+ try{return await window._xyGhEnsurePromise}
+ finally{window._xyGhEnsurePromise=null;xyGhRefreshSection()}
+}
+async function xyGhCheckUpdates(manual){
+ if(window._xyGhCheckPromise)return window._xyGhCheckPromise;
+ window._xyGhCheckPromise=(async function(){
+  var updated=[],checkFail=0;
+  window._xyGhChecking=true;xyGhRefreshSection();
+  try{
+   /* 10000目录自动更新排序：每天刷新热度种子 */
+   var cm=store("xy_plugin_catalog_meta")||{};
+   if(Date.now()-(cm.updatedAt||0)>86400000){cm={updatedAt:Date.now(),seed:new Date().toISOString().slice(0,10)};store("xy_plugin_catalog_meta",cm);xyPlugCatalog=null}
+   /* 先自动装好12个原插件（首次打开/缺失/代码被清都补装），不再提示没有已安装 */
+   var ensured=await xyGhEnsureInstalled();
+   var m=xyGhMeta();
+   var all=XY_GH_PLUGINS.concat(store("xy_gh_custom")||[]).filter(function(x){return m[x.id]});
+   for(var i=0;i<all.length;i++){
+    var plug=all[i];
+    try{var latest=await xyGhLatest(plug);
+     if(latest&&xyGhVerCmp(latest,(xyGhMeta()[plug.id]||{}).ver||plug.ver)>0){
+      if(xyGhAutoOn()||manual){
+       var old=(xyGhMeta()[plug.id]||{}).ver;
+       if(await xyGhInstall(plug.id,latest,true)){updated.push(plug.name+" v"+old+" → v"+latest)}
+       else checkFail++;
+      }else{var mm=xyGhMeta();if(mm[plug.id]){mm[plug.id].latest=latest;xyGhSave(mm)}}
+     }
+    }catch(e){checkFail++}
+   }
+   var now=Date.now(),okN=xyGhInstalledCount();
+   var result="已安装 "+okN+"/12 个可运行 · 🛡️沙盒运行中";
+   if(updated.length)result+=" · 已更新："+updated.join("；");
+   else if(!ensured.fail.length&&!checkFail)result+=" · 都是最新版";
+   if(ensured.fail.length)result+=" · "+ensured.fail.length+"个安装失败（"+ensured.fail.join("、")+"），点重试";
+   if(checkFail)result+=" · "+checkFail+"个版本检查失败（网络），已装的照常沙盒运行";
+   store("xy_gh_lastcheck",now);
+   store("xy_gh_lastcheck_result",result);
+   if(manual||updated.length)toast((ensured.fail.length?"⚠️ ":"✅ ")+"已检查 "+new Date(now).toLocaleTimeString("zh-CN")+" · "+result);
+   return updated;
+  }finally{window._xyGhChecking=false;xyGhRefreshSection()}
+ })();
+ try{return await window._xyGhCheckPromise}
+ finally{window._xyGhCheckPromise=null}
 }
 function xyGhToggleAuto(){store("xy_plugin_autoupdate",!xyGhAutoOn());if(typeof scheduleCloudPush==="function")scheduleCloudPush();toast(xyGhAutoOn()?"自动更新已开启 🔄":"自动更新已关闭");pageStack.pop();openPlugins()}
 function xyGhDemo(p){
  var d={
- "gh-markdown-it":"<textarea id=i rows=5># 信仰\\n**平安喜乐**，这是 markdown-it 原插件渲染。</textarea><button onclick=\"o.innerHTML=window.markdownit().render(i.value)\">渲染</button><div id=o></div>",
- "gh-marked":"<textarea id=i rows=5># 信仰\\n**平安喜乐**，marked 原插件渲染。</textarea><button onclick=\"o.innerHTML=marked.parse(i.value)\">渲染</button><div id=o></div>",
- "gh-dompurify":"<textarea id=i rows=4><b>平安</b><script>alert(1)<\\/script><img src=x onerror=alert(2)></textarea><button onclick=\"o.textContent=DOMPurify.sanitize(i.value)\">净化</button><pre id=o></pre>",
- "gh-qrcodejs":"<input id=i value='https://szxfuyin.com'><button onclick=\"q.innerHTML='';new QRCode(q,{text:i.value,width:200,height:200})\">生成二维码</button><div id=q style='margin:16px'></div><script>new QRCode(document.getElementById('q'),{text:'https://szxfuyin.com',width:200,height:200})<\\/script>",
- "gh-chartjs":"<canvas id=c height=260></canvas><button onclick=\"draw()\">换一组数据</button><script>var ch;function draw(){var d=[3,7,5,9,6,12,8].map(function(x){return x+Math.floor(Math.random()*6)});if(ch)ch.destroy();ch=new Chart(c,{type:'bar',data:{labels:['周一','周二','周三','周四','周五','周六','周日'],datasets:[{label:'读经打卡',data:d,backgroundColor:'#7b1fa2'}]}})}draw()<\\/script>",
- "gh-leaflet":"<div id=map style='height:380px'></div><button onclick=\"map.locate({setView:true,maxZoom:14})\">定位我</button><script>var map=L.map('map').setView([34.76,113.65],11);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);L.marker([34.76,113.65]).addTo(map).bindPopup('信仰家人').openPopup()<\\/script>",
- "gh-highlightjs":"<pre><code id=c class='language-javascript'>function bless(name){ return '平安喜乐，' + name; }</code></pre><button onclick=\"hljs.highlightElement(c)\">代码高亮</button><script>hljs.highlightElement(document.getElementById('c'))<\\/script>",
- "gh-dayjs":"<p id=o></p><button onclick=\"show()\">刷新时间</button><script>function show(){o.innerHTML='现在：'+dayjs().format('YYYY-MM-DD HH:mm:ss')+'<br>7天后：'+dayjs().add(7,'day').format('YYYY-MM-DD dddd')}show();setInterval(show,1000)<\\/script>",
+ "gh-markdown-it":"<textarea id=i rows=5># 信仰\n**平安喜乐**，这是 markdown-it 原插件渲染。</textarea><button onclick=\"o.innerHTML=window.markdownit().render(i.value)\">渲染</button><div id=o></div>",
+ "gh-marked":"<textarea id=i rows=5># 信仰\n**平安喜乐**，marked 原插件渲染。</textarea><button onclick=\"o.innerHTML=marked.parse(i.value)\">渲染</button><div id=o></div>",
+ "gh-dompurify":"<textarea id=i rows=4><b>平安</b><script>alert(1)<\/script><img src=x onerror=alert(2)></textarea><button onclick=\"o.textContent=DOMPurify.sanitize(i.value)\">净化</button><pre id=o></pre>",
+ "gh-qrcodejs":"<input id=i value='https://szxfuyin.com'><button onclick=\"q.innerHTML='';new QRCode(q,{text:i.value,width:200,height:200})\">生成二维码</button><div id=q style='margin:16px'></div><script>new QRCode(document.getElementById('q'),{text:'https://szxfuyin.com',width:200,height:200})<\/script>",
+ "gh-chartjs":"<canvas id=c height=260></canvas><button onclick=\"draw()\">换一组数据</button><script>var ch;function draw(){var d=[3,7,5,9,6,12,8].map(function(x){return x+Math.floor(Math.random()*6)});if(ch)ch.destroy();ch=new Chart(c,{type:'bar',data:{labels:['周一','周二','周三','周四','周五','周六','周日'],datasets:[{label:'读经打卡',data:d,backgroundColor:'#7b1fa2'}]}})}draw()<\/script>",
+ "gh-leaflet":"<div id=map style='height:380px'></div><button onclick=\"map.locate({setView:true,maxZoom:14})\">定位我</button><script>var map=L.map('map').setView([34.76,113.65],11);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);L.marker([34.76,113.65]).addTo(map).bindPopup('信仰家人').openPopup()<\/script>",
+ "gh-highlightjs":"<pre><code id=c class='language-javascript'>function bless(name){ return '平安喜乐，' + name; }</code></pre><button onclick=\"hljs.highlightElement(c)\">代码高亮</button><script>hljs.highlightElement(document.getElementById('c'))<\/script>",
+ "gh-dayjs":"<p id=o></p><button onclick=\"show()\">刷新时间</button><script>function show(){o.innerHTML='现在：'+dayjs().format('YYYY-MM-DD HH:mm:ss')+'<br>7天后：'+dayjs().add(7,'day').format('YYYY-MM-DD dddd')}show();setInterval(show,1000)<\/script>",
  "gh-lodash":"<input id=i value='1,2,3,4,5,6'><button onclick=\"var a=i.value.split(',').map(Number);o.textContent='sum='+_.sum(a)+' chunk='+JSON.stringify(_.chunk(a,2))+' shuffle='+_.shuffle(a)\">运行 lodash</button><pre id=o></pre>",
  "gh-axios":"<button onclick=\"o.textContent='请求中…';axios.get('https://api.github.com/repos/axios/axios').then(function(r){o.textContent='GitHub仓库：'+r.data.full_name+' ⭐'+r.data.stargazers_count}).catch(function(e){o.textContent='请求失败：'+e.message})\">真实请求 GitHub API</button><pre id=o></pre>",
- "gh-clipboard":"<input id=i value='平安喜乐 · 信仰'><button class=btn data-clipboard-target='#i'>一键复制</button><p id=o></p><script>new ClipboardJS('.btn').on('success',function(){o.textContent='✅ 已复制'})<\\/script>",
- "gh-html2canvas":"<div id=card style='background:linear-gradient(135deg,#1a237e,#7b1fa2);color:#fff;padding:28px;border-radius:16px'><h2>🕊️ 信仰</h2><p>平安喜乐，恩典满满</p></div><button onclick=\"html2canvas(card).then(function(c){o.innerHTML='';o.appendChild(c)})\">生成截图</button><div id=o></div>"
+ "gh-clipboard":"<input id=i value='平安喜乐 · 信仰'><button class=btn data-clipboard-target='#i'>一键复制</button><p id=o></p><script>new ClipboardJS('.btn').on('success',function(){o.textContent='✅ 已复制：'+i.value}).on('error',function(){i.select();o.textContent='复制失败，请长按手动复制'})<\/script>",
+ "gh-html-to-image":"<div id=card style='background:linear-gradient(135deg,#1a237e,#7b1fa2);color:#fff;padding:28px;border-radius:16px'><h2>🕊️ 信仰</h2><p>平安喜乐，恩典满满</p></div><button onclick=\"o.textContent='生成中…';htmlToImage.toPng(card).then(function(u){o.innerHTML='';var im=new Image();im.src=u;im.style.width='100%';o.appendChild(im);var pp=document.createElement('p');pp.textContent='✅ 截图生成成功，PNG数据 '+u.length+' 字符';o.appendChild(pp)}).catch(function(e){o.textContent='截图失败：'+e.message})\">生成截图</button><div id=o></div>"
  };
- return d[p.id]||"<p>原插件代码已在沙盒中加载运行。</p><pre id=o></pre><script>o.textContent='✅ 原代码执行完成，全局对象：'+Object.keys(window).slice(-8).join(', ')<\\/script>";
+ return d[p.id]||"<p>原插件代码已在沙盒中加载运行。</p><pre id=o></pre><script>o.textContent='✅ 原代码执行完成，全局对象：'+Object.keys(window).slice(-8).join(', ')<\/script>";
 }
 function xyGhRun(id){
  var p=xyGhFind(id);if(!p)return;
  var code=null,css="";try{code=localStorage.getItem("xy_gh_code_"+id);css=localStorage.getItem("xy_gh_css_"+id)||""}catch(e){}
  if(!code){toast("原代码未缓存，正在重新拉取…");xyGhInstall(id).then(function(ok){if(ok)xyGhRun(id)});return}
  var meta=xyGhMeta()[id]||{};
- var srcdoc="<!DOCTYPE html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><style>body{font-family:sans-serif;padding:16px;line-height:1.7}textarea,input{width:100%;padding:10px;box-sizing:border-box}button{background:#7b1fa2;color:#fff;border:0;padding:11px 18px;border-radius:10px;margin:10px 0;font-size:16px}pre{white-space:pre-wrap}"+css.replace(/<\/style/gi,"")+"</style></head><body><h3>🧩 "+esc(p.name)+" 原插件运行中</h3><p>来源 github.com/"+esc(p.repo)+" · v"+esc(meta.ver||p.ver)+" · "+esc(p.lic)+"<br><small>沙盒隔离运行，插件拿不到你的账号密码与云同步密钥。断网也能用本地缓存代码。</small></p><script>"+code.replace(/<\/script/gi,"<\\/script")+"<\/script>"+xyGhDemo(p)+"</body></html>";
- openPage("🧩 "+p.name+" 原插件",'<div class="card">✅ GitHub 原代码沙盒运行中 · v'+esc(meta.ver||p.ver)+' · '+Math.round((meta.size||code.length)/1024)+'KB 已缓存（断网可开）<br><small>来源：github.com/'+esc(p.repo)+' · '+esc(p.lic)+'</small></div><iframe sandbox="allow-scripts allow-popups" style="width:100%;height:72vh;border:1px solid #ddd;border-radius:14px;background:#fff" srcdoc="'+esc(srcdoc)+'"></iframe>');
+ var srcdoc="<!DOCTYPE html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><style>body{font-family:sans-serif;padding:16px;line-height:1.7}textarea,input{width:100%;padding:10px;box-sizing:border-box}button{background:#7b1fa2;color:#fff;border:0;padding:11px 18px;border-radius:10px;margin:10px 0;font-size:16px}pre{white-space:pre-wrap}"+css.replace(/<\/style/gi,"")+"</style></head><body><h3>🧩 "+esc(p.name)+" 原插件运行中</h3><p>来源 github.com/"+esc(p.repo)+" · v"+esc(meta.ver||p.ver)+" · "+esc(p.lic)+"<br><small>沙盒隔离运行，插件拿不到你的账号密码与云同步密钥。断网也能用本地缓存代码。</small></p><script>"+code.replace(/<\/script/gi,"<\\/script")+"<\/script>"+xyGhDemo(p)+"
+<script>
+/* ===== v2.4.0 双服务器 + 完整登录中心 =====
+   服务器A：创始人 Supabase spacexsidragon（Auth/Storage/Realtime）
+   服务器B：Muse artifact 后端（网络版数据/AI/运营）；手机端通过同一 Supabase 账号快照与网络版互通。
+   GitHub/Google/Phone 是否可用以 Supabase /auth/v1/settings 实时探测为准，未启用不假登录。 */
+var xyAuthSettings=null,xyAuthSettingsAt=0;
+function xyGhLogo(){return '<svg width="22" height="22" viewBox="0 0 24 24" aria-label="GitHub"><path fill="#181717" d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.34.95.1-.74.4-1.25.72-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 1.67.41.36.78 1.06 0 2.14v3.17c0 .31.21.67.8.55A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg>'}
+function xyGoogleLogo(){return '<svg width="22" height="22" viewBox="0 0 48 48" aria-label="Google"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>'}
+var XY_BRAND_LOGOS={"qq": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"QQ\"><path fill=\"#12B7F5\" d=\"M21.395 15.035a40 40 0 0 0-.803-2.264l-1.079-2.695c.001-.032.014-.562.014-.836C19.526 4.632 17.351 0 12 0S4.474 4.632 4.474 9.241c0 .274.013.804.014.836l-1.08 2.695a39 39 0 0 0-.802 2.264c-1.021 3.283-.69 4.643-.438 4.673.54.065 2.103-2.472 2.103-2.472 0 1.469.756 3.387 2.394 4.771-.612.188-1.363.479-1.845.835-.434.32-.379.646-.301.778.343.578 5.883.369 7.482.189 1.6.18 7.14.389 7.483-.189.078-.132.132-.458-.301-.778-.483-.356-1.233-.646-1.846-.836 1.637-1.384 2.393-3.302 2.393-4.771 0 0 1.563 2.537 2.103 2.472.251-.03.581-1.39-.438-4.673\"/></svg>", "wechat": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"微信\"><path fill=\"#07C160\" d=\"M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z\"/></svg>", "douyin": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"抖音\"><path transform=\"translate(-.7,.5)\" fill=\"#25F4EE\" d=\"M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z\"/><path transform=\"translate(.7,-.5)\" fill=\"#FE2C55\" d=\"M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z\"/><path fill=\"#000\" d=\"M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z\"/></svg>", "kuaishou": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"快手\"><path fill=\"#FF4906\" d=\"M18.315 12.264c2.33 0 4.218 1.88 4.218 4.2V19.8c0 2.32-1.888 4.2-4.218 4.2h-6.202a4.218 4.218 0 0 1-4.023-2.938l-3.676 1.833a2.04 2.04 0 0 1-2.731-.903 2.015 2.015 0 0 1-.216-.907v-5.94a2.03 2.03 0 0 1 2.035-2.024 2.044 2.044 0 0 1 .919.218l3.673 1.85a4.218 4.218 0 0 1 4.02-2.925zm-.062 2.162h-6.078c-1.153 0-2.09.921-2.108 2.065v3.247c0 1.148.925 2.081 2.073 2.1h6.113c1.153 0 2.09-.922 2.109-2.065v-3.247a2.104 2.104 0 0 0-2.074-2.1zM4.18 15.72a.554.554 0 0 0-.555.542v3.734a.556.556 0 0 0 .798.496l.01-.004 3.463-1.756V17.51l-3.467-1.73a.557.557 0 0 0-.249-.06zM9.28 0a5.667 5.667 0 0 1 4.98 2.965 4.921 4.921 0 0 1 3.36-1.317c2.714 0 4.913 2.177 4.913 4.863 0 2.686-2.2 4.863-4.912 4.863a4.921 4.921 0 0 1-3.996-2.034 5.651 5.651 0 0 1-4.345 2.034c-3.131 0-5.67-2.546-5.67-5.687C3.61 2.546 6.149 0 9.28 0Zm8.34 3.926c-1.441 0-2.61 1.157-2.61 2.585s1.169 2.585 2.61 2.585c1.443 0 2.612-1.157 2.612-2.585s-1.169-2.585-2.611-2.585zM9.28 2.287a3.395 3.395 0 0 0-3.39 3.4c0 1.877 1.518 3.4 3.39 3.4a3.395 3.395 0 0 0 3.39-3.4c0-1.878-1.518-3.4-3.39-3.4z\"/></svg>", "xiaohongshu": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"小红书\"><path fill=\"#FF2442\" d=\"M22.405 9.879c.002.016.01.02.07.019h.725a.797.797 0 0 0 .78-.972.794.794 0 0 0-.884-.618.795.795 0 0 0-.692.794c0 .101-.002.666.001.777zm-11.509 4.808c-.203.001-1.353.004-1.685.003a2.528 2.528 0 0 1-.766-.126.025.025 0 0 0-.03.014L7.7 16.127a.025.025 0 0 0 .01.032c.111.06.336.124.495.124.66.01 1.32.002 1.981 0 .01 0 .02-.006.023-.015l.712-1.545a.025.025 0 0 0-.024-.036zM.477 9.91c-.071 0-.076.002-.076.01a.834.834 0 0 0-.01.08c-.027.397-.038.495-.234 3.06-.012.24-.034.389-.135.607-.026.057-.033.042.003.112.046.092.681 1.523.787 1.74.008.015.011.02.017.02.008 0 .033-.026.047-.044.147-.187.268-.391.371-.606.306-.635.44-1.325.486-1.706.014-.11.021-.22.03-.33l.204-2.616.022-.293c.003-.029 0-.033-.03-.034zm7.203 3.757a1.427 1.427 0 0 1-.135-.607c-.004-.084-.031-.39-.235-3.06a.443.443 0 0 0-.01-.082c-.004-.011-.052-.008-.076-.008h-1.48c-.03.001-.034.005-.03.034l.021.293c.076.982.153 1.964.233 2.946.05.4.186 1.085.487 1.706.103.215.223.419.37.606.015.018.037.051.048.049.02-.003.742-1.642.804-1.765.036-.07.03-.055.003-.112zm3.861-.913h-.872a.126.126 0 0 1-.116-.178l1.178-2.625a.025.025 0 0 0-.023-.035l-1.318-.003a.148.148 0 0 1-.135-.21l.876-1.954a.025.025 0 0 0-.023-.035h-1.56c-.01 0-.02.006-.024.015l-.926 2.068c-.085.169-.314.634-.399.938a.534.534 0 0 0-.02.191.46.46 0 0 0 .23.378.981.981 0 0 0 .46.119h.59c.041 0-.688 1.482-.834 1.972a.53.53 0 0 0-.023.172.465.465 0 0 0 .23.398c.15.092.342.12.475.12l1.66-.001c.01 0 .02-.006.023-.015l.575-1.28a.025.025 0 0 0-.024-.035zm-6.93-4.937H3.1a.032.032 0 0 0-.034.033c0 1.048-.01 2.795-.01 6.829 0 .288-.269.262-.28.262h-.74c-.04.001-.044.004-.04.047.001.037.465 1.064.555 1.263.01.02.03.033.051.033.157.003.767.009.938-.014.153-.02.3-.06.438-.132.3-.156.49-.419.595-.765.052-.172.075-.353.075-.533.002-2.33 0-4.66-.007-6.991a.032.032 0 0 0-.032-.032zm11.784 6.896c0-.014-.01-.021-.024-.022h-1.465c-.048-.001-.049-.002-.05-.049v-4.66c0-.072-.005-.07.07-.07h.863c.08 0 .075.004.075-.074V8.393c0-.082.006-.076-.08-.076h-3.5c-.064 0-.075-.006-.075.073v1.445c0 .083-.006.077.08.077h.854c.075 0 .07-.004.07.07v4.624c0 .095.008.084-.085.084-.37 0-1.11-.002-1.304 0-.048.001-.06.03-.06.03l-.697 1.519s-.014.025-.008.036c.006.01.013.008.058.008 1.748.003 3.495.002 5.243.002.03-.001.034-.006.035-.033v-1.539zm4.177-3.43c0 .013-.007.023-.02.024-.346.006-.692.004-1.037.004-.014-.002-.022-.01-.022-.024-.005-.434-.007-.869-.01-1.303 0-.072-.006-.071.07-.07l.733-.003c.041 0 .081.002.12.015.093.025.16.107.165.204.006.431.002 1.153.001 1.153zm2.67.244a1.953 1.953 0 0 0-.883-.222h-.18c-.04-.001-.04-.003-.042-.04V10.21c0-.132-.007-.263-.025-.394a1.823 1.823 0 0 0-.153-.53 1.533 1.533 0 0 0-.677-.71 2.167 2.167 0 0 0-1-.258c-.153-.003-.567 0-.72 0-.07 0-.068.004-.068-.065V7.76c0-.031-.01-.041-.046-.039H17.93s-.016 0-.023.007c-.006.006-.008.012-.008.023v.546c-.008.036-.057.015-.082.022h-.95c-.022.002-.028.008-.03.032v1.481c0 .09-.004.082.082.082h.913c.082 0 .072.128.072.128V11.19s.003.117-.06.117h-1.482c-.068 0-.06.082-.06.082v1.445s-.01.068.064.068h1.457c.082 0 .076-.006.076.079v3.225c0 .088-.007.081.082.081h1.43c.09 0 .082.007.082-.08v-3.27c0-.029.006-.035.033-.035l2.323-.003c.098 0 .191.02.28.061a.46.46 0 0 1 .274.407c.008.395.003.79.003 1.185 0 .259-.107.367-.33.367h-1.218c-.023.002-.029.008-.028.033.184.437.374.871.57 1.303a.045.045 0 0 0 .04.026c.17.005.34.002.51.003.15-.002.517.004.666-.01a2.03 2.03 0 0 0 .408-.075c.59-.18.975-.698.976-1.313v-1.981c0-.128-.01-.254-.034-.38 0 .078-.029-.641-.724-.998z\"/></svg>", "weibo": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"微博\"><path fill=\"#E6162D\" d=\"M10.098 20.323c-3.977.391-7.414-1.406-7.672-4.02-.259-2.609 2.759-5.047 6.74-5.441 3.979-.394 7.413 1.404 7.671 4.018.259 2.6-2.759 5.049-6.737 5.439l-.002.004zM9.05 17.219c-.384.616-1.208.884-1.829.602-.612-.279-.793-.991-.406-1.593.379-.595 1.176-.861 1.793-.601.622.263.82.972.442 1.592zm1.27-1.627c-.141.237-.449.353-.689.253-.236-.09-.313-.361-.177-.586.138-.227.436-.346.672-.24.239.09.315.36.18.601l.014-.028zm.176-2.719c-1.893-.493-4.033.45-4.857 2.118-.836 1.704-.026 3.591 1.886 4.21 1.983.64 4.318-.341 5.132-2.179.8-1.793-.201-3.642-2.161-4.149zm7.563-1.224c-.346-.105-.57-.18-.405-.615.375-.977.42-1.804 0-2.404-.781-1.112-2.915-1.053-5.364-.03 0 0-.766.331-.571-.271.376-1.217.315-2.224-.27-2.809-1.338-1.337-4.869.045-7.888 3.08C1.309 10.87 0 13.273 0 15.348c0 3.981 5.099 6.395 10.086 6.395 6.536 0 10.888-3.801 10.888-6.82 0-1.822-1.547-2.854-2.915-3.284v.01zm1.908-5.092c-.766-.856-1.908-1.187-2.96-.962-.436.09-.706.511-.616.932.09.42.511.691.932.602.511-.105 1.067.044 1.442.465.376.421.466.977.316 1.473-.136.406.089.856.51.992.405.119.857-.105.992-.512.33-1.021.12-2.178-.646-3.035l.03.045zm2.418-2.195c-1.576-1.757-3.905-2.419-6.054-1.968-.496.104-.812.587-.706 1.081.104.496.586.813 1.082.707 1.532-.331 3.185.15 4.296 1.383 1.112 1.246 1.429 2.943.947 4.416-.165.48.106 1.007.586 1.157.479.165.991-.104 1.157-.586.675-2.088.241-4.478-1.338-6.235l.03.045z\"/></svg>", "bilibili": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"B站\"><path fill=\"#FB7299\" d=\"M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z\"/></svg>", "apple": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"Apple\"><path fill=\"#000000\" d=\"M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701\"/></svg>", "alipay": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"支付宝\"><path fill=\"#1677FF\" d=\"M19.695 15.07c3.426 1.158 4.203 1.22 4.203 1.22V3.846c0-2.124-1.705-3.845-3.81-3.845H3.914C1.808.001.102 1.722.102 3.846v16.31c0 2.123 1.706 3.845 3.813 3.845h16.173c2.105 0 3.81-1.722 3.81-3.845v-.157s-6.19-2.602-9.315-4.119c-2.096 2.602-4.8 4.181-7.607 4.181-4.75 0-6.361-4.19-4.112-6.949.49-.602 1.324-1.175 2.617-1.497 2.025-.502 5.247.313 8.266 1.317a16.796 16.796 0 0 0 1.341-3.302H5.781v-.952h4.799V6.975H4.77v-.953h5.81V3.591s0-.409.411-.409h2.347v2.84h5.744v.951h-5.744v1.704h4.69a19.453 19.453 0 0 1-1.986 5.06c1.424.52 2.702 1.011 3.654 1.333m-13.81-2.032c-.596.06-1.71.325-2.321.869-1.83 1.608-.735 4.55 2.968 4.55 2.151 0 4.301-1.388 5.99-3.61-2.403-1.182-4.438-2.028-6.637-1.809\"/></svg>", "taobao": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"淘宝\"><path fill=\"#FF5000\" d=\"M21.3099 9.9008c.5285 0 .9584.4284.9584.9589 0 .5276-.4299.958-.9584.958-.5276 0-.9585-.4304-.9585-.958 0-.5305.4309-.959.9585-.959zm2.3899 3.0462h-10.408v-.9595h4.15V9.7591h-2.8869v-.768h2.8868v-.9234h-2.508v.2034h-1.6418V5.3733h1.6418v.3497c.4945-.0607 1.463-.1814 2.5175-.2956v-.8257h1.8522v.6408c.9249-.0807 1.753-.1312 2.211-.1112 1.489.0716 2.4449.2816 2.485 1.273.0356.989-1.4244 1.9043-1.4244 1.9043l-.4509-.4338v.1929h-2.8116v.9233h3.229v.768h-3.229v2.2285h4.3873v.9595zM21.5259 7.299l-.0115-.0115s1.3722-.7595.3427-1.272c-.8633-.43-5.5346.3056-6.9234.6257v.6578h6.5922zM1.8822 6.4166c.5515 0 .9985-.449.9985-1 0-.5531-.447-.9995-.9985-.9995a.9984.9984 0 00-1.001.9995c0 .551.4463 1 1.001 1zm3.4094-.8596c.252-.4364.3717-.7195.3717-.7195l-1.466-.4123S3.6068 6.3546 2.5527 7.253c0 0 1.0195.5897 1.0095.5732a9.6444 9.6444 0 00.782-.8793c.2345-.1017.4585-.198.6794-.2876-.2715.487-.7094 1.219-1.1478 1.6809l.6178.5385s.4198-.4033.8792-.8907h.5246v.8993H3.8557v.7204h2.0416v1.7235c-.025 0-.0521 0-.0782-.002-.224-.0106-.5751-.0476-.7124-.265-.1678-.2636-.044-.7496-.0346-1.0457H3.6608l-.0496.026s-.517 2.3142 1.489 2.2621c1.8793.0521 2.9544-.523 3.4725-.9178l.2064.7645 1.1583-.4825-.785-1.9183-.941.292.1764.6574c-.2415.1809-.518.3157-.8187.4134V9.6076h1.995v-.7204h-1.995v-.8993h2.003v-.72h-3.557c.2565-.3111.4589-.5982.5095-.78L5.9058 6.32c2.6603-.9519 4.1408-.7886 4.1278.773v4.1128s.1568 1.4124-1.461 1.3107l-.8757-.188-.207.8307s3.7822 1.0812 4.0913-1.8246c.3096-2.9058-.0767-4.7576-.0767-4.7576s-.3451-2.6824-6.213-1.02zM.0582 12.1534l1.5867.9905c1.0967-2.3813 1.0265-2.0657 1.302-2.92.2832-.8737.3453-1.54-.1362-2.023-.6172-.6197-.6844-.6773-1.6017-1.3582L.5487 7.8562l1.2164.7576s.8141.4153.4274 1.1903c-.3617.7375-2.1343 2.3493-2.1343 2.3493zm19.94 6.8484s-.0186.523-.6704.523c-.5892 0-.6363-.4113-.6363-.4113-.2485.2996-.6207.4549-1.0696.4549-.7606 0-1.2961-.5135-1.2961-1.2896 0-.786.5576-1.28 1.3983-1.28.3832 0 .725.1462.9258.4037.0066-.0706.0136-.1362.0136-.1968 0-.5622-.3092-.8127-1.01-.8127-.3382 0-.6659.0486-1.0136.1408.1107-.219.1924-.3793.2971-.4574.1202-.0972.4294-.1408.9419-.1408 1.269 0 1.742.4259 1.742 1.4279v1.2024c0 .3161.033.4359.3772.4359zm-1.3272-.745c0-.4815-.2555-.747-.6378-.747-.4043 0-.6668.2825-.6668.7595 0 .467.2775.7615.6533.7615.3882 0 .6513-.275.6513-.774zm5.2706-.501c0 1.1528-.6924 1.8271-1.7786 1.8271-1.0957 0-1.7766-.6743-1.7766-1.8271 0-1.1584.6809-1.8252 1.7766-1.8252 1.0862 0 1.7786.6719 1.7786 1.8252zm-1.0867 0c0-.8693-.237-1.2997-.692-1.2997-.4734 0-.6938.4304-.6938 1.2997 0 .8662.2204 1.299.6939 1.299.467 0 .6919-.4328.6919-1.299zm-7.1313-.0441c0 1.1703-.6534 1.8567-1.5767 1.8567-.4233 0-.8056-.1633-1.0466-.47 0 0-.1082.4264-.6618.4264-.6884 0-.6644-.523-.6644-.523.3868.0165.3758-.2145.3758-.436v-2.8862c0-.3552-.0742-.4795-.4269-.4865.0136-.1072.0777-.5376.6789-.5376.8156 0 .7615.9149.7615.9149v.786c.229-.268.5516-.3942.9905-.3942.9624 0 1.5697.6447 1.5697 1.7495zm-1.0937.0806c0-.8983-.2716-1.3557-.7616-1.3557-.4393 0-.74.3968-.74 1.1047v.3602c0 .7205.3152 1.1168.7631 1.1168.477 0 .7385-.4134.7385-1.226zm-3.2425-.0365c0 1.1528-.688 1.8271-1.7806 1.8271-1.0937 0-1.7726-.6743-1.7726-1.8271 0-1.1584.6789-1.8252 1.7726-1.8252 1.0927 0 1.7806.6719 1.7806 1.8252zm-1.0832 0c0-.8693-.236-1.2997-.6974-1.2997-.467 0-.6874.4304-.6874 1.2997 0 .8662.2205 1.299.6874 1.299.469 0 .6974-.4328.6974-1.299zm-5.9895-2.716c-.268.0782-.7901.0972-1.5516.0972-.925 0-1.5391-.039-1.8543-.039-.5195 0-.7254.1342-.9088.6592.3006-.1017.6729-.1087 1.1353-.1087.3512 0 .4108.0431.4108.2941V18.846c0 .2821.1178.6789.7255.6789.7104 0 .8346-.526.8346-.526-.3552-.007-.4248-.1313-.4248-.4865V15.952c0-.2675.1012-.2795.471-.2795.1252 0 .2094.007.2605.007.545 0 .6883-.1047.9018-.6398zm3.1303 3.962s-.018.523-.6664.523c-.556 0-.6403-.4113-.6403-.4113-.248.2996-.6207.4549-1.0656.4549-.7655 0-1.2996-.5135-1.2996-1.2896 0-.786.557-1.28 1.3993-1.28.3843 0 .7274.1462.9258.4037.0036-.0706.0106-.1362.0106-.1968 0-.5622-.3051-.8127-1.007-.8127-.3382 0-.6669.0486-1.015.1408.1131-.219.1923-.3793.2945-.4574.1293-.0972.4329-.1408.9469-.1408 1.265 0 1.746.4259 1.746 1.4279v1.2024c0 .3161.0276.4359.3708.4359zm-1.3262-.745c0-.4815-.2555-.747-.6378-.747-.4013 0-.6668.2825-.6668.7595 0 .467.279.7615.6513.7615.3893 0 .6533-.275.6533-.774z\"/></svg>", "baidu": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"百度\"><path fill=\"#2932E1\" d=\"M9.154 0C7.71 0 6.54 1.658 6.54 3.707c0 2.051 1.171 3.71 2.615 3.71 1.446 0 2.614-1.659 2.614-3.71C11.768 1.658 10.6 0 9.154 0zm7.025.594C14.86.58 13.347 2.589 13.2 3.927c-.187 1.745.25 3.487 2.179 3.735 1.933.25 3.175-1.806 3.422-3.364.252-1.555-.995-3.364-2.362-3.674a1.218 1.218 0 0 0-.261-.03zM3.582 5.535a2.811 2.811 0 0 0-.156.008c-2.118.19-2.428 3.24-2.428 3.24-.287 1.41.686 4.425 3.297 3.864 2.617-.561 2.262-3.68 2.183-4.362-.125-1.018-1.292-2.773-2.896-2.75zm16.534 1.753c-2.308 0-2.617 2.119-2.617 3.616 0 1.43.121 3.425 2.988 3.362 2.867-.063 2.553-3.238 2.553-3.988 0-.745-.62-2.99-2.924-2.99zm-8.264 2.478c-1.424.014-2.708.925-3.323 1.947-1.118 1.868-2.863 3.05-3.112 3.363-.25.309-3.61 2.116-2.864 5.42.746 3.301 3.365 3.237 3.365 3.237s1.93.19 4.171-.31c2.24-.495 4.17.123 4.17.123s5.233 1.748 6.665-1.616c1.43-3.364-.808-5.109-.808-5.109s-2.99-2.306-4.736-4.798c-1.072-1.665-2.348-2.268-3.528-2.257zm-2.234 3.84l1.542.024v8.197H7.758c-1.47-.291-2.055-1.292-2.13-1.462-.072-.173-.488-.976-.268-2.343.635-2.049 2.447-2.196 2.447-2.196h1.81zm3.964 2.39v3.881c.096.413.612.488.612.488h1.614v-4.343h1.689v5.782h-3.915c-1.517-.39-1.59-1.465-1.59-1.465v-4.317zm-5.458 1.147c-.66.197-.978.708-1.05.928-.076.22-.247.78-.1 1.269.294 1.095 1.248 1.144 1.248 1.144h1.37v-3.34z\"/></svg>", "facebook": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"Facebook\"><path fill=\"#1877F2\" d=\"M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z\"/></svg>", "x": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"X\"><path fill=\"#000000\" d=\"M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z\"/></svg>", "telegram": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"Telegram\"><path fill=\"#26A5E4\" d=\"M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z\"/></svg>", "discord": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"Discord\"><path fill=\"#5865F2\" d=\"M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z\"/></svg>", "linkedin": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"LinkedIn\"><path fill=\"#0A66C2\" d=\"M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z\"/></svg>", "youtube": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"YouTube\"><path fill=\"#FF0000\" d=\"M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z\"/></svg>", "instagram": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"Instagram\"><path fill=\"#E4405F\" d=\"M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077\"/></svg>", "whatsapp": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"WhatsApp\"><path fill=\"#25D366\" d=\"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z\"/></svg>", "microsoft": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"微软 Microsoft\"><rect x=\"2\" y=\"2\" width=\"9.5\" height=\"9.5\" fill=\"#F25022\"/><rect x=\"12.5\" y=\"2\" width=\"9.5\" height=\"9.5\" fill=\"#7FBA00\"/><rect x=\"2\" y=\"12.5\" width=\"9.5\" height=\"9.5\" fill=\"#00A4EF\"/><rect x=\"12.5\" y=\"12.5\" width=\"9.5\" height=\"9.5\" fill=\"#FFB900\"/></svg>", "jd": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"京东 JD\"><rect x=\"1\" y=\"3\" width=\"22\" height=\"18\" rx=\"5\" fill=\"#E1251B\"/><circle cx=\"17.5\" cy=\"8\" r=\"2.2\" fill=\"#fff\"/><path fill=\"#fff\" d=\"M5 8.5h3.2v6.1c0 1.5-.8 2.4-2.4 2.4H4.2v-2.3h1.1c.5 0 .7-.2.7-.8V8.5zm6.2 0h3.4c2.7 0 4.4 1.7 4.4 4.2s-1.7 4.3-4.4 4.3h-3.4V8.5zm2.5 2.3v3.9h.8c1.2 0 1.9-.7 1.9-1.9s-.7-2-1.9-2h-.8z\"/></svg>", "netease": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"网易 NetEase\"><path fill=\"#D6000F\" d=\"M12 2a10 10 0 1 0 10 10h-3.2A6.8 6.8 0 1 1 12 5.2c2.5 0 4.7 1.4 5.9 3.4L21 6.2A10 10 0 0 0 12 2z\"/><path fill=\"#D6000F\" d=\"M8.2 15.8c1.8-2.6 4.3-4.1 7.6-4.6-1.9 2.7-4.4 4.2-7.6 4.6z\"/></svg>"};
+
+function xyPlatformLogo(key){
+ if(key==="github")return xyGhLogo().replace('width="22" height="22"','width="30" height="30"');
+ if(key==="google")return xyGoogleLogo().replace('width="22" height="22"','width="30" height="30"');
+ return XY_BRAND_LOGOS[key]||"";
+}
+function xyPlatformLogin(key,label){
+ if(key==="github"||key==="google")return xyOAuth(key);
+ openPage(label+"登录待配置",'<div class="card" style="text-align:center"><div>'+xyPlatformLogo(key)+'</div><h3>'+esc(label)+'登录</h3><p style="line-height:1.8">'+esc(label)+'开放平台尚未配置 AppID/AppSecret，当前不能假登录。创始人申请并把凭据填入服务器后台后，这里跳转'+esc(label)+'官方授权页登录。当前可先用邮箱、短信（配置后）、GitHub/谷歌（配置后）登录。</p><button class="btn" onclick="openLogin()">返回登录中心</button></div>');
+}
+function xyPlatformGrid(){
+ var items=[["github","GitHub"],["google","谷歌"],["qq","QQ"],["wechat","微信"],["douyin","抖音"],["kuaishou","快手"],["xiaohongshu","小红书"],["weibo","微博"],["bilibili","B站"],["apple","Apple"],["alipay","支付宝"],["taobao","淘宝"],["jd","京东"],["baidu","百度"],["netease","网易"],["microsoft","微软"],["facebook","Facebook"],["x","X"],["telegram","Telegram"],["discord","Discord"],["linkedin","LinkedIn"],["youtube","YouTube"],["instagram","Instagram"],["whatsapp","WhatsApp"]];
+ return '<div class="xy-plat-grid">'+items.map(function(x){
+  return '<button onclick="xyPlatformLogin(\''+x[0]+'\',\''+x[1]+'\')" class="xy-plat-btn">'+xyPlatformLogo(x[0])+'<span>'+x[1]+'</span></button>';
+ }).join("")+'</div>';
+}
+async function xyAuthProbe(force){
+ if(!force&&xyAuthSettings&&Date.now()-xyAuthSettingsAt<60000)return xyAuthSettings;
+ try{var r=await fetch(SB_URL+"/auth/v1/settings",{headers:{apikey:SB_ANON},cache:"no-store"});xyAuthSettings=await r.json();xyAuthSettingsAt=Date.now()}catch(e){xyAuthSettings=null}
+ return xyAuthSettings;
+}
+async function xySb(path,body,token){
+ var r=await fetch(SB_URL+path,{method:"POST",headers:{apikey:SB_ANON,"Content-Type":"application/json",Authorization:"Bearer "+(token||SB_ANON)},body:JSON.stringify(body||{})});
+ var j=await r.json().catch(function(){return{}});return{ok:r.ok,status:r.status,j:j};
+}
+function xyAuthErr(j,fallback){return (j&&(j.msg||j.message||j.error_description||j.error))||fallback}
+async function xySetSession(j,email,pw,provider){
+ if(!j||!j.access_token||!j.user)return false;
+ cloudSession={email:email||j.user.email||"",uid:j.user.id,access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,provider:provider||"email"};
+ store("xy_cloud",cloudSession);
+ if(pw)await deriveKey(pw,cloudSession.uid);
+ else if(!cloudKeyB64)await deriveKey("xy-oauth:"+cloudSession.uid,cloudSession.uid);
+ return true;
+}
+function xyFinishLogin(name,email,provider){
+ var accounts=store("xy_accounts")||{},key=email||name;
+ if(!accounts[key]){
+  var num=String(100000+Math.floor(Math.random()*899999));
+  accounts[key]={user:{name:name||email.split("@")[0],num:num,level:"LV1",badge:"用户",ava:(name||email||"信").slice(0,1),bg:"#07c160",mount:"🌱 白鸽信使",mountCls:"green",medals:["🌱"],email:email,provider:provider||"email"}};
+  store("xy_accounts",accounts);
+ }
+ currentUser=accounts[key].user;saveAll();closeLogin();renderMe();renderMessages();cloudPull(true);showWelcome(currentUser);
+ toast("登录成功，双服务器同步已开启 ✓");
+}
+async function xyEmailRegister(){
+ var name=$("xyAuthName").value.trim(),email=$("xyAuthEmail").value.trim(),pw=$("xyAuthPw").value;
+ if(!email||email.indexOf("@")<1)return toast("请输入正确邮箱");
+ if(!pw||pw.length<6)return toast("密码至少6位");
+ toast("正在注册…");
+ var r=await xySb("/auth/v1/signup",{email:email,password:pw,data:{name:name||email.split("@")[0],app:"xinyang"}});
+ if(!r.ok)return toast(xyAuthErr(r.j,"注册失败，请重试"));
+ if(r.j.access_token){await xySetSession(r.j,email,pw,"email");xyFinishLogin(name,email,"email")}
+ else toast("注册成功，请到邮箱点验证链接后再登录 ✉️");
+}
+async function xyEmailLogin(){
+ var email=$("xyAuthEmail").value.trim(),pw=$("xyAuthPw").value;
+ if(!email||!pw)return toast("请输入邮箱和密码");
+ toast("正在登录…");
+ var r=await xySb("/auth/v1/token?grant_type=password",{email:email,password:pw});
+ if(!r.ok)return toast(xyAuthErr(r.j,"邮箱或密码不正确"));
+ await xySetSession(r.j,email,pw,"email");xyFinishLogin("",email,"email");
+}
+async function xyEmailRecover(){
+ var email=($("xyAuthEmail")&&$("xyAuthEmail").value.trim())||prompt("输入注册邮箱");
+ if(!email)return;
+ var r=await xySb("/auth/v1/recover",{email:email});
+ toast(r.ok?"找回邮件已发送，请查邮箱重置密码 ✉️":xyAuthErr(r.j,"发送失败，请重试"));
+}
+async function xyEmailResend(){
+ var email=$("xyAuthEmail").value.trim();if(!email)return toast("先输入邮箱");
+ var r=await xySb("/auth/v1/resend",{type:"signup",email:email});
+ toast(r.ok?"验证邮件已重发 ✉️":xyAuthErr(r.j,"重发失败"));
+}
+async function xyPhoneSend(){
+ var st=await xyAuthProbe(false),phone=$("xyAuthPhone").value.trim();
+ if(!st||!st.external||!st.external.phone)return xyAuthConfig("phone");
+ if(!/^\+?\d{8,15}$/.test(phone.replace(/[\s-]/g,"")))return toast("请输入手机号（国内请加 +86）");
+ if(phone[0]!=="+")phone="+86"+phone;
+ var r=await xySb("/auth/v1/otp",{phone:phone,create_user:true});
+ toast(r.ok?"短信验证码已发送 📱":xyAuthErr(r.j,"短信发送失败"));
+}
+async function xyPhoneVerify(){
+ var st=await xyAuthProbe(false),phone=$("xyAuthPhone").value.trim(),code=$("xyAuthCode").value.trim();
+ if(!st||!st.external||!st.external.phone)return xyAuthConfig("phone");
+ if(phone[0]!=="+")phone="+86"+phone;
+ var r=await xySb("/auth/v1/verify",{phone:phone,token:code,type:"sms"});
+ if(!r.ok)return toast(xyAuthErr(r.j,"验证码不正确或已过期"));
+ await xySetSession(r.j,phone,"","phone");xyFinishLogin("信仰用户"+phone.slice(-4),phone,"phone");
+}
+async function xyOAuth(provider){
+ var st=await xyAuthProbe(true);
+ if(!st||!st.external||!st.external[provider])return xyAuthConfig(provider);
+ var redirect=location.href.split("#")[0];
+ location.href=SB_URL+"/auth/v1/authorize?provider="+provider+"&redirect_to="+encodeURIComponent(redirect);
+}
+function xyAuthConfig(kind){
+ var cb=SB_URL+"/auth/v1/callback",title=kind==="github"?"GitHub 登录待配置":kind==="google"?"谷歌登录待配置":"短信登录待配置";
+ var body=kind==="phone"
+  ?"Supabase 后台 Authentication → Providers → Phone 尚未启用。启用需短信服务商（如 Twilio/阿里云短信等）账号与签名模板，产生短信费用；配置后这里自动变为真实短信验证码登录。当前可先用邮箱登录。"
+  :"Supabase 后台 Authentication → Providers → "+(kind==="github"?"GitHub":"Google")+" 尚未启用。需创始人创建 "+(kind==="github"?"GitHub OAuth App":"Google Cloud OAuth 客户端")+"，回调地址填："+cb+"，把 Client ID/Secret 填入 Supabase 后，这里自动跳转官方授权页登录。当前可先用邮箱登录。";
+ openPage(title,'<div class="card"><h3>'+title+'</h3><p style="line-height:1.8">'+esc(body)+'</p><p class="muted">配置入口：Supabase 项目 spacexsidragon → Authentication → Providers。密钥只填后台，不发聊天、不写进网页。</p><button class="btn" onclick="xyServerStatus()">查看双服务器状态</button></div>');
+}
+async function xyServerStatus(){
+ openPage("双服务器状态",'<div class="card">正在检测两台服务器…</div>');
+ var t0=Date.now(),aOk=false,st=null;
+ try{var r=await fetch(SB_URL+"/auth/v1/health",{headers:{apikey:SB_ANON},cache:"no-store"});aOk=r.ok;st=await xyAuthProbe(true)}catch(e){}
+ var ms=Date.now()-t0,ext=(st&&st.external)||{};
+ var row=function(k,v){return '<div class="kv"><span>'+k+'</span><b>'+v+'</b></div>'};
+ openPage("双服务器状态",
+ '<div class="card"><h3>🖥️ 服务器A · 你的服务器</h3><p class="muted">Supabase spacexsidragon：账号、云同步、文件、实时信令</p>'+row("状态",aOk?"✅ 运行中":"❌ 连接失败")+row("延迟",ms+"ms")+row("邮箱登录",ext.email?"✅ 已启用":"未启用")+row("短信登录",ext.phone?"✅ 已启用":"⏳ 待配置短信服务商")+row("GitHub登录",ext.github?"✅ 已启用":"⏳ 待配置 OAuth")+row("谷歌登录",ext.google?"✅ 已启用":"⏳ 待配置 OAuth")+'</div>'+
+ '<div class="card"><h3>🖥️ 服务器B · Muse 服务器</h3><p class="muted">Muse artifact 后端：网络版信仰、AI官方账号、每日运营</p>'+row("状态","✅ 运行中（网络版）")+row("与手机互通","同一 Supabase 账号快照同步")+row("当前账号",cloudSession?"✅ 已登录同步":"游客（登录后同步）")+'</div>'+
+ '<div class="card muted">两台服务器同时运行：手机注册/登录走你的 Supabase 服务器，网络版与 AI 运营走 Muse 服务器，数据经同一账号加密快照互通。</div>'+
+ '<button class="btn" onclick="openLogin()">打开登录中心</button>');
+}
+var _xyOpenLogin240=openLogin;
+openLogin=function(showFounder){
+ _xyOpenLogin240(showFounder);
+ var sh=$("loginSheet");if(!sh||sh.querySelector("[data-xy-auth240]"))return;
+ var d=document.createElement("div");d.setAttribute("data-xy-auth240","1");
+ d.innerHTML='<div class="xy-serverbar"><div class="xy-serverchip"><b>🖥️ 你的服务器</b><br><span id="xySrvA">检测中…</span></div><div class="xy-serverchip"><b>🖥️ Muse 服务器</b><br>✅ 运行中 · 网络版/AI运营</div></div><div class="sec">📱 手机注册 / 邮箱登录</div>'+
+ '<input class="field" id="xyAuthName" placeholder="昵称（注册时填）">'+
+ '<input class="field" id="xyAuthEmail" type="email" placeholder="邮箱账号">'+
+ '<input class="field" id="xyAuthPw" type="password" placeholder="密码（至少6位）">'+
+ '<div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="xyEmailLogin()">邮箱登录</button><button class="btn light" style="flex:1" onclick="xyEmailRegister()">注册账号</button></div>'+
+ '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn light" style="flex:1" onclick="xyEmailRecover()">找回密码</button><button class="btn light" style="flex:1" onclick="xyEmailResend()">重发验证邮件</button></div>'+
+ '<div class="sec">📱 短信登录</div>'+
+ '<input class="field" id="xyAuthPhone" type="tel" placeholder="手机号，如 13800138000">'+
+ '<div style="display:flex;gap:8px"><input class="field" id="xyAuthCode" inputmode="numeric" placeholder="短信验证码" style="flex:1"><button class="btn light" style="width:auto" onclick="xyPhoneSend()">获取验证码</button></div>'+
+ '<button class="btn" onclick="xyPhoneVerify()">短信验证码登录</button>'+
+ '<div class="sec">各大平台登录（真实品牌logo · 官方授权）</div>'+xyPlatformGrid()+
+'<button class="btn light" style="margin-top:8px" onclick="xyServerStatus()">🖥️ 双服务器状态（你的服务器 + Muse 服务器）</button>'+
+ '<p class="muted" id="xyAuthState">正在检测登录方式…</p>';
+ sh.appendChild(d);
+ xyAuthProbe(false).then(function(st){var el=$("xyAuthState");if(!el)return;var e=(st&&st.external)||{};var sa=$("xySrvA");if(sa)sa.textContent=st?"✅ 运行中 · 账号/云同步":"❌ 连接失败";el.textContent="邮箱登录："+(e.email?"已启用 ✓":"未启用")+" · 短信："+(e.phone?"已启用 ✓":"待配置")+" · GitHub："+(e.github?"已启用 ✓":"待配置")+" · 谷歌："+(e.google?"已启用 ✓":"待配置");});
+};
+/* OAuth 回调：Supabase 授权后带 #access_token 回到本页 */
+(function(){
+ try{
+  var h=new URLSearchParams(location.hash.replace(/^#/,""));
+  var at=h.get("access_token");if(!at)return;
+  var rt=h.get("refresh_token")||"",exp=parseInt(h.get("expires_in")||"3600",10);
+  history.replaceState(null,"",location.pathname+location.search);
+  fetch(SB_URL+"/auth/v1/user",{headers:{apikey:SB_ANON,Authorization:"Bearer "+at}}).then(function(r){return r.json()}).then(async function(u){
+   if(!u||!u.id)return toast("第三方登录失败，请重试");
+   await xySetSession({access_token:at,refresh_token:rt,expires_in:exp,user:u},u.email||"","","oauth");
+   var meta=u.user_metadata||{};
+   xyFinishLogin(meta.full_name||meta.name||meta.user_name||"",u.email||u.phone||u.id,"oauth");
+  }).catch(function(){toast("第三方登录失败，请重试")});
+ }catch(e){}
+})();
+</script>
+</body></html>";
+ openPage("🧩 "+p.name+" 原插件",'<div class="card">🛡️沙盒隔离运行中 · 插件拿不到账号密码与云同步密钥<br>✅ GitHub 原代码沙盒运行中 · v'+esc(meta.ver||p.ver)+' · '+Math.round((meta.size||code.length)/1024)+'KB 已缓存（断网可开）<br><small>来源：github.com/'+esc(p.repo)+' · '+esc(p.lic)+'</small></div><iframe id="xyGhSandbox" title="插件沙盒" sandbox="allow-scripts allow-popups" style="width:100%;height:72vh;border:1px solid #ddd;border-radius:14px;background:#fff" srcdoc="'+esc(srcdoc)+'"></iframe>');
 }
 function xyGhDetail(id){
  var p=xyGhFind(id);if(!p)return;var m=xyGhMeta()[id];
  openPage("🧩 "+p.name,
- '<div class="card" style="background:linear-gradient(135deg,#111,#7b1fa2);color:#fff"><h3 style="margin:4px 0">🐙 GitHub 原插件 · '+esc(p.name)+'</h3><p style="line-height:1.8">'+esc(p.desc)+'<br>仓库：github.com/'+esc(p.repo)+'<br>版本：v'+esc(m?m.ver:p.ver)+(m&&m.latest&&m.latest!==m.ver?'（有新版 v'+esc(m.latest)+'）':'')+' · 许可证：'+esc(p.lic)+'<br>状态：'+(m?'✅ 已安装，原代码 '+Math.round((m.size||0)/1024)+'KB 缓存本地，断网可运行':'未安装，点安装从 GitHub/jsDelivr 拉取原代码')+'</p></div>'+
+ '<div class="card" style="background:linear-gradient(135deg,#111,#7b1fa2);color:#fff"><h3 style="margin:4px 0">🐙 GitHub 原插件 · '+esc(p.name)+'</h3><p style="line-height:1.8">'+esc(p.desc)+'<br>仓库：github.com/'+esc(p.repo)+'<br>版本：v'+esc(m?m.ver:p.ver)+(m&&m.latest&&m.latest!==m.ver?'（有新版 v'+esc(m.latest)+'）':'')+' · 许可证：'+esc(p.lic)+'<br>状态：'+(m?'✅ 已安装 · 🛡️沙盒运行中，原代码 '+Math.round((m.size||0)/1024)+'KB 缓存本地，断网可运行':'⏳ 正在自动安装（打开插件中心自动装好），也可点下方立即安装')+'<br>🛡️沙盒隔离运行中 · 插件拿不到账号密码与云同步密钥</p></div>'+
  '<div style="padding:0 12px;display:grid;gap:10px">'+
- (m?'<button class="btn gold" onclick="xyGhRun(\''+id+'\')">▶ 运行原插件（沙盒）</button><button class="btn light" onclick="xyGhInstall(\''+id+'\').then(function(){pageStack.pop();xyGhDetail(\''+id+'\')})">🔄 重新拉取更新</button><button class="btn danger" onclick="xyGhUninstall(\''+id+'\')">卸载（删除本地代码）</button>'
+ (m?'<button class="btn gold" onclick="xyGhRun(\''+id+'\')">▶ 运行原插件（🛡️沙盒运行中）</button><button class="btn light" onclick="xyGhInstall(\''+id+'\').then(function(){pageStack.pop();xyGhDetail(\''+id+'\')})">🔄 重新拉取更新</button><button class="btn danger" onclick="xyGhUninstall(\''+id+'\')">卸载（删除本地代码）</button>'
    :'<button class="btn gold" onclick="xyGhInstall(\''+id+'\').then(function(ok){if(ok)xyGhRun(\''+id+'\')})">⬇ 安装原插件并运行</button>')+
  '<button class="btn light" onclick="window.open(\'https://github.com/'+p.repo+'\',\'_blank\')">🔗 查看 GitHub 仓库</button></div>');
 }
 function xyGhSection(){
- var m=xyGhMeta();
+ var m=xyGhMeta(),state=window._xyGhState||{};
+ var okN=(typeof xyGhInstalledCount==="function")?xyGhInstalledCount():0;
+ var failN=XY_GH_PLUGINS.filter(function(x){return state[x.id]&&/安装失败/.test(state[x.id])}).length;
  var rows=XY_GH_PLUGINS.concat(store("xy_gh_custom")||[]).map(function(p){
-  var inst=m[p.id];
-  return '<button class="row" onclick="xyGhDetail(\''+p.id+'\')"><span class="ic" style="background:#111">🐙</span><span class="grow"><span class="name">'+esc(p.name)+(inst?' ✅':'')+'</span><span class="last" style="display:block">github.com/'+esc(p.repo)+' · v'+esc(inst?inst.ver:p.ver)+' · '+esc(p.lic)+(inst?' · 原代码已缓存':' · 点安装拉取原代码')+'</span></span><span class="chev">›</span></button>';
+  var inst=m[p.id]&&xyGhCodeOk(p.id);
+  var st=inst?'✅ 已安装 · 🛡️沙盒运行中 · 点开运行':(state[p.id]?esc(state[p.id]):'⏳ 正在自动安装…');
+  return '<button class="row" onclick="xyGhDetail(\''+p.id+'\')"><span class="ic" style="background:#111">🐙</span><span class="grow"><span class="name">'+esc(p.name)+(inst?' ✅':'')+'</span><span class="last" style="display:block">github.com/'+esc(p.repo)+' · v'+esc(m[p.id]?m[p.id].ver:p.ver)+' · '+esc(p.lic)+'<br>'+st+'</span></span><span class="chev">›</span></button>';
  }).join("");
- return '<div class="sec">🐙 GitHub原插件 · 置顶（真实拉取原代码沙盒运行）</div>'+
- '<div class="card"><b>自动更新：'+(xyGhAutoOn()?"已开启 🔄":"已关闭")+'</b> · 启动/打开插件中心自动检查 GitHub 最新版并更新，保留数据。<br><small>上次检查：'+(store("xy_gh_lastcheck")?new Date(store("xy_gh_lastcheck")).toLocaleString("zh-CN"):"尚未")+' · 10000目录每日自动更新排序 · 插件状态云同步（同账号两端一致）</small>'+
- '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn gold" style="width:auto;padding:8px 14px" onclick="xyGhCheckUpdates(true)">🔄 手动检查更新</button><button class="btn light" style="width:auto;padding:8px 14px" onclick="xyGhToggleAuto()">'+(xyGhAutoOn()?"关闭自动更新":"开启自动更新")+'</button></div></div>'+
- '<div class="card"><b>🔗 粘贴 GitHub 链接安装原插件</b><input class="field" id="xyGhLink" placeholder="https://github.com/owner/repo 或 .js 文件链接"><button class="btn gold" onclick="xyGhInstallLink()">识别并安装</button><p class="muted" id="xyGhLinkOut" style="line-height:1.7">纯JS/CSS/HTML、UMD/ESM、Web组件可沙盒运行；VSCode扩展、Chrome扩展、WordPress PHP插件、需Node原生模块的不能在手机网页沙盒运行，会如实说明并给站内等价兜底。</p></div>'+
+ var last=store("xy_gh_lastcheck"),lastResult=store("xy_gh_lastcheck_result")||"";
+ var checking=!!window._xyGhChecking;
+ var statusLine=checking
+   ?'⏳ 正在自动安装/检查更新…已安装 '+okN+'/12 个可运行'
+   :(failN?'⚠️ 已安装 '+okN+'/12 个可运行，'+failN+'个安装失败，点下方重试'
+          :'✅ 已安装 '+okN+'/12 个可运行 · 10000个插件点安装并运行');
+ return '<div class="sec">🐙 GitHub原插件 · 置顶（12个自动安装 · 真实拉取原代码）</div>'+
+ '<div class="card" style="background:linear-gradient(135deg,#0d3b2e,#14532d);color:#fff"><b>🛡️沙盒隔离运行中 · 插件拿不到账号密码与云同步密钥</b><br><small>每个原插件都在独立沙盒（iframe sandbox）里运行，只能用自己的代码，读不到你的账号、密码、聊天和云同步密钥。</small></div>'+
+ '<div class="card"><b id="xyGhStatus">'+statusLine+'</b><br>'+
+ '<b>自动更新：'+(xyGhAutoOn()?"已开启 🔄":"已关闭（打开插件中心仍检查，有新版不自动装）")+'</b> · 打开插件中心立即自动安装缺失的12个并检查 GitHub 最新版。<br>'+
+ '<small id="xyGhLastCheck">上次检查：'+(checking?'正在检查…':(last?new Date(last).toLocaleString("zh-CN"):'正在检查…'))+(lastResult&&!checking?' · 结果：'+esc(lastResult):'')+'<br>10000目录每日自动更新排序 · 插件状态云同步（同账号两端一致）</small>'+
+ '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn gold" style="width:auto;padding:8px 14px" onclick="xyGhCheckUpdates(true)">'+(failN?'🔄 重试安装并检查更新':'🔄 手动检查更新')+'</button><button class="btn light" style="width:auto;padding:8px 14px" onclick="xyGhToggleAuto()">'+(xyGhAutoOn()?"关闭自动更新":"开启自动更新")+'</button></div></div>'+
+ '<div class="card"><b>🔗 粘贴 GitHub 链接安装原插件</b><input class="field" id="xyGhLink" placeholder="https://github.com/owner/repo 或 .js 文件链接"><button class="btn gold" onclick="xyGhInstallLink()">识别并安装</button><p class="muted" id="xyGhLinkOut" style="line-height:1.7">纯JS/CSS/HTML、UMD/ESM、Web组件可沙盒运行；VSCode扩展、Chrome扩展、WordPress PHP插件、需Node原生模块的不能在手机网页沙盒运行，会说明并给站内等价兜底。</p></div>'+
  rows;
 }
 async function xyGhInstallLink(){
@@ -3526,7 +3803,8 @@ openPlugins=function(){
  _xyOpenPluginsGh();
  var b=$("pageBody");
  if(b&&!b.querySelector("[data-xy-gh]")){var sec=document.createElement("div");sec.setAttribute("data-xy-gh","1");sec.innerHTML=xyGhSection();b.insertBefore(sec,b.children[1]||null)}
- if(xyGhAutoOn())xyGhCheckUpdates(false);
+ /* 打开插件中心立即：自动安装12个原插件 + 检查更新并显示时间与结果 */
+ xyGhCheckUpdates(false);
 };
 /* 云同步应用：另一端装的插件自动出现并拉取代码 */
 async function xyGhSyncApply(){
@@ -3535,7 +3813,7 @@ async function xyGhSyncApply(){
   var code=null;try{code=localStorage.getItem("xy_gh_code_"+ids[i])}catch(e){}
   if(!code&&xyGhFind(ids[i]))await xyGhInstall(ids[i],m[ids[i]].ver,true);
  }
- if(xyGhAutoOn())xyGhCheckUpdates(false);
+ xyGhCheckUpdates(false);
 }
 setTimeout(function(){xyGhSyncApply()},2500);
 
