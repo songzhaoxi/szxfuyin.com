@@ -407,7 +407,7 @@ body.dark .meBtns>*{background:#2c3038;color:#eee}
 
 <script>
 "use strict";
-var VERSION="2.3.1";
+var VERSION="2.3.2";
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
@@ -3846,5 +3846,626 @@ nav .badge{display:grid}
  if(_scan)window.openScan=function(){_scan();var b=$("pageBody");if(b&&!b.querySelector("[data-xy-scan]"))b.insertAdjacentHTML("beforeend",'<div class="card muted" data-xy-scan="1">可扫好友二维码（xinyang://user/信仰号）、群聊、收付款、扫码登录；也可粘贴深链打开分享卡。对方开启隐身时提示「该用户已开启隐身，无法添加」。</div>')};
  renderMessages();
 })();
+</script>
+<style id="xy-moments-longvideo">
+.xy-mhead{display:flex;align-items:flex-start;gap:0}
+.xy-mhead .xy-mgrow{flex:1;min-width:0}
+.xy-mdots{margin-left:auto;background:none;border:0;font-size:20px;color:#576b95;padding:2px 10px;cursor:pointer}
+.xy-author{cursor:pointer}
+.xy-cname{background:none;border:0;color:#576b95;font-weight:700;padding:0;cursor:pointer;font-size:inherit}
+.xy-vmeta{margin-left:52px;color:#888;font-size:12px;padding:4px 0}
+.msg .xy-vmeta{margin-left:0}
+#xyUpBar{position:fixed;left:12px;right:12px;bottom:86px;z-index:9999;background:rgba(20,24,40,.95);color:#fff;border-radius:12px;padding:12px 14px;display:none;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+#xyUpBar.on{display:block}
+#xyUpBar .xy-uptrack{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin:8px 0}
+#xyUpBar .xy-upfill{height:100%;background:#07c160;width:0%;transition:width .25s}
+#xyUpBar button{background:#fff;border:0;border-radius:8px;padding:6px 14px;margin-left:8px}
+.xy-vidnote{color:#888;font-size:12px;line-height:1.6;margin:6px 0}
+</style>
+<script>
+/* ===== v2.3.2 朋友圈删除/作者主页/评论上屏 + 长视频分片续传层 =====
+   云端单对象上限实测 50MiB（52428800 可建 TUS，60MiB 返回 413），
+   超过自动拆 ≤45MB 分段对象；未登录/上传失败存 IndexedDB 本机，重开可播，登录后自动续传。 */
+var XY_VID_CLOUD_MAX=50*1024*1024, XY_VID_PART=45*1024*1024, XY_TUS_CHUNK=6*1024*1024;
+var pendingMomentVideoFile=null, xyCommentTarget=null, xyUpCancel=false, xyUpXhr=null, xyFlushBusy=false;
+function xyFmtSize(n){if(!n&&n!==0)return"";if(n>=1073741824)return (n/1073741824).toFixed(2)+"GB";if(n>=1048576)return (n/1048576).toFixed(1)+"MB";if(n>=1024)return Math.round(n/1024)+"KB";return n+"B"}
+function xyFmtDur(s){if(!s||!isFinite(s))return"";s=Math.round(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+"小时":"")+(m?m+"分":"")+x+"秒"}
+/* ---- 上传进度条 ---- */
+function xyUpShow(label,pct,canCancel){
+ var bar=$("xyUpBar");
+ if(!bar){bar=document.createElement("div");bar.id="xyUpBar";document.body.appendChild(bar)}
+ bar.innerHTML='<div style="display:flex;align-items:center"><span id="xyUpLabel" style="flex:1"></span>'+(canCancel?'<button onclick="xyUpCancelFn()">取消</button>':"")+'</div><div class="xy-uptrack"><div class="xy-upfill" id="xyUpFill"></div></div><div id="xyUpPct" style="font-size:12px;opacity:.85"></div>';
+ bar.classList.add("on");xyUpSet(label,pct);
+}
+function xyUpSet(label,pct){
+ var l=$("xyUpLabel"),f=$("xyUpFill"),p=$("xyUpPct");if(!l)return;
+ if(label)l.textContent=label;
+ if(typeof pct==="number"){pct=Math.max(0,Math.min(100,Math.round(pct)));if(f)f.style.width=pct+"%";if(p)p.textContent=pct+"%"}
+}
+function xyUpHide(delay){setTimeout(function(){var b=$("xyUpBar");if(b)b.classList.remove("on")},delay||600)}
+function xyUpCancelFn(){xyUpCancel=true;if(xyUpXhr)try{xyUpXhr.abort()}catch(e){}toast("已取消上传，视频已存本机可重试")}
+/* ---- IndexedDB 本机视频库（重开可播） ---- */
+function xyIdb(){return new Promise(function(res,rej){
+ if(!window.indexedDB){rej(new Error("no idb"));return}
+ var r=indexedDB.open("xy-media",1);
+ r.onupgradeneeded=function(){r.result.createObjectStore("blobs",{keyPath:"id"})};
+ r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)};
+})}
+function xyIdbPut(rec){return xyIdb().then(function(db){return new Promise(function(res,rej){
+ var tx=db.transaction("blobs","readwrite");tx.objectStore("blobs").put(rec);
+ tx.oncomplete=function(){res(true)};tx.onerror=function(){rej(tx.error)};
+})})}
+function xyIdbGet(id){return xyIdb().then(function(db){return new Promise(function(res,rej){
+ var rq=db.transaction("blobs","readonly").objectStore("blobs").get(id);
+ rq.onsuccess=function(){res(rq.result||null)};rq.onerror=function(){rej(rq.error)};
+})})}
+function xyIdbDel(id){return xyIdb().then(function(db){return new Promise(function(res){
+ var tx=db.transaction("blobs","readwrite");tx.objectStore("blobs").delete(id);
+ tx.oncomplete=function(){res(true)};tx.onerror=function(){res(false)};
+})}).catch(function(){return false})}
+function xyIdbAll(){return xyIdb().then(function(db){return new Promise(function(res,rej){
+ var rq=db.transaction("blobs","readonly").objectStore("blobs").getAll();
+ rq.onsuccess=function(){res(rq.result||[])};rq.onerror=function(){rej(rq.error)};
+})}).catch(function(){return[]})}
+/* ---- TUS 分片断点续传（Supabase Storage resumable） ---- */
+function xyB64(s){return btoa(unescape(encodeURIComponent(s)))}
+function xyTusHead(url,tok){return fetch(url,{method:"HEAD",headers:{apikey:SB_ANON,Authorization:"Bearer "+tok,"Tus-Resumable":"1.0.0"}}).then(function(r){
+ if(!r.ok)throw new Error("tus head "+r.status);
+ return parseInt(r.headers.get("Upload-Offset")||"0",10);
+})}
+function xyTusCreate(objectName,contentType,size,tok){
+ var meta="bucketName "+xyB64("media")+",objectName "+xyB64(objectName)+",contentType "+xyB64(contentType||"video/mp4")+",cacheControl "+xyB64("3600");
+ return fetch(SB_URL+"/storage/v1/upload/resumable",{method:"POST",headers:{apikey:SB_ANON,Authorization:"Bearer "+tok,"Tus-Resumable":"1.0.0","Upload-Length":String(size),"Upload-Metadata":meta}}).then(function(r){
+  if(!r.ok)return r.text().then(function(t){throw new Error("tus create "+r.status+" "+t)});
+  var loc=r.headers.get("Location");if(!loc)throw new Error("tus no location");
+  return loc.indexOf("http")===0?loc:SB_URL+loc;
+ });
+}
+function xyTusPatch(url,blob,offset,tok,onProg){
+ return new Promise(function(res,rej){
+  var xhr=new XMLHttpRequest();xyUpXhr=xhr;
+  xhr.open("PATCH",url,true);
+  xhr.setRequestHeader("apikey",SB_ANON);xhr.setRequestHeader("Authorization","Bearer "+tok);
+  xhr.setRequestHeader("Tus-Resumable","1.0.0");xhr.setRequestHeader("Upload-Offset",String(offset));
+  xhr.setRequestHeader("Content-Type","application/offset+octet-stream");
+  if(xhr.upload)xhr.upload.onprogress=function(e){if(e.lengthComputable&&onProg)onProg(offset+e.loaded)};
+  xhr.onload=function(){xyUpXhr=null;
+   if(xhr.status>=200&&xhr.status<300)res(parseInt(xhr.getResponseHeader("Upload-Offset")||String(offset+blob.size),10));
+   else rej(new Error("tus patch "+xhr.status+" "+(xhr.responseText||"")));
+  };
+  xhr.onerror=function(){xyUpXhr=null;rej(new Error("tus network"))};
+  xhr.onabort=function(){xyUpXhr=null;rej(new Error("tus abort"))};
+  xhr.send(blob);
+ });
+}
+function xyTusUpload(blob,objectName,contentType,tok,onProg,fpKey){
+ var fp="xy_tus_"+fpKey, url=null;
+ try{url=localStorage.getItem(fp)}catch(e){}
+ function start(){
+  if(url)return xyTusHead(url,tok).then(function(off){return off},function(){url=null;return create()});
+  return create();
+ }
+ function create(){return xyTusCreate(objectName,contentType,blob.size,tok).then(function(u){
+  url=u;try{localStorage.setItem(fp,u)}catch(e){}return 0;
+ })}
+ function loop(offset,attempt){
+  if(xyUpCancel)return Promise.reject(new Error("cancelled"));
+  if(offset>=blob.size)return Promise.resolve(offset);
+  var end=Math.min(blob.size,offset+XY_TUS_CHUNK), slice=blob.slice(offset,end);
+  return xyTusPatch(url,slice,offset,tok,onProg).then(function(next){
+   return loop(Math.max(next,end),0);
+  },function(err){
+   if(xyUpCancel||attempt>=5)return Promise.reject(err);
+   xyUpSet("网络中断，自动断点续传重试 "+(attempt+1)+"/5 …");
+   return new Promise(function(r){setTimeout(r,1200*(attempt+1))}).then(function(){
+    return xyTusHead(url,tok).then(function(off){if(onProg)onProg(off);return loop(off,attempt+1)},
+      function(){url=null;try{localStorage.removeItem(fp)}catch(e){}return create().then(function(){return loop(0,attempt+1)})});
+   });
+  });
+ }
+ return start().then(function(off){if(onProg)onProg(off);return loop(off,0)}).then(function(){
+  try{localStorage.removeItem(fp)}catch(e){}
+  return SB_URL+"/storage/v1/object/public/media/"+objectName.split("/").map(encodeURIComponent).join("/");
+ });
+}
+/* ---- 长视频准备：云端直传/分段，未登录或失败存本机 ---- */
+function xyVideoDuration(file){return new Promise(function(res){
+ try{
+  var u=URL.createObjectURL(file),v=document.createElement("video"),done=false;
+  function fin(d){if(done)return;done=true;try{URL.revokeObjectURL(u)}catch(e){}res(d||0)}
+  v.preload="metadata";v.onloadedmetadata=function(){fin(v.duration)};v.onerror=function(){fin(0)};
+  setTimeout(function(){fin(0)},4000);v.src=u;
+ }catch(e){res(0)}
+})}
+function xyExt(name,type){var m=/\.([a-z0-9]{2,5})$/i.exec(name||"");if(m)return m[1].toLowerCase();
+ return type&&type.indexOf("quicktime")>-1?"mov":type&&type.indexOf("webm")>-1?"webm":"mp4"}
+function xyUploadToCloud(blob,name,type,id,label){
+ return cloudToken().then(function(tok){
+  if(!tok)throw new Error("no cloud token");
+  var uid=cloudSession.uid, ext=xyExt(name,type), total=blob.size;
+  if(total<=XY_VID_CLOUD_MAX){
+   var obj=uid+"/videos/"+id+"."+ext;
+   return xyTusUpload(blob,obj,type||"video/mp4",tok,function(done){
+    xyUpSet(label+" 上传中 "+xyFmtSize(done)+" / "+xyFmtSize(total),total?done/total*100:100);
+   },id).then(function(url){return{src:url,parts:null,storage:"cloud"}});
+  }
+  var parts=[], n=Math.ceil(total/XY_VID_PART), chain=Promise.resolve(), sentBase=0;
+  var doPart=function(i){
+   var slice=blob.slice(i*XY_VID_PART,Math.min(total,(i+1)*XY_VID_PART));
+   var obj=uid+"/videos/"+id+"/part"+("00"+i).slice(-3)+"."+ext;
+   return xyTusUpload(slice,obj,type||"video/mp4",tok,function(done){
+    var all=sentBase+done;
+    xyUpSet(label+" 分段上传 "+(i+1)+"/"+n+" · "+xyFmtSize(all)+" / "+xyFmtSize(total),all/total*100);
+   },id+"_p"+i).then(function(url){parts.push(url);sentBase+=slice.size});
+  };
+  for(var i=0;i<n;i++)(function(k){chain=chain.then(function(){return doPart(k)})})(i);
+  return chain.then(function(){return{src:"",parts:parts,storage:"parts"}});
+ });
+}
+function xyPrepareVideo(file,label){
+ label=label||"🎬 长视频";
+ var id="v"+Date.now()+Math.random().toString(36).slice(2,7);
+ xyUpCancel=false;
+ xyUpShow(label+" 准备中（"+xyFmtSize(file.size)+"）…",0,true);
+ return xyVideoDuration(file).then(function(dur){
+  var meta={id:id,size:file.size,dur:dur,name:file.name,type:file.type||"video/mp4"};
+  function localFallback(reason){
+   return xyIdbPut({id:id,blob:file,name:file.name,type:meta.type,size:file.size,dur:dur,pending:true,time:Date.now()}).then(function(){
+    meta.src="xyidb:"+id;meta.parts=null;meta.storage="local";
+    xyUpSet(label+" 已存本机（"+xyFmtSize(file.size)+(dur?" · "+xyFmtDur(dur):"")+"），重开可播；登录云账号后自动续传云端",100);
+    xyUpHide(2600);return meta;
+   },function(){
+    meta.src=URL.createObjectURL(file);meta.parts=null;meta.storage="session";
+    xyUpSet(label+" 本机存储空间不足，仅本次会话可播",100);xyUpHide(2600);return meta;
+   });
+  }
+  if(!cloudSession||!currentUser){
+   xyUpSet(label+" 未登录云账号，先存本机…",30);
+   return localFallback("guest");
+  }
+  return xyUploadToCloud(file,file.name,meta.type,id,label).then(function(r){
+   meta.src=r.src;meta.parts=r.parts;meta.storage=r.storage;
+   xyUpSet(label+" 上传完成 ✓ "+xyFmtSize(file.size)+(dur?" · "+xyFmtDur(dur):"")+(r.storage==="parts"?" · 分段云端":" · 云端流式播放"),100);
+   xyUpHide(1800);return meta;
+  },function(err){
+   if(xyUpCancel)xyUpSet(label+" 已取消，转存本机…",0);
+   else xyUpSet(label+" 云端上传失败（"+String(err&&err.message||err).slice(0,60)+"），转存本机稍后自动重试…",0);
+   return localFallback("fail");
+  });
+ });
+}
+function xyApplyVideoMeta(obj,meta,srcKey){
+ obj[srcKey]=meta.src;obj.videoParts=meta.parts||null;
+ obj.videoMeta={size:meta.size,dur:meta.dur,name:meta.name,storage:meta.storage};
+ delete obj.uploading;delete obj.expired;
+}
+/* 登录后自动续传本机待传视频，并把引用换成云端地址 */
+function xyFlushPendingVideos(){
+ if(xyFlushBusy||!cloudSession||!currentUser)return;
+ xyIdbAll().then(function(recs){
+  var pend=recs.filter(function(r){return r.pending&&r.blob});
+  if(!pend.length)return;
+  xyFlushBusy=true;
+  var chain=Promise.resolve();
+  pend.forEach(function(rec){chain=chain.then(function(){
+   xyUpCancel=false;xyUpShow("☁️ 续传本机长视频 "+rec.name+"（"+xyFmtSize(rec.size)+"）…",0,true);
+   return xyUploadToCloud(rec.blob,rec.name,rec.type,rec.id,"☁️ 长视频").then(function(r){
+    var meta={src:r.src,parts:r.parts,storage:r.storage,size:rec.size,dur:rec.dur,name:rec.name};
+    var old="xyidb:"+rec.id, changed=false;
+    moments.forEach(function(m){if(m.video===old){xyApplyVideoMeta(m,meta,"video");changed=true}});
+    Object.keys(chats).forEach(function(k){(chats[k]||[]).forEach(function(msg){if(msg.src===old){xyApplyVideoMeta(msg,meta,"src");changed=true}})});
+    if(typeof videos!=="undefined")videos.forEach(function(v){if(v.src===old){xyApplyVideoMeta(v,meta,"src");changed=true}});
+    if(changed){saveMoments();saveAll();if(typeof saveVideos==="function")saveVideos();xyRefreshMoments();if(curChat&&$("chatList"))renderChat()}
+    return xyIdbDel(rec.id).then(function(){xyUpSet("☁️ 长视频已续传云端 ✓",100);xyUpHide(1600);toast("☁️ 本机长视频已同步云端")});
+   },function(){xyUpHide(400)});
+  })});
+  chain.then(function(){xyFlushBusy=false},function(){xyFlushBusy=false});
+ });
+}
+/* ---- 视频播放节点（云端流式 / 本机 / 分段） ---- */
+function xyVideoTag(src,parts,meta,style){
+ var m=meta||{}, note="";
+ if(m.size||m.dur)note=xyFmtSize(m.size)+(m.dur?" · "+xyFmtDur(m.dur):"");
+ if(parts&&parts.length)note+=(note?" · ":"")+"分段长视频（"+parts.length+"段，点播放自动加载）";
+ else if(src&&src.indexOf("xyidb:")===0)note+=(note?" · ":"")+"已存本机，重开可播";
+ else if(src&&/^https?:/.test(src))note+=(note?" · ":"")+"云端边下边播";
+ var tag;
+ if(parts&&parts.length)tag='<video controls playsinline preload="none" style="'+style+'" data-xy-parts="'+esc(JSON.stringify(parts))+'"></video>';
+ else if(src&&src.indexOf("xyidb:")===0)tag='<video controls playsinline preload="metadata" style="'+style+'" data-xy-idb="'+esc(src.slice(6))+'"></video>';
+ else if(src)tag='<video controls playsinline preload="metadata" style="'+style+'" src="'+esc(src)+'"></video>';
+ else tag='<div class="card muted" style="margin-left:52px">🎬 视频处理中…</div>';
+ return tag+(note?'<div class="xy-vmeta">'+esc(note)+'</div>':"");
+}
+function xyHydrateVideos(){
+ document.querySelectorAll("video[data-xy-idb]:not([data-xy-hyd])").forEach(function(v){
+  v.setAttribute("data-xy-hyd","1");
+  xyIdbGet(v.getAttribute("data-xy-idb")).then(function(rec){
+   if(rec&&rec.blob)v.src=URL.createObjectURL(rec.blob);
+   else v.insertAdjacentHTML("afterend",'<div class="xy-vmeta">⚠️ 本机视频文件已清理，请重新发送</div>');
+  }).catch(function(){});
+ });
+ document.querySelectorAll("video[data-xy-parts]:not([data-xy-hyd])").forEach(function(v){
+  v.setAttribute("data-xy-hyd","1");
+  var parts;try{parts=JSON.parse(v.getAttribute("data-xy-parts"))}catch(e){return}
+  var started=false;
+  v.addEventListener("play",function(){
+   if(started||v.src)return;started=true;
+   var blobs=[],i=0;
+   v.insertAdjacentHTML("afterend",'<div class="xy-vmeta" data-xy-partprog="1">分段加载中 0/'+parts.length+' …</div>');
+   var prog=v.parentNode.querySelector("[data-xy-partprog]");
+   function next(){
+    if(i>=parts.length){
+     v.src=URL.createObjectURL(new Blob(blobs,{type:"video/mp4"}));
+     if(prog)prog.textContent="分段加载完成，播放中 ✓";
+     var p=v.play();if(p&&p.catch)p.catch(function(){});
+     return;
+    }
+    fetch(parts[i]).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()}).then(function(b){
+     blobs.push(b);i++;if(prog)prog.textContent="分段加载中 "+i+"/"+parts.length+" …";next();
+    }).catch(function(){started=false;if(prog)prog.textContent="⚠️ 分段加载失败，点播放重试"});
+   }
+   next();
+  });
+ });
+}
+var xyHydTimer=null;
+new MutationObserver(function(){clearTimeout(xyHydTimer);xyHydTimer=setTimeout(xyHydrateVideos,120)})
+ .observe(document.body,{childList:true,subtree:true});
+/* ---- 作者主页 ---- */
+function xyKnownAuthor(id){
+ if(id==="me"||id==="guest"||id==="founder")return true;
+ return CONTACTS.some(function(c){return c.id===id});
+}
+function xyAuthorPerson(m){
+ if(m.author==="me")return me();
+ if(m.author==="founder")return profilePerson("founder");
+ var c=CONTACTS.find(function(x){return x.id===m.author});
+ if(c)return c;
+ return{id:m.author,name:m.authorName||m.author||"信仰家人",num:"—",level:"LV1",badge:"信仰家人",ava:(m.authorName||"信").slice(0,1),bg:"linear-gradient(135deg,#42a5f5,#90caf9)",mount:"🌱 白鸽信使",mountCls:"green",medals:["🌱"]};
+}
+function xyOpenAuthor(id){
+ if(xyKnownAuthor(id)){openProfile(id);return}
+ var m=moments.find(function(x){return x.author===id}),p=m?xyAuthorPerson(m):{name:id,ava:"信",bg:"#42a5f5",badge:"信仰家人",level:"LV1",num:"—",mount:"",medals:[]};
+ openPage("个人主页",'<div class="card" style="text-align:center">'+avaHtml(p,"lg")+'<h3>'+esc(p.name)+'</h3><p class="muted">'+esc(p.badge||"")+" · "+esc(p.level||"")+'</p><button class="btn gold" onclick="openMoments()">🌿 看 TA 的朋友圈动态</button></div>');
+}
+function xyPersonIdByName(name){
+ if(!name)return null;
+ if(name===me().name)return "me";
+ if(name==="Song Fuyin")return "founder";
+ var alias={"Muse 助手":"muse","信仰官方客服":"service","信仰官方":"official","福音官方":"fuyin","恩典":"endian","小信":"xiaoxin","乐乐":"lele","光明":"guangming","阿明":"aming"};
+ if(alias[name])return alias[name];
+ var c=CONTACTS.find(function(x){return x.name===name||x.name.split("（")[0]===name});
+ return c?c.id:null;
+}
+function xyOpenAuthorByName(enc){
+ var name=decodeURIComponent(enc),id=xyPersonIdByName(name);
+ if(id)openProfile(id);else toast("未找到「"+name+"」的个人主页");
+}
+var _xyOpenProfile2=openProfile;
+openProfile=function(id){
+ _xyOpenProfile2(id);
+ if(id==="me"||id==="guest"){
+  var btns=document.querySelectorAll(".prof-btns button");
+  if(btns[0]){btns[0].textContent="🌿 我的朋友圈";btns[0].onclick=function(){openMyMoments()}}
+  if(btns[1]){btns[1].textContent="✏️ 编辑资料";btns[1].onclick=function(){switchTab("me")}}
+  if(btns[2]){btns[2].textContent="✓ 这是我自己";btns[2].onclick=function(){toast("这是你自己的个人主页 ✓")}}
+ }
+};
+/* ---- 朋友圈渲染 / 菜单 / 删除 / 举报 ---- */
+function momentHtml(m){
+ var a=xyAuthorPerson(m);
+ var liked=(m.likes||[]).indexOf("me")>-1;
+ var likeNames=(m.likes||[]).map(function(id){return id==="me"?me().name:(CONTACTS.some(function(c){return c.id===id})?contact(id).name:id)}).join("、");
+ var media="";
+ if(m.imgs&&m.imgs.length)media='<div class="grid9">'+m.imgs.slice(0,9).map(function(x){return '<img src="'+x+'">'}).join("")+"</div>";
+ else if(m.img)media='<img class="pic" src="'+m.img+'">';
+ if(m.video||(m.videoParts&&m.videoParts.length))
+  media+=xyVideoTag(m.video,m.videoParts,m.videoMeta,"width:calc(100% - 52px);margin-left:52px;border-radius:6px;background:#000");
+ else if(m.expired)media+='<div class="card muted" style="margin-left:52px">🎬 旧版大视频未保存成功，请重新发送（新版长视频可发30分钟/1小时）</div>';
+ var authorBtn='onclick="xyOpenAuthor(\''+xyEscId(m.author)+'\')"';
+ return '<div class="moment" data-moment-id="'+esc(m.id)+'" oncontextmenu="event.preventDefault();xyMomentMenu(\''+m.id+'\')" ontouchstart="xyMomentPressStart(event,\''+m.id+'\')" ontouchend="xyMomentPressEnd()" ontouchmove="xyMomentPressEnd()">'+
+ '<div class="head xy-mhead"><div class="xy-author" '+authorBtn+'>'+avaHtml(a,"sm")+'</div>'+
+ '<div class="xy-mgrow"><span class="name xy-author" '+authorBtn+'>'+nameLine(a)+"</span>"+identBlock(a)+
+ '<div class="muted">'+new Date(m.time).toLocaleString("zh-CN")+(m.loc?" · 📍"+esc(m.loc):"")+(m.vis?" · "+esc(m.vis):"")+"</div></div>"+
+ '<button class="xy-mdots" aria-label="动态菜单" onclick="event.stopPropagation();xyMomentMenu(\''+m.id+'\')">···</button></div>'+
+ '<div class="txt">'+esc(m.text)+"</div>"+media+
+ (likeNames?'<div class="comment">❤️ '+esc(likeNames)+"</div>":"")+
+ '<div class="actions"><button onclick="likeMoment(\''+m.id+'\')">'+(liked?"❤️":"🤍")+" 点赞 "+(m.likes||[]).length+'</button>'+
+ '<button onclick="commentMoment(\''+m.id+'\')">💬 评论 '+(m.comments||[]).length+'</button>'+
+ '<button onclick="xyForwardMoment(\''+m.id+'\')">↪️ 转发</button>'+
+ '<button onclick="shareMoment(\''+m.id+'\')">↗️ 分享</button>'+
+ '<button onclick="favItem(\'动态：'+esc(m.text.slice(0,30)).replace(/'/g,"")+'\')">⭐ 收藏</button></div>'+
+ (m.comments||[]).map(function(c,ci){
+   return '<div class="comment"><button class="xy-cname" onclick="xyOpenAuthorByName(\''+encodeURIComponent(c.by)+'\')">'+esc(c.by)+"</button>"+
+   (c.replyTo?' 回复 <button class="xy-cname" onclick="xyOpenAuthorByName(\''+encodeURIComponent(c.replyTo)+'\')">'+esc(c.replyTo)+"</button>":"")+
+   "："+esc(c.text)+' <button style="color:#576b95" onclick="xyReplyComment(\''+m.id+"',"+ci+')">回复</button></div>';
+  }).join("")+"</div>";
+}
+var xyPressTimer=null;
+function xyMomentPressStart(e,id){
+ if(e.target.closest&&e.target.closest("button,video,a,textarea,input,select"))return;
+ clearTimeout(xyPressTimer);
+ xyPressTimer=setTimeout(function(){xyMomentMenu(id)},550);
+}
+function xyMomentPressEnd(){clearTimeout(xyPressTimer)}
+function xyMomentMenu(id){
+ var m=moments.find(function(x){return x.id===id});if(!m)return;
+ var own=m.author==="me";
+ sheetForm(own?"我的动态":"动态菜单",
+  '<button class="btn light" style="margin:6px 0" onclick="closeLogin();xyOpenAuthor(\''+xyEscId(m.author)+'\')">👤 查看作者个人主页</button>'+
+  '<button class="btn light" style="margin:6px 0" onclick="closeLogin();shareMoment(\''+id+'\')">↗️ 分享</button>'+
+  (own
+   ?'<button class="btn danger" style="margin:6px 0" onclick="xyDeleteMomentConfirm(\''+id+'\')">🗑️ 删除这条动态</button>'
+   :'<button class="btn danger" style="margin:6px 0" onclick="xyReportMoment(\''+id+'\')">🚨 举报这条动态</button>'));
+}
+function xyDeleteMomentConfirm(id){
+ var m=moments.find(function(x){return x.id===id});if(!m||m.author!=="me")return;
+ sheetForm("🗑️ 删除动态",
+  '<p class="muted">确定删除这条动态吗？<br>「'+esc(m.text.slice(0,60))+'」<br>删除后列表消失并云同步，不可恢复。</p>'+
+  '<button class="btn danger" style="margin:6px 0" onclick="xyDeleteMoment(\''+id+'\')">确定删除</button>');
+}
+function xyDeleteMoment(id){
+ var i=moments.findIndex(function(x){return x.id===id});
+ if(i<0||moments[i].author!=="me"){toast("只能删除自己发的动态");return}
+ var m=moments[i];
+ moments.splice(i,1);
+ saveMoments();closeLogin();xyRefreshMoments();
+ xyCleanupMomentMedia(m);
+ toast("动态已删除 ✓ 已云同步");
+}
+function xyCleanupMomentMedia(m){
+ try{
+  if(m.video&&m.video.indexOf("xyidb:")===0)xyIdbDel(m.video.slice(6));
+  var urls=[];
+  if(m.video&&/^https?:/.test(m.video))urls.push(m.video);
+  (m.videoParts||[]).forEach(function(u){urls.push(u)});
+  var paths=urls.map(function(u){
+   var k=u.indexOf("/object/public/media/");return k>-1?decodeURIComponent(u.slice(k+21)):"";
+  }).filter(function(p){return p&&cloudSession&&p.indexOf(cloudSession.uid+"/")===0});
+  if(paths.length&&cloudSession)cloudToken().then(function(tok){
+   if(!tok)return;
+   fetch(SB_URL+"/storage/v1/object/media",{method:"DELETE",headers:{apikey:SB_ANON,Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({prefixes:paths})}).catch(function(){});
+  });
+ }catch(e){}
+}
+function xyReportMoment(id){
+ var m=moments.find(function(x){return x.id===id});if(!m)return;
+ if(m.author==="me"){toast("自己的动态可在菜单里删除");return}
+ try{
+  if(typeof reports!=="undefined"){reports.unshift({kind:"moment",id:id,author:m.author,text:m.text.slice(0,80),time:Date.now()});if(typeof saveExtra==="function")saveExtra()}
+ }catch(e){}
+ closeLogin();toast("已举报，官方自动审核处理 🚨");
+}
+function xyRefreshMoments(){
+ if($("momentList"))$("momentList").innerHTML=xyVisibleMoments().map(momentHtml).join("");
+ if($("discoverMoments"))$("discoverMoments").innerHTML=xyVisibleMoments().slice(0,3).map(momentHtml).join("");
+ var t=$("pageTitle");
+ if(t&&t.textContent==="我的朋友圈"){
+  var mine=moments.filter(function(x){return x.author==="me"});
+  var html=mine.length?mine.map(momentHtml).join(""):'<div class="card muted">还没有动态，去朋友圈发第一条吧 🌿</div><div style="padding:0 12px"><button class="btn gold" onclick="openMoments()">去发动态</button></div>';
+  if($("pageBody"))$("pageBody").innerHTML=html;
+  if(pageStack.length)pageStack[pageStack.length-1].html=html;
+ }
+ if(typeof curTab!=="undefined"&&curTab==="discover"&&$("discoverBody"))renderDiscover();
+ if($("meMoments")&&typeof renderMe==="function")renderMe();
+ xyHydrateVideos();
+}
+function openMomentsRefresh(){xyRefreshMoments()}
+function openMyMoments(){
+ var mine=moments.filter(function(x){return x.author==="me"});
+ openPage("我的朋友圈",mine.length?mine.map(momentHtml).join(""):'<div class="card muted">还没有动态，去朋友圈发第一条吧 🌿</div><div style="padding:0 12px"><button class="btn gold" onclick="openMoments()">去发动态</button></div>');
+}
+/* ---- 评论 / 回复：站内输入框（不用 prompt，WebView 可用） ---- */
+function commentMoment(id){xyOpenComment(id,null)}
+function xyReplyComment(id,ci){
+ var m=moments.find(function(x){return x.id===id});if(!m||!m.comments[ci])return;
+ xyOpenComment(id,m.comments[ci].by);
+}
+function xyOpenComment(id,replyTo){
+ var m=moments.find(function(x){return x.id===id});if(!m)return;
+ xyCommentTarget={id:id,replyTo:replyTo||null};
+ sheetForm(replyTo?"💬 回复 "+esc(replyTo):"💬 写评论",
+  '<textarea class="field" id="xyCommentText" rows="3" placeholder="'+(replyTo?"回复 "+esc(replyTo)+"…":"写下你的评论…")+'"></textarea>'+
+  '<button class="btn" style="margin-top:8px" onclick="xySendComment()">发送'+(replyTo?"回复":"评论")+'</button>');
+ setTimeout(function(){var t=$("xyCommentText");if(t)t.focus()},60);
+}
+function xySendComment(){
+ if(!xyCommentTarget)return;
+ var id=xyCommentTarget.id,replyTo=xyCommentTarget.replyTo;
+ var el=$("xyCommentText"),t=el?el.value.trim():"";
+ if(!t){toast("写点什么再发送吧");return}
+ var m=moments.find(function(x){return x.id===id});
+ if(!m){toast("这条动态已不存在");closeLogin();return}
+ m.comments=m.comments||[];
+ var c={by:me().name,byId:"me",text:t,time:Date.now()};
+ if(replyTo)c.replyTo=replyTo;
+ m.comments.push(c);
+ saveMoments();closeLogin();xyRefreshMoments();
+ xyMomentNotify(replyTo?("你回复了 "+replyTo+" 的评论"):(m.author==="me"?"你评论了自己的动态":"你评论了 "+xyAuthorPerson(m).name+" 的动态"));
+ if(typeof curTab!=="undefined"&&curTab==="discover")renderDiscover();
+ toast(replyTo?"回复已发送 ✓":"评论已发送 ✓");
+ xyCommentTarget=null;
+ setTimeout(function(){
+  if(moments.indexOf(m)<0)return;
+  m.comments.push({by:"Muse 助手",byId:"muse",text:replyTo?"收到你的回复啦 🌸 愿恩典与平安常与你同在！":"谢谢你的评论 🌸 说得真好！",replyTo:me().name,time:Date.now()});
+  saveMoments();xyRefreshMoments();
+  xyMomentNotify("Muse 助手 回复了你在朋友圈的评论");
+  toast("🔔 Muse 助手 回复了你的评论");
+ },1400);
+}
+/* ---- 持久化安全：大 data/blob 不堵死 localStorage 与云快照 ---- */
+function saveMoments(){
+ try{localStorage.setItem("xy_moments",JSON.stringify(moments))}
+ catch(e){
+  try{
+   var copy=JSON.parse(JSON.stringify(moments,function(k,v){
+    return (typeof v==="string"&&(v.indexOf("blob:")===0||(v.indexOf("data:video")===0&&v.length>200000)))?"":v;
+   }));
+   localStorage.setItem("xy_moments",JSON.stringify(copy));
+  }catch(e2){}
+ }
+ if(typeof scheduleCloudPush==="function")scheduleCloudPush();
+}
+var _xyCloudSnapshot=cloudSnapshot;
+cloudSnapshot=function(){
+ var snap=_xyCloudSnapshot();
+ function strip(v){
+  if(typeof v==="string"&&(v.indexOf("blob:")===0||(v.indexOf("data:")===0&&v.length>300000)))return "";
+  return v;
+ }
+ try{
+  snap.moments=JSON.parse(JSON.stringify(snap.moments||[],function(k,v){return strip(v)}));
+  snap.chats=JSON.parse(JSON.stringify(snap.chats||{},function(k,v){return strip(v)}));
+  snap.videos=JSON.parse(JSON.stringify(snap.videos||[],function(k,v){return strip(v)}));
+ }catch(e){}
+ return snap;
+};
+/* 旧版 blob: 大视频重开已失效，标记过期而不是放坏播放器 */
+(function(){
+ var changed=false;
+ moments.forEach(function(m){if(m.video&&m.video.indexOf("blob:")===0){m.video="";m.expired=true;changed=true}});
+ Object.keys(chats).forEach(function(k){(chats[k]||[]).forEach(function(msg){
+  if(msg.src&&msg.src.indexOf("blob:")===0){msg.src="";msg.expired=true;changed=true}
+ })});
+ if(typeof videos!=="undefined")videos.forEach(function(v){if(v.src&&v.src.indexOf("blob:")===0){v.src="";v.expired=true;changed=true}});
+ if(changed){saveMoments();saveAll()}
+})();
+/* ---- 发动态（长视频） ---- */
+var _xyOpenMoments=openMoments;
+openMoments=function(){
+ pendingMomentVideoFile=null;
+ _xyOpenMoments();
+ var b=$("pageBody");if(!b)return;
+ var cover=b.firstElementChild;
+ if(cover){cover.querySelectorAll("b,.ava").forEach(function(el){el.style.cursor="pointer";el.onclick=function(){openProfile("me")}})}
+ if(!b.querySelector("[data-xy-vidnote]")){
+  var pv=$("momentPreview");
+  if(pv)pv.insertAdjacentHTML("beforebegin",'<div class="xy-vidnote" data-xy-vidnote="1">🎬 长视频可发：30分钟 / 1小时都行。云端单文件上限 50MB，超过自动分段上传（需登录云账号）；未登录先存本机、重开可播，登录后自动续传。云端视频边下边播。</div>');
+ }
+};
+function momentVideo(input){
+ var f=input.files&&input.files[0];input.value="";if(!f)return;
+ pendingMomentVideoFile=f;pendingMomentVideo=null;
+ var url=URL.createObjectURL(f);
+ if($("momentPreview"))$("momentPreview").innerHTML='<video controls playsinline style="width:100%;border-radius:8px;background:#000" src="'+url+'"></video><div class="xy-vidnote">🎬 '+esc(f.name)+" · "+xyFmtSize(f.size)+(f.size>XY_VID_CLOUD_MAX?" · 超过50MB将自动分段上传":"")+"，点「发表动态」开始上传</div>";
+ toast("已选择视频 "+xyFmtSize(f.size)+"，发表时上传");
+}
+function postMoment(){
+ var tEl=$("momentText"),t=tEl?tEl.value.trim():"";
+ if(!t&&!pendingMomentImgs.length&&!pendingMomentVideoFile&&!pendingMomentVideo){toast("写点什么再发表吧");return}
+ var sync=$("momentSync")&&$("momentSync").classList.contains("on");
+ var imgs=pendingMomentImgs.slice(),loc=$("momentLoc")?$("momentLoc").value.trim():"",vis=$("momentVis")?$("momentVis").value:"公开";
+ var file=pendingMomentVideoFile,legacyVideo=pendingMomentVideo;
+ pendingMomentImgs=[];pendingMomentVideo=null;pendingMomentVideoFile=null;
+ function publish(meta){
+  var m={id:"m"+Date.now(),author:"me",authorName:me().name,text:t||"分享此刻 🕊️",imgs:imgs,
+   img:imgs[0]||null,video:legacyVideo||"",loc:loc,vis:vis,time:Date.now(),likes:[],comments:[]};
+  if(meta)xyApplyVideoMeta(m,meta,"video");
+  moments.unshift(m);
+  if(sync&&(m.video||m.videoParts||imgs.length)){
+   var v={id:"v"+Date.now(),title:t||"朋友圈同步视频",author:me().name,src:m.video||"",img:imgs[0]||"",cat:"推荐",likes:0,comments:[],favs:0};
+   if(meta)xyApplyVideoMeta(v,meta,"src");
+   videos.unshift(v);saveVideos();
+  }
+  saveMoments();
+  if($("momentList")){pageStack.pop();openMoments()}else xyRefreshMoments();
+  toast("动态已发表 ✓"+(sync?"，已同步视频号":""));
+  setTimeout(function(){
+   if(moments.indexOf(m)<0)return;
+   if(m.likes.indexOf("muse")<0)m.likes.push("muse");
+   m.comments.push({by:"Muse 助手",byId:"muse",text:"看到你的动态啦 🕊️ 分享得很温暖，愿恩典与平安常与你同在！",time:Date.now()});
+   saveMoments();xyRefreshMoments();
+   xyMomentNotify("Muse 助手 点赞并评论了你的动态");
+   toast("🔔 Muse 助手 点赞评论了你的动态");
+  },1600);
+ }
+ if(file){
+  toast("🎬 长视频上传中，完成后自动发表…");
+  xyPrepareVideo(file,"🎬 朋友圈长视频").then(publish,function(){publish(null);toast("视频处理失败，已发表文字动态")});
+ }else publish(null);
+}
+/* ---- 聊天发长视频 ---- */
+var _xyMsgBody2=msgBody;
+msgBody=function(msg){
+ if(msg.kind==="video"){
+  if(msg.uploading)return '<div class="specialcard" style="background:#123f83">🎬 长视频上传中…<br><small>'+esc(msg.text||"")+"</small></div>";
+  if(msg.expired&&!msg.src&&!(msg.videoParts&&msg.videoParts.length))
+   return '<div class="specialcard" style="background:#576b95">🎬 旧版大视频未保存成功<br><small>请重新发送，新版支持30分钟/1小时长视频</small></div>';
+  return xyVideoTag(msg.src,msg.videoParts,msg.videoMeta,"max-width:100%;border-radius:8px;background:#000")+"<div>"+esc(msg.text||"")+"</div>";
+ }
+ return _xyMsgBody2(msg);
+};
+function sendImage(input){
+ var f=input.files&&input.files[0];input.value="";if(!f)return;
+ if(f.type.indexOf("video")===0){
+  var chatId=curChat||"muse";
+  var msg={from:"me",kind:"video",src:"",uploading:true,mid:"mv"+Date.now(),
+   text:"🎬 视频："+f.name+"（"+xyFmtSize(f.size)+"）",time:Date.now(),read:false};
+  deliver(msg);
+  xyPrepareVideo(f,"🎬 聊天长视频").then(function(meta){
+   var list=chats[chatId]||[],target=list.find(function(x){return x.mid===msg.mid})||msg;
+   xyApplyVideoMeta(target,meta,"src");
+   target.text="🎬 视频："+f.name+"（"+xyFmtSize(f.size)+(meta.dur?" · "+xyFmtDur(meta.dur):"")+"）";
+   saveAll();if(curChat===chatId)renderChat();renderMessages();
+   toast("🎬 长视频已发送 ✓");
+  },function(){
+   msg.uploading=false;msg.expired=true;saveAll();if(curChat===chatId)renderChat();
+   toast("视频发送失败，请重试");
+  });
+  return;
+ }
+ toast("正在发送图片…");
+ mediaData(f,function(data){
+  lastImage={data:data,name:f.name,size:f.size};
+  deliver({from:"me",text:"",img:data,time:Date.now(),read:false},lastImage);
+ });
+}
+var _xyOpenChat2=openChat;
+openChat=function(id){
+ _xyOpenChat2(id);
+ var bar=$("plusBar");
+ if(bar&&!bar.querySelector("[data-xy-vidnote]")){
+  var d=document.createElement("div");d.setAttribute("data-xy-vidnote","1");d.className="xy-vidnote";
+  d.style.cssText="grid-column:1/-1;padding:0 8px";
+  d.textContent="🎬 相册可发长视频：30分钟/1小时都行，云端单文件上限50MB、超过自动分段，未登录先存本机登录后自动续传。";
+  bar.appendChild(d);
+ }
+};
+/* ---- 视频号发长视频 ---- */
+function videoHtml(v){
+ var fol=(typeof followedAuthors!=="undefined"&&followedAuthors.indexOf(v.author)>-1);
+ var media;
+ if(v.src||(v.videoParts&&v.videoParts.length))media=xyVideoTag(v.src,v.videoParts,v.videoMeta,"width:100%;background:#000");
+ else if(v.img)media='<img src="'+v.img+'">';
+ else media='<div style="padding:60px;text-align:center;font-size:56px">📹</div>';
+ return '<div class="vcard">'+media+
+ '<div class="vmeta"><b>'+esc(v.title)+'</b><div class="muted" style="color:#cbd5e1"><button style="color:#ffe89a" onclick="authorPage(\''+esc(v.author).replace(/'/g,"")+'\')">@'+esc(v.author)+"</button> · "+esc(v.cat||"推荐")+"</div>"+
+ '<div class="actions"><button onclick="likeVideo(\''+v.id+'\')">❤️ '+(v.likes||0)+'</button><button onclick="commentVideo(\''+v.id+'\')">💬 评论 '+(v.comments||[]).length+'</button><button onclick="favVideo(\''+v.id+'\')">⭐ 收藏 '+(v.favs||0)+'</button><button onclick="followAuthor(\''+esc(v.author).replace(/'/g,"")+'\')">'+(fol?"已关注":"＋关注")+'</button><button onclick="shareVideo(\''+esc(v.title).replace(/'/g,"")+'\')">↗️ 分享</button></div>'+
+ (v.comments||[]).map(function(c){return '<div class="comment"><b>'+esc(c.by)+"：</b>"+esc(c.text)+"</div>"}).join("")+"</div></div>";
+}
+function uploadVideo(input){
+ var f=input.files&&input.files[0];input.value="";if(!f)return;
+ var title=(($("videoTitle")&&$("videoTitle").value)||f.name).trim();
+ var cat=($("videoCatSel")&&$("videoCatSel").value)||"推荐";
+ if(f.type.indexOf("image")===0){
+  mediaData(f,function(data){
+   videos.unshift({id:"v"+Date.now(),title:title,author:me().name,cat:cat,img:data,likes:0,comments:[],favs:0});
+   saveVideos();refreshVideos();toast("视频号已发布 ✓");
+  });
+  return;
+ }
+ toast("🎬 长视频上传中，完成后自动发布…");
+ xyPrepareVideo(f,"🎬 视频号长视频").then(function(meta){
+  var v={id:"v"+Date.now(),title:title,author:me().name,cat:cat,likes:0,comments:[],favs:0};
+  xyApplyVideoMeta(v,meta,"src");
+  videos.unshift(v);saveVideos();
+  if($("videoList"))refreshVideos();
+  toast("视频号长视频已发布 ✓");
+ });
+}
+setTimeout(xyFlushPendingVideos,3000);
+setInterval(xyFlushPendingVideos,45000);
+window.addEventListener("online",function(){xyFlushPendingVideos()});
+xyHydrateVideos();
 </script>
 </body></html>
