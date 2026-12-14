@@ -422,7 +422,7 @@ body.dark .meBtns>*{background:#2c3038;color:#eee}
 
 <script>
 "use strict";
-var VERSION="2.4.3";
+var VERSION="2.4.4";
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
@@ -5053,5 +5053,221 @@ function xyWbLogs(){
  var pb=document.getElementById("pageBody");
  if(pb)obs.observe(pb,{childList:true,subtree:true});
 })();
+</script>
+<script>
+/*XY-DUAL-START*/
+/* 双服务器互通 v2.4.4
+   A 创始人服务器: Supabase spacexsidragon(登录/云同步/实时信令,唯一可写数据后端)
+   B Muse服务器: Muse运营交付通道 GitHub+jsDelivr/raw镜像(同一份信仰程序与版本)
+   两端共用同一账号与同一份加密云快照;任一端不可用自动切可用通道:
+   A不可用->保持登录不掉线,聊天/好友/通话信令进本机队列,A恢复自动合并同步不丢;
+   B不可用->交付/版本检查自动切镜像,A数据通道照常。普通用户只见一句必要提示,
+   详细状态仅创始人工作台。无第二可写数据库,不假造双写。 */
+(function(){
+var XY_DUAL={
+ aHealth:function(){return SB_URL+"/auth/v1/health"},
+ bMirrors:["https://cdn.jsdelivr.net/gh/songzhaoxi/szxfuyin.com@main/xinyang-app/version.json",
+           "https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/xinyang-app/version.json"]
+};
+var xyDualState=store("xy_dual_state")||{mode:"AB",aOk:null,bOk:null,aMs:0,bMs:0,at:0,mirror:0};
+var xyDualChecking=false,xyDualLastToast=0,xyDualFirst=true;
+function xyDualDecide(aOk,bOk){return aOk&&bOk?"AB":aOk?"A":bOk?"B":"OFFLINE"}
+function xyDualSim(){try{return store("xy_dual_sim")||""}catch(e){return ""}}
+async function xyDualProbe(url,headers,simDown){
+ if(simDown)return{ok:false,ms:0,sim:true};
+ var t0=Date.now(),ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+ var timer=ctl?setTimeout(function(){try{ctl.abort()}catch(e){}},6000):null;
+ try{
+  var r=await fetch(url,{cache:"no-store",headers:headers||{},signal:ctl?ctl.signal:undefined});
+  if(timer)clearTimeout(timer);
+  /* 401/403 说明服务器可达只是需鉴权,算健康;5xx 算不可用 */
+  return{ok:r.status<500,ms:Date.now()-t0,status:r.status};
+ }catch(e){if(timer)clearTimeout(timer);return{ok:false,ms:Date.now()-t0,status:0}}
+}
+function xyDualPersistLocal(){
+ try{
+  store("xy_chats",chats);store("xy_user",currentUser);store("xy_unread",unread);
+  store("xy_settings",settings);store("xy_favorites",favorites);store("xy_coins",coins);
+  if(typeof moments!=="undefined")store("xy_moments",moments);
+  if(typeof videos!=="undefined")store("xy_videos",videos);
+  if(typeof xyOutbox!=="undefined")store("xy_outbox",xyOutbox);
+ }catch(e){}
+}
+function xyDualToastOnce(msg){
+ var now=Date.now();if(now-xyDualLastToast<30000)return;xyDualLastToast=now;
+ try{toast(msg)}catch(e){}
+}
+async function xyDualFlush(){
+ /* A恢复:先合并拉取,再推送本机队列,好友/聊天/信令补发 */
+ try{await cloudPull(true)}catch(e){}
+ try{await cloudPush()}catch(e){}
+ try{if(typeof xyPublishOutbox==="function")xyPublishOutbox()}catch(e){}
+ try{if(typeof xyPublishProfile==="function")xyPublishProfile()}catch(e){}
+ try{if(typeof xyPollInboxes==="function")xyPollInboxes()}catch(e){}
+ try{if(typeof xyStartListening==="function")xyStartListening()}catch(e){}
+}
+var xyDualPromise=null;
+function xyDualCheck(manual){
+ if(xyDualPromise)return xyDualPromise.then(function(){return xyDualCheck(manual)});
+ xyDualPromise=xyDualCheckInner(manual).then(function(r){xyDualPromise=null;return r},function(e){xyDualPromise=null;throw e});
+ return xyDualPromise;
+}
+async function xyDualCheckInner(manual){
+ try{
+  var sim=xyDualSim();
+  var order=xyDualState.mirror?[1,0]:[0,1];
+  var res=await Promise.all([
+   xyDualProbe(XY_DUAL.aHealth(),{apikey:SB_ANON},sim==="A"),
+   (async function(){
+     for(var i=0;i<order.length;i++){
+       var p=await xyDualProbe(XY_DUAL.bMirrors[order[i]],null,sim==="B");
+       if(p.ok)return{ok:true,ms:p.ms,mirror:order[i]};
+     }
+     return{ok:false,ms:0,mirror:xyDualState.mirror||0};
+   })()
+  ]);
+  var prev=xyDualState.mode,a=res[0],b=res[1];
+  var mode=xyDualDecide(a.ok,b.ok);
+  xyDualState={mode:mode,aOk:a.ok,bOk:b.ok,aMs:a.ms,bMs:b.ms,at:Date.now(),mirror:b.mirror,sim:sim||""};
+  store("xy_dual_state",xyDualState);
+  if(mode!==prev||manual){
+   if(mode==="AB"){
+     if(!xyDualFirst||manual){await xyDualFlush();if(prev!=="AB")xyDualToastOnce("已恢复，消息已同步")}
+     else if(store("xy_cloud_dirty"))await xyDualFlush();
+   }else if(mode==="OFFLINE"){
+     xyDualPersistLocal();store("xy_cloud_dirty",Date.now());
+     xyDualToastOnce("当前离线，登录和聊天已保存在手机，联网自动同步");
+   }else{
+     /* A或B单端不可用:切备用通道,登录/聊天保持 */
+     xyDualPersistLocal();
+     if(!a.ok)store("xy_cloud_dirty",Date.now());
+     xyDualToastOnce("已自动切换备用通道，登录和聊天都在");
+     if(a.ok&&store("xy_cloud_dirty"))await xyDualFlush();
+   }
+  }else if(mode!=="OFFLINE"&&a.ok&&store("xy_cloud_dirty")){
+   await xyDualFlush();
+  }
+  xyDualFirst=false;
+  return xyDualState;
+ }catch(e){return xyDualState}
+}
+/* ---- 云推送:失败进队列不丢,A恢复由 xyDualFlush 自动补推 ---- */
+var _xyCloudPushOrig=cloudPush;
+cloudPush=async function(){
+ if(!cloudSession||!currentUser)return false;
+ if(xyDualState.aOk===false){xyDualPersistLocal();store("xy_cloud_dirty",Date.now());return false}
+ var before=store("xy_cloud_ts")||0;
+ try{await _xyCloudPushOrig()}catch(e){}
+ var after=store("xy_cloud_ts")||0;
+ if(after>before){try{localStorage.removeItem("xy_cloud_dirty")}catch(e){}return true}
+ xyDualPersistLocal();store("xy_cloud_dirty",Date.now());
+ xyDualCheck(false);
+ return false;
+};
+/* ---- 云拉取:合并而非覆盖,故障期本机消息与云端消息都不丢 ---- */
+function xyMergeChats(local,remote){
+ var out={},seen={};
+ function add(id,m){
+   var k=id+"|"+(m.mid||((m.time||0)+"|"+(m.from||"")+"|"+(m.text||"")+"|"+(m.kind||"")));
+   if(seen[k])return;seen[k]=1;(out[id]=out[id]||[]).push(m);
+ }
+ Object.keys(remote||{}).forEach(function(id){(remote[id]||[]).forEach(function(m){add(id,m)})});
+ Object.keys(local||{}).forEach(function(id){(local[id]||[]).forEach(function(m){add(id,m)})});
+ Object.keys(out).forEach(function(id){out[id].sort(function(x,y){return(x.time||0)-(y.time||0)})});
+ return out;
+}
+var _xyCloudPullOrig=cloudPull;
+cloudPull=async function(force){
+ if(!cloudSession||!currentUser)return;
+ if(xyDualState.aOk===false)return; /* A不可用:用本机数据,不清空不掉登录 */
+ try{
+  var r=await fetch(SB_URL+"/storage/v1/object/public/media/"+cloudSession.uid+"/xinyang-state.json?t="+Date.now(),{cache:"no-store"});
+  if(!r.ok){scheduleCloudPush();return}
+  var snap=await cloudDecode(await r.text());
+  var localTs=store("xy_cloud_ts")||0,dirty=!!store("xy_cloud_dirty");
+  if(!force&&!dirty&&!(snap.updatedAt>localTs))return;
+  if(snap.chats)chats=xyMergeChats(chats,snap.chats);
+  if(snap.moments&&typeof moments!=="undefined"){
+    var ids={};moments.forEach(function(m){if(m&&m.id)ids[m.id]=1});
+    snap.moments.forEach(function(m){if(m&&m.id&&!ids[m.id])moments.push(m)});
+  }
+  if(snap.favorites){var fset={};favorites.forEach(function(f){fset[JSON.stringify(f)]=1});
+    snap.favorites.forEach(function(f){if(!fset[JSON.stringify(f)])favorites.push(f)})}
+  if(snap.unread)Object.keys(snap.unread).forEach(function(k){unread[k]=Math.max(unread[k]||0,snap.unread[k]||0)});
+  if(snap.updatedAt>localTs){
+    if(snap.currentUser&&snap.currentUser.num===currentUser.num)currentUser=snap.currentUser;
+    if(snap.videos&&typeof videos!=="undefined")videos=snap.videos;
+    if(typeof snap.coins==="number")coins=snap.coins;
+    if(snap.settings)settings=snap.settings;
+    store("xy_cloud_ts",snap.updatedAt);
+    if(snap.plugins){var _pl=snap.plugins;if(_pl.gh)store("xy_gh_plugins",_pl.gh);if(_pl.custom)store("xy_gh_custom",_pl.custom);if(_pl.installed)store("xy_plugin_installed",_pl.installed);if(_pl.state)store("xy_plugin_state",_pl.state);if(_pl.auto!==null&&_pl.auto!==undefined)store("xy_plugin_autoupdate",_pl.auto);if(_pl.catalog)store("xy_plugin_catalog_meta",_pl.catalog);if(typeof xyGhSyncApply==="function")setTimeout(xyGhSyncApply,600)}
+  }
+  xyDualPersistLocal();
+  try{renderMessages();renderContacts();renderDiscover();renderMe();if(typeof curChat!=="undefined"&&curChat)renderChat()}catch(e){}
+  if(dirty)scheduleCloudPush(); /* 合并结果回推,两端一致 */
+ }catch(e){xyDualCheck(false)}
+};
+/* ---- 登录请求:A不可用时已登录保持不掉线;新登录如实提示不假登录 ---- */
+if(typeof xySb==="function"){
+ var _xySbOrig=xySb;
+ xySb=async function(path,body,token){
+  if(xyDualSim()==="A"){xyDualCheck(false);return{ok:false,status:0,j:{msg:cloudSession?"已自动切换备用通道，登录保持，恢复后自动同步":"服务器暂时不可用，请稍后再试（没有假登录）"}}}
+  var r=await _xySbOrig(path,body,token);
+  if(r&&r.status===0){xyDualCheck(false);if(cloudSession)r.j={msg:"已自动切换备用通道，登录保持，恢复后自动同步"}}
+  return r;
+ };
+}
+/* ---- 版本检查:B镜像自动切换,静默不显示更新内容 ---- */
+window.checkUpdate=function(){
+ var order=xyDualState.mirror?[1,0]:[0,1];
+ (async function(){
+  for(var i=0;i<order.length;i++){
+   try{var r=await fetch(XY_DUAL.bMirrors[order[i]]+"?t="+Date.now(),{cache:"no-store"});
+     if(r.ok){var j=await r.json();if(j&&j.version)store("xy_latest_version",j.version);return}}catch(e){}
+  }
+ })();
+};
+/* ---- 创始人工作台:双服务器真实状态(普通用户不显示) ---- */
+window.xyDualSimulate=function(which){
+ if(typeof xyWbGuard==="function"&&!xyWbGuard())return;
+ if(which)store("xy_dual_sim",which);else{try{localStorage.removeItem("xy_dual_sim")}catch(e){}}
+ xyDualLastToast=0;
+ xyDualCheck(true).then(function(){xyServerStatus()});
+};
+window.xyDualSyncNow=function(){
+ if(typeof xyWbGuard==="function"&&!xyWbGuard())return;
+ xyDualCheck(true).then(function(){toast("已同步 ✓");xyServerStatus()});
+};
+xyServerStatus=async function(){
+ if(typeof xyWbGuard==="function"&&!xyWbGuard())return;
+ openPage("双服务器状态",'<div class="card">正在检测…</div>');
+ var st=await xyDualCheck(true);
+ var row=function(k,v){return '<div class="kv"><span>'+k+'</span><b>'+v+'</b></div>'};
+ var modeTxt={AB:"双通道正常",A:"备用通道（创始人服务器）",B:"备用通道（Muse服务器）",OFFLINE:"离线保存在手机"}[st.mode]||st.mode;
+ openPage("双服务器状态",
+  '<div class="card"><b>🖥️ 创始人服务器 · Supabase</b><p class="muted">登录、云同步、实时信令（spacexsidragon）</p>'+
+   row("状态",st.aOk?"✅ 运行中":"❌ 暂时不可用")+row("延迟",st.aMs+"ms")+
+   row("待同步",store("xy_cloud_dirty")?"有（恢复自动同步）":"无")+
+   row("待发队列",((typeof xyOutbox!=="undefined"?xyOutbox.length:0))+" 条")+'</div>'+
+  '<div class="card"><b>🖥️ Muse 服务器 · 运营交付</b><p class="muted">信仰程序与版本交付、AI官方运营（GitHub + 镜像自动切换）</p>'+
+   row("状态",st.bOk?"✅ 运行中":"❌ 暂时不可用")+row("延迟",st.bMs+"ms")+
+   row("当前镜像",st.mirror===0?"jsDelivr":"GitHub raw")+'</div>'+
+  '<div class="card"><b>🔀 互通切换</b>'+row("当前通道",modeTxt)+
+   row("登录",cloudSession?"✅ 保持登录":"未登录")+
+   '<p class="muted">两端同一账号、同一份加密云快照互通；一端不可用自动切可用通道，聊天先存手机、恢复自动合并同步不丢。详细状态仅创始人工作台显示。</p></div>'+
+  '<div style="padding:0 12px;display:grid;gap:10px">'+
+   '<button class="btn" onclick="xyDualSyncNow()">立即检测并同步</button>'+
+   '<button class="btn light" onclick="xyDualSimulate(\'A\')">模拟创始人服务器不可用</button>'+
+   '<button class="btn light" onclick="xyDualSimulate(\'B\')">模拟 Muse 服务器不可用</button>'+
+   '<button class="btn light" onclick="xyDualSimulate(\'\')">恢复双通道</button></div>');
+};
+window.xyDual={check:xyDualCheck,decide:xyDualDecide,state:function(){return xyDualState},mergeChats:xyMergeChats,flush:xyDualFlush};
+setTimeout(function(){xyDualCheck(false)},1500);
+setInterval(function(){xyDualCheck(false)},60000);
+window.addEventListener("online",function(){xyDualCheck(true)});
+window.addEventListener("offline",function(){xyDualPersistLocal();store("xy_cloud_dirty",Date.now());xyDualToastOnce("当前离线，登录和聊天已保存在手机，联网自动同步")});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)xyDualCheck(false)});
+})();
+/*XY-DUAL-END*/
 </script>
 </body></html>
