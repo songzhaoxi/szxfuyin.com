@@ -9063,4 +9063,206 @@ window.fyCloudSyncInfo=function(){
 setTimeout(cloudRestore,600);
 })();
 </script>
+<script>
+/* ===== 别人用户登录不了修复 build2130 =====
+   实测根源(2026-12-14云端实测):2120注册时若填了邮箱,云账号建在真实邮箱上;
+   换设备用账号名登录时却去查派生邮箱 u_哈希@users.szxfuyin.com,查不到->登录不了。
+   用手机号登录同理对不上。另:本地登录失败时若本机还留着旧账号,2120会拿旧身份
+   去同步/不再试云端;云端账号名已被别人注册时本地仍能重复注册且静默同步失败;
+   旧账号密码少于6位永远同步不上云。修复:
+   1)云账号按账号名/手机号/邮箱三个标识各建一份(同密码同资料),任一标识登录都对得上;
+   2)登录先本机校验,本机没有/密码不对再逐个标识查云端,成功恢复同一身份并回写本机;
+   3)注册先查云端账号名,已被注册明确提示换名字/去登录,不再本地重复注册假成功;
+   4)短密码确定性补齐后上云,旧账号也能跨设备登录;失败原因如实提示不悄悄变游客。 */
+(function(){
+window.FY_BUILD='20261214-2130';var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+var BASE='https://ayriahgjhqxtmberyxxu.supabase.co/auth/v1';
+var ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5cmlhaGdqaHF4dG1iZXJ5eHh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MjEyMDIsImV4cCI6MjExMjE5NzIwMn0.eK-zRn4_LndG-IGlEpgmdwr8gGat-G71CSDypifTa5w';
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function isEmail(s){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s||'').trim())}
+function isPhone(s){return /^1[3-9]\d{9}$/.test(String(s||'').trim())}
+function val(id){var e=document.getElementById(id);return e?String(e.value||'').trim():''}
+function pwdVal(){var e=document.getElementById('pwd');return e?e.value:''}
+function agreeOk(){var e=document.getElementById('fyAgree');return !e||e.checked||(toast('请先勾选同意用户协议'),false)}
+async function sha(s,prefix){try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(prefix+s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return 'h'+h}}
+async function derived(id){return 'u_'+(await sha(String(id||'').trim().toLowerCase(),'fuyin-cloud:')).slice(0,24)+'@users.szxfuyin.com'}
+async function cloudPwd(p){return p.length>=6?p:p+'#fy#'+(await sha(p,'fuyin-short:')).slice(0,12)}
+async function api(path,body,token){
+ var ctl=('AbortController' in window)?new AbortController():null;
+ var tm=ctl?setTimeout(function(){ctl.abort()},15000):null;
+ try{
+  var r=await fetch(BASE+path,{method:'POST',headers:{'apikey':ANON,'Content-Type':'application/json','Authorization':'Bearer '+(token||ANON)},body:JSON.stringify(body||{}),signal:ctl?ctl.signal:undefined});
+  var d=null;try{d=await r.json()}catch(e){}
+  return{ok:r.ok,status:r.status,data:d};
+ }catch(e){return{ok:false,status:0,data:null,network:true}}
+ finally{if(tm)clearTimeout(tm)}
+}
+function users(){return lsGet('fy_users',{})}
+function findUser(id){id=String(id||'').trim();var u=users();if(u[id])return{key:id,rec:u[id]};
+ for(var k in u){if(u[k]&&(u[k].phone===id||u[k].email===id))return{key:k,rec:u[k]}}return null}
+function nextNo(u){var mx=100000;for(var k in u){var n=parseInt(u[k]&&u[k].no,10);if(n>mx&&n<88888888)mx=n}return String(mx+1)}
+function loginAs(profile,msg){
+ var u={name:profile.name,no:String(profile.no||'100003'),phone:profile.phone||'',email:profile.email||'',provider:profile.provider||'福音账号'};
+ lsSet('fy_user',u);try{user=u}catch(e){}
+ lsSet('fy_last_login',{name:u.name,no:u.no,phone:u.phone,email:u.email,provider:u.provider,founder:false,at:Date.now()});
+ lsSet('fy_guest_at',0);
+ if(window.toast)toast(msg||('欢迎 '+u.name));
+ if(window.show)show(0);
+ return u;
+}
+function saveSession(d,email){if(d&&d.refresh_token)lsSet('fy_cloud_session',{refresh:d.refresh_token,email:email||'',at:Date.now()})}
+/* 一个标识一份云账号:signup成功=新建;已存在则用密码校验,密码不对=冲突(别人的账号) */
+async function syncOne(ce,cpwd,meta){
+ var r=await api('/signup',{email:ce,password:cpwd,data:meta});
+ if(r.network)return{state:'network'};
+ if(r.ok&&r.data&&r.data.access_token){saveSession(r.data,ce);return{state:'created',data:r.data}}
+ r=await api('/token?grant_type=password',{email:ce,password:cpwd});
+ if(r.network)return{state:'network'};
+ if(r.ok&&r.data&&r.data.access_token){
+  saveSession(r.data,ce);
+  var m=(r.data.user&&r.data.user.user_metadata)||{};
+  /* 云端已有资料为准(福音号跨设备一致),只补齐缺失字段,不覆盖别人的资料 */
+  var mEmail=(m.realEmail&&!/@users\.szxfuyin\.com$/.test(m.realEmail))?m.realEmail:((m.email&&!/@users\.szxfuyin\.com$/.test(m.email))?m.email:'');
+  var merged={name:m.name||meta.name,no:String(m.no||meta.no||''),phone:m.phone||meta.phone||'',email:mEmail||meta.email||'',realEmail:mEmail||meta.email||'',provider:m.provider||meta.provider,account:m.account||meta.account};
+  try{await fetch(BASE+'/user',{method:'PUT',headers:{'apikey':ANON,'Content-Type':'application/json','Authorization':'Bearer '+r.data.access_token},body:JSON.stringify({data:merged})})}catch(e){}
+  return{state:'exists',data:r.data,meta:merged};
+ }
+ return{state:'conflict'};
+}
+async function syncAll(profile,pwd){
+ if(!profile||!profile.name||profile.founder||profile.name==='Song Fuyin')return{ok:false};
+ var cpwd=await cloudPwd(pwd);
+ var meta={name:profile.name,no:String(profile.no||''),phone:profile.phone||'',email:profile.email||'',realEmail:profile.email||'',provider:profile.provider||'福音账号',account:profile.name};
+ var ids=[profile.name,profile.phone,profile.email].filter(Boolean);
+ var seen={},conflicts=[],network=false,canonical=null;
+ for(var i=0;i<ids.length;i++){
+  var ce=isEmail(ids[i])?String(ids[i]).trim().toLowerCase():await derived(ids[i]);
+  if(seen[ce])continue;seen[ce]=1;
+  var r=await syncOne(ce,cpwd,meta);
+  if(i===0)canonical=r;
+  if(r.state==='conflict')conflicts.push(ids[i]);
+  if(r.state==='network')network=true;
+  if(r.meta&&r.meta.no&&String(r.meta.no)!==String(profile.no||'')){
+   profile.no=String(r.meta.no);meta.no=profile.no;
+   var u=users();if(u[profile.name]){u[profile.name].no=profile.no;lsSet('fy_users',u)}
+   var cur=lsGet('fy_user',null);if(cur&&cur.name===profile.name){cur.no=profile.no;lsSet('fy_user',cur);try{user=cur}catch(e){}}
+  }
+ }
+ var ok=canonical&&(canonical.state==='created'||canonical.state==='exists');
+ if(ok)lsSet('fy_cloud_synced',{name:profile.name,at:Date.now()});
+ return{ok:!!ok,conflicts:conflicts,network:network,canonical:canonical};
+}
+/* 云端登录:账号名/手机号查派生邮箱,邮箱查真实邮箱+派生邮箱 */
+async function cloudLogin(id,pwd){
+ var cpwd=await cloudPwd(pwd);
+ var cands=[];
+ if(isEmail(id)){cands.push(String(id).trim().toLowerCase());cands.push(await derived(id))}
+ else cands.push(await derived(id));
+ var network=false;
+ for(var i=0;i<cands.length;i++){
+  var r=await api('/token?grant_type=password',{email:cands[i],password:cpwd});
+  if(r.network){network=true;continue}
+  if(r.ok&&r.data&&r.data.access_token){
+   var m=(r.data.user&&r.data.user.user_metadata)||{};
+   if(!m.name||/^(Song Fuyin|宋福音)$/.test(m.name))continue;
+   if(!isEmail(id)&&!isPhone(id)&&m.name!==id)continue; /* 账号名必须完全一致,不串号 */
+   saveSession(r.data,cands[i]);
+   var rEmail=(m.realEmail&&!/@users\.szxfuyin\.com$/.test(m.realEmail))?m.realEmail:((m.email&&!/@users\.szxfuyin\.com$/.test(m.email))?m.email:(isEmail(id)?id:''));
+   return{profile:{name:m.name,no:String(m.no||'100003'),phone:m.phone||'',email:rEmail,provider:m.provider||'福音账号'}};
+  }
+ }
+ return{profile:null,network:network};
+}
+var _login=window.doLogin,_register=window.doRegister;
+window.doLogin=async function(){
+ var accEl=document.getElementById('acc');
+ if(!accEl)return _login.apply(this,arguments); /* 短信/邮箱验证码登录走原流程 */
+ if(!agreeOk())return;
+ var a=val('acc'),p=pwdVal();
+ if(!a||!p)return toast('请输入账号和密码');
+ var f=findUser(a),localOk=false;
+ if(f){
+  if(f.rec.pwHash)localOk=(f.rec.pwHash===await sha(p,'fuyin:'));
+  else if(f.rec.pw)localOk=(f.rec.pw===p);
+ }
+ if(localOk){
+  var profile={name:f.rec.name||f.key,no:f.rec.no,phone:f.rec.phone||'',email:f.rec.email||'',provider:f.rec.provider||'福音账号'};
+  loginAs(profile,'欢迎 '+profile.name);
+  var s=await syncAll(profile,p);
+  if(s.ok)toast('☁️ 云账号已同步：换手机/APK用账号名/手机号/邮箱+密码登录，还是 '+profile.name);
+  else if(s.network)toast('已登录（本机）；云端暂时连不上，联网后重新登录一次即同步');
+  else if(s.conflicts&&s.conflicts.length)toast('已登录（本机）；云端同名账号密码不一致，未覆盖云端');
+  return;
+ }
+ /* 本机没有/密码不对:查云端(换设备、别人手机、APK与浏览器不互通都靠这一步) */
+ toast('本机没查到，正在云端校验…');
+ var c=await cloudLogin(a,p);
+ if(c.profile){
+  var u=users();
+  u[c.profile.name]={name:c.profile.name,no:c.profile.no,phone:c.profile.phone,email:c.profile.email,provider:c.profile.provider,pwHash:await sha(p,'fuyin:'),created:(u[c.profile.name]&&u[c.profile.name].created)||Date.now(),cloud:true};
+  lsSet('fy_users',u);
+  loginAs(c.profile,'☁️ 云端登录成功，欢迎 '+c.profile.name+'（不是游客）');
+  syncAll(c.profile,p);
+  return;
+ }
+ if(c.network)return toast('登录失败：云端连不上（网络问题），本机也没有这个账号。联网后重试，或先注册');
+ if(f)return toast('密码不正确：本机和云端都校验失败。忘记密码点「找回密码」');
+ return toast('登录失败：账号不存在或密码不正确。没注册过先点「注册账号」；注册过请确认账号名/手机号/邮箱和密码没输错');
+};
+window.doRegister=async function(){
+ var accEl=document.getElementById('acc');
+ if(!accEl||!document.getElementById('fySecQ'))return _register.apply(this,arguments);
+ if(!agreeOk())return;
+ var a=val('acc'),ph=val('fyPhone'),em=val('fyEmail'),p=pwdVal(),p2=val('pwd2');
+ if(a.length<2)return toast('账号至少2个字');
+ if(/^(Song Fuyin|宋福音|福音官方|88888888)$/i.test(a))return toast('该名字为创始人/官方保留，不能注册');
+ if(p.length<6)return toast('密码至少6位');
+ if(p!==p2)return toast('两次密码不一致');
+ if(ph&&!isPhone(ph))return toast('手机号格式不对');
+ if(em&&!isEmail(em))return toast('邮箱格式不对');
+ if(findUser(a))return toast('账号已存在，请登录');
+ if(ph&&findUser(ph))return toast('手机号已注册，请登录');
+ if(em&&findUser(em))return toast('邮箱已注册，请登录');
+ if(ph||em){
+  var target=ph||em,codes=lsGet('fy_auth_codes',{}),rec=codes[target]||codes[em]||codes[ph];
+  if(!rec)return toast('手机/邮箱验证：请先获取验证码');
+  if(Date.now()>rec.exp)return toast('手机/邮箱验证：验证码已过期，请重新获取');
+  if(rec.code!==val('fyCode'))return toast('手机/邮箱验证：验证码不正确');
+ }
+ /* 先查云端账号名:已被别人注册就明确拦下,不本地假注册 */
+ var cpwd=await cloudPwd(p);
+ var ce=await derived(a);
+ var probe=await api('/signup',{email:ce,password:cpwd,data:{name:a,no:'',phone:ph,email:em,realEmail:em,provider:'福音账号',account:a}});
+ var cloudCreated=false,cloudNetwork=false;
+ if(probe.network)cloudNetwork=true;
+ else if(probe.ok&&probe.data&&probe.data.access_token){cloudCreated=true;saveSession(probe.data,ce)}
+ else{
+  var chk=await api('/token?grant_type=password',{email:ce,password:cpwd});
+  if(chk.network)cloudNetwork=true;
+  else if(chk.ok&&chk.data&&chk.data.access_token){
+   toast('这个账号已经注册过了，请直接登录（密码就是你刚填的）');
+   if(window.fyAuthMode)fyAuthMode('pwd');
+   var acc2=document.getElementById('acc');if(acc2)acc2.value=a;
+   return;
+  }else return toast('账号名「'+a+'」已被别人注册，请换一个账号名');
+ }
+ var u=users(),rec2={name:a,phone:ph,email:em,no:nextNo(u),pwHash:await sha(p,'fuyin:'),provider:'福音账号',created:Date.now()};
+ var sq=val('fySecQ'),sa=val('fySecA');
+ if(sq&&sa){rec2.secQ=sq;rec2.secAHash=await sha(sa,'fuyin:')}
+ u[a]=rec2;lsSet('fy_users',u);
+ try{coins+=50;LS.set('coins',coins)}catch(e){}
+ if(ph||em){var codes2=lsGet('fy_auth_codes',{});delete codes2[ph];delete codes2[em];lsSet('fy_auth_codes',codes2)}
+ var profile={name:a,no:rec2.no,phone:ph,email:em,provider:'福音账号'};
+ loginAs(profile,'注册成功 +50福音币，欢迎 '+a);
+ var s=await syncAll(profile,p);
+ if(s.ok)toast('☁️ 注册并同步成功：以后在任何手机/APK/浏览器，用账号名/手机号/邮箱+密码都能登录，还是 '+a+'，不是游客');
+ else if(cloudNetwork||s.network)toast('注册成功（本机）；云端暂时连不上，联网后重新登录一次即同步，之后换设备也能登录');
+ else if(s.conflicts&&s.conflicts.length)toast('注册成功；但'+s.conflicts.join('、')+'已绑定别的云账号，该标识登录可能对不上，请用账号名登录');
+};
+window.fyLoginFixInfo=function(){return{build:window.FY_BUILD,
+ fix:'注册填邮箱后换设备用账号名登录对不上已修:账号名/手机号/邮箱三标识各一份云账号任一登录;本机没有或密码不对查云端;注册先查云端重名明确提示;短密码也能上云;失败如实提示不悄悄变游客'}};
+})();
+</script>
+
 </body></html>
