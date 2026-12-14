@@ -5571,4 +5571,283 @@ window.fyTmGift100Info=function(){
 window.fyTmGiftShow=show;
 })();
 </script>
+<style id="fy-gift-scene100-css">
+/* ===== 100礼物100种不同场景画面 20261214-0815 =====
+   天门海报只用于「天门」一款;其余99款为各自场景(天空x地貌x主体x粒子全不同)。
+   人物/动物/音乐沿用上一层逐款不重复变体。 */
+#fyScene100Fx{position:fixed;inset:0;z-index:455;pointer-events:none;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .28s}
+#fyScene100Fx.on{opacity:1;visibility:visible}
+body.fy-scene100-on #fx .fxscene,body.fy-scene100-on #fx .fxbanner,body.fy-scene100-on #fx .particle,
+body.fy-scene100-on .fy-scene-label{opacity:0!important;visibility:hidden!important}
+#fyScene100Fx .s100-back{position:absolute;inset:-7%;filter:blur(20px) brightness(.55) saturate(1.35);transform:scale(1.14)}
+#fyScene100Fx .s100-scene{position:absolute;left:3.5vw;right:3.5vw;top:calc(58px + env(safe-area-inset-top));height:59dvh;
+ overflow:hidden;border:2px solid hsla(var(--s-hue),100%,74%,.92);
+ box-shadow:0 24px 60px rgba(0,0,0,.68),0 0 44px hsla(var(--s-hue),100%,62%,.5),inset 0 0 0 1px rgba(255,255,255,.28);
+ transform-origin:50% 62%}
+#fyScene100Fx.on .s100-scene{animation:var(--s-enter) .95s cubic-bezier(.18,.9,.28,1.18) both}
+#fyScene100Fx .s100-svg{position:absolute;inset:0;width:100%;height:100%;animation:s100Pan var(--s-pan) ease-in-out infinite alternate}
+@keyframes s100Pan{from{transform:scale(1.03) translateX(-1.2%)}to{transform:scale(1.13) translateX(1.2%) translateY(-1.5%)}}
+#fyScene100Fx .s100-poster{position:absolute;inset:0;background:var(--s-poster) center 14%/cover no-repeat;
+ animation:s100Pan 6.5s ease-in-out infinite alternate}
+#fyScene100Fx .s100-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.16),transparent 34%,transparent 62%,rgba(0,0,0,.55))}
+#fyScene100Fx .s100-plaque{position:absolute;left:50%;top:3.2%;transform:translateX(-50%);z-index:5;white-space:nowrap;
+ padding:6px 15px;border-radius:999px;color:#fff;font-weight:1000;font-size:13px;letter-spacing:1px;
+ background:linear-gradient(90deg,hsla(var(--s-hue),72%,24%,.94),hsla(var(--s-hue2),78%,38%,.94),hsla(var(--s-hue),72%,24%,.94));
+ border:1.5px solid hsla(var(--s-hue),100%,80%,.95);box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 24px hsla(var(--s-hue),100%,64%,.6)}
+#fyScene100Fx .s100-sweep{position:absolute;inset:-12% -34%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.30) 50%,transparent 58%);
+ animation:s100Sweep 3.8s ease-in-out infinite;pointer-events:none}
+@keyframes s100Sweep{0%,48%{transform:translateX(-48%)}86%,100%{transform:translateX(48%)}}
+#fyScene100Fx .s100-orb{position:absolute;left:50%;bottom:19%;width:min(38vw,164px);aspect-ratio:1;transform:translateX(-50%);z-index:6;
+ display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.96),hsla(var(--s-hue),100%,76%,.88) 36%,hsla(var(--s-hue2),92%,48%,.9) 74%,rgba(20,8,30,.94));
+ border:3px solid rgba(255,255,255,.95);
+ box-shadow:0 22px 42px rgba(0,0,0,.55),0 0 52px hsla(var(--s-hue),100%,66%,.85),inset 0 -18px 30px rgba(0,0,0,.3),inset 0 14px 24px rgba(255,255,255,.5);
+ animation:var(--s-orb-anim) var(--s-orb-dur) ease-in-out infinite alternate}
+#fyScene100Fx.tier-荣耀 .s100-orb{width:min(43vw,186px)}
+#fyScene100Fx .s100-orb.shape-0{border-radius:50%}
+#fyScene100Fx .s100-orb.shape-1{border-radius:999px 999px 26px 26px}
+#fyScene100Fx .s100-orb.shape-2{border-radius:26px;transform:translateX(-50%) rotate(0deg)}
+#fyScene100Fx .s100-orb.shape-3{border-radius:50% 50% 50% 50%/62% 62% 38% 38%}
+#fyScene100Fx .s100-orb.shape-4{border-radius:38% 62% 55% 45%/48% 42% 58% 52%}
+#fyScene100Fx .s100-icon{font-size:clamp(70px,20vw,100px);line-height:1;z-index:2;
+ filter:drop-shadow(0 14px 16px rgba(0,0,0,.5)) drop-shadow(0 0 22px rgba(255,255,255,.9));
+ animation:s100Icon var(--s-icon-dur) ease-in-out infinite alternate}
+@keyframes s100Icon{from{transform:translateY(5px) rotate(-4deg) scale(.97)}to{transform:translateY(-8px) rotate(4deg) scale(1.05)}}
+#fyScene100Fx .s100-glyph{position:absolute;z-index:7;font-size:24px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55));
+ animation:s100Glyph 1.8s ease-in-out infinite alternate}
+@keyframes s100Glyph{from{transform:translateY(6px) rotate(-8deg) scale(.94)}to{transform:translateY(-10px) rotate(9deg) scale(1.1)}}
+#fyScene100Fx .s100-plate{position:absolute;left:50%;bottom:4.2%;transform:translateX(-50%);z-index:8;width:max-content;max-width:92%;
+ box-sizing:border-box;text-align:center;padding:8px 15px;border-radius:18px;color:#fff;
+ background:linear-gradient(165deg,hsla(var(--s-hue),65%,20%,.94),rgba(8,6,18,.96));
+ border:1.5px solid hsla(var(--s-hue),100%,76%,.9);box-shadow:0 14px 34px rgba(0,0,0,.55)}
+#fyScene100Fx .s100-plate b{display:block;font-size:17px;line-height:1.25}
+#fyScene100Fx .s100-plate span{display:block;margin-top:3px;font-size:11.5px;line-height:1.4;color:#ffe9c9;font-weight:800}
+#fyScene100Fx .s100-banner{position:absolute;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;
+ width:max-content;max-width:90vw;box-sizing:border-box;text-align:center;padding:10px 17px;border-radius:999px;
+ color:#fff;font-weight:1000;font-size:14px;line-height:1.4;
+ background:linear-gradient(90deg,hsl(var(--s-hue),92%,52%),hsl(var(--s-hue2),92%,52%));
+ box-shadow:0 14px 34px rgba(0,0,0,.5)}
+#fyScene100Fx .s100-dot{position:absolute;bottom:5%;z-index:4;pointer-events:none;line-height:1;
+ text-shadow:0 0 12px hsla(var(--s-hue),100%,80%,.95),0 4px 8px rgba(0,0,0,.5);
+ animation:s100Dot linear infinite}
+@keyframes s100Dot{0%{transform:translateY(0) translateX(0) rotate(0);opacity:0}
+ 14%{opacity:1}82%{opacity:.95}100%{transform:translateY(-52dvh) translateX(var(--s-dx)) rotate(var(--s-rot));opacity:0}}
+body.fy-scene100-on #fyActors{z-index:460!important;pointer-events:none!important}
+@media(max-height:700px){#fyScene100Fx .s100-scene{top:calc(50px + env(safe-area-inset-top));height:61dvh}
+ #fyScene100Fx .s100-orb{bottom:20%;width:min(34vw,146px)}}
+@media(prefers-reduced-motion:reduce){#fyScene100Fx *{animation-duration:7s!important}}
+</style>
+<script>
+/* ===== 100礼物100种不同场景:天门只是其中一款 =====
+   场景=10种天空 x 10种地貌 程序化SVG全幅画面 + 每款专属场景名/主体形/粒子;
+   「天门」一款用天门海报,其余99款不用海报。人物/动物/音乐沿用逐款变体层。 */
+(function(){
+window.FY_BUILD='20261214-0815';
+var tag=document.getElementById('fyBuildTag');
+if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+var SKY=[
+ {name:'晨光初照',top:'#2b4a8f',mid:'#e8903c',bot:'#ffd98a',orb:'#fff3c4',orbY:150,kind:'sun'},
+ {name:'碧空万里',top:'#1c6fd9',mid:'#5db9f5',bot:'#d8f3ff',orb:'#ffffff',orbY:96,kind:'sun'},
+ {name:'晚霞满天',top:'#3a2a72',mid:'#c94f7c',bot:'#ffb36b',orb:'#ffe3b3',orbY:210,kind:'sun'},
+ {name:'星夜璀璨',top:'#05081f',mid:'#14245e',bot:'#2c3e8f',orb:'#f4f6ff',orbY:104,kind:'moon'},
+ {name:'金辉普照',top:'#7a4a00',mid:'#e8a91c',bot:'#fff0b8',orb:'#fffbe8',orbY:128,kind:'sun'},
+ {name:'雨后彩虹',top:'#3d7ac2',mid:'#8fd0f0',bot:'#eaf7ff',orb:'#ffffff',orbY:110,kind:'rainbow'},
+ {name:'云海翻腾',top:'#274b8f',mid:'#7fb2e5',bot:'#ffffff',orb:'#fff8dc',orbY:118,kind:'sun'},
+ {name:'紫霞东来',top:'#2a1454',mid:'#7c3aed',bot:'#f0abfc',orb:'#fdf4ff',orbY:160,kind:'sun'},
+ {name:'青翠欲滴',top:'#0f5e63',mid:'#2ea88a',bot:'#d9fbe8',orb:'#fffbe8',orbY:100,kind:'sun'},
+ {name:'荣耀圣光',top:'#1a1033',mid:'#8a5a00',bot:'#ffe9a8',orb:'#ffffff',orbY:88,kind:'rays'}];
+var LAND=[
+ {name:'红海分开',glyphs:['🌊','🐚','✨'],decor:'🌊🌊🌊'},
+ {name:'群山圣城',glyphs:['⛰️','🏰','✨'],decor:'🏔️🏰⛰️'},
+ {name:'旷野之路',glyphs:['🌵','☀️','✨'],decor:'🌵🏜️🌵'},
+ {name:'伊甸花园',glyphs:['🌸','🦋','🌿'],decor:'🌳🌺🌳'},
+ {name:'伯利恒之夜',glyphs:['⭐','🌙','✨'],decor:'🏠⭐🏠'},
+ {name:'云端天梯',glyphs:['☁️','🪜','✨'],decor:'☁️🪽☁️'},
+ {name:'彩虹之约',glyphs:['🌈','🕊️','💧'],decor:'🌈🌿🌈'},
+ {name:'森林溪流',glyphs:['🌲','💧','🦌'],decor:'🌲🌳🌲'},
+ {name:'金色麦田',glyphs:['🌾','☀️','🦋'],decor:'🌾🌻🌾'},
+ {name:'圣殿广场',glyphs:['🏛️','🕯️','✨'],decor:'🏛️⛲🏛️'}];
+var SCENE_NAMES=[
+ '红海晨光分开','碧海蓝天之路','红海晚霞通道','星夜渡海','金辉海面','雨后海虹','云海波涛','紫霞海面','青碧海湾','圣光海面',
+ '晨光群山城','碧空圣城','晚霞山城','星夜山城灯火','金辉圣山','彩虹山城','云海山巅','紫霞群峰','青翠山城','圣光圣城',
+ '晨光旷野','碧空沙漠','晚霞大漠','星夜旷野','金辉沙丘','雨后旷野花','云影旷野','紫霞荒原','青泉绿洲','圣光旷野路',
+ '晨光伊甸','碧空花园','晚霞玫瑰园','星夜花园','金辉果园','彩虹花海','云端花园','紫霞花径','青翠伊甸','圣光乐园',
+ '晨星伯利恒','碧空小镇','晚霞伯利恒','星夜马槽','金辉降生夜','彩虹小镇','云端伯利恒','紫霞小镇','青翠伯利恒','圣光降生',
+ '晨光天梯','碧空云梯','晚霞云梯','星夜天梯','金辉天梯','彩虹云梯','云海天梯','紫霞天梯','青云天梯','圣光天梯',
+ '晨光彩虹约','碧空彩虹','晚霞彩虹桥','星夜虹光','金辉彩虹','雨后双虹','云端彩虹','紫霞彩虹','青翠彩虹谷','圣光彩虹门',
+ '晨光森林溪','碧空林间','晚霞森林','星夜林溪','金辉林海','彩虹森林','云雾森林','紫霞林径','青翠溪流','圣光森林',
+ '晨光麦田','碧空麦浪','晚霞麦田','星夜麦场','金辉丰收','彩虹麦田','云影麦田','紫霞麦浪','青翠田野','圣光丰收场',
+ '晨光圣殿','碧空圣殿','晚霞圣殿','星夜圣殿灯','金辉圣殿','彩虹圣殿','云端圣殿','紫霞圣殿','青翠圣殿院','圣光圣殿'];
+var ENTER=['tmEnterZoom','tmEnterRise','tmEnterSpiral','tmEnterSwing','tmEnterFlip','tmEnterDrop','tmEnterLeft','tmEnterRight','tmEnterPulse','tmEnterOrbit'];
+var ORB=['tmOrbFloat','tmOrbSwing','tmOrbPulse','tmOrbRise','tmOrbSpin'];
+function esc3(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function posterUrl(){
+ var st=document.getElementById('fy-tianmen-welcome-css');
+ if(st){var m=st.textContent.match(/url\((data:image\/jpeg;base64,[^)]+)\)/);if(m)return m[1]}
+ return '';
+}
+function sceneOf(g){
+ var i=((g&&g.idx)||0)%100,a=i%10,b=Math.floor(i/10)%10;
+ var isGate=(g&&g.name==='天门');
+ return {idx:i,no:i+1,skyIdx:a,landIdx:b,sky:SKY[a].name,land:LAND[b].name,
+  name:isGate?'天门云海':SCENE_NAMES[i],isGate:isGate,
+  glyphs:LAND[b].glyphs,decor:LAND[b].decor,
+  hue:(i*47+20)%360,hue2:(i*61+70)%360,
+  enter:ENTER[(a*3+b)%10],orbAnim:ORB[(a+b*2)%5],shape:(a+b)%5,
+  orbX:70+((i*53)%260),orbDur:+(1.4+(i%9)*.16).toFixed(2),
+  iconDur:+(1.05+(i%8)*.14).toFixed(2),pan:+(5.4+(i%9)*.6).toFixed(1),
+  signature:'SCENE-'+String(i+1).padStart(3,'0')+'-SKY'+a+'-LAND'+b+'-SHAPE'+((a+b)%5)+'-H'+((i*47+20)%360)};
+}
+function landSvg(b,hue){
+ var c1='hsl('+hue+',62%,34%)',c2='hsl('+((hue+40)%360)+',58%,24%)',c3='hsl('+((hue+80)%360)+',70%,46%)';
+ switch(b){
+  case 0:return '<path d="M0,400 Q60,360 120,398 T240,398 T400,392 L400,520 L0,520Z" fill="#0e5aa8" opacity=".92"/>'
+   +'<path d="M0,440 Q70,405 140,438 T280,436 T400,432 L400,520 L0,520Z" fill="#0a3d75"/>'
+   +'<path d="M168,520 L196,398 L214,398 L246,520Z" fill="#e8d8a8"/>'
+   +'<path d="M20,398 q22,-26 44,0 M300,392 q22,-26 44,0 M120,436 q20,-22 40,0" stroke="#bfe6ff" stroke-width="7" fill="none" stroke-linecap="round"/>';
+  case 1:return '<path d="M0,430 L90,290 L160,390 L235,255 L320,385 L400,300 L400,520 L0,520Z" fill="'+c2+'"/>'
+   +'<path d="M235,255 L262,300 L235,292 L210,302Z" fill="#fff"/>'
+   +'<rect x="178" y="392" width="52" height="66" fill="#f3e2b8"/><path d="M172,394 L204,362 L236,394Z" fill="#b3392e"/>'
+   +'<rect x="196" y="420" width="16" height="38" rx="8" fill="#7a4a21"/>'
+   +'<path d="M0,470 Q200,430 400,468 L400,520 L0,520Z" fill="'+c1+'"/>';
+  case 2:return '<path d="M0,420 Q130,355 260,415 T400,405 L400,520 L0,520Z" fill="#e8b96a"/>'
+   +'<path d="M0,472 Q160,420 400,465 L400,520 L0,520Z" fill="#d69a3f"/>'
+   +'<path d="M150,520 Q205,455 235,520Z" fill="#f6e3b0"/>'
+   +'<text x="52" y="452" font-size="52">🌵</text><text x="322" y="462" font-size="44">🌵</text>';
+  case 3:return '<path d="M0,430 Q200,385 400,428 L400,520 L0,520Z" fill="#2e7d46"/>'
+   +'<circle cx="66" cy="368" r="52" fill="#2f9e57"/><circle cx="338" cy="360" r="58" fill="#27854a"/>'
+   +'<rect x="60" y="400" width="12" height="58" fill="#7a4a21"/><rect x="332" y="396" width="12" height="62" fill="#7a4a21"/>'
+   +'<text x="30" y="492" font-size="30">🌸🌺🌼🌷🌻🌸</text>';
+  case 4:return '<path d="M0,445 Q200,408 400,442 L400,520 L0,520Z" fill="#1d2440"/>'
+   +'<rect x="52" y="392" width="74" height="58" fill="#e8dcc0"/><path d="M44,394 L89,360 L134,394Z" fill="#8a4a2b"/>'
+   +'<rect x="272" y="398" width="66" height="52" fill="#dccdaa"/><path d="M265,400 L305,370 L345,400Z" fill="#7a3f24"/>'
+   +'<rect x="82" y="414" width="15" height="18" fill="#ffd76a"/><rect x="298" y="416" width="14" height="16" fill="#ffd76a"/>'
+   +'<path d="M200,150 l7,20 21,1 -17,13 6,20 -17,-12 -17,12 6,-20 -17,-13 21,-1Z" fill="#fff6c9"/>';
+  case 5:return '<ellipse cx="80" cy="452" rx="120" ry="42" fill="#ffffff" opacity=".95"/>'
+   +'<ellipse cx="320" cy="468" rx="130" ry="46" fill="#f2f8ff"/>'
+   +'<ellipse cx="200" cy="500" rx="170" ry="40" fill="#ffffff"/>'
+   +'<g fill="#ffe9a8" stroke="#d99a1f" stroke-width="2">'
+   +[0,1,2,3,4,5].map(function(k){return '<rect x="'+(168-k*4)+'" y="'+(452-k*42)+'" width="'+(64+k*8)+'" height="13" rx="6"/>' }).join('')+'</g>';
+  case 6:return '<path d="M30,452 A190,190 0 0 1 370,452" stroke="#fe2c55" stroke-width="17" fill="none"/>'
+   +'<path d="M52,452 A168,168 0 0 1 348,452" stroke="#ff9f1c" stroke-width="16" fill="none"/>'
+   +'<path d="M74,452 A146,146 0 0 1 326,452" stroke="#ffd60a" stroke-width="15" fill="none"/>'
+   +'<path d="M96,452 A124,124 0 0 1 304,452" stroke="#2ec4b6" stroke-width="14" fill="none"/>'
+   +'<path d="M118,452 A102,102 0 0 1 282,452" stroke="#4361ee" stroke-width="13" fill="none"/>'
+   +'<path d="M0,452 Q200,420 400,450 L400,520 L0,520Z" fill="#3d8b4f"/>';
+  case 7:return '<path d="M0,438 Q200,400 400,436 L400,520 L0,520Z" fill="#1f5c3a"/>'
+   +[36,96,300,356].map(function(x,k){return '<path d="M'+x+',452 L'+(x+26)+',330 L'+(x+52)+',452Z" fill="'+(k%2?'#2e7d46':'#256b3c')+'"/>' }).join('')
+   +'<path d="M168,520 Q200,462 186,430 Q214,462 238,520Z" fill="#7fd4f7"/>';
+  case 8:return '<path d="M0,428 Q200,398 400,426 L400,520 L0,520Z" fill="#e8b93c"/>'
+   +'<path d="M0,478 Q200,448 400,476 L400,520 L0,520Z" fill="#d69a1f"/>'
+   +'<text x="18" y="486" font-size="34">🌾🌾🌾🌾🌾🌾</text><text x="210" y="512" font-size="30">🌻🌾🌻🌾</text>';
+  default:return '<path d="M0,470 L400,470 L400,520 L0,520Z" fill="#cbb98a"/>'
+   +[58,118,178,238,298].map(function(x){return '<rect x="'+x+'" y="330" width="20" height="142" fill="#f3e8cf"/>' }).join('')
+   +'<path d="M34,332 L200,272 L366,332Z" fill="#e8d8ae"/><rect x="34" y="330" width="332" height="16" fill="#d9c48f"/>'
+   +'<ellipse cx="200" cy="492" rx="62" ry="16" fill="#7fd4f7"/>';
+ }
+}
+function sceneSvg(s){
+ var sky=SKY[s.skyIdx],id='sg'+s.idx;
+ var stars=(s.skyIdx===3||s.landIdx===4)?
+  Array.from({length:26},function(_,k){
+   return '<circle cx="'+((k*67+s.idx*31)%400)+'" cy="'+(26+((k*43+s.idx*17)%210))+'" r="'+(1.4+(k%3))+'" fill="#fff" opacity=".9"/>'}).join(''):'';
+ var orb='';
+ if(sky.kind==='moon')orb='<circle cx="'+s.orbX+'" cy="'+sky.orbY+'" r="34" fill="'+sky.orb+'"/><circle cx="'+(s.orbX+16)+'" cy="'+(sky.orbY-8)+'" r="30" fill="'+sky.top+'"/>';
+ else if(sky.kind==='rainbow')orb='<circle cx="'+s.orbX+'" cy="'+sky.orbY+'" r="30" fill="'+sky.orb+'"/><path d="M20,300 A200,200 0 0 1 380,300" stroke="#fe2c55" stroke-width="10" fill="none" opacity=".8"/><path d="M44,300 A176,176 0 0 1 356,300" stroke="#ffd60a" stroke-width="9" fill="none" opacity=".8"/><path d="M68,300 A152,152 0 0 1 332,300" stroke="#2ec4b6" stroke-width="8" fill="none" opacity=".8"/>';
+ else if(sky.kind==='rays')orb='<g opacity=".55" fill="#ffe9a8">'+Array.from({length:12},function(_,k){
+   return '<path d="M200,120 L'+(200+Math.cos(k*Math.PI/6)*330)+','+(120+Math.sin(k*Math.PI/6)*330)+' L'+(200+Math.cos((k+.32)*Math.PI/6)*330)+','+(120+Math.sin((k+.32)*Math.PI/6)*330)+'Z"/>' }).join('')+'</g><circle cx="200" cy="120" r="42" fill="#fffbe8"/>';
+ else orb='<circle cx="'+s.orbX+'" cy="'+sky.orbY+'" r="36" fill="'+sky.orb+'" opacity=".95"/><circle cx="'+s.orbX+'" cy="'+sky.orbY+'" r="58" fill="'+sky.orb+'" opacity=".28"/>';
+ var clouds='<ellipse cx="'+(60+(s.idx*29)%120)+'" cy="'+(150+(s.idx*13)%70)+'" rx="58" ry="20" fill="#fff" opacity=".75"/>'
+  +'<ellipse cx="'+(260+(s.idx*37)%110)+'" cy="'+(120+(s.idx*19)%80)+'" rx="66" ry="22" fill="#fff" opacity=".65"/>';
+ return '<svg class="s100-svg" viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+  +'<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1">'
+  +'<stop offset="0" stop-color="'+sky.top+'"/><stop offset=".55" stop-color="'+sky.mid+'"/>'
+  +'<stop offset="1" stop-color="'+sky.bot+'"/></linearGradient></defs>'
+  +'<rect width="400" height="520" fill="url(#'+id+')"/>'+stars+orb+clouds
+  +landSvg(s.landIdx,s.hue)+'</svg>';
+}
+var hideTimer=null;
+function show(g,preview,comboN){
+ if(!g)return null;
+ var s=sceneOf(g),old=document.getElementById('fyScene100Fx');if(old)old.remove();
+ var info=null;
+ try{var all=window.fyTmGift100Info&&window.fyTmGift100Info();info=all&&all.list[s.idx]}catch(e){}
+ var fx=document.createElement('div');fx.id='fyScene100Fx';fx.className='tier-'+g.tier;
+ fx.dataset.giftIdx=String(s.idx);fx.dataset.scene=s.name;fx.dataset.signature=s.signature;
+ fx.dataset.sky=s.sky;fx.dataset.land=s.land;
+ fx.style.setProperty('--s-hue',s.hue);fx.style.setProperty('--s-hue2',s.hue2);
+ fx.style.setProperty('--s-enter',s.enter);fx.style.setProperty('--s-orb-anim',s.orbAnim);
+ fx.style.setProperty('--s-orb-dur',s.orbDur+'s');fx.style.setProperty('--s-icon-dur',s.iconDur+'s');
+ fx.style.setProperty('--s-pan',s.pan+'s');
+ if(s.isGate)fx.style.setProperty('--s-poster','url('+posterUrl()+')');
+ var n=g.tier=='荣耀'?24:g.tier=='高级'?20:g.tier=='中级'?15:11,dots='';
+ for(var k=0;k<n;k++){
+  dots+='<span class="s100-dot" style="left:'+(3+((k*37+s.idx*11)%93))+'%;font-size:'+(13+((s.idx+k*7)%15))+'px;'
+   +'animation-duration:'+(2.7+((k+s.idx)%7)*.42)+'s;animation-delay:'+(-((k*29+s.idx)%23)*.17)+'s;'
+   +'--s-dx:'+(((k*43+s.idx*19)%91)-45)+'px;--s-rot:'+(((k*61+s.idx*31)%241)-120)+'deg">'
+   +s.glyphs[k%3]+'</span>';
+ }
+ var sender=(typeof myName=='function')?myName():'游客';
+ var personTxt=info?info.personStyle:'真人天使';
+ var animalTxt=info?info.animalStyle:'动物伙伴';
+ var musicTxt=info?(info.instrument+' '+info.tempo+'拍'):'专属音乐';
+ var radius=[28,44,18,36,24][s.shape];
+ fx.innerHTML='<div class="s100-back" style="background:linear-gradient(180deg,'+SKY[s.skyIdx].top+','+SKY[s.skyIdx].mid+','+SKY[s.skyIdx].bot+')"></div>'
+  +'<div class="s100-scene" style="border-radius:'+radius+'px">'
+  +(s.isGate?'<div class="s100-poster"></div>':sceneSvg(s))
+  +'<div class="s100-shade"></div><div class="s100-sweep"></div>'
+  +'<div class="s100-plaque">'+esc3(s.decor)+' '+esc3(s.name)+'</div>'
+  +'<span class="s100-glyph" style="left:15%;bottom:47%">'+s.glyphs[0]+'</span>'
+  +'<span class="s100-glyph" style="right:14%;bottom:51%;animation-delay:.45s">'+s.glyphs[1]+'</span>'
+  +'<span class="s100-glyph" style="left:23%;bottom:29%;animation-delay:.8s">'+s.glyphs[2]+'</span>'
+  +'<div class="s100-orb shape-'+s.shape+'"><span class="s100-icon">'+esc3(g.icon)+'</span></div>'
+  +dots
+  +'<div class="s100-plate"><b>'+esc3(g.icon)+' 《'+esc3(g.book||'福音')+'》'+esc3(g.name)+' · '+esc3(g.tier)+'</b>'
+  +'<span>🎬 '+esc3(s.name)+' · 👼 '+esc3(personTxt)+' · 🦊 '+esc3(animalTxt)+' · 🎵 '+esc3(musicTxt)+'</span></div>'
+  +'</div>'
+  +'<div class="s100-banner">'+(preview?'预览 · ':'')+esc3(sender)+' 送出 '+esc3(g.icon)+esc3(g.name)
+  +' ×'+(comboN||1)+' · '+esc3(g.bless||'愿神祝福你')+'</div>';
+ document.body.appendChild(fx);
+ document.body.classList.add('fy-scene100-on');
+ requestAnimationFrame(function(){fx.classList.add('on')});
+ clearTimeout(hideTimer);
+ hideTimer=setTimeout(function(){
+  fx.classList.remove('on');document.body.classList.remove('fy-scene100-on');
+  document.body.classList.remove('fy-tm-gift-on');
+  var box=document.getElementById('fyActors');if(box)box.classList.remove('on');
+  setTimeout(function(){fx.remove()},320);
+ },g.tier=='荣耀'?5600:4800);
+ window.__fyScene100Shown={idx:s.idx,scene:s.name,sky:s.sky,land:s.land,signature:s.signature,preview:!!preview};
+ return s;
+}
+['sendGift','previewGift'].forEach(function(fn){
+ if(typeof window[fn]!=='function'||window[fn].__fyScene100)return;
+ var old=window[fn];
+ window[fn]=function(){
+  var g=(typeof GIFTS!=='undefined')?GIFTS[selGift]:null;
+  var comboN=(typeof combo!=='undefined')?combo:1;
+  var r=old.apply(this,arguments);
+  var tm=document.getElementById('fyTmGiftFx');
+  if(tm&&g){tm.remove();show(g,fn==='previewGift',comboN)}
+  return r;
+ };
+ window[fn].__fyScene100=1;
+});
+window.fyGift100ScenesInfo=function(){
+ var list=(typeof GIFTS!=='undefined'?GIFTS:[]).map(function(g){
+  var s=sceneOf(g);
+  return {idx:s.idx,no:s.no,gift:g.name,book:g.book||'',tier:g.tier,scene:s.name,
+   sky:s.sky,land:s.land,shape:s.shape,isGate:s.isGate,signature:s.signature};
+ });
+ function uniq(k){return new Set(list.map(function(x){return x[k]})).size}
+ return {build:window.FY_BUILD,total:list.length,uniqueScenes:uniq('scene'),
+  uniqueSignatures:uniq('signature'),uniqueSkyLand:new Set(list.map(function(x){return x.sky+'|'+x.land})).size,
+  gateCount:list.filter(function(x){return x.isGate}).length,
+  lastShown:window.__fyScene100Shown||null,list:list};
+};
+window.fyScene100Show=show;
+})();
+</script>
+
 </body></html>
