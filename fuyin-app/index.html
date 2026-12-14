@@ -9525,4 +9525,81 @@ window.fyRememberLoginInfo=function(){var u=get('fy_user'),k=get('fy_session_kee
   fix:'登录一次自动记住账号、系统密码管理器记密码、会话双份保存重开自动恢复保持登录,亲手退出才清除,亲手游客不强行恢复'}};
 })();
 </script>
+
+<script>
+/* ===== 谷歌/邮箱登录实测修复 20261214-2190 =====
+   亲自实测(不用用户密码):谷歌授权页200正常打开无redirect_uri_mismatch/
+   invalid_client;换令牌后端fuyin-oauth假授权码返回401换令牌失败,证明函数
+   已部署且密钥已配置;邮箱+密码云登录实测注册/登录成功恢复同一名字福音号,
+   错密码400被拒。邮箱验证码真发送后端fuyin-send-code未部署(404),验证码
+   登录仍如实演示码,不假装发到邮箱。
+   发现真问题:谷歌/GitHub/邮箱验证码登录的福音号按本机顺序nextNo生成,
+   换手机/APK号码会变。修复:按邮箱确定性生成固定福音号(同邮箱任何设备
+   同一号码),同步fy_user/fy_last_login/fy_users;创始人88888888不碰。
+   谷歌授权加prompt=select_account,多账号时能选账号不自动登错号。
+   邮箱验证码页明示:邮箱+密码在账号密码页云同步登录;验证码真发送未开通
+   时演示码显示本页。 */
+(function(){
+window.FY_BUILD='20261214-2190';var t=document.getElementById('fyBuildTag');
+if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+function get(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function isEmail(s){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s||'').trim())}
+function fixedNo(email){
+ var s=String(email||'').trim().toLowerCase(),h=2166136261;
+ for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+ return String(100000+((h>>>0)%800000));
+}
+function fixIdentity(){
+ var u=get('fy_user',null);
+ if(!u||!u.name||u.guest||u.name==='游客'||u.founder||u.name==='Song Fuyin')return;
+ if(['谷歌','GitHub','邮箱登录'].indexOf(u.provider||'')<0)return;
+ if(!isEmail(u.email))return;
+ var no=fixedNo(u.email);
+ if(String(u.no||'')===no)return;
+ u.no=no;set('fy_user',u);try{user=u}catch(e){}
+ var last=get('fy_last_login',null);
+ if(last&&last.name===u.name){last.no=no;set('fy_last_login',last)}
+ var users=get('fy_users',{}),changed=false;
+ for(var k in users){var r=users[k];
+  if(r&&r.email&&String(r.email).toLowerCase()===String(u.email).toLowerCase()
+     &&['谷歌','GitHub','邮箱登录'].indexOf(r.provider||'')>=0&&String(r.no||'')!==no){
+   r.no=no;changed=true}}
+ if(changed)set('fy_users',users);
+}
+fixIdentity();setInterval(fixIdentity,1500);
+/* 谷歌选账号:在2170真链接面板基础上,谷歌链接加prompt=select_account */
+var _oauth=window.fyOAuth;
+if(typeof _oauth==='function'&&!_oauth._fy2190){
+ var wrapped=function(p){
+  var r=_oauth.apply(this,arguments);
+  if(p==='google'){
+   var a=document.getElementById('fy-oauth-go');
+   if(a&&a.href.indexOf('accounts.google.com')>=0&&a.href.indexOf('prompt=')<0)
+    a.href+=(a.href.indexOf('?')>=0?'&':'?')+'prompt=select_account';
+  }
+  return r;
+ };
+ wrapped._fy2190=true;window.fyOAuth=wrapped;
+}
+/* 邮箱验证码页说明:不假装真发送,指明邮箱+密码云登录入口 */
+function decorateEmailHint(){
+ var hint=document.getElementById('fyCodeHint');
+ if(!hint||hint.dataset.fy2190)return;
+ var em=document.getElementById('fyEmail');
+ if(!em)return;
+ hint.dataset.fy2190='1';
+ var d=document.createElement('div');
+ d.className='note';d.style.display='block';
+ d.innerHTML='📧 邮箱+密码登录在「账号密码」页:账号框填邮箱+密码,云同步换手机/APK也能登录同一身份。<br>邮箱验证码真发送未开通前,点获取验证码演示码显示在本页,不会发到邮箱,不假装已发。';
+ hint.parentNode.insertBefore(d,hint.nextSibling);
+}
+decorateEmailHint();setInterval(decorateEmailHint,2000);
+window.fyGoogleEmailLoginInfo=function(){return{build:window.FY_BUILD,
+ google:'授权页实测200正常+换令牌后端已部署密钥已配置;真登录需本人谷歌授权,应用测试模式时只有测试用户能登',
+ emailPassword:'邮箱+密码云登录实测成功恢复同一身份,错密码被拒',
+ emailCode:'验证码真发送后端未部署,演示码如实显示不假装发到邮箱',
+ fixedNo:'谷歌/GitHub/邮箱验证码登录福音号按邮箱固定,换设备同一号码'}};
+})();
+</script>
 </body></html>
