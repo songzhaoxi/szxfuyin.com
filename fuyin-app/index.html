@@ -6116,4 +6116,283 @@ window.fyHero100Variant=variant;
 })();
 </script>
 
+
+<style id="fy-gift-cast100-css">
+/* ===== 100礼物人物/动物/其他形象+声音音乐全不重复 20261214-0830 =====
+   人物:天使(吹号/六翼/小天使)+牧羊人/渔夫/君王/王后/先知/乐师/守望者,10类x10装扮=100;
+   动物:10物种x10花纹=100;其他动画:10类x10动态=100;音效:10类x10型=100;音乐沿用逐款独立合成。 */
+#fyScene100Fx .cast-animal{position:absolute;left:2.5%;bottom:15%;width:min(27vw,118px);z-index:8;text-align:center;pointer-events:none}
+#fyScene100Fx .cast-animal .cast-ring{position:relative;width:100%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.95),hsla(var(--c-hue),100%,76%,.88) 38%,hsla(var(--c-hue2),92%,46%,.92));
+ border:3px solid rgba(255,243,196,.95);box-shadow:0 16px 32px rgba(0,0,0,.55),0 0 38px hsla(var(--c-hue),100%,66%,.85),inset 0 -14px 24px rgba(0,0,0,.28)}
+#fyScene100Fx .cast-animal .cast-ring:before{content:"";position:absolute;inset:-11px;border-radius:50%;border:3px dashed hsla(var(--c-hue),100%,82%,.95);animation:castOrbit var(--c-orbit,7s) linear infinite}
+#fyScene100Fx .cast-animal .cast-emoji{font-size:clamp(52px,15vw,78px);line-height:1;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5)) saturate(var(--c-sat,1.15)) hue-rotate(var(--c-huer,0deg))}
+#fyScene100Fx .cast-animal .cast-acc{position:absolute;right:-4px;top:-10px;font-size:26px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+#fyScene100Fx .cast-chip{display:inline-block;margin-top:7px;padding:3px 10px;border-radius:999px;font-size:10.5px;font-weight:1000;color:#fff3d6;white-space:nowrap;
+ background:rgba(20,10,4,.78);border:1px solid hsla(var(--c-hue),100%,74%,.9);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+#fyScene100Fx .cast-other{position:absolute;right:3%;top:11%;width:min(21vw,92px);z-index:8;text-align:center;pointer-events:none}
+#fyScene100Fx .cast-other .cast-emoji{display:block;font-size:clamp(44px,13vw,68px);line-height:1.05;
+ filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)) drop-shadow(0 0 22px hsla(var(--c-hue),100%,70%,.9)) saturate(var(--c-sat,1.15)) hue-rotate(var(--c-huer,0deg))}
+#fyScene100Fx .cast-prop{position:absolute;right:-6%;bottom:34%;z-index:9;font-size:clamp(38px,11vw,56px);line-height:1;
+ filter:drop-shadow(0 8px 12px rgba(0,0,0,.55)) drop-shadow(0 0 18px gold);animation:castProp var(--c-dur,1.6s) ease-in-out infinite alternate}
+#fyScene100Fx .cast-head{position:absolute;left:50%;top:-3%;transform:translateX(-50%);z-index:9;font-size:clamp(30px,9vw,44px);line-height:1;
+ filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+@keyframes castOrbit{to{transform:rotate(360deg)}}
+@keyframes castProp{from{transform:translateY(6px) rotate(-7deg)}to{transform:translateY(-9px) rotate(8deg) scale(1.07)}}
+#fyScene100Fx .act-hop{animation:castHop var(--c-dur,1.2s) ease-in-out infinite alternate}
+#fyScene100Fx .act-fly{animation:castFly var(--c-dur,1.8s) ease-in-out infinite alternate}
+#fyScene100Fx .act-run{animation:castRun var(--c-dur,.9s) ease-in-out infinite alternate}
+#fyScene100Fx .act-swim{animation:castSwim var(--c-dur,1.7s) ease-in-out infinite alternate}
+#fyScene100Fx .act-spin{animation:castSpin var(--c-dur,2.6s) linear infinite}
+#fyScene100Fx .act-sway{animation:castSway var(--c-dur,1.9s) ease-in-out infinite alternate}
+#fyScene100Fx .act-pulse{animation:castPulse var(--c-dur,1.3s) ease-in-out infinite alternate}
+#fyScene100Fx .act-orbit{animation:castOrbitMove var(--c-dur,2.8s) ease-in-out infinite alternate}
+#fyScene100Fx .act-rise{animation:castRise var(--c-dur,2s) ease-in-out infinite alternate}
+#fyScene100Fx .act-wave{animation:castWave var(--c-dur,1.5s) ease-in-out infinite alternate}
+@keyframes castHop{from{transform:translateY(7px) scale(.97,1.03)}to{transform:translateY(-16px) scale(1.03,.97) rotate(-3deg)}}
+@keyframes castFly{from{transform:translate(-9px,8px) rotate(-8deg)}to{transform:translate(11px,-14px) rotate(9deg) scale(1.06)}}
+@keyframes castRun{from{transform:translateX(-10px) rotate(-4deg)}to{transform:translateX(12px) translateY(-6px) rotate(4deg)}}
+@keyframes castSwim{from{transform:translate(-11px,4px) rotate(-6deg)}to{transform:translate(12px,-5px) rotate(6deg)}}
+@keyframes castSpin{from{transform:rotate(-14deg) scale(.96)}50%{transform:rotate(10deg) scale(1.1)}to{transform:rotate(346deg) scale(.96)}}
+@keyframes castSway{from{transform:rotate(-9deg) translateY(4px)}to{transform:rotate(9deg) translateY(-8px)}}
+@keyframes castPulse{from{transform:scale(.9)}to{transform:scale(1.13)}}
+@keyframes castOrbitMove{from{transform:translate(-13px,7px) scale(.94)}50%{transform:translate(0,-15px) scale(1.08)}to{transform:translate(13px,7px) scale(.94)}}
+@keyframes castRise{from{transform:translateY(14px) scale(.94);opacity:.82}to{transform:translateY(-17px) scale(1.08);opacity:1}}
+@keyframes castWave{from{transform:rotate(-11deg)}to{transform:rotate(12deg) translateY(-7px)}}
+@media(max-height:700px){#fyScene100Fx .cast-animal{bottom:17%}#fyScene100Fx .cast-other{top:13%}}
+/* 3D环绕展示:人物/动物/其他绕礼物中心椭圆轨道立体环绕,近大远小 */
+#fyScene100Fx .s100-scene{perspective:1000px;transform-style:preserve-3d}
+#fyScene100Fx .cast-orbit-ring{position:absolute;left:50%;bottom:13%;width:88%;height:34%;transform:translateX(-50%) rotateX(62deg);
+ border:3px dashed hsla(var(--c-hue,45),100%,78%,.85);border-radius:50%;z-index:5;pointer-events:none;
+ box-shadow:0 0 34px hsla(var(--c-hue,45),100%,66%,.55),inset 0 0 34px hsla(var(--c-hue,45),100%,66%,.35);
+ animation:castRingSpin var(--c-ring-dur,9s) linear infinite}
+#fyScene100Fx .cast-orbit-ring.r2{width:70%;height:27%;bottom:16.5%;opacity:.75;animation-direction:reverse}
+@keyframes castRingSpin{from{transform:translateX(-50%) rotateX(62deg) rotateZ(0deg)}to{transform:translateX(-50%) rotateX(62deg) rotateZ(360deg)}}
+#fyScene100Fx .cast-animal{animation:castOrbitA var(--c-orbit-dur,7s) ease-in-out infinite;transform-style:preserve-3d;will-change:transform}
+#fyScene100Fx .cast-other{animation:castOrbitO var(--c-orbit-dur,8s) ease-in-out infinite;transform-style:preserve-3d;will-change:transform}
+@keyframes castOrbitA{0%{transform:translate(0,10px) scale(1.06) rotateY(-14deg);z-index:9}
+ 25%{transform:translate(16vw,-4vh) scale(.9) rotateY(10deg)}
+ 50%{transform:translate(34vw,-9vh) scale(.76) rotateY(22deg);opacity:.92}
+ 75%{transform:translate(17vw,-3vh) scale(.92) rotateY(-8deg)}
+ 100%{transform:translate(0,10px) scale(1.06) rotateY(-14deg)}}
+@keyframes castOrbitO{0%{transform:translate(0,-6px) scale(.86) rotateY(18deg);opacity:.94}
+ 25%{transform:translate(-15vw,3vh) scale(.98) rotateY(-10deg)}
+ 50%{transform:translate(-31vw,9vh) scale(1.1) rotateY(-20deg)}
+ 75%{transform:translate(-15vw,3vh) scale(.98) rotateY(8deg)}
+ 100%{transform:translate(0,-6px) scale(.86) rotateY(18deg)}}
+#fyScene100Fx .s100-hero{transform-style:preserve-3d}
+
+</style>
+<script>
+/* ===== 100礼物人物/动物/其他形象+声音音乐全不重复 20261214-0830 ===== */
+(function(){
+window.FY_BUILD='20261214-0830';
+var tag=document.getElementById('fyBuildTag');
+if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+var PERSON=[
+ {name:'吹号天使',icon:'👼',angel:1,prop:'📯',head:'✨'},
+ {name:'六翼天使',icon:'🪽',angel:1,prop:'⭐',head:'👑'},
+ {name:'小天使',icon:'👼',angel:1,prop:'💛',head:'🌸'},
+ {name:'牧羊人',icon:'🧑‍🌾',angel:0,prop:'🦯',head:'🧢'},
+ {name:'渔夫',icon:'🎣',angel:0,prop:'🐟',head:'🎩'},
+ {name:'君王',icon:'🤴',angel:0,prop:'⚜️',head:'👑'},
+ {name:'王后',icon:'👸',angel:0,prop:'💎',head:'👑'},
+ {name:'先知',icon:'🧙',angel:0,prop:'📜',head:'🌙'},
+ {name:'乐师',icon:'🎻',angel:0,prop:'🎵',head:'🎀'},
+ {name:'守望者',icon:'🧑',angel:0,prop:'🏮',head:'🔭'}];
+var OUTFIT=['晨光','碧空','晚霞','星夜','金辉','彩虹','云海','紫霞','青翠','圣光'];
+var ANIMAL=[
+ {name:'羔羊',icon:'🐑',act:'hop',call:'咩咩'},{name:'白鸽',icon:'🕊️',act:'fly',call:'咕咕'},
+ {name:'狮子',icon:'🦁',act:'run',call:'吼声'},{name:'雄鹰',icon:'🦅',act:'fly',call:'鹰啸'},
+ {name:'小鹿',icon:'🦌',act:'hop',call:'鹿鸣'},{name:'骏马',icon:'🐎',act:'run',call:'马嘶'},
+ {name:'锦鲤',icon:'🐟',act:'swim',call:'水泡'},{name:'蝴蝶',icon:'🦋',act:'orbit',call:'蝶翼'},
+ {name:'蜜蜂',icon:'🐝',act:'orbit',call:'嗡嗡'},{name:'小狐狸',icon:'🦊',act:'run',call:'狐鸣'}];
+var PATTERN=['金纹','彩虹','星光','花环','宝石','云朵','火焰','珍珠','橄榄','皇冠'];
+var PAT_ACC=['✨','🌈','⭐','🌸','💎','☁️','🔥','🤍','🌿','👑'];
+var OTHER=[
+ {name:'星辰',icon:'⭐',act:'spin'},{name:'火焰',icon:'🔥',act:'pulse'},
+ {name:'彩虹',icon:'🌈',act:'rise'},{name:'泉水',icon:'💧',act:'swim'},
+ {name:'麦穗',icon:'🌾',act:'sway'},{name:'葡萄',icon:'🍇',act:'hop'},
+ {name:'灯台',icon:'🕯️',act:'pulse'},{name:'号角',icon:'📯',act:'wave'},
+ {name:'宝箱',icon:'🎁',act:'hop'},{name:'城堡',icon:'🏰',act:'rise'}];
+var MOTION=['旋升','环绕','波浪','跳跃','闪烁','飘落','绽放','摇曳','飞舞','辉耀'];
+var SFX=[
+ {name:'号角声',type:'sawtooth',sweep:1.25,notes:3},{name:'钟声',type:'sine',sweep:1,notes:2,partial:2.76},
+ {name:'鸟鸣',type:'sine',sweep:1.6,notes:5},{name:'流水声',type:'triangle',sweep:.7,notes:6},
+ {name:'风声',type:'triangle',sweep:1.4,notes:2,noise:1},{name:'鼓点',type:'sine',sweep:.45,notes:4},
+ {name:'铃铛声',type:'sine',sweep:1.08,notes:6,partial:3.9},{name:'拨弦声',type:'triangle',sweep:.92,notes:5},
+ {name:'雷声',type:'sawtooth',sweep:.3,notes:1,noise:1},{name:'星尘声',type:'sine',sweep:1.9,notes:7,partial:2}];
+function esc5(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function variant(i){
+ i=((i%100)+100)%100;
+ var a=i%10,b=Math.floor(i/10)%10;
+ var p=PERSON[a],an=ANIMAL[(a*3+b)%10],ot=OTHER[(a*7+b)%10],sf=SFX[(a+b*3)%10];
+ var hero=(typeof window.fyHero100Variant=='function')?window.fyHero100Variant(i):null;
+ var person={type:p.name,icon:p.icon,angel:!!p.angel,prop:p.prop,head:p.head,
+  name:OUTFIT[b]+p.name,outfit:OUTFIT[b],
+  hair:hero?hero.hairName:'',expr:hero?hero.exprName:'',pose:hero?hero.pose:''};
+ person.signature='PERSON100-'+(i+1)+'-'+person.name+'-'+person.hair+'-'+person.expr;
+ var animal={species:an.name,icon:an.icon,act:an.act,call:an.call,pattern:PATTERN[a],acc:PAT_ACC[a],
+  name:PATTERN[a]+an.name,hue:(i*53)%360,hue2:(i*53+70)%360,hueRot:((i*29)%61)-30,
+  sat:+(1.05+(i%12)*.04).toFixed(2),dur:+(0.85+(i%10)*.16).toFixed(2),orbit:+(4.5+(i%10)*.7).toFixed(1)};
+ animal.signature='ANIMAL100-'+(i+1)+'-'+animal.name+'-'+animal.act+'-H'+animal.hue;
+ var other={type:ot.name,icon:ot.icon,act:ot.act,motion:MOTION[a],name:MOTION[a]+ot.name,
+  hue:(i*67+30)%360,hueRot:((i*37)%71)-35,sat:+(1.05+(i%11)*.045).toFixed(2),
+  dur:+(1+(i%10)*.19).toFixed(2)};
+ other.signature='OTHER100-'+(i+1)+'-'+other.name+'-'+other.act+'-H'+other.hue;
+ var sfx={type:sf.name,wave:sf.type,base:196+((i*37)%520),notes:sf.notes+((i%3)),
+  sweep:+(sf.sweep*(0.92+(i%7)*.035)).toFixed(3),gap:+(0.09+(i%8)*.025).toFixed(3),
+  partial:sf.partial||2,noise:!!sf.noise};
+ sfx.signature='SFX100-'+(i+1)+'-'+sfx.type+'-F'+sfx.base+'-N'+sfx.notes+'-S'+sfx.sweep;
+ return {idx:i,no:i+1,person:person,animal:animal,other:other,sfx:sfx,
+  signature:person.signature+'|'+animal.signature+'|'+other.signature+'|'+sfx.signature};
+}
+/* ---- 每款独立音效合成(与独立音乐叠加,音量克制不盖播报) ---- */
+function playSfx(v){
+ var info={idx:v.idx,sfx:v.sfx.type,signature:v.sfx.signature,started:false,oscillators:0,muted:false};
+ window.__fyCast100LastSfx=info;
+ if(typeof LS!=='undefined'&&!LS.get('snd',true)){info.muted=true;return info}
+ try{
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return info;
+  var ctx=window._ac||(window._ac=new AC());
+  if(ctx.state=='suspended'&&ctx.resume)ctx.resume();
+  var vol=(typeof LS!=='undefined')?Math.max(0,Math.min(1,LS.get('vol',85)/100)):.85;
+  var master=ctx.createGain();master.gain.value=vol*.34;master.connect(ctx.destination);
+  var t0=ctx.currentTime+.03,count=0;
+  for(var k=0;k<v.sfx.notes;k++){
+   var t=t0+k*v.sfx.gap,f=v.sfx.base*Math.pow(2,((k*7+v.idx)%12)/12);
+   var o=ctx.createOscillator(),g=ctx.createGain();
+   o.type=v.sfx.wave;o.frequency.setValueAtTime(f,t);
+   o.frequency.exponentialRampToValueAtTime(Math.max(40,f*v.sfx.sweep),t+.22);
+   g.gain.setValueAtTime(.0001,t);
+   g.gain.exponentialRampToValueAtTime(.5,t+.025);
+   g.gain.exponentialRampToValueAtTime(.0001,t+.34);
+   o.connect(g);g.connect(master);o.start(t);o.stop(t+.4);count++;
+   var o2=ctx.createOscillator(),g2=ctx.createGain();
+   o2.type='sine';o2.frequency.setValueAtTime(f*v.sfx.partial,t);
+   g2.gain.setValueAtTime(.0001,t);
+   g2.gain.exponentialRampToValueAtTime(.16,t+.02);
+   g2.gain.exponentialRampToValueAtTime(.0001,t+.26);
+   o2.connect(g2);g2.connect(master);o2.start(t);o2.stop(t+.32);count++;
+  }
+  if(v.sfx.noise&&ctx.createBuffer){
+   var len=Math.floor(ctx.sampleRate*.5),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+   for(var s=0;s<len;s++)d[s]=(Math.random()*2-1)*Math.pow(1-s/len,1.6);
+   var src=ctx.createBufferSource();src.buffer=buf;
+   var fl=ctx.createBiquadFilter();fl.type='bandpass';
+   fl.frequency.setValueAtTime(v.sfx.base*2,t0);
+   fl.frequency.exponentialRampToValueAtTime(Math.max(80,v.sfx.base*v.sfx.sweep),t0+.45);
+   var ng=ctx.createGain();ng.gain.value=.5;
+   src.connect(fl);fl.connect(ng);ng.connect(master);src.start(t0);count++;
+  }
+  info.started=true;info.oscillators=count;return info;
+ }catch(e){info.error=String(e&&e.message||e);return info}
+}
+function inject(fx){
+ if(!fx||fx.dataset.cast100)return null;
+ var idx=parseInt(fx.dataset.giftIdx||'0',10)||0;
+ var v=variant(idx);
+ var scene=fx.querySelector('.s100-scene');if(!scene)return null;
+ fx.dataset.cast100='1';fx.dataset.castSignature=v.signature;
+ /* 中央人物:天使保留羽翼光环号角,其他角色隐藏天使件+专属道具头饰 */
+ var hero=scene.querySelector('.s100-hero');
+ if(hero){
+  hero.dataset.personType=v.person.type;hero.dataset.personName=v.person.name;
+  if(!v.person.angel){
+   hero.querySelectorAll('.hero-wing-l,.hero-wing-r,.hero-halo,.hero-trumpet').forEach(function(n){n.style.display='none'});
+  }
+  var prop=document.createElement('span');prop.className='cast-prop';
+  prop.style.setProperty('--c-dur',(1.3+(idx%8)*.14)+'s');prop.textContent=v.person.prop;
+  hero.appendChild(prop);
+  var head=document.createElement('span');head.className='cast-head';head.textContent=v.person.head;
+  hero.appendChild(head);
+  var chip=hero.querySelector('.s100-hero-chip');
+  if(chip)chip.textContent=v.person.icon+' '+v.person.name+' · '+v.person.expr+' · 多角度五官';
+ }
+ /* 动物形象:左下不同物种,隐藏同款狐狸GLB避免重复形象 */
+ var glbAnimal=document.getElementById('fyActorAnimal');
+ if(glbAnimal)glbAnimal.style.visibility='hidden';
+ var ring=document.createElement('div');ring.className='cast-orbit-ring';
+ ring.style.setProperty('--c-hue',v.animal.hue);ring.style.setProperty('--c-ring-dur',(7+(idx%8))+'s');
+ scene.appendChild(ring);
+ var ring2=document.createElement('div');ring2.className='cast-orbit-ring r2';
+ ring2.style.setProperty('--c-hue',v.other.hue);ring2.style.setProperty('--c-ring-dur',(9+(idx%7))+'s');
+ scene.appendChild(ring2);
+ var animal=document.createElement('div');animal.className='cast-animal';
+ animal.dataset.species=v.animal.species;animal.dataset.signature=v.animal.signature;
+ animal.style.setProperty('--c-hue',v.animal.hue);animal.style.setProperty('--c-hue2',v.animal.hue2);
+ animal.style.setProperty('--c-huer',v.animal.hueRot+'deg');animal.style.setProperty('--c-sat',v.animal.sat);
+ animal.style.setProperty('--c-dur',v.animal.dur+'s');animal.style.setProperty('--c-orbit',v.animal.orbit+'s');
+ animal.style.setProperty('--c-orbit-dur',(6.2+(idx%9)*.55)+'s');animal.style.animationDelay=(-(idx%10)*.63)+'s';
+ animal.innerHTML='<div class="cast-ring act-'+v.animal.act+'"><span class="cast-emoji">'+v.animal.icon+'</span>'
+  +'<span class="cast-acc">'+v.animal.acc+'</span></div>'
+  +'<span class="cast-chip">'+v.animal.icon+' '+esc5(v.animal.name)+' · '+esc5(v.animal.call)+'</span>';
+ scene.appendChild(animal);
+ /* 其他动画形象:右上不同类型动态 */
+ var other=document.createElement('div');other.className='cast-other';
+ other.dataset.type=v.other.type;other.dataset.signature=v.other.signature;
+ other.style.setProperty('--c-hue',v.other.hue);other.style.setProperty('--c-huer',v.other.hueRot+'deg');
+ other.style.setProperty('--c-sat',v.other.sat);other.style.setProperty('--c-dur',v.other.dur+'s');
+ other.style.setProperty('--c-orbit-dur',(7+(idx%8)*.6)+'s');other.style.animationDelay=(-((idx*3)%10)*.71)+'s';
+ other.innerHTML='<span class="cast-emoji act-'+v.other.act+'">'+v.other.icon+'</span>'
+  +'<span class="cast-chip">'+esc5(v.other.name)+'</span>';
+ scene.appendChild(other);
+ /* 名牌:人物/动物/其他/音效/音乐全显示 */
+ var musicTxt='';
+ try{var all=window.fyTmGift100Info&&window.fyTmGift100Info();
+  if(all&&all.list[idx])musicTxt=all.list[idx].instrument+' '+all.list[idx].tempo+'拍'}catch(e){}
+ var plate=scene.querySelector('.s100-plate span');
+ if(plate)plate.textContent=v.person.icon+' '+v.person.name+' · '+v.animal.icon+' '+v.animal.name
+  +' · '+v.other.icon+' '+v.other.name+' · 🔊 '+v.sfx.type+(musicTxt?' · 🎵 '+musicTxt:'');
+ var sfx=playSfx(v);
+ window.__fyCast100Shown={idx:idx,person:v.person.name,personType:v.person.type,angel:v.person.angel,
+  animal:v.animal.name,species:v.animal.species,other:v.other.name,otherType:v.other.type,
+  sfx:sfx,signature:v.signature};
+ return v;
+}
+['sendGift','previewGift'].forEach(function(fn){
+ if(typeof window[fn]!=='function'||window[fn].__fyCast100)return;
+ var old=window[fn];
+ window[fn]=function(){
+  var r=old.apply(this,arguments);
+  inject(document.getElementById('fyScene100Fx'));
+  return r;
+ };
+ window[fn].__fyCast100=1;
+});
+if(typeof window.fyScene100Show=='function'&&!window.fyScene100Show.__fyCast100){
+ var oldShow=window.fyScene100Show;
+ window.fyScene100Show=function(){
+  var r=oldShow.apply(this,arguments);
+  inject(document.getElementById('fyScene100Fx'));
+  return r;
+ };
+ window.fyScene100Show.__fyCast100=1;
+}
+window.fyCast100Info=function(){
+ var musicList=[];
+ try{var all=window.fyTmGift100Info&&window.fyTmGift100Info();musicList=all?all.list:[]}catch(e){}
+ var list=(typeof GIFTS!=='undefined'?GIFTS:[]).map(function(g){
+  var v=variant(g.idx||0),m=musicList[v.idx]||{};
+  return {idx:v.idx,no:v.no,gift:g.name,tier:g.tier,
+   person:v.person.name,personType:v.person.type,angel:v.person.angel,personSig:v.person.signature,
+   animal:v.animal.name,species:v.animal.species,animalSig:v.animal.signature,
+   other:v.other.name,otherType:v.other.type,otherSig:v.other.signature,
+   sfx:v.sfx.type,sfxSig:v.sfx.signature,music:m.music||null,instrument:m.instrument||null,
+   signature:v.signature};
+ });
+ function uniq(k){return new Set(list.map(function(x){return x[k]})).size}
+ return {build:window.FY_BUILD,total:list.length,
+  uniquePerson:uniq('person'),uniquePersonTypes:uniq('personType'),uniquePersonSig:uniq('personSig'),
+  angelCount:list.filter(function(x){return x.angel}).length,
+  uniqueAnimal:uniq('animal'),uniqueSpecies:uniq('species'),uniqueAnimalSig:uniq('animalSig'),
+  uniqueOther:uniq('other'),uniqueOtherTypes:uniq('otherType'),uniqueOtherSig:uniq('otherSig'),
+  uniqueSfxSig:uniq('sfxSig'),uniqueMusic:uniq('music'),
+  lastShown:window.__fyCast100Shown||null,list:list};
+};
+window.fyCast100Variant=variant;
+})();
+</script>
+
 </body></html>
