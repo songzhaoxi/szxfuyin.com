@@ -1,6 +1,6 @@
 {
   "app": "福音",
-  "changelog": "免费服务中心全免费自动更新接入:GitHub Pages免费托管+多镜像加速竞速、Supabase免费档后端、Pollinations免key免费大模型+OpenRouter免费模型目录每日刷新、jsDelivr免费插件最新版每日查、免费推流/语音/翻译/天气/汇率/圣经/二维码/本机存储;打开回前台每30分钟自动查更新有新版弹条。付费不碰,短信邮箱与Vercel/Cloudflare新部署需凭据不假装开通。欢迎耶稣进去没有修复:登录/注册/游客/创始人/OAuth/重开已登录进入首页自动出天门耶稣欢迎画面说话,登录页不误弹,点掉不重弹。登录各大平台真实品牌logo:GitHub/QQ/抖音/快手/微信/微博/B站/Google/Apple官方品牌SVG内嵌(Simple Icons CC0),不依赖外网国内可显示,GitHub/Google可登录其余开通中。手机登录页同步卡片各大平台图标:GitHub/QQ/抖音/快手/微信/微博/B站/Google/Apple九宫格,GitHub/Google可官方授权登录,其余开放平台配置后开通。GitHub/谷歌换令牌后端:Supabase Edge Function fuyin-oauth已接前端默认接口,部署+密钥后完成登录。用户客户游客关注注册登录自动欢迎:语音欢迎某某来到福音,耶稣视频重播口型同段。欢迎天门耶稣活灵活现真人视频:动作走动说话嘴型对上+指定真实中文声音祝福,压缩嵌入;身份卡保留。欢迎天门换耶稣画面:金色天门+耶稣居中+天使云海海报帧+推镜光晕,身份卡语音保留,礼物天门款不变。GitHub/谷歌登录Client ID已填入登录配置:点按钮去官方授权页登录;完成登录仍需后端换令牌接口。全球推流插件:GitHub开源hls.js(Apache-2.0)/dash.js(BSD-3)/Shaka(Apache-2.0)/mpegts.js(Apache-2.0)合法集成,国内+国际CDN竞速懒加载,HLS/DASH/FLV/TS国内外推流,插件中心+合法测试流;不绕区域限制/DRM。",
+  "changelog": "欢迎真人耶稣全屏说话修复:截图欢迎只有鸽子无耶稣,现欢迎最上层不透明全屏真人耶稣竖版视频带原声+天门耶稣海报垫底,鸽子光线卡通天使隐藏,点听耶稣说话出声并语音欢迎某某,身份卡跳过保留。免费服务中心全免费自动更新接入:GitHub Pages免费托管+多镜像加速竞速、Supabase免费档后端、Pollinations免key免费大模型+OpenRouter免费模型目录每日刷新、jsDelivr免费插件最新版每日查、免费推流/语音/翻译/天气/汇率/圣经/二维码/本机存储;打开回前台每30分钟自动查更新有新版弹条。付费不碰,短信邮箱与Vercel/Cloudflare新部署需凭据不假装开通。欢迎耶稣进去没有修复:登录/注册/游客/创始人/OAuth/重开已登录进入首页自动出天门耶稣欢迎画面说话,登录页不误弹,点掉不重弹。登录各大平台真实品牌logo:GitHub/QQ/抖音/快手/微信/微博/B站/Google/Apple官方品牌SVG内嵌(Simple Icons CC0),不依赖外网国内可显示,GitHub/Google可登录其余开通中。手机登录页同步卡片各大平台图标:GitHub/QQ/抖音/快手/微信/微博/B站/Google/Apple九宫格,GitHub/Google可官方授权登录,其余开放平台配置后开通。GitHub/谷歌换令牌后端:Supabase Edge Function fuyin-oauth已接前端默认接口,部署+密钥后完成登录。用户客户游客关注注册登录自动欢迎:语音欢迎某某来到福音,耶稣视频重播口型同段。欢迎天门耶稣活灵活现真人视频:动作走动说话嘴型对上+指定真实中文声音祝福,压缩嵌入;身份卡保留。欢迎天门换耶稣画面:金色天门+耶稣居中+天使云海海报帧+推镜光晕,身份卡语音保留,礼物天门款不变。GitHub/谷歌登录Client ID已填入登录配置:点按钮去官方授权页登录;完成登录仍需后端换令牌接口。全球推流插件:GitHub开源hls.js(Apache-2.0)/dash.js(BSD-3)/Shaka(Apache-2.0)/mpegts.js(Apache-2.0)合法集成,国内+国际CDN竞速懒加载,HLS/DASH/FLV/TS国内外推流,插件中心+合法测试流;不绕区域限制/DRM。",
   "downloadNote": "新版APK由创始人Song Fuyin通过官方渠道发布，下载后直接覆盖安装，本地数据保留。请勿从不明来源下载。",
   "forceUpdate": false,
   "latestVersionCode": 12,
@@ -13,6 +13,6 @@
   "autoUpdate": true,
   "downloadUrl": "",
   "versionCode": 16,
-  "build": "20261214-2000",
+  "build": "20261214-2010",
   "shareUrl": "https://songzhaoxi.github.io/szxfuyin-web/"
 }
