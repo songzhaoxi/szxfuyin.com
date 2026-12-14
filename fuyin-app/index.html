@@ -7484,7 +7484,7 @@ GitHub/谷歌走官方授权页(不在福音里输第三方密码),需配置 Cli
 window.FY_BUILD='20261214-1645';
 var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
 var mode='pwd'; /* pwd|sms|email|register|reset */
-function cfg(){var d={githubClientId:'Ov23liybKOl8VFAvVhf8',googleClientId:'1014637444044-4atjf043c0315qeviubecd165itdt5h0.apps.googleusercontent.com'};try{var c=JSON.parse(localStorage.getItem('fy_auth_config')||'{}');c.githubClientId=c.githubClientId||d.githubClientId;c.googleClientId=c.googleClientId||d.googleClientId;return c}catch(e){return d}}
+function cfg(){var d={githubClientId:'Ov23liybKOl8VFAvVhf8',googleClientId:'1014637444044-4atjf043c0315qeviubecd165itdt5h0.apps.googleusercontent.com'};try{var c=JSON.parse(localStorage.getItem('fy_auth_config')||'{}');c.githubClientId=c.githubClientId||d.githubClientId;c.googleClientId=c.googleClientId||d.googleClientId;c.tokenEndpoint=c.tokenEndpoint||'https://ayriahgjhqxtmberyxxu.supabase.co/functions/v1/fuyin-oauth';return c}catch(e){return d}}
 function users(){return LS.get('users',{})}
 function saveUsers(u){LS.set('users',u)}
 function norm(s){return String(s||'').trim()}
@@ -7536,7 +7536,7 @@ history.replaceState(null,'',location.pathname);
 if(!p||state!==st){toast('第三方登录校验失败，请重试');return}
 var conf=cfg();
 if(!conf.tokenEndpoint){toast('已拿到'+(p==='github'?'GitHub':'谷歌')+'授权码，但未配置后端换令牌接口，暂不能完成登录');return}
-try{var r=await fetch(conf.tokenEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+try{var r=await fetch(conf.tokenEndpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5cmlhaGdqaHF4dG1iZXJ5eHh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MjEyMDIsImV4cCI6MjExMjE5NzIwMn0.eK-zRn4_LndG-IGlEpgmdwr8gGat-G71CSDypifTa5w','Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5cmlhaGdqaHF4dG1iZXJ5eHh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MjEyMDIsImV4cCI6MjExMjE5NzIwMn0.eK-zRn4_LndG-IGlEpgmdwr8gGat-G71CSDypifTa5w'},
 body:JSON.stringify({provider:p,code:code,redirect_uri:location.origin+location.pathname})});
 var d=await r.json();if(!r.ok||!d||!(d.name||d.email))throw new Error('bad');
 var key=(p==='github'?'GitHub:':'谷歌:')+(d.email||d.name),u=users();
@@ -8000,4 +8000,5 @@ document.addEventListener('click',function(e){var s=(e.target.textContent||'');i
 window.fyPersonalWelcomeInfo=function(){return{build:window.FY_BUILD,rule:'用户客户游客关注注册登录自动欢迎,语音欢迎某某来到福音,耶稣视频重播口型同段',name:nameOf()}};
 })();
 </script>
+<script>(function(){window.FY_BUILD='20261214-1915';var t=document.getElementById('fyBuildTag');if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;window.fyOAuthBackendInfo=function(){return{build:window.FY_BUILD,tokenEndpoint:'https://ayriahgjhqxtmberyxxu.supabase.co/functions/v1/fuyin-oauth',note:'GitHub/谷歌换令牌后端Supabase Edge Function fuyin-oauth已接前端默认接口;部署函数+设置密钥后完成登录'}}})();</script>
 </body></html>
