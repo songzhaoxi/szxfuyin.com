@@ -9395,4 +9395,59 @@ window.fyWelcomeAllInfo=function(){var v=document.querySelector('video.fy-jw-vid
  videoW:v?Math.round(v.getBoundingClientRect().width):null,winW:innerWidth}};
 })();
 </script>
+
+<style>
+#fy-oauth-jump{position:fixed;inset:0;z-index:99999;background:rgba(5,4,3,.92);display:flex;align-items:center;justify-content:center;padding:22px;box-sizing:border-box}
+#fy-oauth-jump .box{background:#161310;border:1px solid #f0b64a;border-radius:18px;padding:24px 20px;max-width:420px;width:100%;text-align:center;color:#f5efe4;font-size:17px;line-height:1.6;box-sizing:border-box}
+#fy-oauth-jump a.go{display:block;background:#fe2c55;color:#fff;text-decoration:none;font-size:20px;font-weight:800;border-radius:999px;padding:16px 12px;margin:18px 0 12px}
+#fy-oauth-jump button{background:transparent;border:1px solid #8a7a5c;color:#f0b64a;border-radius:999px;padding:11px 18px;font-size:16px;margin:4px}
+</style>
+<script>
+/* ===== GitHub/谷歌登录点图标不跳转修复 20261214-2170 =====
+   根源:旧版只 toast 后 location.href=url,手机APK WebView(loadDataWithBaseURL)
+   里脚本改地址容易被吞/挂起,只剩提示不跳转。
+   修复:改真链接<a>点击跳转(用户手势导航最可靠),同时弹面板留大按钮兜底,
+   没跳走时点大按钮或复制链接到浏览器打开;回跳/换令牌逻辑不变。 */
+(function(){
+window.FY_BUILD='20261214-2170';var t=document.getElementById('fyBuildTag');
+if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+var CID={github:'Ov23liybKOl8VFAvVhf8',google:'1014637444044-4atjf043c0315qeviubecd165itdt5h0.apps.googleusercontent.com'};
+function cfgCid(p){
+ try{var c=JSON.parse(localStorage.getItem('fy_auth_config')||'{}');
+  var v=p==='github'?c.githubClientId:c.googleClientId;if(v)return v}catch(e){}
+ return CID[p]}
+window.fyOAuth=function(p){
+ var name=p==='github'?'GitHub':'谷歌';
+ var cid=cfgCid(p);
+ var state=p+'.'+Math.random().toString(36).slice(2)+Date.now();
+ try{sessionStorage.setItem('fy_oauth_state',state);sessionStorage.setItem('fy_oauth_provider',p);
+     localStorage.setItem('fy_oauth_state',state);localStorage.setItem('fy_oauth_provider',p);
+     localStorage.setItem('fy_oauth_pending',JSON.stringify({provider:p,at:Date.now()}))}catch(e){}
+ var redirect='https://songzhaoxi.github.io/szxfuyin-web/';
+ var url=p==='github'
+  ?'https://github.com/login/oauth/authorize?client_id='+encodeURIComponent(cid)+'&redirect_uri='+encodeURIComponent(redirect)+'&scope='+encodeURIComponent('read:user user:email')+'&state='+state
+  :'https://accounts.google.com/o/oauth2/v2/auth?client_id='+encodeURIComponent(cid)+'&redirect_uri='+encodeURIComponent(redirect)+'&response_type=code&scope='+encodeURIComponent('openid email profile')+'&state='+state;
+ var old=document.getElementById('fy-oauth-jump');if(old)old.remove();
+ var d=document.createElement('div');d.id='fy-oauth-jump';
+ d.innerHTML='<div class="box"><b style="font-size:21px;color:#f0b64a">正在打开'+name+'官方登录页</b>'
+  +'<br>密码只在官方页输入，福音不接触你的密码。'
+  +'<a class="go" id="fy-oauth-go" href="'+url+'">点这里去'+name+'登录 ›</a>'
+  +'<div style="font-size:14px;color:#b8ad99">如果没自动跳过去，点上面大按钮；还打不开就复制链接到浏览器打开，登录后会自动回到福音。</div>'
+  +'<button id="fy-oauth-copy" type="button">复制登录链接</button>'
+  +'<button id="fy-oauth-close" type="button">取消</button></div>';
+ document.body.appendChild(d);
+ document.getElementById('fy-oauth-close').onclick=function(){d.remove()};
+ document.getElementById('fy-oauth-copy').onclick=function(){
+  var done=function(){if(window.toast)toast('登录链接已复制，粘贴到浏览器打开')};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done).catch(function(){prompt('复制这个链接到浏览器打开',url)});return}}catch(e){}
+  prompt('复制这个链接到浏览器打开',url)};
+ if(window.toast)toast('正在打开'+name+'官方登录页，密码只在官方页输入');
+ /* 真链接点击跳转;延迟一帧让面板先画出来,跳不走面板还在 */
+ setTimeout(function(){var a=document.getElementById('fy-oauth-go');if(a)a.click()},350);
+};
+window.fyOAuthJumpInfo=function(){return{build:window.FY_BUILD,
+ fix:'GitHub/谷歌点图标改真链接点击跳转+大按钮兜底面板+复制链接,不再只提示不跳转;回跳换令牌不变',
+ panel:!!document.getElementById('fy-oauth-jump')}};
+})();
+</script>
 </body></html>
