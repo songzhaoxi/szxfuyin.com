@@ -9713,4 +9713,17 @@ if(document.body)new MutationObserver(hide).observe(document.body,{childList:tru
 window.fyHideUpdateInfo=function(){return{buildHidden:true,changelogHidden:true,showOnlyNecessary:true}};
 })();
 </script>
+<style id="fy-hide-login-config">/* 登录页配置说明隐藏:只留必要登录按钮图标输入框,配置说明文字不显示 */
+#fyCfg{display:none!important}
+.fy-auth .note{display:none!important}
+</style>
+<script>/* 登录页清爽层:配置已完成,说明文字隐藏;登录按钮/平台图标/输入框保留 */
+(function(){window.FY_BUILD='20261214-2230';
+function hide(){var c=document.getElementById('fyCfg');if(c)c.remove();
+document.querySelectorAll('.fy-auth .note').forEach(function(n){n.remove()})}
+hide();document.addEventListener('DOMContentLoaded',hide);
+if(document.body)new MutationObserver(hide).observe(document.body,{childList:true});
+window.fyLoginClean=function(){return{configHidden:true,notesHidden:true,buttonsKept:true}};
+})();
+</script>
 </body></html>
