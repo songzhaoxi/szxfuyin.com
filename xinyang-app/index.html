@@ -422,7 +422,7 @@ body.dark .meBtns>*{background:#2c3038;color:#eee}
 
 <script>
 "use strict";
-var VERSION="2.4.0";
+var VERSION="2.4.1";
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
@@ -4793,5 +4793,50 @@ setTimeout(xyFlushPendingVideos,3000);
 setInterval(xyFlushPendingVideos,45000);
 window.addEventListener("online",function(){xyFlushPendingVideos()});
 xyHydrateVideos();
+
+/* ===== 免费短信额度轮换 v2.4.1 ===== */
+var XY_SMS_PROVIDERS=[
+ {id:"twilio",name:"Twilio 试用",quota:100,unit:"条",note:"免费100条/30天，仅已验证号码",url:"https://www.twilio.com/try-twilio",native:true,steps:["打开 Twilio 官网注册（需创始人本人邮箱+手机验证码）","验证你的手机号（试用只能发已验证号码）","在 Twilio 控制台复制 Account SID 和 Auth Token","打开 Supabase 后台 Providers→Phone，选 Twilio，粘贴 SID/Token 和发送号码并保存","回信仰点「检测是否已启用」，自动启用短信登录"]},
+ {id:"aliyun",name:"阿里云短信试用",quota:100,unit:"条",note:"试用包约100条，需实名+签名模板审核",url:"https://www.aliyun.com/product/sms",native:false,steps:["打开阿里云注册并实名认证（需创始人本人身份证）","开通短信服务，领取试用包","申请短信签名和验证码模板，等待审核","审核通过后把 AccessKey 填入 Supabase 后台短信配置（密钥不发聊天）","回信仰点「检测是否已启用」"]},
+ {id:"vonage",name:"Vonage 试用",quota:20,unit:"条(约€2额度)",note:"€2试用额度，演示模式带标记",url:"https://www.vonage.com/communications-apis/",native:true,steps:["打开 Vonage 注册（需创始人本人邮箱验证）","在控制台复制 API Key 和 API Secret","打开 Supabase 后台 Providers→Phone，选 Vonage，粘贴密钥保存","回信仰点「检测是否已启用」"]},
+ {id:"plivo",name:"Plivo 试用",quota:100,unit:"条(约$10额度)",note:"$10试用额度",url:"https://www.plivo.com/",native:false,steps:["打开 Plivo 注册（需创始人本人邮箱验证）","复制 Auth ID 和 Auth Token","在 Supabase 后台短信配置填入并保存","回信仰点「检测是否已启用」"]},
+ {id:"textbelt",name:"Textbelt 免费",quota:1,unit:"条/天",note:"每天1条免费，适合测试",url:"https://textbelt.com/",native:false,steps:["打开 textbelt.com 查看免费 key 说明","免费额度每天1条，仅测试用","正式轮换请优先配置 Twilio/阿里云/Vonage"]}
+];
+function xySmsState(){var st=store("xy_sms_rotation")||{};XY_SMS_PROVIDERS.forEach(function(p){if(!st[p.id])st[p.id]={configured:false,used:0,quota:p.quota}});return st}
+function xySmsSave(st){store("xy_sms_rotation",st)}
+function xySmsActive(){var st=xySmsState();for(var i=0;i<XY_SMS_PROVIDERS.length;i++){var p=XY_SMS_PROVIDERS[i],r=st[p.id];if(r.configured&&(r.quota-r.used)>0)return p}return null}
+function xySmsNext(){var st=xySmsState();for(var i=0;i<XY_SMS_PROVIDERS.length;i++){var p=XY_SMS_PROVIDERS[i];if(!st[p.id].configured)return p}return null}
+async function xySmsRotationPage(){
+ var st=xySmsState(),probe=await xyAuthProbe(true),enabled=!!(probe&&probe.external&&probe.external.phone),active=xySmsActive();
+ var rows=XY_SMS_PROVIDERS.map(function(p,i){var r=st[p.id],left=r.configured?Math.max(0,r.quota-r.used):null;
+  return '<div class="card"><h3>'+(i+1)+'. '+p.name+(active&&active.id===p.id?' ✅当前轮换中':'')+'</h3><p class="muted">'+p.note+'</p>'+
+  '<div class="kv"><span>状态</span><b>'+(r.configured?(left>0?'✅ 已配置':'⚠️ 额度用完，自动切换下一家'):'⏳ 待创始人注册实名')+'</b></div>'+
+  '<div class="kv"><span>剩余额度</span><b>'+(r.configured?left+' '+p.unit+'（已用 '+r.used+'）':'未激活，配置后显示')+'</b></div>'+
+  '<button class="btn light" onclick="xySmsWizard(\''+p.id+'\',0)">一步一步配置</button></div>'}).join("");
+ openPage("📱 免费短信额度轮换",'<div class="card"><h3>轮换规则</h3><p style="line-height:1.8">免费额度依次轮换用：当前一家用完，自动切换下一家，不开通付费。短信登录后端状态：'+(enabled?'✅ 已启用':'⏳ 待配置（填密钥到 Supabase 后台后自动启用）')+'</p><button class="btn" onclick="xySmsCheck()">检测是否已启用</button><button class="btn light" style="margin-top:8px" onclick="window.open(\'https://supabase.com/dashboard/project/ayriahgjhqxtmberyxxu/auth/providers\',\'_blank\')">打开 Supabase 短信配置入口</button></div>'+rows+'<div class="card muted">密钥只填 Supabase 后台，不写进网页、不发聊天。需要创始人本人实名/验证码的只有注册那一步，其余 Muse 已做好。</div>');
+}
+function xySmsWizard(id,step){
+ var p=XY_SMS_PROVIDERS.filter(function(x){return x.id===id})[0];if(!p)return;
+ if(step>=p.steps.length){var st=xySmsState();st[id].configured=true;xySmsSave(st);toast(p.name+" 已标记配置，检测启用中…");xySmsRotationPage();return}
+ openPage("配置 "+p.name,'<div class="card"><h3>第 '+(step+1)+' 步 / 共 '+p.steps.length+' 步</h3><p style="line-height:1.9;font-size:17px">'+esc(p.steps[step])+'</p>'+
+ (step===0?'<button class="btn light" onclick="window.open(\''+p.url+'\',\'_blank\')">打开官网</button>':"")+
+ '<button class="btn" style="margin-top:8px" onclick="xySmsWizard(\''+id+'\','+(step+1)+')">这一步完成了，下一步</button>'+
+ '<button class="btn light" style="margin-top:8px" onclick="xySmsRotationPage()">返回轮换状态</button></div>');
+}
+async function xySmsCheck(){var probe=await xyAuthProbe(true);var en=!!(probe&&probe.external&&probe.external.phone);toast(en?"短信登录已启用 ✅":"还没启用：请完成配置向导，把密钥填入 Supabase 后台");xySmsRotationPage()}
+var _xyPhoneSend241=xyPhoneSend;
+xyPhoneSend=async function(){
+ var before=await xyAuthProbe(false);
+ await _xyPhoneSend241();
+ if(before&&before.external&&before.external.phone){
+  var active=xySmsActive();
+  if(active){var st=xySmsState();st[active.id].used++;xySmsSave(st);
+   if(st[active.id].quota-st[active.id].used<=0){var nx=xySmsNext();toast(active.name+" 免费额度用完，已自动切换"+(nx?"到 "+nx.name+"，请完成一步配置":"，免费额度全部用完"));if(nx)setTimeout(function(){xySmsWizard(nx.id,0)},800)}}
+ }
+};
+var _xyOpenLogin241=openLogin;
+openLogin=function(showFounder){_xyOpenLogin241(showFounder);var sh=$("loginSheet");if(sh&&!sh.querySelector("[data-xy-sms241]")){var b=document.createElement("button");b.className="btn light";b.setAttribute("data-xy-sms241","1");b.style.marginTop="8px";b.textContent="📱 免费短信额度轮换状态";b.onclick=function(){xySmsRotationPage()};sh.appendChild(b)}};
+var _xyServerStatus241=xyServerStatus;
+xyServerStatus=async function(){await _xyServerStatus241();var pb=$("pageBody");if(pb&&!pb.querySelector("[data-xy-sms241]")){var st=xySmsState(),active=xySmsActive();var d=document.createElement("div");d.setAttribute("data-xy-sms241","1");d.innerHTML='<div class="card"><h3>📱 免费短信额度轮换</h3>'+XY_SMS_PROVIDERS.map(function(p){var r=st[p.id];return '<div class="kv"><span>'+p.name+'</span><b>'+(r.configured?Math.max(0,r.quota-r.used)+' '+p.unit+' 剩余':'⏳ 待注册实名')+'</b></div>'}).join("")+'<p class="muted">当前轮换：'+(active?active.name:'暂无已配置额度，用完自动切换下一家')+'</p><button class="btn light" onclick="xySmsRotationPage()">查看轮换与配置向导</button></div>';pb.appendChild(d)}};
 </script>
 </body></html>
