@@ -8705,4 +8705,182 @@ window.fyWelcomeFullInfo=function(){var v=document.querySelector('.fy-jw-video')
   objectFit:v?getComputedStyle(v).objectFit:null,showing:!!v,playing:!!(v&&!v.paused),muted:v?v.muted:null}};
 })();
 </script>
+<style>
+/* 登录后还是游客修复 20261214-2060:恢复卡翅膀装饰不再压字,恢复登录卡清晰可点 */
+.fy-restore{position:relative;overflow:hidden}
+.fy-restore .wing,.fy-restore .sixwing,.fy-restore .fy-wing{display:none!important}
+.fy-restore b,.fy-restore p,.fy-restore button{position:relative;z-index:2}
+#fy-recover-card{margin:12px 0;padding:16px;border-radius:16px;background:linear-gradient(135deg,#3a2a08,#161310);border:1px solid #f0b64a;color:#fff3c4;line-height:1.7}
+#fy-recover-card b{font-size:18px;color:#ffd76a}
+#fy-recover-card button{width:100%;margin-top:10px;padding:14px;border:0;border-radius:12px;background:#f0b64a;color:#201503;font-size:17px;font-weight:800}
+#fy-recover-card button.ghost{background:transparent;color:#ffd76a;border:1px solid #f0b64a}
+#fy-oauth-watch{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:10050;padding:16px;border-radius:16px;background:rgba(22,19,16,.96);border:1px solid #f0b64a;color:#fff3c4;line-height:1.7;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+#fy-oauth-watch b{color:#ffd76a;font-size:18px}
+#fy-oauth-watch button{margin:10px 8px 0 0;padding:11px 18px;border:0;border-radius:11px;background:#f0b64a;color:#201503;font-weight:800;font-size:16px}
+#fy-oauth-watch button.ghost{background:transparent;color:#ffd76a;border:1px solid #f0b64a}
+</style>
+<script>
+/* ===== 登录后还是游客修复 20261214-2060 =====
+   根源:①游客身份被持久保存,登录成功后若身份被游客覆盖/全局与存储不一致,个人中心仍显示游客;
+   ②GitHub/谷歌授权回跳到链接版完成登录,重开APK(另一存储来源)仍是旧游客,且失败时只闪一下提示就落回游客,看不出没登上。
+   修复:真实账号登录即记账;游客掩盖已登录账号时自动恢复最近真实账号(主动点游客浏览则尊重游客,可一键恢复);
+   第三方登录回跳全程有状态条,成功明确报名字,失败/超时停在面板可重试,不再悄悄变游客。身份不串号:普通账号绝不恢复成创始人。 */
+(function(){
+window.FY_BUILD='20261214-2060';var t=document.getElementById('fyBuildTag');
+if(t)t.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function isReal(u){return !!(u&&u.name&&!u.guest&&u.name!=='游客')}
+function storedUser(){return lsGet('fy_user',null)}
+function stampReal(u){
+ if(!isReal(u))return;
+ var last=lsGet('fy_last_login',null);
+ if(!last||last.name!==u.name||String(last.no||'')!==String(u.no||'')||(lsGet('fy_guest_at',0)> (last.at||0))){
+  lsSet('fy_last_login',{name:u.name,no:u.no||'',phone:u.phone||'',email:u.email||'',
+   provider:u.provider||'',founder:!!u.founder,at:Date.now()});
+ }
+}
+function latestRealAccount(){
+ var last=lsGet('fy_last_login',null);
+ if(isReal(last))return last;
+ var users=lsGet('fy_users',{}),best=null;
+ for(var k in users){var r=users[k];if(!r||!r.name)continue;
+  if(/^(Song Fuyin|宋福音)$/.test(r.name)&&!r.founder)continue;
+  var cand={name:r.name,no:r.no||'',phone:r.phone||'',email:r.email||'',
+   provider:r.provider||'福音账号',founder:false,at:r.created||0};
+  if(!best||cand.at>best.at)best=cand;}
+ return best;
+}
+function applyUser(u){
+ try{user=u}catch(e){}
+ lsSet('fy_user',u);stampReal(u);
+}
+function restoreIfNeeded(force){
+ var cur=storedUser();
+ if(isReal(cur)){try{if(!isReal(user)||user.name!==cur.name)user=cur}catch(e){}stampReal(cur);return cur}
+ var cand=latestRealAccount();
+ if(!isReal(cand))return null;
+ var guestAt=lsGet('fy_guest_at',0)||0;
+ /* 主动点过游客浏览(时间在登录之后)就尊重游客身份,除非点恢复按钮force */
+ if(!force&&guestAt&&(cand.at||0)&&guestAt>cand.at)return null;
+ if(!force&&guestAt&&!cand.at)return null;
+ var u={name:cand.name,no:cand.no||'100003',phone:cand.phone||'',email:cand.email||'',
+  provider:cand.provider||'福音账号'};
+ if(cand.founder&&cand.name==='Song Fuyin'){u.founder=true;u.no='88888888'}
+ applyUser(u);
+ if(window.toast)toast('已恢复登录：'+u.name+'（不再是游客）');
+ return u;
+}
+window.fyRecoverLogin=function(){
+ var u=restoreIfNeeded(true);
+ if(u){if(window.show)show(4);return}
+ if(window.toast)toast('这个浏览器/APK里还没有登录记录，请在这里登录一次，之后保持登录');
+ if(window.loginPage)loginPage();
+};
+/* 主动游客:记时间,不再覆盖已登录记账;之后可一键恢复 */
+var _guest=window.guest;
+if(typeof _guest==='function'&&!_guest._fyGuard){
+ var wrappedGuest=function(){lsSet('fy_guest_at',Date.now());return _guest.apply(this,arguments)};
+ wrappedGuest._fyGuard=true;window.guest=wrappedGuest;
+ try{guest=wrappedGuest}catch(e){}
+}
+/* 第三方登录:出发记账,回跳看守 */
+var _oauth=window.fyOAuth;
+if(typeof _oauth==='function'&&!_oauth._fyGuard){
+ var wrappedOAuth=function(p){
+  lsSet('fy_oauth_pending',{provider:p,at:Date.now()});
+  return _oauth.apply(this,arguments)};
+ wrappedOAuth._fyGuard=true;window.fyOAuth=wrappedOAuth;
+}
+function watchPanel(html){
+ var old=document.getElementById('fy-oauth-watch');if(old)old.remove();
+ var d=document.createElement('div');d.id='fy-oauth-watch';d.innerHTML=html;
+ document.body.appendChild(d);return d;
+}
+function oauthWatch(){
+ var q=new URLSearchParams(location.search),err=q.get('error');
+ if(err){
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  lsSet('fy_oauth_pending',null);
+  watchPanel('<b>第三方登录没有完成</b><br>官方页返回：'+String(err).replace(/[<>&"]/g,'')
+   +'<br>所以现在还是游客。可以重试，或用账号密码/邮箱登录。'
+   +'<br><button onclick="document.getElementById(\'fy-oauth-watch\').remove();fyOAuth(\'github\')">重试GitHub登录</button>'
+   +'<button class="ghost" onclick="document.getElementById(\'fy-oauth-watch\').remove();fyOAuth(\'google\')">重试谷歌登录</button>'
+   +'<button class="ghost" onclick="document.getElementById(\'fy-oauth-watch\').remove();loginPage()">账号登录</button>');
+  return;
+ }
+ var pend=lsGet('fy_oauth_pending',null);
+ if(!pend||!pend.at||Date.now()-pend.at>10*60*1000)return;
+ var name=pend.provider==='google'?'谷歌':'GitHub';
+ if(isReal(storedUser())){lsSet('fy_oauth_pending',null);return}
+ watchPanel('<b>正在完成'+name+'登录…</b><br>已从官方页回来，正在确认身份，请稍等，不要关页面。');
+ var tries=0;
+ var iv=setInterval(function(){
+  tries++;
+  var cur=storedUser();
+  if(isReal(cur)){
+   clearInterval(iv);lsSet('fy_oauth_pending',null);stampReal(cur);
+   try{user=cur}catch(e){}
+   var d=document.getElementById('fy-oauth-watch');if(d)d.remove();
+   if(window.toast)toast(name+'登录成功：'+cur.name);
+   if(window.show)show(4);
+   return;
+  }
+  if(tries>=20){
+   clearInterval(iv);
+   watchPanel('<b>'+name+'登录没有完成</b><br>授权回来了，但身份没确认成功，所以仍是游客。'
+    +'常见原因：谷歌应用还在测试模式、网络中断、或在另一个浏览器里完成了登录。'
+    +'<br><button onclick="document.getElementById(\'fy-oauth-watch\').remove();fyOAuth(\''+pend.provider+'\')">重新登录</button>'
+    +'<button class="ghost" onclick="document.getElementById(\'fy-oauth-watch\').remove();fyRecoverLogin()">恢复已登录账号</button>'
+    +'<button class="ghost" onclick="document.getElementById(\'fy-oauth-watch\').remove();loginPage()">账号登录</button>');
+  }
+ },1000);
+}
+/* 个人中心游客时:明确恢复入口,不让用户以为登录了还是游客 */
+function decorateMe(){
+ var page=document.getElementById('page');if(!page)return;
+ var cover=page.querySelector('.mecover');if(!cover)return;
+ if(isReal(storedUser())){var old=document.getElementById('fy-recover-card');if(old)old.remove();return}
+ if(page.querySelector('#fy-recover-card'))return;
+ var cand=latestRealAccount();
+ var head=page.querySelector('.mehead')||cover;
+ var card=document.createElement('div');card.id='fy-recover-card';
+ card.innerHTML='<b>现在是游客身份</b><br>'
+  +(isReal(cand)?('本机有已登录账号：'+String(cand.name).replace(/[<>&"]/g,'')+'，点下面恢复，不用重新登录。')
+    :'如果刚在浏览器里用GitHub/谷歌登录、重开APK还是游客，是因为APK和浏览器登录记录不互通。请在这里登录一次，之后保持登录。')
+  +'<button onclick="fyRecoverLogin()">'+(isReal(cand)?'恢复已登录账号':'去登录（登录后保持）')+'</button>'
+  +(isReal(cand)?'<button class="ghost" onclick="loginPage()">换账号登录</button>':'');
+ head.insertAdjacentElement('afterend',card);
+}
+/* 进个人中心前先恢复;身份变化实时同步全局 */
+var _show=window.show;
+if(typeof _show==='function'&&!_show._fyGuard){
+ var wrappedShow=function(i){
+  if(i===4)restoreIfNeeded(false);
+  var r=_show.apply(this,arguments);
+  if(i===4)setTimeout(decorateMe,60);
+  return r};
+ wrappedShow._fyGuard=true;window.show=wrappedShow;
+ try{show=wrappedShow}catch(e){}
+}
+var lastSeen='';
+setInterval(function(){
+ var cur=storedUser(),key=cur?String(cur.name||'')+'|'+String(cur.no||'')+'|'+(cur.guest?'g':'r'):'';
+ if(key===lastSeen)return;lastSeen=key;
+ if(isReal(cur)){stampReal(cur);try{if(!isReal(user)||user.name!==cur.name)user=cur}catch(e){}}
+},1000);
+document.addEventListener('visibilitychange',function(){
+ if(!document.hidden){restoreIfNeeded(false);decorateMe()}
+});
+restoreIfNeeded(false);
+oauthWatch();
+setTimeout(decorateMe,800);
+window.fyIdentityInfo=function(){
+ var cur=storedUser(),cand=latestRealAccount();
+ return{build:window.FY_BUILD,current:isReal(cur)?cur.name:'游客',
+  guest:!!(cur&&cur.guest),recoverable:isReal(cand)?cand.name:null,
+  rule:'登录后自动记账,游客掩盖已登录账号自动恢复,主动游客可一键恢复,第三方回跳失败停面板重试不悄悄变游客'};
+};
+})();
+</script>
 </body></html>
