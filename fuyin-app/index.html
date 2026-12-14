@@ -7341,4 +7341,59 @@ if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
 })();
 </script>
 
+
+<style id="fy-jesus-gate-css">
+/* 天门耶稣入场动画:原创SVG绘制,天门打开+耶稣光辉降临,跳过/欢迎卡保留 */
+.fy-wel2.fy-tianmen .fy-tm-img,.fy-wel2.fy-tianmen .fy-tm-back{display:none!important}
+.fy-jesus-scene{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 28%,#fff3c4 0%,#f7b733 26%,#b91c1c 58%,#2a0505 100%)}
+.fy-jg-plaque{position:absolute;top:3%;left:50%;transform:translateX(-50%);font-size:52px;font-weight:900;letter-spacing:18px;color:#ffe9a8;text-shadow:0 0 24px #ffb020,0 4px 0 #7c2d12;background:linear-gradient(180deg,#991b1b,#450a0a);border:3px solid #fbbf24;border-radius:14px;padding:4px 18px 4px 36px;z-index:5}
+.fy-jg-door{position:absolute;top:14%;width:34%;height:72%;background:repeating-linear-gradient(90deg,#7f1d1d 0 34px,#991b1b 34px 68px);border:4px solid #f59e0b;box-shadow:inset 0 0 40px rgba(0,0,0,.6),0 0 30px rgba(251,191,36,.5);z-index:3;transition:none}
+.fy-jg-door.l{left:8%;transform-origin:left center;animation:fyGateL 2.6s cubic-bezier(.2,.8,.3,1) .4s both}
+.fy-jg-door.r{right:8%;transform-origin:right center;animation:fyGateR 2.6s cubic-bezier(.2,.8,.3,1) .4s both}
+@keyframes fyGateL{from{transform:perspective(700px) rotateY(0)}to{transform:perspective(700px) rotateY(-72deg)}}
+@keyframes fyGateR{from{transform:perspective(700px) rotateY(0)}to{transform:perspective(700px) rotateY(72deg)}}
+.fy-jg-light{position:absolute;left:50%;top:10%;width:70%;height:85%;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 35%,rgba(255,255,230,.98),rgba(255,215,110,.75) 42%,transparent 72%);mix-blend-mode:screen;animation:fyJLight 2.6s ease-out .4s both;z-index:2}
+@keyframes fyJLight{from{opacity:.15;transform:translateX(-50%) scale(.6)}to{opacity:1;transform:translateX(-50%) scale(1.15)}}
+.fy-jg-jesus{position:absolute;left:50%;top:16%;width:min(62vw,340px);transform:translateX(-50%);z-index:4;filter:drop-shadow(0 0 34px rgba(255,220,120,.95));animation:fyJDescend 3.4s cubic-bezier(.2,.8,.3,1) .7s both,fyJFloat 3.6s ease-in-out 4.2s infinite alternate}
+@keyframes fyJDescend{from{opacity:0;transform:translate(-50%,-16%) scale(.82)}to{opacity:1;transform:translate(-50%,4%) scale(1)}}
+@keyframes fyJFloat{from{transform:translate(-50%,4%)}to{transform:translate(-50%,0)}}
+.fy-jg-cloud{position:absolute;bottom:-4%;width:75%;height:22%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,246,220,.95),rgba(255,205,110,.45) 55%,transparent 72%);filter:blur(6px);z-index:4;animation:fyJCloud 5s ease-in-out infinite alternate}
+@keyframes fyJCloud{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+</style>
+<script>
+(function(){
+var svg='<svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg" aria-label="耶稣">'
++'<circle cx="150" cy="86" r="58" fill="none" stroke="#ffe9a8" stroke-width="7" opacity=".95"/>'
++'<circle cx="150" cy="86" r="72" fill="none" stroke="#fbbf24" stroke-width="2" opacity=".6"/>'
++'<path d="M92 96 Q84 210 104 250 L196 250 Q216 210 208 96 Q196 42 150 40 Q104 42 92 96Z" fill="#5b3418"/>'
++'<ellipse cx="150" cy="94" rx="40" ry="48" fill="#f2c79b"/>'
++'<path d="M110 84 Q112 38 150 36 Q188 38 190 84 Q176 58 150 58 Q124 58 110 84Z" fill="#4a2a12"/>'
++'<path d="M122 122 Q150 168 178 122 Q174 158 150 164 Q126 158 122 122Z" fill="#5b3418"/>'
++'<circle cx="134" cy="94" r="4" fill="#2a1608"/><circle cx="166" cy="94" r="4" fill="#2a1608"/>'
++'<path d="M126 82 Q134 77 142 82 M158 82 Q166 77 174 82" stroke="#4a2a12" stroke-width="3" fill="none" stroke-linecap="round"/>'
++'<path d="M150 96 L146 112 Q150 116 154 112" stroke="#c98a5a" stroke-width="3" fill="none"/>'
++'<path d="M136 128 Q150 136 164 128" stroke="#9a4a3a" stroke-width="4" fill="none" stroke-linecap="round"/>'
++'<path d="M104 176 Q150 150 196 176 L222 368 L78 368Z" fill="#fff7e0"/>'
++'<path d="M104 176 Q150 150 196 176 L206 368 L150 368 L128 190Z" fill="#f3d27a" opacity=".85"/>'
++'<path d="M104 184 Q52 210 30 258" stroke="#fff7e0" stroke-width="30" fill="none" stroke-linecap="round"/>'
++'<path d="M196 184 Q248 210 270 258" stroke="#fff7e0" stroke-width="30" fill="none" stroke-linecap="round"/>'
++'<circle cx="28" cy="262" r="14" fill="#f2c79b"/><circle cx="272" cy="262" r="14" fill="#f2c79b"/>'
++'<path d="M150 196 L150 252 M128 218 L172 218" stroke="#d97706" stroke-width="7" stroke-linecap="round"/>'
++'</svg>';
+function add(host){
+ if(!host||host.dataset.fyJesus)return;host.dataset.fyJesus='1';
+ var frame=host.querySelector('.fy-tm-frame');if(!frame)return;
+ var d=document.createElement('div');d.className='fy-jesus-scene';
+ d.innerHTML='<div class="fy-jg-light"></div><div class="fy-jg-door l"></div><div class="fy-jg-door r"></div>'
+  +'<div class="fy-jg-plaque">天门</div><div class="fy-jg-jesus">'+svg+'</div>'
+  +'<div class="fy-jg-cloud" style="left:-18%"></div><div class="fy-jg-cloud" style="right:-18%"></div>';
+ frame.insertBefore(d,frame.firstChild);
+}
+new MutationObserver(function(){document.querySelectorAll('.fy-wel2').forEach(add)}).observe(document.body,{childList:true,subtree:true});
+document.querySelectorAll('.fy-wel2').forEach(add);
+window.FY_BUILD='20261214-jesus-gate';
+var tag=document.getElementById('fyBuildTag');if(tag)tag.textContent='福音 6.8.9 · 更新 '+window.FY_BUILD;
+window.fyJesusGateInfo=function(){return{style:'天门耶稣动画(天门打开/耶稣光辉降临/原创SVG)',showing:!!document.querySelector('.fy-jesus-scene')}};
+})();
+</script>
 </body></html>
