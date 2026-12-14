@@ -3686,6 +3686,27 @@ async function xyProbeUrl(url){
   try{await fetch(url,{mode:"no-cors",cache:"no-store"});return{ok:true,ms:Date.now()-t0,status:"可达"}}catch(e2){return{ok:false,ms:Date.now()-t0,status:"失败"}}
  }
 }
+
+var XY_FREE_SERVICES=[
+ ["🌤️","Open-Meteo 天气","免费天气接口，无需密钥","https://api.open-meteo.com/v1/forecast?latitude=34.75&longitude=113.65&current=temperature_2m"],
+ ["🌐","LibreTranslate 翻译","免费翻译接口","https://libretranslate.com/languages"],
+ ["💱","ExchangeRate 汇率","免费汇率接口","https://open.er-api.com/v6/latest/USD"],
+ ["🤖","Pollinations AI","免费AI文本接口（备用模型）","https://text.pollinations.ai/hello"],
+ ["🐙","GitHub API","插件/版本自动更新检查","https://api.github.com/zen"],
+ ["⚡","jsDelivr 数据API","原插件最新版自动更新","https://data.jsdelivr.com/v1/packages/npm/dayjs"]
+];
+async function xyFreeServicesCheck(force){
+ var today=new Date().toISOString().slice(0,10),last=store("xy_free_check")||{};
+ if(!force&&last.date===today&&last.results)return last;
+ var results=[];
+ for(var i=0;i<XY_FREE_SERVICES.length;i++){
+  var pr=await xyProbeUrl(XY_FREE_SERVICES[i][3]);
+  results.push({name:XY_FREE_SERVICES[i][1],ok:pr.ok,ms:pr.ms});
+ }
+ var rec={date:today,at:Date.now(),results:results,okCount:results.filter(function(x){return x.ok}).length};
+ store("xy_free_check",rec);return rec;
+}
+setTimeout(function(){xyFreeServicesCheck(false)},4000);
 async function xyServerStatus(){
  openPage("全部服务器状态",'<div class="card">正在逐个检测免费服务器…</div>');
  var st=await xyAuthProbe(true),ext=(st&&st.external)||{};
@@ -3710,6 +3731,8 @@ async function xyServerStatus(){
    '<p style="line-height:1.8">一步一步注册：1 打开 vercel.com；2 用 GitHub 账号登录；3 Import 仓库 songzhaoxi/szxfuyin.com；4 部署后把域名发给 Muse 接入备用源。</p>')+
  card("🌐","Netlify / Render 免费档","备用部署：尚未注册，未假接入",null,
    '<p style="line-height:1.8">需要时：netlify.com 或 render.com 用 GitHub 登录，导入同一仓库即可做备用。</p>')+
+ (await xyFreeServicesCheck(false)).results.map(function(r,i){var f=XY_FREE_SERVICES[i];return card(f[0],f[1],f[2],{ok:r.ok,ms:r.ms})}).join("")+
+ '<div class="card muted">免费服务每日自动检查更新：上次检查 '+(store("xy_free_check")?new Date(store("xy_free_check").at).toLocaleString():"尚未")+'，可用 '+(store("xy_free_check")?store("xy_free_check").okCount:0)+'/'+XY_FREE_SERVICES.length+'。短信/邮箱额度需服务商账号，未注册不假接入。</div>'+
  '<div class="card muted">已真实接入：Supabase、Muse artifact、Cloudflare、GitHub、jsDelivr。待注册：Vercel、Netlify/Render。短信与 GitHub/谷歌登录待后台配置凭据，配置后自动启用。</div>'+
  '<button class="btn" onclick="openLogin()">打开登录中心</button>');
 }
