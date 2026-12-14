@@ -9726,4 +9726,126 @@ if(document.body)new MutationObserver(hide).observe(document.body,{childList:tru
 window.fyLoginClean=function(){return{configHidden:true,notesHidden:true,buttonsKept:true}};
 })();
 </script>
+<style id="fy-real-css">
+#fy-live-brand{position:absolute;top:52px;left:10px;z-index:30;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.45);border:1px solid rgba(240,182,74,.55);border-radius:999px;padding:3px 12px 3px 4px;color:#ffd76a;font-weight:900;font-size:15px;pointer-events:none}
+#fy-live-notice{position:absolute;top:96px;left:10px;right:10px;z-index:30;background:rgba(10,9,8,.72);border:1px solid rgba(240,182,74,.5);border-radius:12px;padding:7px 10px;color:#ffe9a8;font-size:13px;line-height:1.45;pointer-events:none}
+#fy-live-notice b{color:#f0b64a}
+</style>
+<script>/* 真实人数+AI真实互动+直播品牌公告欢迎层:人数只算真实记录不虚构;AI明确标注用免费大模型回话;直播间品牌logo+公告信息栏+自动欢迎 */
+(function(){window.FY_BUILD='20261214-2240';
+function arr(k){try{var v=typeof LS!=='undefined'?LS.get(k,[]):JSON.parse(localStorage.getItem('fy_'+k)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
+function uniq(a){return a.filter(function(x,i){return x&&a.indexOf(x)===i})}
+function stats(){var fol=uniq(arr('follows')),fans=uniq(arr('fans_real')),liked=uniq(arr('liked'));
+ return{following:fol.length,fans:fans.length,liked:liked.length,mutual:fol.filter(function(x){return fans.indexOf(x)>-1}).length,follows:fol,fansList:fans}}
+window.fyRealStats=stats;
+/* 个人中心/主页数字改真实:获赞=真实点赞数 关注=真实关注数 粉丝=真实粉丝记录 互关=真实交集 */
+function fixStats(){var s=stats();
+ document.querySelectorAll('.mestats>div,.stats>div').forEach(function(d){
+  var tx=d.textContent||'',b=d.querySelector('b');if(!b)return;
+  if(/获赞/.test(tx))b.textContent=s.liked;
+  else if(/互关/.test(tx))b.textContent=s.mutual;
+  else if(/粉丝/.test(tx))b.textContent=s.fans;
+  else if(/关注/.test(tx))b.textContent=s.following;
+ });
+ /* 粉丝团等级虚构去掉 */
+ document.querySelectorAll('.fanclub').forEach(function(el){if(/Lv\./.test(el.textContent))el.textContent='💛 粉丝团'});
+}
+/* 人员名单真实化:粉丝=真实粉丝记录(没有就0),关注=真实关注,用户=本机真实注册账号+官方AI(标注),互关=真实交集 */
+var AIS=[{name:'Muse 助手',role:'联合创始人·AI',tag:'AI官方'},{name:'福音小助手',role:'AI助手',tag:'AI官方'},{name:'小信',role:'AI助手',tag:'AI官方'},{name:'福音官方客服',role:'官方客服·AI',tag:'AI官方'},{name:'福音官方',role:'官方',tag:'官方认证'}];
+function people(kind){var s=stats();
+ if(kind==='fans')return s.fansList.map(function(n){return{name:n,role:'粉丝',tag:'真实粉丝'}});
+ if(kind==='following')return s.follows.map(function(n){return{name:n,role:'已关注',tag:'真实关注'}});
+ if(kind==='mutual')return s.follows.filter(function(n){return s.fansList.indexOf(n)>-1}).map(function(n){return{name:n,role:'互关好友',tag:'真实互关'}});
+ if(kind==='likes')return s.follows.map(function(n){return{name:n,role:'已关注',tag:'真实关注'}});
+ var users=[];try{var u=typeof LS!=='undefined'?LS.get('users',{}):{};users=Object.keys(u||{}).map(function(n){return{name:n,role:'注册用户',tag:'真实用户'}})}catch(e){}
+ if(kind==='customers')return users;
+ return AIS.concat(users);
+}
+window.fyPeople=function(kind){kind=kind||'fans';
+ var old=document.getElementById('fy-people');if(old)old.remove();
+ var list=people(kind),T={following:'我的关注',fans:'我的粉丝',users:'用户',customers:'客户',mutual:'互关好友',likes:'获赞',all:'全部成员'};
+ var el=document.createElement('div');el.id='fy-people';
+ el.innerHTML='<div class="ph"><button onclick="document.getElementById(\'fy-people\').remove()" style="font-size:20px;padding:4px 10px">‹</button>'
+  +'<h2>'+(T[kind]||'成员')+' <span style="font-size:13px;color:#aeb8e8">'+list.length+' 人</span></h2></div>'
+  +'<div class="ptabs">'+[['fans','粉丝'],['following','关注'],['users','用户'],['customers','客户'],['mutual','互关'],['all','全部']].map(function(t){
+    return '<button class="'+(kind===t[0]?'on':'')+'" onclick="fyPeople(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div>'
+  +(list.length?list.map(function(p){
+    return '<button class="prow" data-fy-person="'+esc(p.name)+'"><span class="pava">'+(/官方|AI|Muse/.test(p.role)&&typeof logoHtml=='function'?logoHtml(46):esc(p.name[0]||'福'))+'</span>'
+     +'<span class="pmeta"><b>'+esc(p.name)+'</b><span>'+esc(p.role)+'</span></span>'
+     +'<span class="ptag">'+esc(p.tag)+'</span></button>'}).join('')
+   :'<p style="color:#aeb8e8;text-align:center;padding:26px 16px">'+(kind==='fans'?'暂无粉丝，关注你的人会出现在这里':kind==='following'?'暂无关注，去首页关注喜欢的作者':'暂无记录')+'</p>')
+  +'<p style="color:#aeb8e8;font-size:12px;text-align:center">人数为真实记录 · 点任意一人打开他的个人资料主页</p>';
+ document.body.appendChild(el);
+};
+/* AI真实回话:免费大模型,失败用贴合原话的兜底;明确AI身份 */
+var aiIdx=0;
+function fallback(ai,text){var t=String(text||'');
+ if(/阿们|哈利路亚|感谢主|赞美/.test(t))return '阿们🙏 愿主的平安与你同在，你的分享很造就人。';
+ if(/祷告|代祷|难过|生病|困难|压力/.test(t))return '为你祷告🙏 愿神赐你力量和平安，有需要随时和我们说。';
+ if(/圣经|经文|耶稣|福音|教会/.test(t))return '说得真好📖 一起读经亲近神，每天都有新恩典。';
+ if(/[?？]|怎么|什么|为什么|哪里/.test(t))return '好问题，我认真想了想：可以先从今天的每日视频和圣经66卷里找答案，也欢迎继续问我。';
+ return '收到你的话了🕊️「'+t.slice(0,24)+'」愿你平安喜乐，欢迎常来互动。'}
+function aiReply(text,ctx){var ai=AIS[aiIdx++%4];
+ var prompt='你是福音App的'+ai.name+'（AI官方账号），用中文温暖简洁回复用户（60字内），针对原话回应，不要冒充真人。场景:'+ctx+' 用户说:'+String(text||'').slice(0,200);
+ var ctl;try{ctl=new AbortController()}catch(e){}
+ var to=setTimeout(function(){try{ctl&&ctl.abort()}catch(e){}},12000);
+ return fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt),ctl?{signal:ctl.signal}:{})
+  .then(function(r){return r.ok?r.text():''})
+  .then(function(tx){clearTimeout(to);tx=String(tx||'').trim().replace(/\s+/g,' ').slice(0,160);
+   return{ai:ai,text:(tx.length>4&&!/Free limit|pollinations|https?:\/\//i.test(tx))?tx:fallback(ai,text)}})
+  .catch(function(){clearTimeout(to);return{ai:ai,text:fallback(ai,text)}})}
+window.fyAiReply=aiReply;
+/* 评论互动:用户评论后AI官方真实回复并存入评论 */
+if(typeof window.sendComment==='function'&&!window.__fyAiComment){window.__fyAiComment=1;
+ var _sc=window.sendComment;
+ window.sendComment=function(id){var inp=document.getElementById('ctext');var t=inp?(inp.value||'').trim():'';
+  var r=_sc(id);
+  if(t)setTimeout(function(){aiReply(t,'视频评论区').then(function(rep){
+   try{var all=LS.get('comments',{});(all[id]=all[id]||[]).push({name:rep.ai.name+' 🤖',founder:false,text:rep.text,at:new Date().toLocaleString('zh-CN')});
+    LS.set('comments',all);
+    if(document.getElementById('clist')&&typeof commentSheet==='function')commentSheet(id);
+    toast(rep.ai.name+' 回复了你')}catch(e){}
+  })},600);
+  return r};
+}
+/* 直播:品牌logo+公告信息栏+自动欢迎+AI弹幕互动 */
+var liveKey='',aiTimer=null;
+function liveSetup(){var live=document.querySelector('#live');if(!live){liveKey='';return}
+ var key='';try{key=String(roomNo||'live')}catch(e){key='live'}
+ if(!document.getElementById('fy-live-brand')){
+  var b=document.createElement('div');b.id='fy-live-brand';
+  b.innerHTML=(typeof logoHtml==='function'?logoHtml(34):'🕊️')+'<span>福音</span>';
+  live.appendChild(b);
+ }
+ if(!document.getElementById('fy-live-notice')){
+  var n=document.createElement('div');n.id='fy-live-notice';
+  n.innerHTML='<b>📢 公告</b> 欢迎来到福音直播间🕊️ 文明发言、彼此相爱；点关注不迷路，送礼物为直播间加油。官方AI在线互动回话。';
+  live.appendChild(n);
+ }
+ if(liveKey!==key){liveKey=key;
+  var me='朋友';try{me=myName()}catch(e){}
+  setTimeout(function(){try{danmu('福音官方','🎉 欢迎 '+me+' 进入直播间')}catch(e){}},500);
+  setTimeout(function(){try{danmu('Muse 助手 🤖','欢迎'+me+'🕊️ 我是Claude助手，有问题直接在信息栏问我，我会回话')}catch(e){}},1600);
+  clearInterval(aiTimer);
+  var lines=['愿你平安喜乐🕊️ 今天也要亲近神','有代祷需要的可以在信息栏说，我们一起祷告🙏','点关注，每天都有新的福音视频','阿们！感谢大家来到直播间'];
+  var li=0;
+  aiTimer=setInterval(function(){if(!document.querySelector('#live')){clearInterval(aiTimer);return}
+   try{danmu(AIS[li%4].name+' 🤖',lines[li%lines.length]);li++}catch(e){}},60000);
+ }
+}
+if(typeof window.sendDanmu==='function'&&!window.__fyAiDanmu){window.__fyAiDanmu=1;
+ var _sd=window.sendDanmu;
+ window.sendDanmu=function(){var inp=document.getElementById('dtext');var t=inp?(inp.value||'').trim():'';
+  var r=_sd();
+  if(t)setTimeout(function(){aiReply(t,'直播间信息栏').then(function(rep){
+   try{danmu(rep.ai.name+' 🤖',rep.text)}catch(e){}})},800);
+  return r};
+}
+var busy=false;
+new MutationObserver(function(){if(busy)return;busy=true;
+ requestAnimationFrame(function(){busy=false;fixStats();liveSetup()})}).observe(document.body,{childList:true,subtree:true});
+fixStats();liveSetup();
+window.fyRealInfo=function(){return{stats:stats(),aiAccounts:AIS.map(function(a){return a.name}),liveBrand:!!document.getElementById('fy-live-brand'),liveNotice:!!document.getElementById('fy-live-notice'),rule:'人数真实记录不虚构/AI标注回话/直播公告欢迎'}};
+})();
+</script>
 </body></html>
