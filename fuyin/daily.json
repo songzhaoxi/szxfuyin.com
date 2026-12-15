@@ -13,9 +13,9 @@
   "最新热门"
  ],
  "date": "2026-12-15",
- "note": "全球推流:国内(B站/AcFun官方嵌入)+国际合法公开源双节点,自动换节点;不绕平台区域限制/DRM,受限内容走原平台。每日自动更新:App打开/每30分钟/跨日多镜像竞速拉取最新daily.json。2026-12-15讲道/见证源未取到合格条目,宁缺勿滥待补;错分类条目已剔除不推流。",
+ "note": "全球推流:国内(B站/AcFun官方嵌入)+国际合法公开源双节点,自动换节点;不绕平台区域限制/DRM,受限内容走原平台。每日自动更新:App打开/每30分钟/跨日多镜像竞速拉取最新daily.json。2026-12-15讲道1条/见证暂缺,13:35自动重试补齐;错分类已下架保留待创始人,不推流。",
  "syncDomain": "szxfuyin.com",
- "updatedAt": "2026-12-15T09:20:00+08:00",
+ "updatedAt": "2026-12-15T11:12:00+08:00",
  "videos": [
   {
    "author": "vicitorho",
@@ -45,11 +45,38 @@
    ]
   },
   {
+   "author": "鹏哥聊影视",
+   "category": "福音短视频",
+   "date": "2026-12-15",
+   "desc": "来自哔哩哔哩的福音短视频，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "id": "20261215-app-02",
+   "language": "中文",
+   "pageUrl": "https://www.bilibili.com/video/BV19EtJezEMh",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=113161617278645&bvid=BV19EtJezEMh&cid=25916082885&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "source": "哔哩哔哩",
+   "tags": "#福音短视频",
+   "title": "耶稣革命 Jesus Revolution (2023)",
+   "region": "国内",
+   "license": "原平台官方嵌入/链接，保留署名水印",
+   "nodes": [
+    {
+     "name": "国内官方嵌入",
+     "region": "国内",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=113161617278645&bvid=BV19EtJezEMh&cid=25916082885&p=1&autoplay=0&danmaku=0&high_quality=1"
+    },
+    {
+     "name": "原平台",
+     "region": "国内",
+     "page": "https://www.bilibili.com/video/BV19EtJezEMh"
+    }
+   ]
+  },
+  {
    "author": "骚人C纳",
    "category": "AI短视频",
    "date": "2026-12-15",
    "desc": "来自AcFun的AI短视频，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261215-app-02",
+   "id": "20261215-app-03",
    "language": "中文",
    "pageUrl": "https://www.acfun.cn/v/ac48956048",
    "playUrl": "https://www.acfun.cn/player/ac48956048",
@@ -76,7 +103,7 @@
    "category": "AI短视频",
    "date": "2026-12-15",
    "desc": "来自哔哩哔哩的AI短视频，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261215-app-03",
+   "id": "20261215-app-04",
    "language": "中文",
    "pageUrl": "https://www.bilibili.com/video/BV1QuyPzZEbU",
    "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117772549949124&bvid=BV1QuyPzZEbU&cid=44389958929&p=1&autoplay=0&danmaku=0&high_quality=1",
@@ -103,7 +130,7 @@
    "category": "AI漫剧",
    "date": "2026-12-15",
    "desc": "来自AcFun的AI漫剧，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261215-app-04",
+   "id": "20261215-app-05",
    "language": "中文",
    "pageUrl": "https://www.acfun.cn/v/ac48901288",
    "playUrl": "https://www.acfun.cn/player/ac48901288",
@@ -130,7 +157,7 @@
    "category": "AI漫剧",
    "date": "2026-12-15",
    "desc": "来自哔哩哔哩的AI漫剧，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261215-app-05",
+   "id": "20261215-app-06",
    "language": "中文",
    "pageUrl": "https://www.bilibili.com/video/BV1vf1zzNECj",
    "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117713712189871&bvid=BV1vf1zzNECj&cid=44089673157&p=1&autoplay=0&danmaku=0&high_quality=1",
@@ -157,7 +184,7 @@
    "category": "电影",
    "date": "2026-12-15",
    "desc": "来自哔哩哔哩的电影，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261215-app-06",
+   "id": "20261215-app-07",
    "language": "中文配音",
    "pageUrl": "https://www.bilibili.com/video/BV1Afy8znENM",
    "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117652458574333&bvid=BV1Afy8znENM&cid=43784538923&p=1&autoplay=0&danmaku=0&high_quality=1",
@@ -184,7 +211,7 @@
    "category": "电影",
    "date": "2026-12-15",
    "desc": "来自哔哩哔哩的电影，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261215-app-07",
+   "id": "20261215-app-08",
    "language": "中文",
    "pageUrl": "https://www.bilibili.com/video/BV1EnnC63EcQ",
    "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117482320956023&bvid=BV1EnnC63EcQ&cid=42942008856&p=1&autoplay=0&danmaku=0&high_quality=1",
@@ -211,7 +238,7 @@
    "category": "电视剧",
    "date": "2026-12-15",
    "desc": "来自哔哩哔哩的电视剧，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261215-app-08",
+   "id": "20261215-app-09",
    "language": "英文·中文字幕",
    "pageUrl": "https://www.bilibili.com/video/BV1JbAMzjEz5",
    "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=116270888394637&bvid=BV1JbAMzjEz5&cid=36880189625&p=1&autoplay=0&danmaku=0&high_quality=1",
@@ -238,7 +265,7 @@
    "category": "电视剧",
    "date": "2026-12-15",
    "desc": "来自哔哩哔哩的电视剧，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261215-app-09",
+   "id": "20261215-app-10",
    "language": "英文·中文字幕",
    "pageUrl": "https://www.bilibili.com/video/BV17YAMzCERu",
    "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=116270905168996&bvid=BV17YAMzCERu&cid=36880253366&p=1&autoplay=0&danmaku=0&high_quality=1",
@@ -265,7 +292,7 @@
    "category": "动漫动画",
    "date": "2026-12-15",
    "desc": "来自AcFun的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261215-app-10",
+   "id": "20261215-app-11",
    "language": "中文",
    "pageUrl": "https://www.acfun.cn/v/ac10891885",
    "playUrl": "https://www.acfun.cn/player/ac10891885",
@@ -292,7 +319,7 @@
    "category": "动漫动画",
    "date": "2026-12-15",
    "desc": "来自哔哩哔哩的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261215-app-11",
+   "id": "20261215-app-12",
    "language": "中文",
    "pageUrl": "https://www.bilibili.com/video/BV19yLT6JEXr",
    "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=116598077658773&bvid=BV19yLT6JEXr&cid=38435622367&p=1&autoplay=0&danmaku=0&high_quality=1",
@@ -315,11 +342,38 @@
    ]
   },
   {
+   "author": "bili_17438392295",
+   "category": "讲道",
+   "date": "2026-12-15",
+   "desc": "来自哔哩哔哩的讲道，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "id": "20261215-app-13",
+   "language": "英文·中文字幕",
+   "pageUrl": "https://www.bilibili.com/video/BV1Qi4y1G7ci",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=541170446&bvid=BV1Qi4y1G7ci&cid=205719422&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "source": "哔哩哔哩",
+   "tags": "#讲道",
+   "title": "你的信心在哪里-提摩太凯勒（中文字幕）",
+   "region": "国内",
+   "license": "原平台官方嵌入/链接，保留署名水印",
+   "nodes": [
+    {
+     "name": "国内官方嵌入",
+     "region": "国内",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=541170446&bvid=BV1Qi4y1G7ci&cid=205719422&p=1&autoplay=0&danmaku=0&high_quality=1"
+    },
+    {
+     "name": "原平台",
+     "region": "国内",
+     "page": "https://www.bilibili.com/video/BV1Qi4y1G7ci"
+    }
+   ]
+  },
+  {
    "author": "TA爱你777",
    "category": "诗歌",
    "date": "2026-12-15",
    "desc": "来自哔哩哔哩的诗歌，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261215-app-12",
+   "id": "20261215-app-14",
    "language": "中文",
    "pageUrl": "https://www.bilibili.com/video/BV1V5mbBpEuZ",
    "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=115695077562941&bvid=BV1V5mbBpEuZ&cid=34640234793&p=1&autoplay=0&danmaku=0&high_quality=1",
@@ -342,11 +396,38 @@
    ]
   },
   {
+   "author": "养心式",
+   "category": "诗歌",
+   "date": "2026-12-15",
+   "desc": "来自哔哩哔哩的诗歌，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "id": "20261215-app-15",
+   "language": "中文",
+   "pageUrl": "https://www.bilibili.com/video/BV19wnS62EKX",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117502201829980&bvid=BV19wnS62EKX&cid=43050272518&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "source": "哔哩哔哩",
+   "tags": "#诗歌",
+   "title": "Worship - 2026经典赞美诗精选 - 最感动人心的诗歌",
+   "region": "国内",
+   "license": "原平台官方嵌入/链接，保留署名水印",
+   "nodes": [
+    {
+     "name": "国内官方嵌入",
+     "region": "国内",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=117502201829980&bvid=BV19wnS62EKX&cid=43050272518&p=1&autoplay=0&danmaku=0&high_quality=1"
+    },
+    {
+     "name": "原平台",
+     "region": "国内",
+     "page": "https://www.bilibili.com/video/BV19wnS62EKX"
+    }
+   ]
+  },
+  {
    "author": "小宝音悦",
    "category": "最新热门",
    "date": "2026-12-15",
    "desc": "来自AcFun的最新热门，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261215-app-13",
+   "id": "20261215-app-16",
    "language": "中文",
    "pageUrl": "https://www.acfun.cn/v/ac19150704",
    "playUrl": "https://www.acfun.cn/player/ac19150704",
@@ -373,7 +454,7 @@
    "category": "最新热门",
    "date": "2026-12-15",
    "desc": "来自哔哩哔哩的最新热门，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261215-app-14",
+   "id": "20261215-app-17",
    "language": "中文",
    "pageUrl": "https://www.bilibili.com/video/BV18VCXz4EjG",
    "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117784025630171&bvid=BV18VCXz4EjG&cid=44445206489&p=1&autoplay=0&danmaku=0&high_quality=1",
@@ -397,7 +478,7 @@
   }
  ],
  "globalPush": {
-  "domestic": 14,
+  "domestic": 17,
   "international": 0,
   "legalOnly": true,
   "noGeoBypass": true,
