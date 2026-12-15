@@ -10288,4 +10288,56 @@ if(typeof renderMessages==="function"){
 connectObs();setTimeout(renderRow,2000);
 })();
 </script>
+
+<script>
+/* ===== 扫码安装入口（2026-12-15）：手机信仰里直接出示安装二维码给别人扫 ===== */
+(function(){
+var INSTALL_URL="https://szxfuyin.com/xinyang-app/install.html";
+var ANDROID_URL="https://szxfuyin.com/xinyang-app/xinyang.apk";
+var IOS_URL="https://szxfuyin.com/xinyang-app/ios-install.html";
+window.xyInstallQR=function(){
+ openPage("扫码安装信仰",
+  '<div class="card" style="text-align:center"><h3>🕊️ 信仰 · 扫码安装</h3>'
+  +'<p class="muted">让朋友用手机相机或微信扫一扫，即可下载安装信仰</p></div>'
+  +'<div class="card" style="text-align:center"><h3>🤖 安卓手机</h3>'
+  +'<div class="qrbox" id="xyInstallQrAndroid" style="display:flex;justify-content:center;min-height:200px"></div>'
+  +'<p class="muted">扫码下载安卓版信仰，安装时允许未知来源</p></div>'
+  +'<div class="card" style="text-align:center"><h3>🍎 苹果手机</h3>'
+  +'<div class="qrbox" id="xyInstallQrIos" style="display:flex;justify-content:center;min-height:200px"></div>'
+  +'<p class="muted">扫码打开苹果版安装页，添加到主屏幕</p></div>'
+  +'<div style="padding:0 12px;display:grid;gap:10px">'
+  +'<button class="btn gold" onclick="xyShareInstall()">📤 分享安装链接给朋友</button>'
+  +'<button class="btn" onclick="xyCopyInstall()">🔗 复制安装网址</button>'
+  +'<p class="muted" style="text-align:center;word-break:break-all">'+INSTALL_URL+'</p></div>');
+ if(window.xyDrawQR){xyDrawQR("xyInstallQrAndroid",ANDROID_URL);xyDrawQR("xyInstallQrIos",IOS_URL)}
+};
+window.xyCopyInstall=function(){
+ var done=function(){toast("安装网址已复制，发给朋友打开即可安装 ✓")};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(INSTALL_URL).then(done,function(){toast(INSTALL_URL)})}
+ else toast(INSTALL_URL);
+};
+window.xyShareInstall=function(){
+ if(navigator.share){navigator.share({title:"信仰 · 扫码安装",text:"下载安装信仰（安卓/苹果）",url:INSTALL_URL}).catch(function(){})}
+ else xyCopyInstall();
+};
+function injectInto(id){
+ var body=document.getElementById(id);
+ if(!body||body.querySelector("[data-xy-install]")||typeof grow!=="function")return;
+ var wrap=document.createElement("div");
+ wrap.setAttribute("data-xy-install","1");wrap.className="group";
+ wrap.innerHTML=grow("📲","#07c160","扫码安装信仰","安卓 / 苹果二维码，给朋友扫码下载","xyInstallQR()");
+ body.appendChild(wrap);
+}
+function injectAll(){injectInto("meBody");injectInto("discoverBody")}
+["renderMe","renderDiscover"].forEach(function(name){
+ var orig=window[name];
+ if(typeof orig!=="function"||orig.__xyInstallWrapped)return;
+ var wrapped=function(){var r=orig.apply(this,arguments);try{injectAll()}catch(e){}return r};
+ wrapped.__xyInstallWrapped=1;window[name]=wrapped;
+ try{eval(name+"=window[name]")}catch(e){}
+});
+injectAll();
+setInterval(injectAll,3000);
+})();
+</script>
 </body></html>
