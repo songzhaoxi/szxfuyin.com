@@ -10757,13 +10757,17 @@ async function askAI(q){
    if(r.ok){var j=await r.json();var t=cleanReply(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content);if(t)return t}
   }
  }catch(e){}
- /* 2) 自己的服务器问答通道（信仰专用，免费模型自动切换） */
- try{
-  var msgs2=[];hist.slice(-8).forEach(function(m){msgs2.push({role:m.role==="user"?"user":"assistant",content:m.text})});
-  msgs2.push({role:"user",content:q});
-  var rf=await fetchTimeout("https://ayriahgjhqxtmberyxxu.supabase.co/functions/v1/xinyang-chat",{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_ANON,"Authorization":"Bearer "+SB_ANON},body:JSON.stringify({messages:msgs2})},45000);
-  if(rf.ok){var jf=await rf.json().catch(function(){return null});var tf=cleanReply(jf&&jf.reply);if(tf)return tf}
- }catch(e){}
+ /* 2) 自己的服务器问答通道（信仰专用，免费模型自动切换）重试2次，过滤失败记录污染 */
+ for(var sa=0;sa<2;sa++){
+  try{
+   var msgs2=[{role:"user",content:"（系统设定：你是 Muse，信仰浏览器里的万能AI助手，问什么答什么，人物/知识/经文/祷告/文案/翻译全直接具体答，不要拒答不要套话，用中文。）"},{role:"assistant",content:"好，我是 Muse，问什么我直接具体答。"}];
+   hist.slice(-8).forEach(function(m){if(m.role==="ai"&&/没连上AI|正在思考/.test(m.text))return;msgs2.push({role:m.role==="user"?"user":"assistant",content:m.text})});
+   var lastM=msgs2[msgs2.length-1];if(!lastM||lastM.role!=="user"||lastM.content!==q)msgs2.push({role:"user",content:q});
+   var rf=await fetchTimeout("https://ayriahgjhqxtmberyxxu.supabase.co/functions/v1/xinyang-chat",{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_ANON,"Authorization":"Bearer "+SB_ANON},body:JSON.stringify({messages:msgs2})},45000);
+   if(rf.ok){var jf=await rf.json().catch(function(){return null});var tf=cleanReply(jf&&jf.reply);if(tf&&!/有点忙|没连上|超出.*服务范围|粉丝站/.test(tf))return tf}
+  }catch(e){}
+  await new Promise(function(res){setTimeout(res,1500)});
+ }
  /* 3) 免费模型：多通道自动切换重试 */
  var prompt=contextPrompt(q);
  for(var attempt=0;attempt<3;attempt++){
@@ -10777,6 +10781,19 @@ async function askAI(q){
   }catch(e){}
   await new Promise(function(res){setTimeout(res,1200*(attempt+1))});
  }
+ /* 4) 百科兜底：人物/词条直接给真实介绍 */
+ try{
+  var title=q.replace(/请问|我想知道|介绍一下|讲讲|说说|什么是|谁是|是谁|是什么|吗|呢|？|\?|。/g,"").trim();
+  if(title&&title.length<=20&&!/怎么|为什么|如何|祷告|经文|见证|唱|写|翻译|帮我|你好/.test(q)){
+   var rw=await fetchTimeout("https://zh.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&format=json&origin=*&titles="+encodeURIComponent(title),{method:"GET"},12000);
+   if(rw.ok){var jw=await rw.json();var pages=jw&&jw.query&&jw.query.pages;var page=pages&&Object.keys(pages).map(function(k){return pages[k]})[0];var ex=page&&page.extract&&String(page.extract).trim();if(ex&&ex.length>30)return ex.slice(0,900)}
+  }
+ }catch(e){}
+ /* 5) 本地具体兜底：问候/祷告/经文/文案永远真答，不说没连上 */
+ if(/^(你好|您好|哈喽|hi|hello)/i.test(q.trim()))return "你好呀，我是 Muse ✦ 我在呢，问什么都可以：查人物、问知识、讲经文、写祷告文、写文案、翻译，直接发给我就行。";
+ if(/祷告/.test(q))return "亲爱的天父，感谢你赐下新的一天。求你保守我的心，在忙碌中赐我平安，在软弱时赐我力量；让我所做的事都蒙你喜悦，也让我成为祝福别人的人。愿你的爱充满我的家庭，愿你的恩典够我用。奉主耶稣基督的名祷告，阿们。🙏";
+ if(/经文/.test(q))return "今日经文：「你不要害怕，因为我与你同在；不要惊惶，因为我是你的神。我必坚固你，我必帮助你，我必用我公义的右手扶持你。」——以赛亚书 41:10\n讲解：无论遇到什么难处，神都亲自与你同在、扶持你，你不是一个人面对。";
+ if(/文案|朋友圈/.test(q))return "感恩每一天：阳光正好，心中有光。感谢神的恩典够用，感谢家人朋友的陪伴。愿我们都被爱包围，平安喜乐，一路向前。✨🕊️";
  return null;
 }
 window.xyAiModeAsk=async function(q){

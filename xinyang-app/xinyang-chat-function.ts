@@ -29,6 +29,14 @@ const AIHUBMIX_BASE = "https://aihubmix.com/v1";
 const ALLOWED_ORIGINS = new Set([
   "https://szxfuyin.com",
   "https://www.szxfuyin.com",
+  // 手机 APK 同步源（loadDataWithBaseURL 的 origin）与备用源：不加会被 403 拦，AI 没连上
+  "https://raw.githubusercontent.com",
+  "https://cdn.jsdelivr.net",
+  "https://spacexsidragon.com",
+  "https://www.spacexsidragon.com",
+  "https://spacexsidragon.si",
+  "https://www.spacexsidragon.si",
+  "null", // APK 内置版 file 来源
 ]);
 
 // Free models that are not chat models (note-taking etc.) — never candidates.
