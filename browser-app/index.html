@@ -7459,7 +7459,7 @@ window.xyBrDesktop=function(){
 };
 window.xyBrHelp=function(){
  openPage("帮助和反馈",'<div class="card" style="line-height:2"><b>❓ 信仰浏览器帮助</b>'
- +'<p>· 顶部地址栏输入网址或搜索词，想搜什么搜什么<br>· 点 ⋮ 菜单：新标签、无痕、历史、书签、下载、设置都在里面<br>· 小程序和插件在菜单和首页快捷入口里，信仰主页在小程序「信仰」里<br>· 网页打不开会自动换能打开的通道，不显示其他浏览器</p>'
+ +'<p>· 顶部地址栏输入网址或搜索词，想搜什么搜什么<br>· 点 ⋮ 菜单：新标签、无痕、历史、书签、下载、设置都在里面<br>· 小程序和插件在专门小程序里，信仰主页在小程序「信仰」里<br>· 网页打不开会自动换能打开的通道，不显示其他浏览器</p>'
  +'<button class="btn gold" onclick="openChat(\'service\')">🎧 联系官方客服反馈</button></div>');
 };
 window.xyBrAddShortcut=function(){
@@ -7578,47 +7578,29 @@ window.xyBrowser=function(q){
   +'<div style="display:flex;align-items:center;gap:0;padding:2px 4px 0;overflow:hidden;flex-wrap:nowrap">'
    +catTabs.map(function(c){return '<button data-xybrsearchcat="'+c+'" onclick="xyBrCatSearch(\''+c+'\')" style="border:0;background:none;font-size:13px;padding:9px 5px;white-space:nowrap;cursor:pointer;color:#666;border-bottom:3px solid transparent;flex:none">'+c+(c==="更多"?" ▾":"")+'</button>'}).join("")
    +'<span style="flex:1;min-width:0"></span><button onclick="xyBrMenu()" style="border:0;background:none;font-size:13px;padding:9px 4px;white-space:nowrap;cursor:pointer;color:#666;flex:none">工具 ▾</button></div></div>'
- /* 首页：居中品牌 + 搜索胶囊 + 按钮 + 快捷入口 + 分类融合 + 书签历史 + 页脚 */
- +'<div style="flex:1;overflow-y:auto;min-height:0;background:#fff" id="xyBrHome"><div style="width:100%;padding:0 14px 26px;box-sizing:border-box">'
-  +'<div style="display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:12px 2px 0;font-size:13px">'
-   +'<button onclick="xyBrowser(\'https://szxfuyin.com/\')" style="border:0;background:none;cursor:pointer;color:#333">福音传递爱</button>'
-   +'<button onclick="openMini()" style="border:0;background:none;cursor:pointer;color:#333">小程序</button>'
-   +'<button onclick="openMini()" aria-label="小程序中心" title="小程序中心" style="border:0;background:none;font-size:19px;cursor:pointer;padding:2px">⠿</button>'
+ /* 首页极简（谷歌式，创始人2026-12-15）：只显示 Xinyang 标志+搜索，其余全部归专门小程序不占空间；快捷入口只显示创始人自己添加的 */
+ +'<div style="flex:1;overflow-y:auto;min-height:0;background:#fff" id="xyBrHome"><div style="width:100%;min-height:100%;padding:0 14px 18px;box-sizing:border-box;display:flex;flex-direction:column">'
+  +'<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 2px 0">'
+   +'<button onclick="openMini()" aria-label="小程序" title="小程序" style="border:0;background:none;font-size:20px;cursor:pointer;padding:6px;color:#444">⠿</button>'
    +'<button onclick="xyBrPersonal()" aria-label="个人中心" title="个人中心" style="border:0;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#07c160,#0a8a4d);color:#fff;font-size:18px;cursor:pointer">👤</button></div>'
-  +'<div style="text-align:center;padding:38px 10px 8px">'
-   +'<div class="logo" style="margin:0 auto;width:88px;height:88px;font-size:50px">🕊️</div>'
-   +'<h1 aria-label="Xinyang 信仰浏览器" style="margin:10px 0 2px;font-size:58px;letter-spacing:-2px;font-weight:600;font-family:Arial,Helvetica,sans-serif;line-height:1.1"><span style="color:#c9a227">X</span><span style="color:#07c160">i</span><span style="color:#306eff">n</span><span style="color:#c9a227">y</span><span style="color:#07c160">a</span><span style="color:#e8710a">n</span><span style="color:#306eff">g</span></h1>'
-   +'<div style="color:#666;font-size:15px;font-weight:700;letter-spacing:6px">信仰浏览器</div>'
-   +'<div style="color:#888;font-size:13px;margin-top:3px">信仰 · 福音传递爱 / 兆西原创空间</div></div>'
-  +'<div style="display:flex;align-items:center;border:1px solid #ddd;border-radius:999px;height:54px;padding:0 8px 0 8px;box-shadow:0 2px 12px rgba(0,0,0,.10);margin-top:18px">'
-   +'<button onclick="openMini()" aria-label="小程序和插件" title="小程序" style="border:0;background:none;font-size:24px;padding:6px 8px;cursor:pointer">＋</button>'
+  +'<div style="text-align:center;padding:16vh 10px 6px">'
+   +'<h1 aria-label="Xinyang 信仰浏览器" style="margin:0;font-size:64px;letter-spacing:-2px;font-weight:600;font-family:Arial,Helvetica,sans-serif;line-height:1.1"><span style="color:#c9a227">X</span><span style="color:#07c160">i</span><span style="color:#306eff">n</span><span style="color:#c9a227">y</span><span style="color:#07c160">a</span><span style="color:#e8710a">n</span><span style="color:#306eff">g</span></h1></div>'
+  +'<div style="display:flex;align-items:center;border:1px solid #ddd;border-radius:999px;height:54px;padding:0 8px;box-shadow:0 2px 12px rgba(0,0,0,.10);margin-top:20px">'
+   +'<button onclick="xyBrAddShortcut()" aria-label="添加快捷方式" title="添加快捷方式" style="border:0;background:none;font-size:24px;padding:6px 8px;cursor:pointer;color:#444">＋</button>'
    +'<input id="xyBrQ2" placeholder="搜索或输入网址" aria-label="搜索或输入网址" onkeydown="if(event.key===\'Enter\')xyBrHomeSearch()" style="flex:1;min-width:0;border:0;background:none;font-size:17px;outline:none">'
    +'<button onclick="xyBrVoice()" aria-label="语音搜索" style="border:0;background:none;font-size:20px;padding:6px;cursor:pointer">🎤</button>'
    +'<button onclick="openScan()" aria-label="扫码搜索" style="border:0;background:none;font-size:20px;padding:6px;cursor:pointer">📷</button>'
    +'<button onclick="xyBrAI()" style="border:0;border-radius:999px;background:#f0f0f0;padding:9px 13px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap">✦ AI模式</button></div>'
-  +'<div style="display:flex;justify-content:center;gap:12px;margin-top:16px">'
+  +'<div style="display:flex;justify-content:center;gap:12px;margin-top:18px">'
    +'<button onclick="xyBrHomeSearch()" style="border:0;border-radius:8px;background:#f6f6f6;padding:11px 20px;font-size:15px;cursor:pointer">信仰搜索</button>'
    +'<button onclick="openVersePage()" style="border:0;border-radius:8px;background:#f6f6f6;padding:11px 20px;font-size:15px;cursor:pointer">每日经文</button></div>'
-  +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px;margin:26px auto 4px;max-width:440px">'
-   +shortcut("🕊️","福音传递爱","xyBrowser('https://szxfuyin.com/')")
-   +shortcut("📖","圣经","xyBrowser('https://www.bible.com/zh-CN')")
-   +shortcut("📱","小程序","openMini()")
-   +shortcut("🧩","插件","openPlugins()")
-   +shortcut("📹","直播","openLive()")
-   +shortcut("🌤️","天气","xyBrowser('https://wttr.in/')")
-   +shortcut("🗺️","地图","xyBrMap()")
-   +shortcut("＋","添加","xyBrAddShortcut()")
+  +(shortcuts.length?'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px;margin:30px auto 4px;max-width:440px;width:100%">'
    +shortcuts.map(function(x){return shortcut(x.icon||"⭐",E(x.name),"xyBrListOpen('"+String(x.u).replace(/'/g,"")+"')")}).join("")
-  +'</div>'
-  +(hist.length?'<button onclick="xyBrListOpen(\''+hist[0].u.replace(/'/g,"")+'\')" style="display:flex;align-items:center;gap:12px;width:100%;margin:20px auto 0;text-align:left;border:1px solid #eee;background:#fff;border-radius:16px;padding:14px;cursor:pointer"><span style="font-size:24px">🕘</span><span style="flex:1;min-width:0"><b style="display:block">继续浏览</b><small style="color:#888;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+E(hist[0].u)+'</small></span><span style="color:#bbb;font-size:20px">›</span></button>':"")
-  +'<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:22px 0 10px" role="tablist" aria-label="浏览器功能分类">'
-   +XY_BR_CATS.map(function(c,i){return '<button data-xybrcat="'+i+'" onclick="xyBrCat('+i+')" style="border:0;border-radius:999px;padding:11px 18px;font-size:16px;background:'+(i===0?"#07c160":"#f0f0f0")+';color:'+(i===0?"#fff":"#333")+';font-weight:'+(i===0?"700":"400")+';cursor:pointer">'+c[0]+'</button>'}).join("")+'</div>'
-  +'<div id="xyBrCatGrid">'+xyBrCatHtml(0)+'</div>'
-  +'<div class="sec" style="text-align:center">书签</div>'+(favs.length?'<div class="group" style="text-align:left">'+favs.slice(0,5).map(function(x){return grow("⭐","#f5c542",E(x.u),"","xyBrListOpen('"+x.u.replace(/'/g,"")+"')")}).join("")+"</div>":'<div class="card muted">暂无书签，打开网页后点 ⋮ 菜单里的 ☆ 收藏。</div>')
-  +'<div class="sec" style="text-align:center">历史记录</div>'+(hist.length?'<div class="group" style="text-align:left">'+hist.slice(0,5).map(function(x){return grow("🕘","#576b95",E(x.u),new Date(x.time).toLocaleString("zh-CN"),"xyBrListOpen('"+x.u.replace(/'/g,"")+"')")}).join("")+"</div>":'<div class="card muted">暂无历史记录。</div>')
-  +'<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin-top:26px;padding-top:16px;border-top:1px solid #f0f0f0;font-size:13px;color:#666">'
-   +'<button onclick="xyBrowser(\'https://szxfuyin.com/\')" style="border:0;background:none;cursor:pointer;color:#666">关于信仰</button>'
-   +'<button onclick="xyBrowser(\'https://szxfuyin.com/\')" style="border:0;background:none;cursor:pointer;color:#666">福音传递爱</button>'
+   +shortcut("＋","添加","xyBrAddShortcut()")+'</div>'
+   :'<div style="display:flex;justify-content:center;margin-top:30px">'+shortcut("＋","添加","xyBrAddShortcut()")+'</div>')
+  +'<div style="flex:1"></div>'
+  +'<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:18px;padding-top:14px;border-top:1px solid #f0f0f0;font-size:13px;color:#666">'
+   +'<button onclick="openMini()" style="border:0;background:none;cursor:pointer;color:#666">小程序</button>'
    +'<button onclick="xyBrSiteControls()" style="border:0;background:none;cursor:pointer;color:#666">隐私</button>'
    +'<button onclick="xyBrHelp()" style="border:0;background:none;cursor:pointer;color:#666">条款</button></div>'
  +'</div></div>'
@@ -7639,10 +7621,29 @@ window.xyMiniOpen=function(i){
  if(_xyMiniOpen)_xyMiniOpen(i);
 };
 window.openMini=function(){
+ /* 专门小程序（创始人2026-12-15）：浏览器主页不显示的全部功能都归这里，不占主页空间 */
+ var favs=S("xy_br_fav")||[],hist=S("xy_br_hist")||[];
+ function cell(icon,label,fn){return '<button onclick="'+fn+'" style="border:0;background:none;cursor:pointer;padding:6px 0"><span style="display:grid;place-items:center;width:56px;height:56px;margin:0 auto;border-radius:50%;background:#f0f4f8;font-size:27px">'+icon+'</span><span style="display:block;font-size:13px;margin-top:6px;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+label+'</span></button>'}
  openPage("小程序",
- '<div style="background:linear-gradient(135deg,#1565c0,#42a5f5);color:#fff;padding:20px 16px"><h3 style="margin:0 0 6px">🧩 小程序中心</h3><div style="opacity:.9;font-size:13px">2048 · 六角拼图 · 扫雷 · 科学计算器 · 圣经 · 天气</div>'+
+ '<div style="background:linear-gradient(135deg,#1565c0,#42a5f5);color:#fff;padding:20px 16px"><h3 style="margin:0 0 6px">🧩 小程序</h3><div style="opacity:.9;font-size:13px">全部功能都在这里，浏览器主页只显示标志和搜索</div>'+
  '<button class="btn gold" style="margin-top:12px" onclick="openPlugins()">进入小程序中心</button></div>'+
- '<div class="xy-grid3" style="padding:12px">'+
+ '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;padding:16px 12px 4px">'
+ +cell("🕊️","福音传递爱","xyBrowser('https://szxfuyin.com/')")
+ +cell("📖","圣经","xyBrowser('https://www.bible.com/zh-CN')")
+ +cell("🧩","插件","openPlugins()")
+ +cell("📹","直播","openLive()")
+ +cell("🌤️","天气","xyBrowser('https://wttr.in/')")
+ +cell("🗺️","地图","xyBrMap()")
+ +cell("👤","个人中心","xyBrPersonal()")
+ +cell("⚙️","浏览器设置","xyBrSettings()")
+ +'</div>'
+ +(hist.length?'<div class="sec">继续浏览</div><div class="group">'+grow("🕘","#576b95",E(hist[0].u),"","xyBrListOpen('"+hist[0].u.replace(/'/g,"")+"')")+"</div>":"")
+ +'<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:18px 0 10px" role="tablist" aria-label="浏览器功能分类">'
+ +XY_BR_CATS.map(function(c,i){return '<button data-xybrcat="'+i+'" onclick="xyBrCat('+i+')" style="border:0;border-radius:999px;padding:11px 18px;font-size:16px;background:'+(i===0?"#07c160":"#f0f0f0")+';color:'+(i===0?"#fff":"#333")+';font-weight:'+(i===0?"700":"400")+';cursor:pointer">'+c[0]+'</button>'}).join("")+'</div>'
+ +'<div id="xyBrCatGrid">'+xyBrCatHtml(0)+'</div>'
+ +'<div class="sec">书签</div>'+(favs.length?'<div class="group">'+favs.slice(0,5).map(function(x){return grow("⭐","#f5c542",E(x.u),"","xyBrListOpen('"+x.u.replace(/'/g,"")+"')")}).join("")+"</div>":'<div class="card muted">暂无书签，打开网页后点 ⋮ 菜单里的 ☆ 收藏。</div>')
+ +'<div class="sec">历史记录</div>'+(hist.length?'<div class="group">'+hist.slice(0,5).map(function(x){return grow("🕘","#576b95",E(x.u),new Date(x.time).toLocaleString("zh-CN"),"xyBrListOpen('"+x.u.replace(/'/g,"")+"')")}).join("")+"</div>":'<div class="card muted">暂无历史记录。</div>')
+ +'<div class="xy-grid3" style="padding:12px">'+
  [["📅","日历","xyToolCalendar()"],["🧾","记账","xyToolLedger()"],["🧮","计算器","xyToolCalc()"],
   ["🌐","翻译","xyBrowser('https://translate.google.com/')"],["📝","备忘录","xyToolMemo()"],["🕊️","每日金句","openVersePage()"]]
  .map(function(g){return '<button onclick="'+g[2]+'"><b>'+g[0]+'</b>'+g[1]+'</button>'}).join("")+'</div>'+
