@@ -12018,4 +12018,21 @@ if(!apply()){var n=0;var iv=setInterval(function(){if(apply()||++n>60)clearInter
 })();
 </script>
 
+<script>
+/* v3.0.31 主页形象下语音/话筒/电话三键条删除（创始人2026-12-15截图：把这三个不要了）：
+   只删主页 Xinyang 标志上方形象下面的扬声器/麦克风/红色挂断条；
+   形象活动、点形象、AI模式电话浮窗通话全部保留不变。 */
+(function(){
+if(window.__xyNoHomeCallBar1215)return;window.__xyNoHomeCallBar1215=1;
+var st=document.createElement("style");st.id="xyNoHomeCallBarCSS";
+st.textContent="#xyMuseCallBar{display:none!important}"
+ +"#xyMuseStage{height:198px!important}"
+ +"#xyMuseChar{bottom:8px!important}";
+document.head.appendChild(st);
+function kill(){var b=document.getElementById("xyMuseCallBar");if(b&&b.parentNode)b.parentNode.removeChild(b);}
+kill();
+var n=0,iv=setInterval(function(){kill();if(++n>40)clearInterval(iv);},250);
+})();
+</script>
+
 </body></html>
