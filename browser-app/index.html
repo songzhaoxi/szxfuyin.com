@@ -10340,4 +10340,101 @@ injectAll();
 setInterval(injectAll,3000);
 })();
 </script>
+
+<script>
+/* ===== 编辑资料/看他人资料/改信仰号一年两次（2026-12-15） ===== */
+(function(){
+function E(x){return typeof esc==="function"?esc(String(x==null?"":x)):String(x==null?"":x)}
+function yearKey(){return new Date().getFullYear()}
+function changes(){var c=store("xy_num_changes")||{};if(c.year!==yearKey())c={year:yearKey(),count:0};return c}
+function remaining(){return Math.max(0,2-(changes().count||0))}
+window.xyEditProfile20261215=function(){
+ if(!currentUser){toast("请先注册登录，登录后可编辑资料和信仰号");if(typeof openLogin==="function")openLogin();return}
+ var m=me();
+ openPage("编辑资料",
+  '<div class="card"><p class="muted">头像在「我」页点头像更换；下面资料保存后，其他信仰用户点你头像就能看到。</p>'
+  +'<label class="muted">昵称</label><input class="field" id="xyEpName" maxlength="24" value="'+E(m.name)+'">'
+  +'<label class="muted">个性签名</label><input class="field" id="xyEpSig" maxlength="60" placeholder="例如：愿恩典与平安常与你同在" value="'+E(m.signature||"")+'">'
+  +'<label class="muted">地区</label><input class="field" id="xyEpRegion" maxlength="30" placeholder="例如：河南 安阳" value="'+E(m.region||"")+'">'
+  +'<label class="muted">个人介绍</label><textarea class="field" id="xyEpIntro" maxlength="200" rows="4" placeholder="介绍一下自己">'+E(m.intro||"")+'</textarea>'
+  +'<div class="kv"><span>信仰号</span><b>'+E(m.num)+'</b></div>'
+  +'<p class="muted">信仰号一年只能改两次，今年还可改 '+remaining()+' 次。</p></div>'
+  +'<div style="padding:0 12px;display:grid;gap:10px"><button class="btn gold" onclick="xySaveProfile20261215()">保存资料</button>'
+  +'<button class="btn" onclick="xyChangeNum20261215()">修改信仰号（今年还可改 '+remaining()+' 次）</button></div>');
+};
+window.xySaveProfile20261215=function(){
+ if(!currentUser){toast("请先登录");return}
+ var name=document.getElementById("xyEpName").value.trim();
+ if(!name){toast("昵称不能为空");return}
+ currentUser.name=name;
+ currentUser.signature=document.getElementById("xyEpSig").value.trim();
+ currentUser.region=document.getElementById("xyEpRegion").value.trim();
+ currentUser.intro=document.getElementById("xyEpIntro").value.trim();
+ try{var acc=store("xy_accounts")||{};Object.keys(acc).forEach(function(k){if(acc[k]&&acc[k].user&&String(acc[k].user.num)===String(currentUser.num))acc[k].user=currentUser});store("xy_accounts",acc)}catch(e){}
+ saveAll();if(typeof renderMe==="function")renderMe();if(typeof renderMessages==="function")renderMessages();
+ toast("资料已保存 ✓ 其他用户点你头像可看到");goBack();
+};
+window.xyChangeNum20261215=function(){
+ if(!currentUser){toast("请先注册登录，登录后可改信仰号");if(typeof openLogin==="function")openLogin();return}
+ if(currentUser.founder){toast("创始人信仰号 88888888 专属，不能修改");return}
+ var m=me(),r=remaining();
+ openPage("修改信仰号",
+  '<div class="card"><div class="kv"><span>当前信仰号</span><b>'+E(m.num)+'</b></div>'
+  +'<p class="muted">自己写新信仰号：6-20 位字母、数字、下划线或横线。一年只能改两次，今年还可改 <b>'+r+'</b> 次，改后朋友用新号搜你、扫新二维码加好友。</p>'
+  +'<label class="muted">新信仰号</label><input class="field" id="xyNewNum" maxlength="20" placeholder="例如：xinyang2026"></div>'
+  +'<div style="padding:0 12px"><button class="btn gold" onclick="xySaveNum20261215()" '+(r<=0?"disabled style=\"opacity:.5\"":"")+'>确认修改（今年还可改 '+r+' 次）</button>'
+  +(r<=0?'<p class="muted" style="text-align:center">今年两次已用完，明年可再改。</p>':"")+'</div>');
+};
+window.xySaveNum20261215=function(){
+ if(!currentUser||currentUser.founder)return;
+ if(remaining()<=0){toast("今年信仰号已改两次，明年可再改");return}
+ var n=document.getElementById("xyNewNum").value.trim();
+ if(!/^[A-Za-z0-9_-]{6,20}$/.test(n)){toast("信仰号需6-20位字母、数字、下划线或横线");return}
+ if(n===String(me().num)){toast("新信仰号和现在一样");return}
+ var reserved=["88888888","66668888","812355","guest","admin","official","xinyang","founder","muse"];
+ if(reserved.indexOf(n.toLowerCase())>-1){toast("这个信仰号是官方专属，不能使用");return}
+ try{if(typeof CONTACTS!=="undefined"&&CONTACTS.some(function(c){return String(c.num)===n})){toast("这个信仰号已被使用，换一个");return}}catch(e){}
+ var old=String(currentUser.num);currentUser.num=n;
+ try{var eq=store("xy_equip")||{};eq.num=n;store("xy_equip",eq);
+ var acc=store("xy_accounts")||{};Object.keys(acc).forEach(function(k){if(acc[k]&&acc[k].user&&String(acc[k].user.num)===old)acc[k].user=currentUser});store("xy_accounts",acc)}catch(e){}
+ var c=changes();c.count=(c.count||0)+1;c.last=Date.now();store("xy_num_changes",c);
+ saveAll();if(typeof renderMe==="function")renderMe();if(typeof renderMessages==="function")renderMessages();
+ toast("信仰号已改为 "+n+" ✓ 今年还可改 "+remaining()+" 次");goBack();
+};
+/* 看他人资料：资料页底部补完整朋友资料 */
+var _op=openProfile;
+openProfile=function(id){
+ _op(id);
+ try{
+  var body=document.getElementById("pageBody");if(!body||body.querySelector("[data-xy-profile-detail]"))return;
+  var c=profilePerson(id);var isMe=(id==="me"||id==="guest");
+  var sig=c.signature||(typeof profileIntro==="function"?profileIntro(c):"");
+  var div=document.createElement("div");div.setAttribute("data-xy-profile-detail","1");div.className="card";
+  div.innerHTML='<h3 style="margin:4px 0 10px">'+(isMe?"我的资料":"朋友资料")+'</h3>'
+   +'<div class="kv"><span>昵称</span><b>'+E(c.name)+'</b></div>'
+   +'<div class="kv"><span>信仰号</span><b>'+E(c.num)+'</b></div>'
+   +'<div class="kv"><span>身份 / 等级</span><b>'+E(c.badge||"")+' · '+E(c.level||"")+'</b></div>'
+   +'<div class="kv"><span>地区</span><b>'+E(c.region||"中国")+'</b></div>'
+   +'<div class="kv"><span>签名</span><b>'+E(sig||"—")+'</b></div>'
+   +'<div class="kv"><span>个人介绍</span><b>'+E(c.intro||sig||"—")+'</b></div>'
+   +'<div class="kv"><span>座驾</span><b>'+E(c.mount||"—")+'</b></div>'
+   +(isMe&&currentUser?'<button class="btn gold" style="margin-top:10px" onclick="xyEditProfile20261215()">✏️ 编辑资料 / 改信仰号</button>':"");
+  body.appendChild(div);
+ }catch(e){}
+};
+try{window.openProfile=openProfile}catch(e){}
+/* 我页入口 */
+function inject(){
+ var body=document.getElementById("meBody");
+ if(!body||body.querySelector("[data-xy-edit-profile]")||typeof grow!=="function")return;
+ var wrap=document.createElement("div");wrap.setAttribute("data-xy-edit-profile","1");wrap.className="group";
+ wrap.innerHTML=grow("✏️","#07c160","编辑资料","昵称 / 签名 / 地区 / 介绍，别人点头像可看","xyEditProfile20261215()")
+  +grow("🔢","#c9a227","修改信仰号","自己写信仰号，一年只能改两次","xyChangeNum20261215()");
+ body.appendChild(wrap);
+}
+var _rm=window.renderMe;
+if(typeof _rm==="function"&&!_rm.__xyEditWrapped){var w=function(){var r=_rm.apply(this,arguments);try{inject()}catch(e){}return r};w.__xyEditWrapped=1;window.renderMe=w;try{renderMe=w}catch(e){}}
+inject();setInterval(inject,3000);
+})();
+</script>
 </body></html>
