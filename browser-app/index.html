@@ -7565,7 +7565,9 @@ window.xyBrowser=function(q){
  +'<div id="xyBrTabs" style="display:none;gap:4px;padding:6px 10px;background:#f7f7f7;overflow-x:auto;flex:none"></div>'
  /* 搜索结果头：小标志 + 搜索胶囊 + 小程序格 + 头像；分类栏 AI模式/全部/图片/新闻/视频/短视频/网页/更多 + 工具 */
  +'<div id="xyBrCatBar" style="display:none;flex:none;background:#fff;border-bottom:1px solid #eee">'
-  +'<div style="display:flex;align-items:center;gap:8px;padding:10px 12px 4px">'
+  +'<div style="display:flex;align-items:center;gap:6px;padding:10px 10px 4px">'
+   +'<button onclick="xyBrBackHome()" aria-label="返回" title="返回" style="border:0;border-radius:999px;background:#07c160;color:#fff;font-size:15px;font-weight:700;padding:9px 12px;flex:none;cursor:pointer">‹ 返回</button>'
+   +'<button onclick="xyBrGoHome()" aria-label="浏览器主页" title="主页" style="border:1px solid #e3d9b8;border-radius:999px;background:#fff8dd;color:#5a3b00;font-size:15px;font-weight:700;padding:9px 11px;flex:none;cursor:pointer">⌂ 主页</button>'
    +'<span style="font-size:20px;font-weight:600;flex:none;font-family:Arial,Helvetica,sans-serif;letter-spacing:-.5px" role="img" aria-label="Xinyang 信仰浏览器"><span style="color:#c9a227">X</span><span style="color:#07c160">i</span><span style="color:#306eff">n</span><span style="color:#c9a227">y</span><span style="color:#07c160">a</span><span style="color:#e8710a">n</span><span style="color:#306eff">g</span></span>'
    +'<div style="flex:1;min-width:0;display:flex;align-items:center;border:1px solid #ddd;border-radius:999px;height:44px;padding:0 6px 0 14px;box-shadow:0 1px 6px rgba(0,0,0,.08)">'
     +'<input id="xyBrQ3" aria-label="搜索" onkeydown="if(event.key===\'Enter\')xyBrSearchHead()" style="flex:1;min-width:0;border:0;background:none;font-size:16px;outline:none">'
@@ -7577,7 +7579,7 @@ window.xyBrowser=function(q){
    +'<button onclick="xyBrPersonal()" aria-label="个人中心" title="个人中心" style="border:0;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#07c160,#0a8a4d);color:#fff;font-size:18px;flex:none;cursor:pointer">👤</button></div>'
   +'<div style="display:flex;align-items:center;gap:0;padding:2px 4px 0;overflow:hidden;flex-wrap:nowrap">'
    +catTabs.map(function(c){return '<button data-xybrsearchcat="'+c+'" onclick="xyBrCatSearch(\''+c+'\')" style="border:0;background:none;font-size:13px;padding:9px 5px;white-space:nowrap;cursor:pointer;color:#666;border-bottom:3px solid transparent;flex:none">'+c+(c==="更多"?" ▾":"")+'</button>'}).join("")
-   +'<span style="flex:1;min-width:0"></span><button onclick="xyBrMenu()" style="border:0;background:none;font-size:13px;padding:9px 4px;white-space:nowrap;cursor:pointer;color:#666;flex:none">工具 ▾</button></div></div>'
+   +'<span style="flex:1;min-width:0"></span><button onclick="xyBrTrans()" style="border:0;border-radius:999px;background:#e8f5ee;color:#07c160;font-size:13px;font-weight:700;padding:7px 10px;white-space:nowrap;cursor:pointer;flex:none">🌐 翻译整页</button><button onclick="xyBrMenu()" style="border:0;background:none;font-size:13px;padding:9px 4px;white-space:nowrap;cursor:pointer;color:#666;flex:none">工具 ▾</button></div></div>'
  /* 首页极简（谷歌式，创始人2026-12-15）：只显示 Xinyang 标志+搜索，其余全部归专门小程序不占空间；快捷入口只显示创始人自己添加的 */
  +'<div style="flex:1;overflow-y:auto;min-height:0;background:#fff" id="xyBrHome"><div style="width:100%;min-height:100%;padding:0 14px 18px;box-sizing:border-box;display:flex;flex-direction:column">'
   +'<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 2px 0">'
@@ -10435,6 +10437,84 @@ function inject(){
 var _rm=window.renderMe;
 if(typeof _rm==="function"&&!_rm.__xyEditWrapped){var w=function(){var r=_rm.apply(this,arguments);try{inject()}catch(e){}return r};w.__xyEditWrapped=1;window.renderMe=w;try{renderMe=w}catch(e){}}
 inject();setInterval(inject,3000);
+})();
+</script>
+
+<script>
+/* ===== 浏览器真下载/整页翻译/搜索页返回主页（创始人2026-12-15截图）===== */
+(function(){
+if(window.__xyBrFix1215)return;window.__xyBrFix1215=1;
+function $(id){return document.getElementById(id)}
+function E(x){return typeof esc==="function"?esc(x):String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function S(k,v){return typeof store==="function"?store(k,v):null}
+function normUrl(u){u=String(u||"").trim();if(!u)return "";if(!/^https?:\/\//i.test(u))u="https://"+u;return u}
+function isDownload(u){return /\.(apk|aab|ipa|zip|rar|7z|tar|gz|pdf|docx?|xlsx?|pptx?|mp3|mp4|mov|exe|msi|dmg|pkg)(\?|#|$)/i.test(String(u||""))}
+function fileName(u){try{var n=decodeURIComponent(new URL(u).pathname.split("/").filter(Boolean).pop()||"");return n||"下载文件"}catch(e){return "下载文件"}}
+window.xyBrDoDownload=function(u){
+ u=normUrl(u);if(!u){toast("先粘贴下载链接");return}
+ var list=S("xy_br_downloads")||[];
+ list.unshift({u:u,name:fileName(u),time:Date.now()});S("xy_br_downloads",list.slice(0,50));
+ var a=document.createElement("a");a.href=u;a.download=fileName(u);a.rel="noopener";a.target="_blank";
+ document.body.appendChild(a);a.click();a.remove();
+ toast("⬇️ 已开始下载："+fileName(u));
+};
+window.xyBrDlPaste=function(){var i=$("xyBrDlUrl");xyBrDoDownload(i?i.value:"")};
+window.xyBrDlCopy=function(){var i=$("xyBrDlUrl"),u=i?i.value.trim():"";if(!u){toast("先粘贴链接");return}
+ try{navigator.clipboard.writeText(u);toast("链接已复制 📋")}catch(e){i.select();document.execCommand&&document.execCommand("copy");toast("链接已复制 📋")}};
+window.xyBrDlDel=function(i){var l=S("xy_br_downloads")||[];l.splice(i,1);S("xy_br_downloads",l);xyBrDlList()};
+window.xyBrDlList=function(){
+ var list=S("xy_br_downloads")||[],off=S("xy_br_off")||[];
+ var cur="";var q=$("xyBrQ");if(q&&/^https?:\/\//.test(q.value.trim()))cur=q.value.trim();
+ openPage("下载内容",
+ '<div class="card"><b style="font-size:18px">⬇️ 真下载</b><p style="line-height:1.8;color:#666">把 App 的 APK 链接或任何文件链接复制粘贴到下面，点下载就能真下载到手机。</p>'
+ +'<input class="field" id="xyBrDlUrl" placeholder="粘贴下载链接，如 https://…/app.apk" value="'+E(cur)+'">'
+ +'<button class="btn gold" style="font-size:17px;padding:15px" onclick="xyBrDlPaste()">⬇️ 下载</button>'
+ +'<div style="display:flex;gap:10px;margin-top:10px"><button class="btn light" style="flex:1" onclick="xyBrDlCopy()">📋 复制链接</button>'
+ +'<button class="btn light" style="flex:1" onclick="xyBrDoDownload(\'https://szxfuyin.com/xinyang-app/xinyang.apk\')">🕊️ 下载信仰安卓版</button></div></div>'
+ +'<div class="sec">下载记录（'+list.length+'）</div>'
+ +(list.length?'<div class="group">'+list.map(function(x,i){
+   return '<div style="display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #f3f3f3;background:#fff"><span style="font-size:26px">⬇️</span><span style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+E(x.name)+'</b><small style="color:#888;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+E(x.u)+'</small><small style="color:#aaa">'+new Date(x.time).toLocaleString("zh-CN")+'</small></span>'
+   +'<button onclick="xyBrDoDownload(\''+String(x.u).replace(/'/g,"%27")+'\')" style="border:0;border-radius:999px;background:#07c160;color:#fff;padding:9px 14px;font-weight:700;flex:none">再下载</button>'
+   +'<button onclick="xyBrDlDel('+i+')" aria-label="删除记录" style="border:0;background:none;font-size:18px;flex:none">🗑️</button></div>'}).join("")+'</div>'
+  :'<div class="card muted">暂无下载记录，粘贴链接点下载后会记在这里。</div>')
+ +(off.length?'<div class="sec">离线保存（'+off.length+'）</div><div class="group">'+off.slice(0,20).map(function(x){return grow("📥","#576b95",E(x.u),new Date(x.time).toLocaleString("zh-CN"),"xyBrListOpen('"+String(x.u).replace(/'/g,"")+"')")}).join("")+'</div>':""));
+};
+/* 地址栏/首页粘贴 APK 等下载链接：直接真下载，不塞进网页框破页 */
+var _open=window.xyBrOpen;
+window.xyBrOpen=function(){var q=$("xyBrQ"),v=q?q.value.trim():"";
+ if(v&&isDownload(v)){xyBrDoDownload(v);return}return _open.apply(this,arguments)};
+var _home=window.xyBrHomeSearch;
+window.xyBrHomeSearch=function(){var q=$("xyBrQ2"),v=q?q.value.trim():"";
+ if(v&&isDownload(v)){xyBrDoDownload(v);return}return _home.apply(this,arguments)};
+/* 整页翻译：英文网站全部译成中文（translate.goog 整页通道），不是只译网址文字 */
+window.xyBrTrans=function(){
+ var q3=$("xyBrQ3"),q=$("xyBrQ"),v=(q3&&q3.value.trim())||(q?q.value.trim():"");
+ var url="";
+ if(/^https?:\/\//i.test(v))url=v;
+ else if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v))url="https://"+v;
+ else if(v)url="https://www.bing.com/search?q="+encodeURIComponent(v);
+ if(!url){toast("先打开英文网站再点翻译整页 🌐");return}
+ try{
+  var u=new URL(url);
+  if(/translate\.goog$/i.test(u.hostname)){toast("已经是中文翻译页 🌐");return}
+  var host=u.hostname.replace(/-/g,"--").replace(/\./g,"-")+".translate.goog";
+  var t="https://"+host+u.pathname+(u.search?(u.search+"&"):"?")+"_x_tr_sl=auto&_x_tr_tl=zh-CN&_x_tr_hl=zh-CN"+u.hash;
+  toast("🌐 正在把整页翻译成中文…");
+  if(typeof xyBrGoUrl==="function")xyBrGoUrl(t);else location.href=t;
+ }catch(e){toast("这个网址翻译不了，换个英文网站试试")}
+};
+/* 搜索结果页顶部返回/主页：返回回浏览器主页，⌂主页同回极简主页 */
+window.xyBrGoHome=function(){
+ var f=$("xyBrFrame"),home=$("xyBrHome"),cb=$("xyBrCatBar"),m=$("xyBrMenu");
+ if(f){f.style.display="none";try{f.removeAttribute("src");f.src="about:blank"}catch(e){}}
+ if(cb)cb.style.display="none";if(m)m.style.display="none";
+ if(home)home.style.display="block";
+ ["xyBrQ","xyBrQ3"].forEach(function(id){var i=$(id);if(i)i.value=""});
+ var q2=$("xyBrQ2");if(q2)q2.value="";
+ window.scrollTo(0,0);
+};
+window.xyBrBackHome=function(){xyBrGoHome()};
+window.xyReturnBrowserHome=function(){xyBrGoHome()};
 })();
 </script>
 </body></html>
