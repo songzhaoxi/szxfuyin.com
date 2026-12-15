@@ -9763,4 +9763,73 @@ if(typeof _goBack==="function"){
 }
 })();
 </script>
+
+<script>
+/* ===== 浏览器注册/登录/切换账号/各大平台logo登录（创始人2026-12-15）=====
+   主页右上明显「登录 / 注册」，已登录显示账号名点开切换；⋮菜单与个人中心同步；
+   登录页平台区换 24 个真实品牌 logo（GitHub/谷歌官方授权，其余待开放平台配置如实提示，不假登录）；
+   已保存账号可一键填入切换，创始人账号不在列表露出。 */
+(function(){
+function acctLabel(){try{return (typeof currentUser!=="undefined"&&currentUser)?(currentUser.name||"我的账号"):"登录 / 注册"}catch(e){return "登录 / 注册"}}
+window.xySwitchAccount=function(){if(typeof openLogin==="function")openLogin();try{toast("切换账号：选已保存账号或输入新账号登录")}catch(e){}};
+window.xyBrAccount=function(){if(typeof currentUser!=="undefined"&&currentUser){if(typeof xyBrPersonal==="function")xyBrPersonal()}else if(typeof openLogin==="function")openLogin()};
+function decorate(){
+ var home=document.getElementById("xyBrHome");
+ if(home&&!home.querySelector("[data-xy-acct]")){
+  var miniBtn=home.querySelector("button[aria-label=\"小程序\"]");var row=miniBtn?miniBtn.parentNode:null;
+  if(row){var b=document.createElement("button");b.setAttribute("data-xy-acct","1");b.type="button";
+   b.textContent=acctLabel();b.setAttribute("aria-label","注册登录切换账号");
+   b.style.cssText="border:0;border-radius:999px;background:#07c160;color:#fff;font-size:14px;font-weight:700;padding:8px 14px;cursor:pointer;white-space:nowrap";
+   b.onclick=function(){window.xyBrAccount()};row.insertBefore(b,row.firstChild);}
+ }
+ var menu=document.getElementById("xyBrMenu");
+ if(menu&&!menu.querySelector("[data-xy-acct-menu]")){
+  var d=document.createElement("div");d.setAttribute("data-xy-acct-menu","1");
+  d.innerHTML='<div style="height:1px;background:#f0ddd2;margin:7px 14px"></div>'
+   +'<button onclick="xyBrAccount()" style="display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:0;background:none;padding:13px 14px;font-size:16px;color:#222;cursor:pointer"><span style="font-size:21px;width:30px;text-align:center">👤</span><span style="flex:1">'+acctLabel()+'</span></button>'
+   +'<button onclick="xySwitchAccount()" style="display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:0;background:none;padding:13px 14px;font-size:16px;color:#222;cursor:pointer"><span style="font-size:21px;width:30px;text-align:center">🔄</span><span style="flex:1">切换账号</span></button>';
+  menu.appendChild(d);
+ }
+}
+var _br=window.xyBrowser;
+if(typeof _br==="function")window.xyBrowser=function(){var r=_br.apply(this,arguments);try{decorate()}catch(e){}return r};
+var _pers=window.xyBrPersonal;
+if(typeof _pers==="function")window.xyBrPersonal=function(){var r=_pers.apply(this,arguments);
+ var body=document.getElementById("pageBody");
+ if(body&&!body.querySelector("[data-xy-acct-rows]")){
+  var logged=(typeof currentUser!=="undefined"&&currentUser);
+  function row(icon,title,sub,fn){return '<button onclick="'+fn+'" style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:#fff;padding:16px;border-bottom:1px solid #f3f3f3;font-size:17px"><span style="font-size:24px;width:34px;text-align:center">'+icon+'</span><span style="flex:1;min-width:0"><b style="display:block">'+title+'</b><small style="color:#888;font-size:13px">'+sub+'</small></span><span style="color:#bbb">›</span></button>'}
+  var d=document.createElement("div");d.setAttribute("data-xy-acct-rows","1");
+  d.innerHTML=row("👤",logged?"切换账号":"登录 / 注册",logged?"换一个账号登录，数据互不串号":"邮箱/手机号注册登录，各大平台logo登录","xySwitchAccount()")
+   +row("🌐","各大平台登录","GitHub·谷歌·QQ·微信·抖音·快手等品牌logo","openLogin()")
+   +(logged?row("🚪","退出登录","退出后为游客浏览","logout();xyBrowser()"):"");
+  body.insertBefore(d,body.children[1]||null);
+ }
+ return r};
+var _ol=window.openLogin;
+if(typeof _ol==="function")window.openLogin=function(showFounder){var r=_ol(showFounder);
+ try{
+  var sheet=document.getElementById("loginSheet");if(!sheet)return r;
+  var plat=sheet.querySelector(".xy-plat");
+  if(plat&&typeof xyPlatformGrid==="function"){
+   var wrap=document.createElement("div");
+   wrap.innerHTML='<div class="sec" style="text-align:center">各大平台登录（真实品牌logo）</div>'+xyPlatformGrid()
+    +'<p class="muted" style="text-align:center">GitHub / 谷歌点开官方授权登录；QQ、微信、抖音、快手等需开放平台配置后启用，不假登录。</p>';
+   plat.parentNode.replaceChild(wrap,plat);
+   var secs=sheet.querySelectorAll(".sec");secs.forEach(function(s){if(s.textContent.indexOf("其他平台登录")>=0)s.remove()});
+  }
+  if(!sheet.querySelector("[data-xy-switch]")){
+   var accounts={};try{accounts=store("xy_accounts")||{}}catch(e){}
+   var names=Object.keys(accounts).filter(function(n){return n!=="Song Fuyin"&&n.indexOf("88888888")<0});
+   var d=document.createElement("div");d.setAttribute("data-xy-switch","1");d.className="card";
+   d.innerHTML='<b>🔄 切换账号</b>'+(names.length?names.map(function(n){
+     return '<button class="btn light" style="margin-top:8px" onclick="document.getElementById(\'regName\').value=\''+n.replace(/'/g,"")+'\';toast(\'已填入账号，输密码登录即可切换\')">👤 '+n.replace(/</g,"&lt;")+'</button>'}).join("")
+     :'<p class="muted">还没有保存的账号，在上方注册/登录后，下次这里一键切换。</p>');
+   var inner=sheet.firstElementChild||sheet;inner.appendChild(d);
+  }
+ }catch(e){}
+ return r};
+try{decorate()}catch(e){}
+})();
+</script>
 </body></html>
