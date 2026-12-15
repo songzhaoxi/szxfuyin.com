@@ -12035,4 +12035,95 @@ var n=0,iv=setInterval(function(){kill();if(++n>40)clearInterval(iv);},250);
 })();
 </script>
 
+
+<script>
+/* v3.0.32 Muse通话浮窗可拖动（创始人2026-12-15：这个出现我可以拖住来回放其他位置吗）：
+   按住浮窗任意处（按钮除外）拖到哪停哪，位置记住，下次打开还在原处；不超出屏幕。 */
+(function(){
+if(window.__xyDragCall1215)return;window.__xyDragCall1215=1;
+var KEY="xyMuseCallPos";
+var st=document.createElement("style");st.id="xyDragCallCSS";
+st.textContent="#xyMuseCall{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}"
+ +"#xyMuseCall.xyDragging{cursor:grabbing;transition:none!important}"
+ +"#xyMuseCall .xyCallBtns button{cursor:pointer}";
+document.head.appendChild(st);
+function clampPos(call,x,y){
+ var w=call.offsetWidth||252,h=call.offsetHeight||340;
+ x=Math.max(4,Math.min(x,window.innerWidth-w-4));
+ y=Math.max(4,Math.min(y,window.innerHeight-h-4));
+ return {x:x,y:y};
+}
+function place(call,x,y,save){
+ var p=clampPos(call,x,y);
+ call.style.setProperty("left",p.x+"px","important");
+ call.style.setProperty("top",p.y+"px","important");
+ call.style.setProperty("right","auto","important");
+ call.style.setProperty("bottom","auto","important");
+ if(save){try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}}
+ return p;
+}
+function restore(call){
+ try{
+  var p=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(p&&isFinite(p.x)&&isFinite(p.y))place(call,p.x,p.y,false);
+ }catch(e){}
+}
+function bind(){
+ var call=document.getElementById("xyMuseCall");
+ if(!call)return false;
+ if(call.__xyDragBound)return true;
+ call.__xyDragBound=1;
+ restore(call);
+ var drag=null;
+ call.addEventListener("pointerdown",function(e){
+  if(e.target.closest&&e.target.closest(".xyCallBtns"))return;
+  if(e.button!==undefined&&e.button!==0)return;
+  var r=call.getBoundingClientRect();
+  drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:r.left,oy:r.top,moved:false};
+  try{call.setPointerCapture(e.pointerId)}catch(err){}
+ });
+ call.addEventListener("pointermove",function(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  var dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+  if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<6)return;
+  drag.moved=true;
+  call.classList.add("xyDragging");
+  place(call,drag.ox+dx,drag.oy+dy,false);
+  e.preventDefault();
+ });
+ function end(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  if(drag.moved){
+   var r=call.getBoundingClientRect();
+   place(call,r.left,r.top,true);
+   /* 拖完这一下不算点形象，避免误触发跳一下 */
+   call.__xyDragJustEnded=Date.now();
+  }
+  drag=null;
+  call.classList.remove("xyDragging");
+ }
+ call.addEventListener("pointerup",end);
+ call.addEventListener("pointercancel",end);
+ /* 拖动结束后的 click 吞掉，轻点形象照常 */
+ call.addEventListener("click",function(e){
+  if(call.__xyDragJustEnded&&Date.now()-call.__xyDragJustEnded<350){
+   e.stopPropagation();e.preventDefault();
+  }
+ },true);
+ window.addEventListener("resize",function(){
+  var r=call.getBoundingClientRect();
+  if(r.width)place(call,r.left,r.top,false);
+ });
+ /* 每次打开浮窗恢复上次位置 */
+ if(typeof window.xyMuseCallStart==="function"&&!window.xyMuseCallStart.__xyDrag){
+  var orig=window.xyMuseCallStart;
+  var wrapped=function(){var r=orig.apply(this,arguments);restore(call);return r};
+  wrapped.__xyDrag=1;window.xyMuseCallStart=wrapped;
+ }
+ return true;
+}
+if(!bind()){var n=0,iv=setInterval(function(){if(bind()||++n>60)clearInterval(iv)},250);}
+})();
+</script>
+
 </body></html>
