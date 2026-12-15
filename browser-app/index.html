@@ -11346,196 +11346,93 @@ window.xyMuseRemember=function(t){learn(t);addFact(t);save();return soul.facts};
 })();
 </script>
 <script>
-/* ===== Muse 真活动骨骼层（创始人2026-12-15视频：晃动跟图片一样没灵魂）=====
-   根源：旧版整张图片呼吸摇摆+左右翻转压扁，且上下浮动动画盖住了走动位移，
-   所以它从来没真走过、只会原地晃。这版把毛绒本体拆成头/身/双臂/下摆分层骨骼：
-   真走路（位移+迈步起伏+双臂摆动+头看方向）、真挥手（右臂抬起摆）、转头张望、
-   眨眼、跳跃落地压扁回弹、伸懒腰、思考歪头、打字双臂交替敲、说话点头嘴动；
-   手指/鼠标移动它会跟着看。动作由状态机随机编排，不再机械重复晃。 */
+/* ===== Muse 完整身体恢复层（创始人2026-12-15：改来改去还没之前的像样）=====
+   恢复之前像样的完整毛绒身体：一整张本体，绝不切碎手臂/头/身，绝不用电脑遮住下半身。
+   保留活动：整身在 Xinyang 标志上左右走动、迈步小起伏、转身方向感（轻微倾斜，不翻转压扁）、
+   眨眼、呼吸、跳一下、思考气泡、跟着手指看；保留语音条与真实语音通话、记忆学习层不变。 */
 (function(){
-if(window.__xyMuseRig1215)return;window.__xyMuseRig1215=1;
+if(window.__xyMuseWhole1215)return;window.__xyMuseWhole1215=1;
 function css(){
- if(document.getElementById("xyMuseRigCSS"))return;
- var st=document.createElement("style");st.id="xyMuseRigCSS";
+ if(document.getElementById("xyMuseWholeCSS"))return;
+ var st=document.createElement("style");st.id="xyMuseWholeCSS";
  st.textContent=
- /* 关掉旧的整图晃动/压扁翻转/浮动动画（它们正是像图片的根源） */
- "#xyMuseChar{animation:none!important;transition:none!important;will-change:transform}"
+ /* 舞台加高：完整身体站在语音条上方，脚不被语音条/电脑遮住 */
+ "#xyMuseStage{height:234px!important}"
+ +"#xyMuseChar{width:136px!important;height:172px!important;margin-left:-68px!important;bottom:52px!important;animation:none!important;transition:none!important;will-change:transform}"
  +".xyMuseFlip{transform:none!important;transition:none!important}"
- +".xyMuseRealWrap{animation:none!important}"
+ /* 一整张完整本体：无裁切、无分层、无边框 */
+ +".xyMuseRealWrap{animation:none!important;overflow:visible!important}"
+ +".xyMuseRealImg{object-fit:contain!important;clip-path:none!important;-webkit-mask-image:linear-gradient(180deg,#000 88%,transparent 99%);mask-image:linear-gradient(180deg,#000 88%,transparent 99%)}"
+ /* 去掉遮下半身的电脑，改用气泡表示正在输入，身体完整露出 */
+ +"#xyMuseLaptop2{display:none!important}"
  +".xyMuseWalk svg,.xyMuseJump svg{animation:none!important}"
- /* 分层骨骼：同一张毛绒本体按部位裁切，各层绕关节转 */
- +".xyRig{position:relative;width:100%;height:100%}"
- +".xyRigPart{position:absolute;inset:0;pointer-events:none;will-change:transform}"
- +".xyRigPart img{width:100%;height:100%;object-fit:contain;display:block}"
- +".xyRigBody{clip-path:polygon(26% 30%,74% 30%,86% 52%,84% 96%,16% 96%,14% 52%);transform-origin:50% 88%}"
- +".xyRigHead{clip-path:ellipse(40% 23% at 50% 20%);transform-origin:50% 38%}"
- +".xyRigArmL{clip-path:polygon(16% 42%,30% 46%,27% 84%,10% 90%,2% 66%,6% 48%);transform-origin:24% 46%}"
- +".xyRigArmR{clip-path:polygon(84% 42%,70% 46%,73% 84%,90% 90%,98% 66%,94% 48%);transform-origin:76% 46%}"
- +".xyRigHem{clip-path:polygon(14% 82%,86% 82%,84% 100%,16% 100%);transform-origin:50% 84%}"
- +".xyRig .xyMuseShadow{animation:none!important}"
+ +"#xyMuseCallBar{bottom:-46px!important;z-index:6}"
  +"#xyMuseBubble{transition:opacity .3s}"
  +"@media (prefers-reduced-motion:reduce){#xyMuseChar{transition:none!important}}";
  document.head.appendChild(st);
 }
-function rigHTML(src){
- function part(cls,extra){return '<div class="xyRigPart '+cls+'"><img src="'+src+'" alt="">'+(extra||"")+"</div>"}
- return '<div class="xyRig">'
-  +part("xyRigBody")
-  +part("xyRigHem")
-  +part("xyRigArmL")
-  +part("xyRigArmR")
-  +part("xyRigHead",'<span class="xyMuseLid" style="left:30.7%;top:23.3%"></span><span class="xyMuseLid" style="left:58.9%;top:23.3%"></span><span class="xyMuseMouthDot"></span>')
-  +'<div class="xyMuseShadow"></div></div>';
-}
-function rigify(wrap){
- if(!wrap||wrap.dataset.rig)return;
- var img=wrap.querySelector("img.xyMuseRealImg");
- if(!img)return;
- wrap.dataset.rig="1";
- wrap.innerHTML=rigHTML(img.src);
-}
-function parts(root){
- if(!root)return null;
- return {body:root.querySelector(".xyRigBody"),head:root.querySelector(".xyRigHead"),
-  armL:root.querySelector(".xyRigArmL"),armR:root.querySelector(".xyRigArmR"),
-  hem:root.querySelector(".xyRigHem"),shadow:root.querySelector(".xyMuseShadow")};
-}
-/* ---- 行为状态机 ---- */
-var S={x:0,target:0,mode:"idle",until:0,phase:0,dir:1,lookX:0,lookY:0,lookTX:0,lookTY:0,
- hopT:-1,waveT:-1,stretchT:-1,thinkT:-1,last:0,blinkBoost:0};
+var S={x:0,target:0,mode:"idle",until:0,phase:0,dir:1,lookX:0,lookTX:0,hopT:-1,last:0};
 function now(){return performance.now()}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
-function range(){
- var stage=document.getElementById("xyMuseStage");
- if(!stage)return 70;
- return Math.max(34,Math.min(102,(stage.clientWidth-136)/2));
-}
+function range(){var st=document.getElementById("xyMuseStage");if(!st)return 64;return Math.max(30,Math.min(92,(st.clientWidth-150)/2))}
 function act(name){
  var t=now();
- if(name==="walk"){var r=range();S.target=Math.round((Math.random()*2-1)*r);
-  if(Math.abs(S.target-S.x)<36)S.target=S.x>0?-r:r;
-  S.mode="walk";}
- else if(name==="wave"){S.waveT=t;S.mode="wave";S.until=t+2400}
- else if(name==="hop"){S.hopT=t;S.mode="hop";S.until=t+900}
- else if(name==="look"){S.lookTX=pick([-1,-.6,.6,1]);S.lookTY=pick([-.4,0,.5]);S.mode="look";S.until=t+2600}
- else if(name==="stretch"){S.stretchT=t;S.mode="stretch";S.until=t+2200}
- else if(name==="think"){S.thinkT=t;S.mode="think";S.until=t+3400;
-  var b=document.getElementById("xyMuseBubble");
-  if(b&&!b.classList.contains("on")){b.textContent=pick(["嗯…让我想想 🤔","我在想怎么陪你玩…","今天也要开开心心的"]);b.classList.add("on");
-   setTimeout(function(){b.classList.remove("on")},3000)}}
- else{S.mode="idle";S.until=t+1800+Math.random()*2200}
+ if(name==="walk"){var r=range();S.target=Math.round((Math.random()*2-1)*r);if(Math.abs(S.target-S.x)<34)S.target=S.x>0?-r:r;S.mode="walk"}
+ else if(name==="hop"){S.hopT=t;S.mode="hop";S.until=t+820}
+ else if(name==="look"){S.lookTX=pick([-1,-.6,.6,1]);S.mode="look";S.until=t+2400}
+ else if(name==="think"){S.mode="think";S.until=t+3200;var b=document.getElementById("xyMuseBubble");
+  if(b&&!b.classList.contains("on")){b.textContent=pick(["嗯…让我想想 🤔","我在陪你呢 💛","今天也要开开心心的"]);b.classList.add("on");setTimeout(function(){b.classList.remove("on")},2900)}}
+ else{S.mode="idle";S.until=t+2000+Math.random()*2200}
 }
 window.xyMuseAct=act;
-function nextAct(){
- act(pick(["walk","walk","look","wave","hop","look","stretch","think","walk","idle"]));
-}
 function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
 function frame(ts){
  requestAnimationFrame(frame);
- var c=document.getElementById("xyMuseChar");
- if(!c)return;
+ var c=document.getElementById("xyMuseChar");if(!c)return;
  css();
- var wrap=c.querySelector(".xyMuseRealWrap");
- rigify(wrap);
- rigify(document.querySelector("#xyMuseCallImg .xyMuseRealWrap"));
- rigify(document.querySelector("#xyMuseTyping .xyMuseRealWrap"));
- var P=parts(c);if(!P||!P.head)return;
- var dt=Math.min(50,ts-(S.last||ts));S.last=ts;
- var t=ts/1000;
+ var dt=Math.min(50,ts-(S.last||ts));S.last=ts;var t=ts/1000;
  var typing=c.classList.contains("xyMuseTypingOn");
- var talking=c.classList.contains("xyMuseTalking")||
-  (document.getElementById("xyMuseCallImg")||{}).classList&&document.getElementById("xyMuseCallImg").classList.contains("xyMuseTalking");
- /* 状态推进 */
- if(typing){S.mode="type"}
- else if(S.mode==="type"){S.mode="idle";S.until=ts+600}
+ var talking=c.classList.contains("xyMuseTalking")||((document.getElementById("xyMuseCallImg")||{}).classList&&document.getElementById("xyMuseCallImg").classList.contains("xyMuseTalking"));
+ if(typing){S.mode="type";S.target=0;S.x+=(0-S.x)*0.08}
+ else if(S.mode==="type"){S.mode="idle";S.until=ts+700}
  else if(S.mode==="walk"){
-  var dx=S.target-S.x,step=dt*0.085;
-  if(Math.abs(dx)<=step){S.x=S.target;S.mode="idle";S.until=ts+900+Math.random()*1600;
-   if(Math.random()<.3)setTimeout(function(){act("wave")},350)}
-  else{S.x+=Math.sign(dx)*step;S.dir=Math.sign(dx);S.phase+=dt*0.016}
- }else if(ts>S.until){nextAct()}
- /* 注视平滑 */
- S.lookX+=(S.lookTX-S.lookX)*0.06;S.lookY+=(S.lookTY-S.lookY)*0.06;
- if(S.mode!=="look"&&S.mode!=="walk"){S.lookTX*=0.995;S.lookTY*=0.995}
- /* 姿态合成（各部位独立，不再整图晃） */
- var bob=0,tilt=0,squash=1,headR=S.lookX*7,headX=S.lookX*5,headY=S.lookY*3,
-     armL=4,armR=-4,hemR=0,bodyY=0;
- var breathe=Math.sin(t*1.7)*0.008; /* 只有肚子轻轻起伏 */
- if(S.mode==="walk"){
-  var s=Math.sin(S.phase);
-  bob=-Math.abs(Math.cos(S.phase))*6;tilt=s*3.2;
-  armL=s*26;armR=-s*26;hemR=s*4;
-  headR=S.dir*6+s*1.5;headX=S.dir*4;headY=Math.abs(s)*-2;
- }else if(S.mode==="wave"&&S.waveT>0){
-  var wt=(ts-S.waveT)/2400;
-  var up=wt<.18?ease(wt/.18):wt>.82?ease((1-wt)/.18):1;
-  armR=-up*(118+Math.sin(ts*0.02)*22);armL=6;
-  headR=-6*up;bob=-Math.sin(Math.min(1,wt)*Math.PI)*3;tilt=-2*up;
- }else if(S.mode==="hop"&&S.hopT>0){
-  var ht=(ts-S.hopT)/900;
-  if(ht<.25){squash=1-0.14*ease(ht/.25);bob=4*ease(ht/.25)}
-  else if(ht<.7){var hp=(ht-.25)/.45;bob=-Math.sin(hp*Math.PI)*34;squash=1+0.05*Math.sin(hp*Math.PI);
-   armL=38*Math.sin(hp*Math.PI);armR=-38*Math.sin(hp*Math.PI);headY=-4}
-  else{var lp=(ht-.7)/.3;squash=1-0.16*Math.sin(lp*Math.PI);bob=3*Math.sin(lp*Math.PI)}
- }else if(S.mode==="stretch"&&S.stretchT>0){
-  var st2=(ts-S.stretchT)/2200,su=Math.sin(Math.min(1,st2)*Math.PI);
-  armL=su*105;armR=-su*105;squash=1+su*0.07;headY=-su*5;headR=su*4;bob=-su*4;
- }else if(S.mode==="think"){
-  headR=11+Math.sin(t*1.3)*2;headX=3;armR=-34;armL=8;tilt=1.6;
- }else if(S.mode==="type"){
-  var tp=ts*0.028;
-  armL=42+Math.sin(tp)*13;armR=-42+Math.sin(tp+Math.PI)*13;
-  headY=5+Math.sin(ts*0.011)*2.2;headR=Math.sin(ts*0.007)*2.5;bob=1.5;tilt=Math.sin(tp)*0.8;
- }else{ /* idle：小动作不断——左右看、轻轻点头、臂膀自然垂摆 */
-  armL=4+Math.sin(t*1.7)*2.5;armR=-4-Math.sin(t*1.7+0.6)*2.5;
-  headR+=Math.sin(t*0.55)*2.2;headY+=Math.sin(t*1.7)*1.1;
-  bob=Math.sin(t*1.7)*1.2;
- }
- if(talking){headY+=Math.abs(Math.sin(ts*0.014))*2.6;headR+=Math.sin(ts*0.009)*2}
- c.style.transform="translateX("+S.x.toFixed(1)+"px) translateY("+bob.toFixed(1)+"px) rotate("+tilt.toFixed(2)+"deg) scale(1,"+squash.toFixed(3)+")";
+  var dx=S.target-S.x,step=dt*0.075;
+  if(Math.abs(dx)<=step){S.x=S.target;S.mode="idle";S.until=ts+1100+Math.random()*1700}
+  else{S.x+=Math.sign(dx)*step;S.dir=Math.sign(dx);S.phase+=dt*0.014}
+ }else if(ts>S.until){act(pick(["walk","walk","look","hop","look","think","walk","idle"]))}
+ S.lookX+=(S.lookTX-S.lookX)*0.06;
+ if(S.mode!=="look")S.lookTX*=0.995;
+ /* 整身姿态：只位移+小起伏+轻倾斜，身体永远完整、不挤压不变形 */
+ var bob=0,tilt=0;
+ if(S.mode==="walk"){bob=-Math.abs(Math.cos(S.phase))*5;tilt=Math.sin(S.phase)*2.4+S.dir*1.2}
+ else if(S.mode==="hop"&&S.hopT>0){var ht=Math.min(1,(ts-S.hopT)/820);bob=-Math.sin(ht*Math.PI)*26;tilt=Math.sin(ht*Math.PI*2)*2}
+ else if(S.mode==="look"){tilt=S.lookX*4;bob=Math.sin(t*1.8)*1.4}
+ else if(S.mode==="think"){tilt=3.2+Math.sin(t*1.3)*1.2;bob=Math.sin(t*1.8)*1.2}
+ else if(S.mode==="type"){bob=Math.abs(Math.sin(ts*0.016))*2.4;tilt=Math.sin(ts*0.016)*1.1}
+ else{bob=Math.sin(t*1.7)*2;tilt=Math.sin(t*0.6)*1.3+S.lookX*2}
+ if(talking)bob+=Math.abs(Math.sin(ts*0.014))*2.2;
+ c.style.transform="translateX("+S.x.toFixed(1)+"px) translateY("+bob.toFixed(1)+"px) rotate("+tilt.toFixed(2)+"deg)";
  c.style.transformOrigin="50% 96%";
- if(P.body)P.body.style.transform="scale("+(1+breathe).toFixed(4)+","+(1-breathe*0.6).toFixed(4)+") translateY("+bodyY+"px)";
- if(P.head)P.head.style.transform="translate("+headX.toFixed(1)+"px,"+headY.toFixed(1)+"px) rotate("+headR.toFixed(2)+"deg)";
- if(P.armL)P.armL.style.transform="rotate("+armL.toFixed(1)+"deg)";
- if(P.armR)P.armR.style.transform="rotate("+armR.toFixed(1)+"deg)";
- if(P.hem)P.hem.style.transform="rotate("+hemR.toFixed(2)+"deg)";
- if(P.shadow){var sh=1+bob*0.012;P.shadow.style.transform="scaleX("+sh.toFixed(3)+")";P.shadow.style.opacity=(0.85+bob*0.014).toFixed(2)}
  var bub=document.getElementById("xyMuseBubble");
  if(bub)bub.style.left="calc(50% + "+S.x.toFixed(0)+"px)";
- /* 通话页大形象同骨骼：说话点头、张望、挥手 */
- var callP=parts(document.getElementById("xyMuseCallImg"));
- if(callP&&callP.head){
-  callP.head.style.transform="translate("+(S.lookX*7).toFixed(1)+"px,"+((talking?Math.abs(Math.sin(ts*0.014))*4:Math.sin(t*1.7)*1.6)).toFixed(1)+"px) rotate("+(S.lookX*8+(talking?Math.sin(ts*0.009)*2.4:0)).toFixed(2)+"deg)";
-  if(callP.armL)callP.armL.style.transform="rotate("+(4+Math.sin(t*1.7)*3).toFixed(1)+"deg)";
-  if(callP.armR)callP.armR.style.transform="rotate("+(-4-Math.sin(t*1.7+0.6)*3).toFixed(1)+"deg)";
-  if(callP.body)callP.body.style.transform="scale("+(1+breathe).toFixed(4)+","+(1-breathe*0.6).toFixed(4)+")";
- }
- var typeP=parts(document.getElementById("xyMuseTyping"));
- if(typeP&&typeP.armL){
-  var tp2=ts*0.028;
-  typeP.armL.style.transform="rotate("+(42+Math.sin(tp2)*13).toFixed(1)+"deg)";
-  typeP.armR.style.transform="rotate("+(-42+Math.sin(tp2+Math.PI)*13).toFixed(1)+"deg)";
-  if(typeP.head)typeP.head.style.transform="translateY("+(5+Math.sin(ts*0.011)*2.2).toFixed(1)+"px) rotate("+(Math.sin(ts*0.007)*2.5).toFixed(2)+"deg)";
- }
+ /* 通话页大形象同为完整身体：说话小点头，不切碎 */
+ var call=document.querySelector("#xyMuseCallImg .xyMuseRealWrap");
+ if(call){var cy=talking?Math.abs(Math.sin(ts*0.014))*4:Math.sin(t*1.7)*2;
+  call.style.transform="translateY("+(-cy).toFixed(1)+"px) rotate("+(S.lookX*2.4+(talking?Math.sin(ts*0.009)*1.4:0)).toFixed(2)+"deg)"}
+ var tw=document.querySelector("#xyMuseTyping .xyMuseRealWrap");
+ if(tw)tw.style.transform="translateY("+(-Math.abs(Math.sin(ts*0.016))*3).toFixed(1)+"px) rotate("+Math.sin(ts*0.016).toFixed(2)+"deg)";
 }
 requestAnimationFrame(frame);
-setTimeout(function(){act("wave")},1400);
-/* 跟着手指/鼠标看 */
+setTimeout(function(){act("hop")},1300);
 document.addEventListener("pointermove",function(e){
- var stage=document.getElementById("xyMuseStage");
- if(!stage||!stage.offsetParent)return;
- var r=stage.getBoundingClientRect();
- var cx=r.left+r.width/2+S.x,cy=r.top+r.height*0.45;
+ var stage=document.getElementById("xyMuseStage");if(!stage||!stage.offsetParent)return;
+ var r=stage.getBoundingClientRect(),cx=r.left+r.width/2+S.x;
  S.lookTX=Math.max(-1,Math.min(1,(e.clientX-cx)/180));
- S.lookTY=Math.max(-1,Math.min(1,(e.clientY-cy)/220));
  if(S.mode==="idle")S.until=Math.max(S.until,now()+900);
 },{passive:true});
-/* 点它：先跳一下挥手有反应，再进通话（原有点击保留） */
 document.addEventListener("click",function(e){
  var c=e.target&&e.target.closest&&e.target.closest("#xyMuseChar");
- if(c&&!(e.target.closest&&e.target.closest("#xyMuseCallBar"))){
-  act(Math.random()<.5?"hop":"wave");
- }
+ if(c&&!(e.target.closest&&e.target.closest("#xyMuseCallBar")))act("hop");
 },true);
 })();
 </script>
