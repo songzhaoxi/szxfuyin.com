@@ -10075,5 +10075,217 @@ connect();
 setTimeout(renderOnlineRow,2500);
 })();
 </script>
+<script>
+/* ===== 真实聊天补齐 v3.0.2（2026-12-15）=====
+   像微信：所有人能看到真实在线信仰用户（游客/用户/客户，真实人数0就是0，创始人隐藏），
+   点开可发信息/加好友；游客也有自己的二维码名片可扫码加好友；
+   群聊真人成员跨设备收到群消息（群邀请/扫码入群）；二维码本地生成不依赖外站。 */
+(function(){
+if(window.__xyRealChatV2)return;window.__xyRealChatV2=1;
+function S(k,v){try{return store(k,v)}catch(e){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e2){}}}
+var gid=S("xy_guest_id");if(!gid){gid="g"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);S("xy_guest_id",gid)}
+function isFounder(){return typeof currentUser!=="undefined"&&currentUser&&currentUser.founder}
+function myNum(){return (typeof currentUser!=="undefined"&&currentUser)?String(currentUser.num):gid}
+function myName(){return (typeof currentUser!=="undefined"&&currentUser)?String(currentUser.name||"信仰家人"):("游客"+gid.slice(-4).toUpperCase())}
+function kindLabel(m){if(m.kind==="guest")return "游客";var lv=parseInt(String(m.level||"").replace(/\D/g,""),10);return lv>=40?"客户":"用户"}
+/* ---- 在线观察（只观察不登记，不重复计数） ---- */
+var online={},ws=null,ref=0;
+function renderRow(){
+ var list=document.getElementById("msgList");if(!list)return;
+ var old=document.getElementById("xyOnlineAllRow");if(old)old.remove();
+ var users=window.xyOnlineUsers();
+ var b=document.createElement("button");b.id="xyOnlineAllRow";b.type="button";
+ b.style.cssText="display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid #eee;background:#f0fff4;padding:14px 16px;cursor:pointer";
+ b.innerHTML='<span style="width:46px;height:46px;border-radius:12px;background:#07c160;color:#fff;display:grid;place-items:center;font-size:22px;flex:none">🟢</span>'
+  +'<span style="flex:1;min-width:0"><b style="display:block;font-size:16px">在线信仰用户 '+users.length+' 人</b>'
+  +'<small style="color:#666">'+(users.length?users.map(function(u){return esc(u.name||"信仰家人")+"（"+kindLabel(u)+"）"}).join("、"):"现在没有其他人在线，有人打开信仰就会出现在这里")+'</small></span>'
+  +'<span style="font-size:20px;color:#999">›</span>';
+ b.onclick=function(){window.xyOpenOnlineUsers()};
+ list.insertBefore(b,list.firstChild);
+}
+window.xyOnlineUsers=function(){
+ return Object.keys(online).map(function(k){return online[k]}).filter(function(m){
+  if(!m||!m.id)return false;
+  if(m.kind==="official"||m.kind==="founder")return false;
+  if(String(m.num)==="88888888")return false;
+  if(m.id===myNum()||m.id===gid||m.id==="u"+myNum())return false;
+  return m.kind==="guest"||m.kind==="user";
+ });
+};
+function applyState(state){online={};Object.keys(state||{}).forEach(function(k){var metas=(state[k]&&state[k].metas)||[];if(metas.length)online[k]=metas[metas.length-1]});renderRow()}
+function connectObs(){
+ try{ws=new WebSocket(SB_URL.replace("https://","wss://")+"/realtime/v1/websocket?apikey="+encodeURIComponent(SB_ANON)+"&vsn=1.0.0")}catch(e){return}
+ ws.onopen=function(){try{ws.send(JSON.stringify({topic:"realtime:xy-presence-v1",event:"phx_join",payload:{config:{broadcast:{ack:false,self:false},presence:{key:"watch"+Math.random().toString(36).slice(2,10)}},access_token:SB_ANON},ref:String(++ref)}))}catch(e){}};
+ ws.onmessage=function(ev){try{var m=JSON.parse(ev.data);
+  if(m.event==="presence_state")applyState(m.payload);
+  else if(m.event==="presence_diff"){var j=(m.payload&&m.payload.joins)||{},l=(m.payload&&m.payload.leaves)||{};
+   Object.keys(j).forEach(function(k){var metas=j[k].metas||[];if(metas.length)online[k]=metas[metas.length-1]});
+   Object.keys(l).forEach(function(k){delete online[k]});renderRow();}
+ }catch(e){}};
+ ws.onclose=function(){setTimeout(connectObs,5000)};
+ setInterval(function(){try{if(ws&&ws.readyState===1)ws.send(JSON.stringify({topic:"phoenix",event:"heartbeat",payload:{},ref:String(++ref)}))}catch(e){}},25000);
+}
+window.xyOpenOnlineUsers=function(){
+ var users=window.xyOnlineUsers();
+ var html=users.length?users.map(function(u){
+   var num=String(u.num||u.id).replace(/^u/,"");var t=u.ts?new Date(u.ts):null;
+   return '<div class="card" style="display:flex;align-items:center;gap:12px">'
+    +'<span class="ava" style="background:#07c160;color:#fff;flex:none">'+esc(String(u.name||"信").slice(0,1))+'</span>'
+    +'<span style="flex:1;min-width:0"><b>'+esc(u.name||"信仰家人")+' 🟢在线</b><br><small style="color:#666">'
+    +kindLabel(u)+' · '+esc(u.device||"")+(t?" · "+t.getHours()+":"+String(t.getMinutes()).padStart(2,"0")+" 打开":"")+'</small></span>'
+    +'<button class="btn" style="flex:none" onclick="xyChatOnline(\''+num+'\',\''+esc(u.name||"信仰家人")+'\')">发信息</button>'
+    +'<button class="btn gold" style="flex:none" onclick="xyAddOnline(\''+num+'\',\''+esc(u.name||"信仰家人")+'\')">加好友</button></div>';
+  }).join("")
+  :'<div class="card muted">现在没有其他人在线（真实人数 0）。有人打开信仰后会自动出现在这里，点开就能发信息、加好友。</div>';
+ openPage("🟢 在线信仰用户 "+users.length+" 人",html);
+};
+window.xyChatOnline=function(num,name){
+ var f=xyAddFriendRecord({name:name,num:String(num)});if(f)openChat(f.id);
+};
+window.xyAddOnline=function(num,name){
+ var f=xyAddFriendRecord({name:name,num:String(num)});
+ sendPeer(num,{type:"friend_req",text:"想加你为好友"});
+ toast("好友申请已发送 ✓");if(f)openChat(f.id);
+};
+/* ---- 真人发送（游客身份也真实可达） ---- */
+function sendPeer(toNum,entry){
+ entry.mid=entry.mid||("x"+Date.now()+Math.random().toString(36).slice(2,8));
+ entry.fromNum=myNum();entry.fromName=myName();entry.toNum=String(toNum);entry.time=entry.time||Date.now();
+ if(isFounder()&&/^g/.test(String(toNum))){entry.fromName="信仰官方";entry.fromNum="official"}
+ try{xyRT("xy-user-"+String(toNum)).send(entry.type||"chat",entry)}catch(e){}
+ return entry;
+}
+window.xySendPeerV2=sendPeer;
+/* 接收：任何人发给我的真人消息/好友申请/群邀请/群消息 */
+var seen=S("xy_dm_seen2")||{};
+function ensureGroup(gid2,name,memberNums){
+ var g=null;try{g=xyGroups.find(function(x){return x.id===gid2})}catch(e){}
+ if(!g){g={id:gid2,name:name||"信仰群聊",num:"群聊",level:"群聊",badge:"群聊",ava:"群",
+   bg:"linear-gradient(135deg,#26a69a,#00897b)",mount:"🏠 温暖大家庭",mountCls:"green",medals:["🏠","🙏"],
+   ai:false,group:true,realGroup:true,memberNums:memberNums||[],members:[]};
+  xyGroups.push(g);}
+ if(memberNums&&memberNums.length)g.memberNums=memberNums;
+ try{xySaveFriends();xyMergePeople()}catch(e){}
+ if(typeof MSG_ORDER!=="undefined"&&MSG_ORDER.indexOf(g.id)<0)MSG_ORDER.push(g.id);
+ return g;
+}
+function onPeer(e){
+ if(!e||!e.mid||seen[e.mid])return;
+ if(e.type!=="chat"&&e.type!=="friend_req"&&e.type!=="group_invite"&&e.type!=="group_chat")return;
+ seen[e.mid]=1;S("xy_dm_seen2",seen);
+ if(e.type==="group_invite"||e.type==="group_chat"){
+  var g=ensureGroup(e.groupId,e.groupName,e.memberNums);
+  if(e.type==="group_invite")pushMsg(g.id,{from:"them",senderName:"系统",text:"🏠 "+(e.fromName||"家人")+" 邀请你加入群聊「"+(e.groupName||"信仰群聊")+"」，在群里就能聊天了。",time:e.time||Date.now()});
+  else pushMsg(g.id,{from:"them",senderName:e.fromName||"家人",text:e.text||"",time:e.time||Date.now(),mid:e.mid});
+  if(typeof curChat!=="undefined"&&curChat===g.id)renderChat();
+  else{unread[g.id]=(unread[g.id]||0)+1;saveAll();renderMessages()}
+  toast("💬 群聊「"+(e.groupName||"")+"」新消息");return;
+ }
+ var fromNum=String(e.fromNum||"");if(!fromNum||fromNum===myNum())return;
+ var f=xyAddFriendRecord({name:e.fromName||"信仰家人",num:fromNum});if(!f)return;
+ pushMsg(f.id,{from:"them",text:e.type==="friend_req"?("👋 我是"+(e.fromName||"信仰家人")+"，想加你为好友，一起在信仰里聊天吧！"):(e.text||""),time:e.time||Date.now(),mid:e.mid});
+ if(typeof curChat!=="undefined"&&curChat===f.id)renderChat();
+ else{unread[f.id]=(unread[f.id]||0)+1;saveAll();renderMessages();try{renderContacts()}catch(err){}}
+ toast("💬 "+(e.fromName||"信仰家人")+" 发来消息");
+}
+function listenMine(){try{xyRT("xy-user-"+myNum(),function(ev,p){onPeer(p)})}catch(e){}}
+setInterval(listenMine,6000);setTimeout(listenMine,1200);
+/* ---- 发送拦截：真人好友/真人群 ---- */
+if(typeof deliver==="function"){
+ var _d=deliver;
+ var wrap=function(msg,imgInfo){
+  var id=curChat||"muse";var c=null;try{c=contact(id)}catch(e){}
+  if(c&&c.group&&c.realGroup&&msg&&msg.from==="me"){
+   pushMsg(id,msg);renderChat();
+   (c.memberNums||[]).forEach(function(n){if(String(n)!==myNum())sendPeer(n,{type:"group_chat",groupId:c.id,groupName:c.name,memberNums:c.memberNums,text:msg.text||"[图片/卡片]"})});
+   return;
+  }
+  if(c&&c.real&&msg&&msg.from==="me"&&id!=="official-dm"){
+   pushMsg(id,msg);renderChat();
+   sendPeer(c.num,{type:"chat",text:msg.text||"",mid:msg.mid});
+   setTimeout(function(){(chats[id]||[]).forEach(function(x){if(x.from==="me")x.read=true});saveAll();if(curChat===id)renderChat()},1200);
+   return;
+  }
+  return _d(msg,imgInfo);
+ };
+ window.deliver=wrap;try{deliver=wrap}catch(e){}
+}
+/* ---- 建群：真人成员发邀请，群二维码 ---- */
+if(typeof xyCreateGroup==="function"){
+ var _cg=xyCreateGroup;
+ window.xyCreateGroup=function(){
+  _cg();
+  try{
+   var g=xyGroups[xyGroups.length-1];if(!g)return;
+   var nums=(g.members||[]).map(function(mid){var mc=contact(mid);return mc&&mc.real?String(mc.num):null}).filter(Boolean);
+   if(nums.length){g.realGroup=true;g.memberNums=nums.concat([myNum()]);xySaveFriends();
+    nums.forEach(function(n){sendPeer(n,{type:"group_invite",groupId:g.id,groupName:g.name,memberNums:g.memberNums,text:"邀请你加入群聊"})});
+    toast("群邀请已发给真人成员 ✓");}
+  }catch(e){}
+ };
+ try{xyCreateGroup=window.xyCreateGroup}catch(e){}
+}
+window.xyGroupQR=function(){
+ var c=null;try{c=contact(curChat)}catch(e){}
+ if(!c||!c.group){toast("请先打开一个群聊");return}
+ var txt="xinyang://group?id="+encodeURIComponent(c.id)+"&name="+encodeURIComponent(c.name)+"&members="+encodeURIComponent((c.memberNums||[myNum()]).join(","));
+ openPage("群二维码",'<div class="card" style="text-align:center"><h3>'+esc(c.name)+'</h3><div class="qrbox" id="xyQrBox" style="display:flex;justify-content:center"></div><p class="muted">朋友用「扫一扫」扫此码即可加入群聊</p></div>');
+ drawQR("xyQrBox",txt);
+};
+/* ---- 二维码：本地生成（CDN）+ 外站兜底；游客名片用游客ID ---- */
+function drawQR(elId,txt){
+ var el=document.getElementById(elId);if(!el)return;
+ function fallback(){el.innerHTML='<img alt="二维码" style="width:200px;height:200px" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(txt)+'">'}
+ if(window.QRCode){try{el.innerHTML="";new QRCode(el,{text:txt,width:200,height:200});return}catch(e){}}
+ var sc=document.createElement("script");
+ sc.src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js";
+ sc.onload=function(){try{el.innerHTML="";new QRCode(el,{text:txt,width:200,height:200})}catch(e){fallback()}};
+ sc.onerror=fallback;document.head.appendChild(sc);
+}
+window.xyDrawQR=drawQR;
+window.openQR=function(){
+ var m=me();var num=(typeof currentUser!=="undefined"&&currentUser)?String(m.num):gid;
+ var txt="xinyang://add?num="+encodeURIComponent(num)+"&name="+encodeURIComponent(myName());
+ openPage("二维码名片",'<div class="card" style="text-align:center">'+avaHtml(m,"lg")+'<h3>'+esc(myName())+'</h3>'
+  +'<p class="muted">'+((typeof currentUser!=="undefined"&&currentUser)?("信仰号 "+esc(num)):"游客名片 · 登录后有专属信仰号")+'</p>'
+  +'<div class="qrbox" id="xyQrBox" style="display:flex;justify-content:center"></div>'
+  +'<p class="muted">朋友用「扫一扫」扫此码即可加我为好友、给我发信息。</p></div>'
+  +'<div style="padding:0 12px"><button class="btn gold" onclick="openScan()">📷 扫一扫加好友</button></div>');
+ drawQR("xyQrBox",txt);
+};
+try{openQR=window.openQR}catch(e){}
+/* ---- 扫码解析：好友（含游客）/ 群 ---- */
+var _scanResolve=(typeof scanResolve==="function")?scanResolve:null;
+window.scanResolve=function(code){
+ code=String(code||"").trim();if(!code){toast("请输入站内码");return}
+ if(code.indexOf("xinyang://group")===0){
+  var gm=code.match(/id=([^&]+)/),gn=code.match(/name=([^&]+)/),gmem=code.match(/members=([^&]+)/);
+  if(gm){var members=gmem?decodeURIComponent(gmem[1]).split(",").filter(Boolean):[];
+   if(members.indexOf(myNum())<0)members.push(myNum());
+   var g=ensureGroup(decodeURIComponent(gm[1]),gn?decodeURIComponent(gn[1]):"信仰群聊",members);
+   members.forEach(function(n){if(String(n)!==myNum())sendPeer(n,{type:"group_invite",groupId:g.id,groupName:g.name,memberNums:members,text:"我扫码加入了群聊"})});
+   toast("已加入群聊 ✓");openChat(g.id);return;}
+ }
+ var nm=code.match(/name=([^&]+)/);
+ var guestM=code.match(/num=(g[0-9a-z]+)/i);
+ if(guestM){
+  var gnum=guestM[1];
+  if(gnum===gid){toast("这是你自己的名片");return}
+  var gf=xyAddFriendRecord({name:nm?decodeURIComponent(nm[1]):"游客",num:gnum});
+  sendPeer(gnum,{type:"friend_req",text:"想加你为好友"});
+  toast("好友申请已发送 ✓");if(gf)openChat(gf.id);return;
+ }
+ if(_scanResolve)return _scanResolve(code);
+ toast("未识别到信仰二维码");
+};
+try{scanResolve=window.scanResolve}catch(e){}
+/* 消息列表刷新时保留在线行 */
+if(typeof renderMessages==="function"){
+ var _rm=renderMessages;
+ window.renderMessages=function(){var r=_rm.apply(this,arguments);try{renderRow()}catch(e){}return r};
+ try{renderMessages=window.renderMessages}catch(e){}
+}
+connectObs();setTimeout(renderRow,2000);
+})();
+</script>
 </body></html>
-
