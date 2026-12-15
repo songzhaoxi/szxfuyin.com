@@ -11671,7 +11671,7 @@ wbPatrol=window.wbPatrol;
 </script>
 <script>
 /* ===== AI模式板块（创始人2026-12-15截图）：聊天/动态/点子/目标/空间/文件库/设置/侧栏 =====
-   像截图那样：底部栏切换板块，左上☰打开侧栏（搜索/主聊天/旁聊/文件库/设置）。
+   顶部正中间活动Muse形象（点它语音通话全貌），左上☰打开侧栏切换板块（动态/点子/目标/空间/文件库/设置），底部图标栏已撤掉。
    内容真实：动态读公告与朋友圈，目标/点子本机保存可增删勾选，文件库读下载/收藏/书签真实记录。 */
 (function(){
 function E(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
@@ -11746,7 +11746,7 @@ window.xyAiHubTab=function(tab){
  else{panel.style.display="block";panel.innerHTML=PANELS[tab]?PANELS[tab]():"";panel.scrollTop=0}
  document.querySelectorAll("[data-xy-ai-tab]").forEach(function(b){var on=b.getAttribute("data-xy-ai-tab")===tab;b.style.color=on?"#07c160":"#666";b.style.fontWeight=on?"800":"400"});
  var title=document.getElementById("xyAiHubTitle");
- if(title){var t=TABS.filter(function(x){return x[0]===tab})[0];title.textContent=tab==="settings"?"设置":(t?t[2]:"AI模式")}
+ if(title){var t=TABS.filter(function(x){return x[0]===tab})[0];title.textContent=tab==="chat"?"Muse":(tab==="settings"?"设置":(t?t[2]:"Muse"))}
 };
 window.xyAiHubAsk=function(q){window.xyAiHubTab("chat");if(typeof window.xyAiModeAsk==="function")window.xyAiModeAsk(q)};
 window.xyAiHubReport=function(){window.xyAiHubTab("chat");var i=document.getElementById("xyAiModeInput");if(i){i.value="我遇到了一个问题：";i.focus()}};
@@ -11783,23 +11783,44 @@ window.xyAiHubDrawer=function(){
  if(q)q.addEventListener("keydown",function(e){if(e.key==="Enter"&&q.value.trim())window.xyAiHubAsk(q.value.trim())});
 };
 
+function museTopCSS(){
+ if(document.getElementById("xyAiMuseTopCSS"))return;
+ var st=document.createElement("style");st.id="xyAiMuseTopCSS";
+ st.textContent="#xyAiMuseTop{border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:0;-webkit-tap-highlight-color:transparent}"
+ +"#xyAiMuseTopImgWrap{width:56px;height:56px;border-radius:50%;overflow:hidden;background:#fffaf0;border:1px solid #eadfc8;box-shadow:0 4px 14px rgba(90,65,30,.16);display:grid;place-items:center;font-size:24px;color:#c9a227;animation:xyAiMuseWander 5.6s ease-in-out infinite;transform-origin:50% 92%}"
+ +"#xyAiMuseTopImgWrap img{width:100%!important;height:100%!important;object-fit:contain;object-position:center 60%;border:0!important;background:transparent!important;pointer-events:none;-webkit-user-drag:none}"
+ +"@keyframes xyAiMuseWander{0%,100%{transform:translateX(-16px) translateY(0) rotate(-2deg)}25%{transform:translateX(0) translateY(-4px) rotate(0)}50%{transform:translateX(16px) translateY(0) rotate(2deg)}75%{transform:translateX(0) translateY(-4px) rotate(0)}}"
+ +"#xyAiMuseTop.xyAiMuseTyping #xyAiMuseTopImgWrap{animation-duration:1s}"
+ +"#xyAiHubTitle{position:relative;z-index:2;margin-top:-9px;background:#fff;border:1px solid #eee;border-radius:999px;padding:2px 14px;font-size:13px;font-weight:800;color:#222;box-shadow:0 3px 10px rgba(0,0,0,.08);line-height:1.5}"
+ +"@media (prefers-reduced-motion:reduce){#xyAiMuseTopImgWrap{animation:none}}";
+ document.head.appendChild(st);
+}
+function fillMuseTop(){
+ museTopCSS();
+ var wrap=document.getElementById("xyAiMuseTopImgWrap");if(!wrap)return;
+ if(!wrap.querySelector("img")){
+  var src=document.querySelector("#xyMuseChar img.xyMuseRealImg")||document.querySelector("#xyMuseTyping img.xyMuseRealImg")||document.querySelector("#xyMuseCall img.xyMuseRealImg");
+  if(src&&src.src){wrap.innerHTML="";var im=document.createElement("img");im.src=src.src;im.alt="Muse";wrap.appendChild(im)}
+ }
+ var top=document.getElementById("xyAiMuseTop"),tp=document.getElementById("xyMuseTyping");
+ if(top)top.classList.toggle("xyAiMuseTyping",!!(tp&&tp.classList.contains("on")));
+}
 function decorate(){
  var msgs=document.getElementById("xyAiModeMsgs");if(!msgs)return;
  var wrap=msgs.parentElement;if(!wrap||wrap.querySelector("#xyAiHubBar"))return;
  Array.prototype.slice.call(wrap.children).forEach(function(el){el.setAttribute("data-xy-ai-chat","1")});
  var bar=document.createElement("div");bar.id="xyAiHubBar";
- bar.style.cssText="flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid #eee";
- bar.innerHTML='<button onclick="xyAiHubDrawer()" aria-label="侧栏" style="border:0;background:#f5f5f5;border-radius:50%;width:42px;height:42px;font-size:20px;cursor:pointer">☰</button>'
- +'<span style="flex:1;text-align:center;font-size:17px;font-weight:800" id="xyAiHubTitle">聊天</span>'
- +'<button onclick="if(window.xyMuseCallStart)xyMuseCallStart()" aria-label="语音通话" style="border:0;background:#f5f5f5;border-radius:50%;width:42px;height:42px;font-size:19px;cursor:pointer">📞</button>';
+ bar.style.cssText="flex:none;display:flex;align-items:flex-start;gap:8px;padding:8px 12px 10px;background:#fff;border-bottom:1px solid #eee";
+ bar.innerHTML='<button onclick="xyAiHubDrawer()" aria-label="侧栏" style="flex:none;margin-top:10px;border:0;background:#f5f5f5;border-radius:50%;width:42px;height:42px;font-size:20px;cursor:pointer">☰</button>'
+ +'<span style="flex:1;display:flex;justify-content:center;min-width:0"><button id="xyAiMuseTop" onclick="if(window.xyMuseCallStart)xyMuseCallStart()" aria-label="Muse，点我语音通话" title="Muse"><span id="xyAiMuseTopImgWrap">✦</span><span id="xyAiHubTitle">Muse</span></button></span>'
+ +'<button onclick="if(window.xyMuseCallStart)xyMuseCallStart()" aria-label="语音通话" style="flex:none;margin-top:10px;border:0;background:#f5f5f5;border-radius:50%;width:42px;height:42px;font-size:19px;cursor:pointer">📞</button>';
  wrap.insertBefore(bar,wrap.firstChild);
  var panel=document.createElement("div");panel.id="xyAiPanel";
  panel.style.cssText="flex:1;overflow-y:auto;padding:12px 14px;min-height:0;display:none;background:#f7f7f7";
  wrap.insertBefore(panel,msgs.nextSibling);
- var nav=document.createElement("div");
- nav.style.cssText="flex:none;display:flex;background:#fff;border-top:1px solid #eee;padding:6px 2px calc(6px + env(safe-area-inset-bottom))";
- nav.innerHTML=TABS.map(function(t){return '<button data-xy-ai-tab="'+t[0]+'" onclick="xyAiHubTab(\''+t[0]+'\')" style="flex:1;border:0;background:none;cursor:pointer;font-size:12px;color:#666;padding:4px 0;line-height:1.5"><span style="font-size:21px;display:block">'+t[1]+'</span>'+t[2]+'</button>'}).join("");
- wrap.appendChild(nav);
+ /* 底部图标栏已撤掉（创始人2026-12-15）：动态/点子/目标/空间/文件库从左上☰侧栏进 */
+ fillMuseTop();
+ if(!window.__xyAiMuseTopTimer)window.__xyAiMuseTopTimer=setInterval(fillMuseTop,700);
  window.xyAiHubTab("chat");
 }
 var _ai=window.xyBrAI;
