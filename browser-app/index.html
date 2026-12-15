@@ -10519,7 +10519,7 @@ window.xyReturnBrowserHome=function(){xyBrGoHome()};
 </script>
 
 <script>
-/* ===== 浏览器返回/关闭/主页（创始人2026-12-15）：返回只退浏览器上一页不回信仰微信，
+/* ===== 浏览器返回/关闭/主页（创始人2026-12-15）：顶栏左上‹退回信仰微信主页，页内‹返回只退浏览器上一页，
    关闭关掉当前网页/搜索页，主页只回纯网址 Xinyang 极简主页 ===== */
 (function(){
 if(window.__xyBrNav1215)return;window.__xyBrNav1215=1;
@@ -10552,11 +10552,11 @@ if(typeof _goUrl==="function"&&!window.__xyBrGoUrlRaw){
 }
 function decorate(){
  var root=$("xyBrRoot");if(!root)return;
- /* 顶栏左上 ‹ 不再直接退回信仰微信，改浏览器返回；⌂ 只回纯网址主页 */
+ /* 顶栏左上 ‹ 恢复原样退回信仰微信主页（纯网址下 goBack 留在浏览器主页）；⌂ 只回纯网址主页 */
  var bar=root.firstElementChild;
  if(bar){
   var btns=bar.querySelectorAll("button");
-  if(btns[0]){btns[0].setAttribute("onclick","xyBrBackPage()");btns[0].setAttribute("aria-label","返回上一页");btns[0].title="返回上一页"}
+  if(btns[0]){btns[0].setAttribute("onclick","goBack()");btns[0].setAttribute("aria-label","返回信仰主页");btns[0].title="返回信仰主页"}
   if(btns[1]){btns[1].setAttribute("onclick","xyBrGoHome()");btns[1].setAttribute("aria-label","浏览器主页");btns[1].title="主页"}
  }
  if($("xyBrNavBar"))return;
