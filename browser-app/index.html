@@ -9832,4 +9832,58 @@ if(typeof _ol==="function")window.openLogin=function(showFounder){var r=_ol(show
 try{decorate()}catch(e){}
 })();
 </script>
+
+<script>
+/* ===== 游客头像个人中心资料介绍（创始人2026-12-15）=====
+   点游客头像直接显示完整个人中心：头像/昵称/身份等级/信仰号/座驾/勋章/资料介绍/真实记录；
+   游客不串创始人身份；登录后显示本人资料；顶部返回由 openPage 提供。 */
+(function(){
+function esc2(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function store2(k){try{return typeof store==="function"?store(k):JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+window.xyBrPersonal=function(){
+ var m=(typeof me==="function")?me():{name:"游客",num:"guest",level:"LV1",badge:"游客",ava:"游",mount:"🌱 白鸽信使",medals:["🌱"]};
+ var logged=(typeof currentUser!=="undefined"&&currentUser);
+ var favs=store2("xy_br_fav")||[],hist=store2("xy_br_hist")||[],dls=store2("xy_br_dl")||store2("xy_br_off")||[];
+ var intro=logged?(m.intro||m.signature||"愿恩典与平安常与你同在"):"游客身份浏览中 · 还没有登录账号。登录/注册后可同步书签、历史、聊天和个人资料，换手机也不丢；现在也能正常搜索、浏览和小程序。";
+ var badge=m.badge||(logged?"信仰用户":"游客");
+ var medals=Array.isArray(m.medals)?m.medals.join(" "):(m.medals||"🌱");
+ var avaInner=m.avaImg?'<img src="'+esc2(m.avaImg)+'" alt="头像" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':esc2(m.ava||String(m.name||"游").slice(0,1));
+ function row(icon,title,sub,fn){return '<button onclick="'+fn+'" style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:#fff;padding:16px;border-bottom:1px solid #f3f3f3;font-size:17px;cursor:pointer"><span style="font-size:24px;width:34px;text-align:center">'+icon+'</span><span style="flex:1;min-width:0"><b style="display:block">'+title+'</b><small style="color:#888;font-size:13px">'+sub+'</small></span><span style="color:#bbb">›</span></button>'}
+ openPage("个人中心",
+ '<div style="background:linear-gradient(135deg,#12305e,#07c160);color:#fff;text-align:center;padding:28px 18px 22px">'
+ +'<div aria-label="头像" style="width:84px;height:84px;margin:0 auto;border-radius:50%;background:linear-gradient(135deg,#fff8d6,#f5c542);color:#12305e;display:grid;place-items:center;font-size:38px;font-weight:800;overflow:hidden;border:3px solid rgba(255,255,255,.85)">'+avaInner+'</div>'
+ +'<h3 style="margin:12px 0 4px;font-size:23px">'+esc2(m.name)+'</h3>'
+ +'<div style="opacity:.95">'+esc2(badge)+' · '+esc2(m.level||"LV1")+'</div>'
+ +'<div style="opacity:.9;margin-top:4px">信仰号 '+esc2(String(m.num))+'</div></div>'
+ +'<div style="background:#fff;padding:16px 18px;border-bottom:1px solid #f3f3f3;line-height:1.8">'
+ +'<b style="font-size:17px">资料介绍</b>'
+ +'<p style="margin:8px 0;color:#333">'+esc2(intro)+'</p>'
+ +'<div style="color:#666;font-size:14px">座驾：'+esc2(m.mount||"🌱 白鸽信使")+'<br>勋章：'+esc2(medals)+'<br>地区：中国 · 状态：'+(logged?"已登录":"游客浏览")+'</div>'
+ +'<div style="display:flex;gap:10px;margin-top:14px;text-align:center">'
+ +'<div style="flex:1;background:#f6f8f7;border-radius:12px;padding:10px"><b style="font-size:19px">'+favs.length+'</b><br><small style="color:#888">书签</small></div>'
+ +'<div style="flex:1;background:#f6f8f7;border-radius:12px;padding:10px"><b style="font-size:19px">'+hist.length+'</b><br><small style="color:#888">历史记录</small></div>'
+ +'<div style="flex:1;background:#f6f8f7;border-radius:12px;padding:10px"><b style="font-size:19px">'+(Array.isArray(dls)?dls.length:0)+'</b><br><small style="color:#888">下载/离线</small></div></div></div>'
+ +row("👤",logged?"切换账号":"登录 / 注册",logged?"换一个账号登录，数据互不串号":"邮箱/手机号注册登录，各大平台logo登录","xySwitchAccount()")
+ +row("🌐","各大平台登录","GitHub·谷歌·QQ·微信·抖音·快手等品牌logo","openLogin()")
+ +(logged?row("🚪","退出登录","退出后为游客浏览","logout();xyBrowser()"):"")
+ +row("🧩","小程序","小程序中心，信仰主页也在里面","openMini()")
+ +row("🧩","插件扩展","插件中心，点安装就能用","openPlugins()")
+ +row("⭐","书签","已收藏 "+favs.length+" 个网页","xyBrFavList()")
+ +row("🕘","历史记录","已记录 "+hist.length+" 条","xyBrHistList()")
+ +row("⬇️","下载内容","下载和离线保存","xyBrDlList()")
+ +row("⚙️","浏览器设置","纯浏览器设置，插件小程序都在","xyBrSettings()"));
+};
+function labelAvatars(){
+ var m=(typeof me==="function")?me():{name:"游客",ava:"游"};
+ var label=(typeof currentUser!=="undefined"&&currentUser)?String(m.name||"我").slice(0,1):"游";
+ document.querySelectorAll('button[aria-label="个人中心"]').forEach(function(b){
+  b.textContent=label;b.title="个人中心资料介绍";b.setAttribute("aria-label","个人中心资料介绍");
+  b.style.fontWeight="800";b.style.fontSize="16px";
+ });
+}
+var _br=window.xyBrowser;
+if(typeof _br==="function")window.xyBrowser=function(){var r=_br.apply(this,arguments);try{labelAvatars()}catch(e){}return r};
+try{labelAvatars()}catch(e){}
+})();
+</script>
 </body></html>
