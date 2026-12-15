@@ -11669,4 +11669,141 @@ window.wbPatrol=async function(){
 wbPatrol=window.wbPatrol;
 })();
 </script>
+<script>
+/* ===== AI模式板块（创始人2026-12-15截图）：聊天/动态/点子/目标/空间/文件库/设置/侧栏 =====
+   像截图那样：底部栏切换板块，左上☰打开侧栏（搜索/主聊天/旁聊/文件库/设置）。
+   内容真实：动态读公告与朋友圈，目标/点子本机保存可增删勾选，文件库读下载/收藏/书签真实记录。 */
+(function(){
+function E(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function LS(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k))}catch(e){}try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var cur="chat";
+var TABS=[["chat","💬","聊天"],["feed","📰","动态"],["ideas","💡","点子"],["goals","✅","目标"],["spaces","🧩","空间"],["files","🗂️","文件库"]];
+function card(inner){return '<div style="background:#fff;border:1px solid #eee;border-radius:16px;padding:14px 16px;margin:10px 0;line-height:1.75">'+inner+'</div>'}
+function btn(label,onclick,primary){return '<button onclick="'+onclick+'" style="border:'+(primary?"0":"1px solid #ddd")+';background:'+(primary?"#07c160":"#fff")+';color:'+(primary?"#fff":"#333")+';border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer;margin:6px 8px 0 0">'+label+'</button>'}
+function head(t,sub){return '<h2 style="font-size:26px;margin:6px 2px 2px">'+t+'</h2><p style="color:#888;margin:0 2px 8px;line-height:1.7">'+sub+'</p>'}
+
+function feedHtml(){
+ var ann=LS("xy_announce")||[];
+ var moms=(typeof moments!=="undefined"&&Array.isArray(moments))?moments.slice(0,5):[];
+ var verses=[["以赛亚书 41:10","你不要害怕，因为我与你同在；不要惊惶，因为我是你的神。"],["诗篇 23:1","耶和华是我的牧者，我必不致缺乏。"],["约翰福音 3:16","神爱世人，甚至将他的独生子赐给他们，叫一切信他的，不至灭亡，反得永生。"],["腓立比书 4:13","我靠着那加给我力量的，凡事都能做。"],["诗篇 119:105","你的话是我脚前的灯，是我路上的光。"],["马太福音 11:28","凡劳苦担重担的人，可以到我这里来，我就使你们得安息。"],["箴言 3:5","你要专心仰赖耶和华，不可倚靠自己的聪明。"]];
+ var v=verses[Math.floor(Date.now()/864e5)%verses.length];
+ var h=head("动态","今天值得看的，都在这里。");
+ h+=card('<b>📖 今日经文 · '+E(v[0])+'</b><div style="margin-top:4px">「'+E(v[1])+'」</div>'+btn("让 AI 讲解","xyAiHubAsk('给我讲解这节经文："+E(v[0])+"')",1));
+ ann.slice(0,4).forEach(function(a){h+=card('<b>📣 '+E(a.title||"信仰公告")+'</b><div style="color:#555">'+E(a.body||"")+'</div>')});
+ moms.forEach(function(m){h+=card('<div>'+E(String(m.text||"").slice(0,180))+'</div><div style="color:#999;font-size:13px;margin-top:4px">❤️ '+((m.likes||[]).length)+' · 💬 '+((m.comments||[]).length)+'</div>')});
+ h+='<div style="padding:4px 0 10px">'+btn("打开朋友圈看全部","openMoments()",1)+btn("问 AI 今天有什么新鲜事","xyAiHubAsk('今天有什么值得关注的新鲜事？')")+'</div>';
+ return h;
+}
+function ideasHtml(){
+ var mine=LS("xy_ai_ideas")||[];
+ var seeds=["帮我把信仰浏览器做得更好用，给我三个新点子","给我一个今天就能开始的读经计划","帮我想一个感恩主题的朋友圈文案","教我一道简单好吃的家常菜","帮我规划一次周末短途出行"];
+ var h=head("点子","我一直在想各种新奇的方式来帮你，点一个就能开始。");
+ h+='<div style="display:flex;gap:8px;margin:8px 0"><input id="xyIdeaInput" placeholder="写下你的点子" style="flex:1;min-width:0;border:1px solid #ddd;border-radius:999px;height:44px;padding:0 16px;font-size:16px;outline:none"><button onclick="xyAiIdeaAdd()" style="flex:none;border:0;border-radius:999px;background:#07c160;color:#fff;font-weight:700;padding:0 20px;cursor:pointer">添加</button></div>';
+ mine.forEach(function(t,i){h+=card('<b>💡 '+E(t)+'</b><div>'+btn("让 AI 做成计划","xyAiHubAsk('帮我把这个点子做成具体计划："+E(t).replace(/'/g,"")+"')",1)+btn("删除","xyAiIdeaDel("+i+")")+'</div>')});
+ h+='<div style="color:#888;margin:14px 2px 2px;font-weight:700">AI 建议</div>';
+ seeds.forEach(function(t){h+=card('<b>'+E(t)+'</b><div>'+btn("立即开始","xyAiHubAsk('"+E(t).replace(/'/g,"")+"')",1)+'</div>')});
+ return h;
+}
+function goalsHtml(){
+ var gs=LS("xy_ai_goals")||[];
+ var done=gs.filter(function(g){return g.done}).length;
+ var h=head("目标",gs.length?("已完成 "+done+" / "+gs.length+"，继续加油。"):"把想做的事写下来，我陪你一步步完成。");
+ h+='<div style="display:flex;gap:8px;margin:8px 0"><input id="xyGoalInput" placeholder="添加一个目标" style="flex:1;min-width:0;border:1px solid #ddd;border-radius:999px;height:44px;padding:0 16px;font-size:16px;outline:none"><button onclick="xyAiGoalAdd()" style="flex:none;border:0;border-radius:999px;background:#07c160;color:#fff;font-weight:700;padding:0 20px;cursor:pointer">添加</button></div>';
+ if(!gs.length)h+=card('<span style="color:#888">还没有目标。点下面任意一个加进来，或自己写一个。</span>');
+ gs.forEach(function(g,i){h+=card('<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" '+(g.done?"checked":"")+' onchange="xyAiGoalToggle('+i+')" style="width:22px;height:22px;margin-top:2px"><span style="flex:1;'+(g.done?"text-decoration:line-through;color:#999":"")+'"><b>'+E(g.t)+'</b></span></label><div>'+btn("让 AI 帮我拆步骤","xyAiHubAsk('帮我把这个目标拆成具体步骤："+E(g.t).replace(/'/g,"")+"')")+btn("删除","xyAiGoalDel("+i+")")+'</div>')});
+ ["每天读一章圣经","每天祷告十分钟","每周运动三次","把信仰分享给一位朋友"].forEach(function(t){h+=btn("＋ "+t,"xyAiGoalSeed('"+t+"')")});
+ return h;
+}
+function spacesHtml(){
+ var h=head("空间","你的信仰、福音和小程序，都在这里进。");
+ var items=[["🕊️","信仰","消息、通讯录、发现、朋友圈","xyAiHubGoChat()"],["✨","福音传递爱","原来的网站，原样打开","xyBrowser('https://szxfuyin.com/')"],["🌐","信仰浏览器","Xinyang 纯网址主页，搜什么看什么","xyBrowser()"],["🧩","小程序中心","点开就能用能玩","openPlugins()"],["🤖","AI 大模型中心","免费模型最新优先、自动切换","openAIcenter()"],["📹","视频号","看视频、发视频","openVideos()"]];
+ items.forEach(function(x){h+=card('<div style="display:flex;gap:12px;align-items:center"><span style="font-size:30px">'+x[0]+'</span><span style="flex:1"><b>'+x[1]+'</b><br><span style="color:#888">'+x[2]+'</span></span>'+btn("打开",x[3],1)+'</div>')});
+ return h;
+}
+function filesHtml(){
+ var dl=LS("xy_downloads")||[],fav=LS("xy_br_fav")||[],hist=LS("xy_br_hist")||[];
+ var favs=(typeof favorites!=="undefined"&&Array.isArray(favorites))?favorites:[];
+ var h=head("文件库","下载、收藏和书签的真实记录都在这里。");
+ h+=card('<b>⬇️ 下载记录 '+dl.length+' 条</b>'+(dl.length?dl.slice(0,8).map(function(d){return '<div style="word-break:break-all;color:#555;margin-top:6px">'+E(d.name||d.url||"")+'</div>'}).join(""):'<div style="color:#888">还没有下载记录，在浏览器里下载文件后会出现在这里。</div>'));
+ h+=card('<b>⭐ 我的收藏 '+favs.length+' 条</b>'+(favs.length?favs.slice(0,8).map(function(f){return '<div style="color:#555;margin-top:6px">'+E(f)+'</div>'}).join(""):'<div style="color:#888">还没有收藏，在动态或视频里点收藏即可保存。</div>'));
+ h+=card('<b>🔖 浏览器书签 '+fav.length+' 个 · 🕘 历史 '+hist.length+' 条</b><div>'+btn("看书签","xyBrFavList()")+btn("看历史记录","xyBrHistList()")+btn("看下载","xyBrDlList()")+'</div>');
+ return h;
+}
+function settingsHtml(){
+ var h=head("设置","AI模式和信仰的设置都在这里。");
+ var items=[["🤖","AI 大模型中心","免费模型、自己定义的模型","openAIcenter()"],["⚙️","信仰设置","账号与安全、通知、字体","openSettings()"],["🔔","通知中心","系统与消息通知","openNotifications()"],["🗑️","清空 AI 对话","只清 AI模式聊天记录","xyAiModeClear();xyAiHubTab('chat')"],["🐞","报告问题","把问题发给 AI，我来帮你看","xyAiHubReport()"]];
+ items.forEach(function(x){h+=card('<div style="display:flex;gap:12px;align-items:center"><span style="font-size:26px">'+x[0]+'</span><span style="flex:1"><b>'+x[1]+'</b><br><span style="color:#888">'+x[2]+'</span></span>'+btn("打开",x[3],1)+'</div>')});
+ h+=card('<span style="color:#888">信仰 AI模式 · 问什么答什么 · 免费模型最新优先自动切换</span>');
+ return h;
+}
+var PANELS={feed:feedHtml,ideas:ideasHtml,goals:goalsHtml,spaces:spacesHtml,files:filesHtml,settings:settingsHtml};
+
+window.xyAiHubTab=function(tab){
+ cur=tab;xyAiHubCloseDrawer();
+ var panel=document.getElementById("xyAiPanel");if(!panel)return;
+ document.querySelectorAll("[data-xy-ai-chat]").forEach(function(el){el.style.display=tab==="chat"?"":"none"});
+ if(tab==="chat"){panel.style.display="none";var m=document.getElementById("xyAiModeMsgs");if(m)m.scrollTop=m.scrollHeight}
+ else{panel.style.display="block";panel.innerHTML=PANELS[tab]?PANELS[tab]():"";panel.scrollTop=0}
+ document.querySelectorAll("[data-xy-ai-tab]").forEach(function(b){var on=b.getAttribute("data-xy-ai-tab")===tab;b.style.color=on?"#07c160":"#666";b.style.fontWeight=on?"800":"400"});
+ var title=document.getElementById("xyAiHubTitle");
+ if(title){var t=TABS.filter(function(x){return x[0]===tab})[0];title.textContent=tab==="settings"?"设置":(t?t[2]:"AI模式")}
+};
+window.xyAiHubAsk=function(q){window.xyAiHubTab("chat");if(typeof window.xyAiModeAsk==="function")window.xyAiModeAsk(q)};
+window.xyAiHubReport=function(){window.xyAiHubTab("chat");var i=document.getElementById("xyAiModeInput");if(i){i.value="我遇到了一个问题：";i.focus()}};
+window.xyAiHubGoChat=function(){try{while(typeof pageStack!=="undefined"&&pageStack.length)pageStack.pop();if(typeof showPage==="function")showPage();if(typeof switchTab==="function")switchTab("msg")}catch(e){}};
+window.xyAiIdeaAdd=function(){var i=document.getElementById("xyIdeaInput");if(!i||!i.value.trim())return;var a=LS("xy_ai_ideas")||[];a.unshift(i.value.trim());LS("xy_ai_ideas",a.slice(0,50));window.xyAiHubTab("ideas")};
+window.xyAiIdeaDel=function(i){var a=LS("xy_ai_ideas")||[];a.splice(i,1);LS("xy_ai_ideas",a);window.xyAiHubTab("ideas")};
+window.xyAiGoalAdd=function(){var i=document.getElementById("xyGoalInput");if(!i||!i.value.trim())return;window.xyAiGoalSeed(i.value.trim())};
+window.xyAiGoalSeed=function(t){var a=LS("xy_ai_goals")||[];if(!a.some(function(g){return g.t===t}))a.unshift({t:t,done:false});LS("xy_ai_goals",a.slice(0,50));window.xyAiHubTab("goals")};
+window.xyAiGoalToggle=function(i){var a=LS("xy_ai_goals")||[];if(a[i])a[i].done=!a[i].done;LS("xy_ai_goals",a);window.xyAiHubTab("goals")};
+window.xyAiGoalDel=function(i){var a=LS("xy_ai_goals")||[];a.splice(i,1);LS("xy_ai_goals",a);window.xyAiHubTab("goals")};
+
+window.xyAiHubCloseDrawer=function(){var d=document.getElementById("xyAiDrawer");if(d)d.remove()};
+window.xyAiHubDrawer=function(){
+ window.xyAiHubCloseDrawer();
+ var hist=LS("xy_ai_mode_hist")||[];
+ var asks=hist.filter(function(m){return m.role==="user"}).slice(-6).reverse();
+ var d=document.createElement("div");d.id="xyAiDrawer";
+ d.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.35)";
+ function row(icon,label,onclick,sub){return '<button onclick="'+onclick+'" style="display:flex;gap:14px;align-items:center;width:100%;border:0;background:none;padding:15px 18px;font-size:17px;text-align:left;cursor:pointer;color:#222"><span style="font-size:22px;width:28px;text-align:center">'+icon+'</span><span style="flex:1">'+label+(sub?'<br><small style="color:#999;font-size:13px">'+sub+'</small>':"")+'</span></button>'}
+ d.innerHTML='<div style="position:absolute;left:0;top:0;bottom:0;width:min(82vw,330px);background:#fff;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom));box-shadow:4px 0 24px rgba(0,0,0,.2)">'
+ +'<div style="padding:0 18px 10px"><input id="xyAiDrawerQ" placeholder="🔍 搜索问题，点发送问 AI" style="width:100%;box-sizing:border-box;border:1px solid #eee;background:#f7f7f7;border-radius:999px;height:44px;padding:0 16px;font-size:16px;outline:none"></div>'
+ +row("💬","主聊天","xyAiHubTab('chat')")
+ +'<div style="color:#999;padding:12px 18px 2px;font-size:14px">标签页</div>'
+ +TABS.map(function(t){return row(t[1],t[2],"xyAiHubTab('"+t[0]+"')")}).join("")
+ +'<div style="color:#999;padding:12px 18px 2px;font-size:14px">旁聊 · 最近问过</div>'
+ +(asks.length?asks.map(function(m){return row("↩️",E(String(m.text).slice(0,26)),"xyAiHubAsk('"+E(m.text).replace(/'/g,"")+"')")}).join(""):'<div style="color:#bbb;padding:8px 18px">还没有问过问题</div>')
+ +'<div style="border-top:1px solid #f0f0f0;margin-top:10px;padding-top:6px"></div>'
+ +row("🐞","报告问题","xyAiHubReport()")
+ +row("⚙️","设置","xyAiHubTab('settings')")
+ +'</div>';
+ d.addEventListener("click",function(e){if(e.target===d)window.xyAiHubCloseDrawer()});
+ document.body.appendChild(d);
+ var q=document.getElementById("xyAiDrawerQ");
+ if(q)q.addEventListener("keydown",function(e){if(e.key==="Enter"&&q.value.trim())window.xyAiHubAsk(q.value.trim())});
+};
+
+function decorate(){
+ var msgs=document.getElementById("xyAiModeMsgs");if(!msgs)return;
+ var wrap=msgs.parentElement;if(!wrap||wrap.querySelector("#xyAiHubBar"))return;
+ Array.prototype.slice.call(wrap.children).forEach(function(el){el.setAttribute("data-xy-ai-chat","1")});
+ var bar=document.createElement("div");bar.id="xyAiHubBar";
+ bar.style.cssText="flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid #eee";
+ bar.innerHTML='<button onclick="xyAiHubDrawer()" aria-label="侧栏" style="border:0;background:#f5f5f5;border-radius:50%;width:42px;height:42px;font-size:20px;cursor:pointer">☰</button>'
+ +'<span style="flex:1;text-align:center;font-size:17px;font-weight:800" id="xyAiHubTitle">聊天</span>'
+ +'<button onclick="if(window.xyMuseCallStart)xyMuseCallStart()" aria-label="语音通话" style="border:0;background:#f5f5f5;border-radius:50%;width:42px;height:42px;font-size:19px;cursor:pointer">📞</button>';
+ wrap.insertBefore(bar,wrap.firstChild);
+ var panel=document.createElement("div");panel.id="xyAiPanel";
+ panel.style.cssText="flex:1;overflow-y:auto;padding:12px 14px;min-height:0;display:none;background:#f7f7f7";
+ wrap.insertBefore(panel,msgs.nextSibling);
+ var nav=document.createElement("div");
+ nav.style.cssText="flex:none;display:flex;background:#fff;border-top:1px solid #eee;padding:6px 2px calc(6px + env(safe-area-inset-bottom))";
+ nav.innerHTML=TABS.map(function(t){return '<button data-xy-ai-tab="'+t[0]+'" onclick="xyAiHubTab(\''+t[0]+'\')" style="flex:1;border:0;background:none;cursor:pointer;font-size:12px;color:#666;padding:4px 0;line-height:1.5"><span style="font-size:21px;display:block">'+t[1]+'</span>'+t[2]+'</button>'}).join("");
+ wrap.appendChild(nav);
+ window.xyAiHubTab("chat");
+}
+var _ai=window.xyBrAI;
+if(typeof _ai==="function")window.xyBrAI=function(){var r=_ai.apply(this,arguments);try{decorate()}catch(e){}return r};
+})();
+</script>
 </body></html>
