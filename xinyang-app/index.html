@@ -9888,4 +9888,192 @@ if(typeof _br==="function")window.xyBrowser=function(){var r=_br.apply(this,argu
 try{labelAvatars()}catch(e){}
 })();
 </script>
+<script>
+/* ===== 游客在线登记 + 创始人可发信息（2026-12-15）=====
+   游客/用户打开信仰即向 Supabase Realtime Presence 登记心跳（真实在线，0就是0）；
+   创始人只观察不登记（隐藏规则不变），消息列表顶部显示真实在线游客，点开可发信息；
+   游客收到显示为「信仰官方」（不暴露创始人账号），可回复；离线留言排队，收到确认才清。 */
+(function(){
+if(window.__xyPresenceV1)return;window.__xyPresenceV1=1;
+function S(k,v){try{return store(k,v)}catch(e){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e2){}}}
+var gid=S("xy_guest_id");
+if(!gid){gid="g"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);S("xy_guest_id",gid)}
+function kind(){return (typeof currentUser!=="undefined"&&currentUser)?(currentUser.founder?"founder":"user"):"guest"}
+function myId(){return kind()==="guest"?gid:("u"+String(currentUser.num))}
+function myName(){return kind()==="guest"?("游客"+gid.slice(-4).toUpperCase()):String(currentUser.name||"信仰家人")}
+function device(){var u=navigator.userAgent||"";if(/iPhone|iPad/.test(u))return "苹果手机";if(/Android/.test(u))return "安卓手机";return "电脑"}
+var online={};window.xyOnlineGuests=function(){return Object.keys(online).map(function(k){return online[k]}).filter(function(m){return m&&m.kind==="guest"&&m.id!==gid})};
+var ws=null,ref=0,joined=false,curKey="",trackTimer=null;
+function send(o){try{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}catch(e){}}
+function track(){
+ if(!joined)return;
+ var meta=kind()==="founder"?{id:curKey.split(":")[0],name:"信仰官方",kind:"official",device:device(),ts:Date.now()}
+  :{id:myId(),name:myName(),kind:kind(),num:kind()==="guest"?gid:String(currentUser.num),device:device(),ts:Date.now()};
+ send({topic:"realtime:xy-presence-v1",event:"presence",payload:{type:"presence",event:"track",payload:meta},ref:String(++ref)});
+}
+function applyState(state){
+ online={};
+ Object.keys(state||{}).forEach(function(k){var metas=(state[k]&&state[k].metas)||[];if(metas.length)online[k]=metas[metas.length-1]});
+ renderOnlineRow();flushQueue();
+}
+function connect(){
+ var key=kind()==="founder"?("obs"+Math.random().toString(36).slice(2,10)):myId();
+ curKey=key+":"+kind();
+ try{ws=new WebSocket(SB_URL.replace("https://","wss://")+"/realtime/v1/websocket?apikey="+encodeURIComponent(SB_ANON)+"&vsn=1.0.0")}catch(e){return}
+ ws.onopen=function(){send({topic:"realtime:xy-presence-v1",event:"phx_join",payload:{config:{broadcast:{ack:false,self:false},presence:{key:key}},access_token:SB_ANON},ref:String(++ref)})};
+ ws.onmessage=function(ev){try{var m=JSON.parse(ev.data);
+  if(m.event==="phx_reply"&&m.payload&&m.payload.status==="ok"&&!joined){joined=true;track()}
+  else if(m.event==="presence_state")applyState(m.payload);
+  else if(m.event==="presence_diff"){
+   var j=(m.payload&&m.payload.joins)||{},l=(m.payload&&m.payload.leaves)||{};
+   Object.keys(j).forEach(function(k){var metas=j[k].metas||[];if(metas.length)online[k]=metas[metas.length-1]});
+   Object.keys(l).forEach(function(k){delete online[k]});
+   renderOnlineRow();flushQueue();
+  }
+ }catch(e){}};
+ ws.onclose=function(){joined=false;setTimeout(connect,4000)};
+ if(trackTimer)clearInterval(trackTimer);
+ trackTimer=setInterval(function(){track();flushQueue()},90000);
+ setInterval(function(){try{if(ws&&ws.readyState===1)send({topic:"phoenix",event:"heartbeat",payload:{},ref:String(++ref)})}catch(e){}},25000);
+}
+/* 身份变化（登录/退出/创始人）自动重新登记 */
+setInterval(function(){
+ var want=(kind()==="founder"?"obs":myId())+":"+kind();
+ if(curKey&&curKey.split(":")[1]!==kind()){try{ws&&ws.close()}catch(e){}}
+},5000);
+/* ---- 离线留言队列：收到对方确认才清 ---- */
+var queue=S("xy_dm_queue")||[];
+function saveQueue(){S("xy_dm_queue",queue.slice(-100))}
+function flushQueue(){
+ if(!queue.length)return;
+ queue.slice().forEach(function(q){
+  var targetOnline=q.to==="88888888"||!!online[q.to]||!!online["u"+q.to];
+  if(targetOnline&&typeof xyRT==="function"){try{xyRT("xy-user-"+q.to).send("chat",q.entry)}catch(e){}}
+ });
+}
+window.xyDmAck=function(mid){
+ var n=queue.length;queue=queue.filter(function(q){return q.entry.mid!==mid});
+ if(queue.length!==n)saveQueue();
+};
+/* 包装真人发送：创始人发给游客显示信仰官方；全部入队等确认（离线留言） */
+if(typeof xySendToPeer==="function"){
+ var _send=xySendToPeer;
+ window.xySendToPeer=function(toNum,entry){
+  var e=_send(toNum,entry);
+  if(kind()==="founder"&&/^g/.test(String(toNum))){e.fromName="信仰官方";e.fromNum="official"}
+  if(entry&&entry.type==="chat"&&(/ ^g/.test(" "+toNum)||/^g/.test(String(toNum))||String(toNum)==="88888888")){
+   if(!queue.some(function(q){return q.entry.mid===e.mid})){queue.push({to:String(toNum),entry:e});saveQueue()}
+  }
+  return e;
+ };
+}
+/* 接收：游客收官方消息 / 创始人收游客回复 */
+function ensureOfficialContact(){
+ if(typeof xyFriends==="undefined")return null;
+ var f=xyFriends.find(function(x){return x.id==="official-dm"});
+ if(!f){f={id:"official-dm",name:"信仰官方",num:"official",level:"LV90",badge:"官方",ava:"🕊️",bg:"linear-gradient(135deg,#12305e,#07c160)",mount:"🕊️ 白鸽信使",mountCls:"green",medals:["🌱","⭐"],ai:false,real:true};
+  xyFriends.push(f);if(typeof xySaveFriends==="function")xySaveFriends();if(typeof xyMergePeople==="function")xyMergePeople();
+  if(typeof MSG_ORDER!=="undefined"&&MSG_ORDER.indexOf(f.id)<0)MSG_ORDER.push(f.id);}
+ return f;
+}
+function onDm(e){
+ if(!e||!e.mid)return;
+ if(e.type==="dm_ack"){window.xyDmAck(e.ackMid);return}
+ if(e.type!=="chat")return;
+ var seen=S("xy_dm_seen")||{};if(seen[e.mid])return;seen[e.mid]=1;S("xy_dm_seen",seen);
+ /* 回确认给发送方 */
+ try{var ackTo=e.fromNum==="official"?"88888888":String(e.fromNum);
+  xyRT("xy-user-"+ackTo).send("dm_ack",{type:"dm_ack",mid:"ack"+e.mid,ackMid:e.mid,toNum:ackTo});}catch(err){}
+ if(kind()==="guest"&&String(e.toNum)===gid){
+  var f=ensureOfficialContact();if(!f)return;
+  pushMsg(f.id,{from:"them",text:e.text||"",time:e.time||Date.now(),mid:e.mid});
+  if(typeof curChat!=="undefined"&&curChat===f.id)renderChat();
+  else{unread[f.id]=(unread[f.id]||0)+1;saveAll();renderMessages()}
+  toast("💬 信仰官方 发来消息");return;
+ }
+ if(kind()==="founder"&&String(e.toNum)==="88888888"&&/^g/.test(String(e.fromNum||""))){
+  var fr=xyAddFriendRecord({name:e.fromName||("游客"+String(e.fromNum).slice(-4).toUpperCase()),num:String(e.fromNum)});
+  if(!fr)return;
+  pushMsg(fr.id,{from:"them",text:e.text||"",time:e.time||Date.now(),mid:e.mid});
+  if(typeof curChat!=="undefined"&&curChat===fr.id)renderChat();
+  else{unread[fr.id]=(unread[fr.id]||0)+1;saveAll();renderMessages()}
+  toast("💬 "+(e.fromName||"游客")+" 发来消息");return;
+ }
+}
+function listenDm(){
+ if(typeof xyRT!=="function")return;
+ if(kind()==="guest")xyRT("xy-user-"+gid,function(ev,p){onDm(p)});
+ if(kind()==="founder")xyRT("xy-user-88888888",function(ev,p){onDm(p)});
+}
+setInterval(listenDm,6000);setTimeout(listenDm,1500);
+/* 游客在官方聊天里回复 -> 发到创始人通道（带游客ID） */
+if(typeof deliver==="function"){
+ var _deliver=deliver;
+ window.deliver=function(msg,imgInfo){
+  if(typeof curChat!=="undefined"&&curChat==="official-dm"){
+   pushMsg(curChat,msg);renderChat();
+   var entry={type:"chat",text:msg.text||"",mid:msg.mid||("x"+Date.now()+Math.random().toString(36).slice(2,8)),fromNum:gid,fromName:myName(),toNum:"88888888",time:Date.now()};
+   try{xyRT("xy-user-88888888").send("chat",entry)}catch(e){}
+   queue.push({to:"88888888",entry:entry});saveQueue();
+   return;
+  }
+  return _deliver(msg,imgInfo);
+ };
+}
+/* ---- 创始人消息列表：真实在线游客 ---- */
+function renderOnlineRow(){
+ if(kind()!=="founder")return;
+ var list=document.getElementById("msgList");if(!list)return;
+ var old=document.getElementById("xyOnlineRow");if(old)old.remove();
+ var guests=window.xyOnlineGuests();
+ var b=document.createElement("button");
+ b.id="xyOnlineRow";b.type="button";
+ b.style.cssText="display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid #eee;background:#f0fff4;padding:14px 16px;cursor:pointer";
+ b.innerHTML='<span style="width:46px;height:46px;border-radius:12px;background:#07c160;color:#fff;display:grid;place-items:center;font-size:22px;flex:none">🟢</span>'
+  +'<span style="flex:1;min-width:0"><b style="display:block;font-size:16px">在线游客 '+guests.length+' 人</b>'
+  +'<small style="color:#666">'+(guests.length?guests.map(function(g){return esc(g.name||"游客")}).join("、"):"现在没有游客在线，游客打开信仰就会出现在这里")+'</small></span>'
+  +'<span style="font-size:20px;color:#999">›</span>';
+ b.onclick=function(){window.xyOpenOnlineGuests()};
+ list.insertBefore(b,list.firstChild);
+}
+window.xyOpenOnlineGuests=function(){
+ var guests=window.xyOnlineGuests();
+ var html=guests.length?guests.map(function(g){
+   var t=g.ts?new Date(g.ts):null;
+   return '<button class="row" style="width:100%;text-align:left" onclick="xyChatGuest(\''+g.id+'\',\''+esc(g.name||"游客")+'\')">'
+    +'<span class="ava" style="background:#07c160;color:#fff">游</span>'
+    +'<span class="grow"><span class="name">'+esc(g.name||"游客")+' 🟢在线</span>'
+    +'<span class="sub">'+esc(g.device||"")+(t?" · "+t.getHours()+":"+String(t.getMinutes()).padStart(2,"0")+" 打开":"")+' · 点开可发信息</span></span>'
+    +'<span class="chev">›</span></button>';
+  }).join("")
+  :'<div class="card muted">现在没有游客在线（真实人数 0）。游客打开信仰后会自动登记出现在这里。</div>';
+ openPage("🟢 在线游客 "+guests.length+" 人",html);
+};
+window.xyChatGuest=function(id,name){
+ var f=xyAddFriendRecord({name:name||("游客"+String(id).slice(-4).toUpperCase()),num:String(id)});
+ if(f)openChat(f.id);
+};
+if(typeof renderMessages==="function"){
+ var _rm=renderMessages;
+ window.renderMessages=function(){var r=_rm.apply(this,arguments);try{renderOnlineRow()}catch(e){}return r};
+}
+/* ---- 修家人群预览残留假人数（本地旧种子文字） ---- */
+try{
+ if(typeof chats!=="undefined"){
+  var changed=false;
+  Object.keys(chats).forEach(function(k){
+   (chats[k]||[]).forEach(function(m){
+    if(m&&typeof m.text==="string"&&/128人|12800/.test(m.text)){
+     m.text=m.text.replace(/12800/g,"0").replace(/128人/g,"7人");changed=true;
+    }
+   });
+  });
+  if(changed){saveAll();if(typeof renderMessages==="function")renderMessages()}
+ }
+}catch(e){}
+connect();
+setTimeout(renderOnlineRow,2500);
+})();
+</script>
 </body></html>
+
