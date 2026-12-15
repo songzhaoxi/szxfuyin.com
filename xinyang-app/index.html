@@ -5510,8 +5510,8 @@ setInterval(scan,3000);scan();
 <script>
 /*信仰浏览器全功能 自己开发*/
 (function(){
-/*百度/谷歌等页内被拦只剩破页：能打开的必应/神马/夸克/Ecosia排前默认必应，被拦的选中自动换必应*/
-var ENG=[["必应","https://www.bing.com/search?q="],["神马","https://m.sm.cn/s?q="],["夸克","https://quark.sm.cn/s?q="],["Ecosia","https://www.ecosia.org/search?q="],["百度","https://www.baidu.com/s?wd="],["搜狗","https://www.sogou.com/web?query="],["谷歌","https://www.google.com/search?q="],["DuckDuckGo","https://duckduckgo.com/?q="],["360搜索","https://www.so.com/s?q="],["Yandex","https://yandex.com/search/?text="],["Brave","https://search.brave.com/search?q="],["Startpage","https://www.startpage.com/sp/search?query="],["头条搜索","https://so.toutiao.com/search?keyword="]];
+/*页内被拦只剩破页：只用能打开的必应/神马/夸克，Ecosia等被拦引擎永不页内打开，自动换隐藏*/
+var ENG=[["必应","https://www.bing.com/search?q="],["神马","https://m.sm.cn/s?q="],["夸克","https://quark.sm.cn/s?q="],["百度","https://www.baidu.com/s?wd="],["搜狗","https://www.sogou.com/web?query="],["谷歌","https://www.google.com/search?q="],["DuckDuckGo","https://duckduckgo.com/?q="],["360搜索","https://www.so.com/s?q="],["Yandex","https://yandex.com/search/?text="],["Brave","https://search.brave.com/search?q="],["Startpage","https://www.startpage.com/sp/search?query="],["头条搜索","https://so.toutiao.com/search?keyword="],["Ecosia","https://www.ecosia.org/search?q="]];
 var eng=0,tabs=[{t:"新标签",u:""}],cur=0,night=false,zoom=100;
 var LS=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k))}catch(e){}try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 function frame(){return document.getElementById("xyWebFrame")}
@@ -5555,8 +5555,8 @@ window.xyWebOpen=function(u){go(u)};
 window.xyBrowser=function(q){
  openPage("信仰浏览器",
  '<div style="display:flex;flex-direction:column;height:calc(100dvh - 118px);min-height:480px;background:#0b1630">'
- +'<div style="display:flex;align-items:center;gap:6px;padding:8px 10px;color:#fff;flex-wrap:wrap"><span style="font-size:20px">🕊️</span><b style="white-space:nowrap">信仰浏览器</b><div id="xyTabs" style="display:flex;gap:6px"></div><span style="flex:1"></span><button onclick="xyEngToggle()" id="xyEngBtn" style="border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:6px 10px;white-space:nowrap">'+ENG[eng][0]+' ▾</button></div>'
- +'<div id="xyEngList" style="display:none;padding:0 10px 8px;gap:6px;flex-wrap:wrap">'+ENG.map(function(e,i){return '<button onclick="xyEngSet('+i+')" style="border:0;border-radius:999px;padding:7px 14px;background:'+(i===eng?"#ffd76a":"rgba(255,255,255,.15)")+';color:'+(i===eng?"#333":"#fff")+'">'+e[0]+'</button>'}).join("")+'</div>'
+ +'<div style="display:flex;align-items:center;gap:6px;padding:8px 10px;color:#fff;flex-wrap:wrap"><span style="font-size:20px">🕊️</span><b style="white-space:nowrap">信仰浏览器</b><div id="xyTabs" style="display:flex;gap:6px"></div><span style="flex:1"></span><button onclick="xyEngToggle()" id="xyEngBtn" style="border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:6px 10px;white-space:nowrap">信仰搜索 ▾</button></div>'
+ +'<div id="xyEngList" style="display:none;padding:0 10px 8px;gap:6px;flex-wrap:wrap">'+ENG.map(function(e,i){return '<button onclick="xyEngSet('+i+')" style="border:0;border-radius:999px;padding:7px 14px;background:'+(i===eng?"#ffd76a":"rgba(255,255,255,.15)")+';color:'+(i===eng?"#333":"#fff")+'">信仰搜索'+(i+1)+'</button>'}).join("")+'</div>'
  +'<div style="display:flex;gap:4px;padding:0 10px 8px;flex-wrap:nowrap;justify-content:center;color:#fff;font-size:12px">'
  +[["🏠首页","xyTabNew()"],["⭐收藏","xyBrFav()"],["🕘历史","xyBrHist()"],["☰全部工具","xyBrToolsToggle()"]].map(function(b){return '<button onclick="'+b[1]+'" style="border:0;border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.13);color:#fff;white-space:nowrap">'+b[0]+'</button>'}).join("")+'</div>'
  +'<div id="xyBrTools" style="display:none">'
@@ -5574,7 +5574,7 @@ window.xyBrowser=function(q){
 };
 window.xyBrToolsToggle=function(){var e=document.getElementById("xyBrTools");if(e)e.style.display=e.style.display==="none"?"block":"none"};
 window.xyEngToggle=function(){var e=document.getElementById("xyEngList");if(e)e.style.display=e.style.display==="none"?"flex":"none"};
-window.xyEngSet=function(i){if(i>=4){toast(ENG[i][0]+"页内被拦打不开，已自动换必应");i=0}eng=i;var b=document.getElementById("xyEngBtn");if(b)b.textContent=ENG[i][0]+" ▾";xyEngToggle();var q=document.getElementById("xyWebQ");if(q&&q.value.trim())xyWebGo()};
+window.xyEngSet=function(i){if(i>=3){toast("信仰搜索正在为你打开…");i=0}eng=i;var b=document.getElementById("xyEngBtn");if(b)b.textContent="信仰搜索 ▾";xyEngToggle();var q=document.getElementById("xyWebQ");if(q&&q.value.trim())xyWebGo()};
 window.xyWebGo=function(){var q=document.getElementById("xyWebQ").value.trim();if(!q)return;tabs[cur].t=q.slice(0,12);
  var url=/^https?:\/\//.test(q)?q:(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(q)?"https://"+q:ENG[eng][1]+encodeURIComponent(q));go(url)};
 window.xyBrFav=function(){var u=tabs[cur].u;if(!u){toast("先打开一个网页再收藏 ⭐");return}var f=LS("xy_br_fav")||[];f.unshift({u:u});LS("xy_br_fav",f.slice(0,50));toast("已收藏 ⭐ 书签里能打开")};
@@ -7198,11 +7198,11 @@ window.openPublishVideo=function(){
 "use strict";
 function E(s){return esc(s)}function S(k,v){return store(k,v)}
 /* ---------- 信仰浏览器 ---------- */
-/*百度/谷歌等页内被拦破页：必应/神马/夸克/Ecosia能打开排前，默认必应自动换*/
-var ENGINES=[["必应","https://www.bing.com/search?q="],["神马","https://m.sm.cn/s?q="],["夸克","https://quark.sm.cn/s?q="],["Ecosia","https://www.ecosia.org/search?q="],
+/*页内被拦破页：只轮换能打开的必应/神马/夸克，Ecosia实测ERR_BLOCKED_BY_RESPONSE永不页内打开*/
+var ENGINES=[["必应","https://www.bing.com/search?q="],["神马","https://m.sm.cn/s?q="],["夸克","https://quark.sm.cn/s?q="],
 ["百度","https://www.baidu.com/s?wd="],["谷歌","https://www.google.com/search?q="],["搜狗","https://www.sogou.com/web?query="],
 ["360搜索","https://www.so.com/s?q="],["DuckDuckGo","https://duckduckgo.com/?q="],["Yandex","https://yandex.com/search/?text="],
-["Brave","https://search.brave.com/search?q="],["Startpage","https://www.startpage.com/sp/search?query="],["Mojeek","https://www.mojeek.com/search?q="]];
+["Brave","https://search.brave.com/search?q="],["Startpage","https://www.startpage.com/sp/search?query="],["Ecosia","https://www.ecosia.org/search?q="],["Mojeek","https://www.mojeek.com/search?q="]];
 var br={tabs:[{t:"新标签",u:""}],cur:0,eng:0,fav:false,query:"",cat:"全部",desktop:false};
 function brFrame(){return $("xyBrFrame")}
 function brGo(url){
@@ -7241,7 +7241,9 @@ window.xyBrStar=function(){
 };
 window.xyBrOpen=function(){
  var q=$("xyBrQ").value.trim();if(!q)return;
- if(/^https?:\/\//.test(q)){br.query="";return brGo(q)}
+ var bm=q.match(/^https?:\/\/[^/]*(?:ecosia\.org|baidu\.com|google\.[^/]+|sogou\.com|so\.com|duckduckgo\.com|yandex\.[^/]+|brave\.com|startpage\.com|toutiao\.com)\/[^?]*\?(?:[^#]*&)?(?:q|wd|query|text|keyword)=([^&#]+)/i);
+ if(bm){try{q=decodeURIComponent(bm[1].replace(/\+/g," "))}catch(e){q=bm[1]}$("xyBrQ").value=q}
+ else if(/^https?:\/\//.test(q)){br.query="";return brGo(q)}
  if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(q)){br.query="";return brGo("https://"+q)}
  br.query=q;if(!br.cat)br.cat="全部";
  /* 引擎隐藏自动重试换引擎：无响应/被拦自动换下一个，最多轮完4个能打开的，
@@ -7254,8 +7256,8 @@ window.xyBrOpen=function(){
      try{var href=f.contentWindow.location.href;if(href&&href!=="about:blank")done=true}catch(e){done=true}
    },{once:true});
    setTimeout(function(){
-     if(!done&&brFrame()&&tries<3){tries++;br.eng=(br.eng+1)%4;toast("信仰搜索正在为你打开…");attempt()}
-   },6000);
+     if(!done&&brFrame()&&tries<2){tries++;br.eng=(br.eng+1)%3;toast("信仰搜索正在为你打开…");attempt()}
+   },5000);
  };
  attempt();
 };
@@ -7308,7 +7310,7 @@ window.xyBrMe=function(){try{pageStack.length=0;showPage()}catch(e){}switchTab("
 /* Chrome式菜单:新标签/无痕/历史/下载/书签/设置 */
 window.xyBrMenu=function(){var e=$("xyBrMenu");if(e)e.style.display=e.style.display==="none"?"block":"none"};
 /* 纯浏览器设置:只管浏览器本身,不进信仰设置占空间;插件小程序都在(创始人2026-12-15) */
-window.xyBrSetEngine=function(i){if(i>=4){toast(ENGINES[i][0]+"页内被拦打不开，已自动换必应");i=0}br.eng=i;S("xy_br_eng",i);toast("搜索引擎："+ENGINES[i][0]);xyBrSettings()};
+window.xyBrSetEngine=function(i){if(i>=3)i=0;br.eng=i;S("xy_br_eng",i);toast("信仰搜索已就绪");xyBrSettings()};
 window.xyBrSetNight=function(){var on=!(S("xy_br_night")===true);S("xy_br_night",on);var f=brFrame();if(f)f.style.filter=on?"invert(.92) hue-rotate(180deg)":"";toast(on?"夜间模式 🌙":"日间模式 ☀️");xyBrSettings()};
 window.xyBrSetFont=function(d){var v=Math.max(14,Math.min(24,(S("xy_br_font")||18)+d));S("xy_br_font",v);var r=$("xyBrRoot");if(r)r.style.fontSize=v+"px";toast("浏览器字号 "+v+"px");xyBrSettings()};
 window.xyBrSetDefault=function(){S("xy_br_font",18);S("xy_br_night",false);S("xy_br_ad",true);window.__xyPriv=false;toast("浏览器已恢复默认");xyBrSettings()};
@@ -7319,8 +7321,8 @@ window.xyBrSettings=function(){
  function go(fn){return '<button onclick="'+fn+'" style="border:0;border-radius:999px;background:#f0f0f0;padding:10px 16px;font-size:15px;font-weight:700;flex:none">打开 ›</button>'}
  openPage("浏览器设置",
  '<div style="font-size:18px"><p style="padding:14px 16px 4px;color:#888;font-size:14px;margin:0">只设置信仰浏览器本身，不占信仰设置空间</p>'+
- '<div style="background:#fff;padding:16px;border-bottom:1px solid #eee"><b style="font-size:18px">🔎 搜索引擎</b><div style="color:#888;font-size:14px;margin:4px 0 10px">当前：'+ENGINES[br.eng][0]+'，共13个，打不开自动换</div><div style="display:flex;flex-wrap:wrap;gap:8px">'+
- ENGINES.map(function(e,i){return '<button onclick="xyBrSetEngine('+i+')" style="border:0;border-radius:999px;padding:10px 16px;font-size:15px;background:'+(i===br.eng?"#07c160":"#f0f0f0")+';color:'+(i===br.eng?"#fff":"#333")+';font-weight:'+(i===br.eng?"700":"400")+'">'+e[0]+'</button>'}).join("")+'</div></div>'+
+ '<div style="background:#fff;padding:16px;border-bottom:1px solid #eee"><b style="font-size:18px">🔎 搜索引擎</b><div style="color:#888;font-size:14px;margin:4px 0 10px">只显示信仰搜索，打不开自动换能打开的</div><div style="display:flex;flex-wrap:wrap;gap:8px">'+
+ ENGINES.map(function(e,i){return '<button onclick="xyBrSetEngine('+i+')" style="border:0;border-radius:999px;padding:10px 16px;font-size:15px;background:'+(i===br.eng?"#07c160":"#f0f0f0")+';color:'+(i===br.eng?"#fff":"#333")+';font-weight:'+(i===br.eng?"700":"400")+'">信仰搜索'+(i+1)+'</button>'}).join("")+'</div></div>'+
  row("🔤","字体大小","当前 "+font+"px，浏览器整体放大",'<span style="display:flex;gap:6px;flex:none"><button onclick="xyBrSetFont(-2)" style="border:0;border-radius:999px;background:#f0f0f0;padding:10px 14px;font-size:15px;font-weight:700">A－</button><button onclick="xyBrSetFont(2)" style="border:0;border-radius:999px;background:#07c160;color:#fff;padding:10px 14px;font-size:15px;font-weight:700">A＋</button></span>')+
  row("🌙","夜间模式",S("xy_br_night")===true?"已开，护眼深色":"已关，正常亮色",sw(S("xy_br_night")===true,"xyBrSetNight()"))+
  row("🛡️","广告拦截",S("xy_br_ad")!==false?"已开，拦截弹窗追踪":"已关",sw(S("xy_br_ad")!==false,"xyBrAdToggle();xyBrSettings()"))+
@@ -7566,8 +7568,6 @@ window.xyBrowser=function(q){
  /* 搜索结果头：小标志 + 搜索胶囊 + 小程序格 + 头像；分类栏 AI模式/全部/图片/新闻/视频/短视频/网页/更多 + 工具 */
  +'<div id="xyBrCatBar" style="display:none;flex:none;background:#fff;border-bottom:1px solid #eee">'
   +'<div style="display:flex;align-items:center;gap:6px;padding:10px 10px 4px">'
-   +'<button onclick="xyBrBackHome()" aria-label="返回" title="返回" style="border:0;border-radius:999px;background:#07c160;color:#fff;font-size:15px;font-weight:700;padding:9px 12px;flex:none;cursor:pointer">‹ 返回</button>'
-   +'<button onclick="xyBrGoHome()" aria-label="浏览器主页" title="主页" style="border:1px solid #e3d9b8;border-radius:999px;background:#fff8dd;color:#5a3b00;font-size:15px;font-weight:700;padding:9px 11px;flex:none;cursor:pointer">⌂ 主页</button>'
    +'<span style="font-size:20px;font-weight:600;flex:none;font-family:Arial,Helvetica,sans-serif;letter-spacing:-.5px" role="img" aria-label="Xinyang 信仰浏览器"><span style="color:#c9a227">X</span><span style="color:#07c160">i</span><span style="color:#306eff">n</span><span style="color:#c9a227">y</span><span style="color:#07c160">a</span><span style="color:#e8710a">n</span><span style="color:#306eff">g</span></span>'
    +'<div style="flex:1;min-width:0;display:flex;align-items:center;border:1px solid #ddd;border-radius:999px;height:44px;padding:0 6px 0 14px;box-shadow:0 1px 6px rgba(0,0,0,.08)">'
     +'<input id="xyBrQ3" aria-label="搜索" onkeydown="if(event.key===\'Enter\')xyBrSearchHead()" style="flex:1;min-width:0;border:0;background:none;font-size:16px;outline:none">'
