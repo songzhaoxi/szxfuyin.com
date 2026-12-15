@@ -7752,14 +7752,14 @@ window.openAIcenter=function(tab){
  head.innerHTML='<div class="card"><div class="kv"><span>当前模型</span><b>'+E(cur)+'</b></div>'+
  '<div class="kv"><span>AI语音回复</span><button class="switch '+(settings.voiceReply?"on":"")+'" onclick="xyToggleVoiceReply(this)"></button></div>'+
  '<div class="kv"><span>语速</span><span><button onclick="xyAiRate(-0.25)">－</button> <b id="xyAiRate">'+(settings.aiRate||1)+'</b> <button onclick="xyAiRate(0.25)">＋</button></span></div>'+
- '<div class="kv"><span>音色</span><select onchange="xyAiVoice(this.value)" style="padding:8px;border-radius:8px;border:1px solid #ddd">'+
+ '<div class="kv"><span>音色</span><select onchange="xyAiVoiceSet(this.value)" style="padding:8px;border-radius:8px;border:1px solid #ddd">'+
  ["温柔女声","沉稳男声","活泼童声"].map(function(v){return '<option '+(settings.aiVoice===v?"selected":"")+">"+v+"</option>"}).join("")+'</select></div>'+
  '<button class="btn light" style="margin-top:8px" onclick="xyAiClear()">清空对话</button></div>';
  body.querySelectorAll(".card").forEach(function(c){if(c.textContent.indexOf("AI大模型中心 · 对话")>-1)c.remove()});
  body.insertBefore(head,body.firstChild);
 };
 window.xyAiRate=function(d){settings.aiRate=Math.min(2,Math.max(0.5,(settings.aiRate||1)+d));saveAll();var e=$("xyAiRate");if(e)e.textContent=settings.aiRate};
-window.xyAiVoice=function(v){settings.aiVoice=v;saveAll();toast("音色："+v)};
+window.xyAiVoiceSet=function(v){if(["温柔女声","沉稳男声","活泼童声"].indexOf(v)<0)v="温柔女声";settings.aiVoice=v;saveAll();toast("音色："+v)};
 window.xyAiClear=function(){S("xy_ai_chat",[]);toast("对话已清空 ✓")};
 /* ---------- 设置 ---------- */
 function swRow(label,sub,key){
@@ -10871,7 +10871,7 @@ window.xyAiModeRetry=function(){
 };
 window.xyAiModeClear=function(){hist=[];saveHist(hist);render(false);if(typeof toast==="function")toast("对话已清空")};
 window.xyAiModeCopy=function(i){var m=hist[i];if(!m)return;try{navigator.clipboard.writeText(m.text);toast("已复制 ✓")}catch(e){toast("长按文字复制")}};
-window.xyAiModeSpeak=function(i){var m=hist[i];if(!m)return;try{var u=new SpeechSynthesisUtterance(m.text);u.lang="zh-CN";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("当前浏览器不支持朗读")}};
+window.xyAiModeSpeak=function(i){var m=hist[i];if(!m||!m.text)return;if(window.xyNativeRead)xyNativeRead(m.text);else toast("朗读还没准备好，再点一次")};
 window.xyBrAI=function(){
  var q="";
  ["xyBrQ2","xyBrQ3","xyBrQ"].forEach(function(id){var el=document.getElementById(id);if(!q&&el&&el.value.trim())q=el.value.trim()});
@@ -11893,6 +11893,56 @@ function decorate(){
 }
 var _ai=window.xyBrAI;
 if(typeof _ai==="function")window.xyBrAI=function(){var r=_ai.apply(this,arguments);try{decorate()}catch(e){}return r};
+})();
+</script>
+<script>
+/* ===== v3.0.24 AI模式朗读原生播报+音色undefined修复（创始人截图：当前浏览器不支持朗读/音色undefined） =====
+   根源1：AI模式朗读直用网页 speechSynthesis，手机APK的WebView没有这个接口，必然报不支持；
+          改走APK原生播报 AndroidBridge.speak（手机系统语音），网页才用网页朗读。
+   根源2：话筒 xyAiVoice() 与音色设置 xyAiVoice(v) 同名，后者覆盖前者，点话筒就弹「音色：undefined」；
+          音色设置已改名 xyAiVoiceSet 并防空，话筒恢复原生语音识别。 */
+(function(){
+try{if(typeof settings!=="undefined"&&["温柔女声","沉稳男声","活泼童声"].indexOf(settings.aiVoice)<0){settings.aiVoice="温柔女声";if(typeof saveAll==="function")saveAll()}}catch(e){}
+window.xyAiVoiceSet=function(v){if(["温柔女声","沉稳男声","活泼童声"].indexOf(v)<0)v="温柔女声";try{settings.aiVoice=v;saveAll()}catch(e){}if(typeof toast==="function")toast("音色："+v)};
+function clean(t){return String(t||"").replace(/[*#>`]/g,"").replace(/\s+/g," ").trim()}
+window.xyNativeRead=function(text){
+ var t=clean(text);if(!t){if(typeof toast==="function")toast("没有可朗读的内容");return}
+ /* 手机APK：原生播报优先（不受AI语音回复开关限制，点朗读就读） */
+ try{
+  if(window.AndroidBridge&&AndroidBridge.speak){
+   if(AndroidBridge.speak(t.slice(0,2000))){if(typeof toast==="function")toast("朗读中 🔊 再点朗读可重读");return}
+   /* 语音引擎刚启动还没准备好：稍等自动重试一次，不假报不支持 */
+   if(typeof toast==="function")toast("语音准备中，马上朗读…");
+   setTimeout(function(){try{if(AndroidBridge.speak(t.slice(0,2000))){if(typeof toast==="function")toast("朗读中 🔊")}else if(typeof toast==="function")toast("手机语音引擎还没准备好，过几秒再点朗读；或到手机设置里打开文字转语音")}catch(e){if(typeof toast==="function")toast("朗读没成功，再点一次")}},900);
+   return;
+  }
+ }catch(e){}
+ /* 网页：网页朗读，音色在这里生效（选中文声音+音调） */
+ if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
+  try{
+   speechSynthesis.cancel();
+   var voice=(typeof settings!=="undefined"&&settings.aiVoice)||"温柔女声";
+   var pitch=voice==="沉稳男声"?0.75:(voice==="活泼童声"?1.5:1.05);
+   var vs=speechSynthesis.getVoices?speechSynthesis.getVoices():[];
+   var zh=vs.filter(function(v){return /^zh/i.test(v.lang||"")});
+   var pick=null;
+   if(voice==="沉稳男声")pick=zh.filter(function(v){return /male|男|yunyang|kangkang/i.test(v.name||"")})[0];
+   if(!pick)pick=zh[0]||null;
+   var parts=t.match(/.{1,220}(?=[。！？；]|$)|.{1,220}/g)||[t];
+   parts.forEach(function(part){var u=new SpeechSynthesisUtterance(part);u.lang="zh-CN";u.pitch=pitch;u.rate=(typeof settings!=="undefined"&&settings.aiRate)||1;if(pick)u.voice=pick;speechSynthesis.speak(u)});
+   if(typeof toast==="function")toast("朗读中 🔊");
+   return;
+  }catch(e){}
+ }
+ if(typeof toast==="function")toast("这个浏览器不支持朗读，用安卓信仰App点朗读就能听");
+};
+window.xyNativeReadStop=function(){try{if(window.AndroidBridge&&AndroidBridge.stopSpeak)AndroidBridge.stopSpeak()}catch(e){}try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}};
+/* 其余朗读入口统一走原生播报，不再在APK里报不支持 */
+window.xyBrRead=function(){var q="";["xyBrQ","xyWebQ","xyBrQ2","xyBrQ3"].forEach(function(id){var e=document.getElementById(id);if(!q&&e&&e.value.trim())q=e.value.trim()});xyNativeRead(q||((typeof todayVerse==="function")?todayVerse():"信仰浏览器朗读"))};
+window.xyBrReadAloud=function(){xyNativeRead((window.__xyReadBody||"").slice(0,2000)||"没有可朗读的正文")};
+window.xyBrPrayRead=function(){var e=document.getElementById("xyPrayIn");var t=e&&e.value.trim();if(!t){try{var list=JSON.parse(localStorage.getItem("xy_prayers")||"[]");t=list[0]&&list[0].t}catch(err){}}xyNativeRead(t||"愿恩典与平安常与你同在")};
+window.xyListenSpeak=function(){xyNativeRead((typeof todayVerse==="function")?todayVerse():"")};
+window.xy2VerseSpeak=function(){var e=document.getElementById("xy2Verse");xyNativeRead(e?e.textContent:"")};
 })();
 </script>
 </body></html>
