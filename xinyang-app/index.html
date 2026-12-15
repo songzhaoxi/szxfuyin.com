@@ -12125,5 +12125,302 @@ function bind(){
 if(!bind()){var n=0,iv=setInterval(function(){if(bind()||++n>60)clearInterval(iv)},250);}
 })();
 </script>
+<script>
+/* v3.0.33 形象扭头真人自然+口型声音一致（创始人2026-12-15：怎么不能扭头跟真人一样，
+   不要图片晃动，要跟真人一样，说话声音和口型一致）：
+   1) 头部独立层：头和身体分开动——左右扭头看、点头、低头想、歪头听，
+      眼睛嘴巴跟着头一起转，脸部光影随扭头变化；身体只保留轻微呼吸/走动，
+      整张图片的机械晃动被压到三成，不再像图片在晃。
+   2) 跟着手指/鼠标看：手指移到哪，头就扭向哪，像真人看你。
+   3) 口型跟声音走：按正在念的这句话逐字排时间——每个字张一次嘴，
+      逗号句号处闭口停顿换气并轻轻点头；网页朗读用真实逐字信号校准，
+      手机原生播报按念字速度对齐；声音停嘴就停，不再随机张嘴。 */
+(function(){
+if(window.__xyHeadLip1215)return;window.__xyHeadLip1215=1;
+var css=""
++"#xyMuseCall .xyCallImgWrap{perspective:540px}"
++"#xyMuseCall .xyHeadPatch{display:none;position:absolute;left:16%;top:3%;width:68%;height:44%;border-radius:48% 48% 46% 46%;background:radial-gradient(ellipse at 50% 42%,#f4e8d3 0,#ead9bd 56%,rgba(234,217,189,0) 78%);z-index:2;pointer-events:none}"
++"#xyMuseCall .xyHeadRig{position:absolute;inset:0;z-index:3;transform-origin:50% 39%;will-change:transform;pointer-events:none;transform-style:preserve-3d}"
++"#xyMuseCall .xyHeadRig img.xyHeadF{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .55s ease;-webkit-mask-image:radial-gradient(ellipse 43% 29% at 50% 27%,#000 55%,rgba(0,0,0,.82) 66%,transparent 78%);mask-image:radial-gradient(ellipse 43% 29% at 50% 27%,#000 55%,rgba(0,0,0,.82) 66%,transparent 78%)}"
++"#xyMuseCall .xyHeadShade{position:absolute;inset:0;pointer-events:none;opacity:0;-webkit-mask-image:radial-gradient(ellipse 43% 29% at 50% 27%,#000 55%,transparent 78%);mask-image:radial-gradient(ellipse 43% 29% at 50% 27%,#000 55%,transparent 78%)}"
++"#xyMuseCall.xyThinking .xyHeadRig,#xyMuseCall.xyThinking .xyHeadPatch{display:none!important}"
++"#xyMuseChar .xyMuseRealWrap{perspective:460px}"
++"#xyMuseChar .xyHeadPatch{display:none;position:absolute;left:15%;top:1%;width:70%;height:46%;border-radius:48% 48% 46% 46%;background:radial-gradient(ellipse at 50% 42%,#f4e8d3 0,#ead9bd 56%,rgba(234,217,189,0) 78%);z-index:2;pointer-events:none}"
++"#xyMuseChar .xyHeadRig{position:absolute;inset:0;z-index:3;transform-origin:50% 38%;will-change:transform;pointer-events:none;transform-style:preserve-3d}"
++"#xyMuseChar .xyHeadRig img.xyHeadF{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-mask-image:radial-gradient(ellipse 48% 33% at 50% 24%,#000 57%,rgba(0,0,0,.82) 67%,transparent 79%);mask-image:radial-gradient(ellipse 48% 33% at 50% 24%,#000 57%,rgba(0,0,0,.82) 67%,transparent 79%)}"
++"#xyMuseChar .xyHeadShade{position:absolute;inset:0;pointer-events:none;opacity:0;-webkit-mask-image:radial-gradient(ellipse 48% 33% at 50% 24%,#000 57%,transparent 79%);mask-image:radial-gradient(ellipse 48% 33% at 50% 24%,#000 57%,transparent 79%)}"
++"#xyMuseChar .xyMuseMouthDot{animation:none!important;z-index:5}";
+var st=document.createElement("style");st.id="xyHeadLipCSS";st.textContent=css;document.head.appendChild(st);
+
+/* ---------- 头部独立层 ---------- */
+var rigs=[]; /* {rig,shade,faceEls,bodyImgs,headImgs,scale} */
+function buildRig(wrap,bodyImgs,faceEls,scale){
+ if(!wrap||wrap.querySelector(".xyHeadRig"))return null;
+ var patch=document.createElement("span");patch.className="xyHeadPatch";wrap.appendChild(patch);
+ var rig=document.createElement("span");rig.className="xyHeadRig";
+ var headImgs=bodyImgs.map(function(b){
+   var im=document.createElement("img");im.className="xyHeadF";im.alt="";im.src=b.src;
+   im.style.opacity=b.style.opacity||(b.classList.contains("xyStandF")?"0":"1");
+   rig.appendChild(im);return im;
+ });
+ var shade=document.createElement("span");shade.className="xyHeadShade";rig.appendChild(shade);
+ faceEls.forEach(function(el){if(el)rig.appendChild(el)});
+ wrap.appendChild(rig);
+ var r={rig:rig,shade:shade,faceEls:faceEls.filter(Boolean),bodyImgs:bodyImgs,headImgs:headImgs,scale:scale||1};
+ rigs.push(r);return r;
+}
+function tryBuild(){
+ var call=document.getElementById("xyMuseCall");
+ var wrap=document.getElementById("xyMuseCallImg");
+ if(call&&wrap&&wrap.querySelector("img.xyStand")&&wrap.querySelector(".xyMouth")){
+   if(!wrap.querySelector(".xyHeadRig")){
+     var bodies=[wrap.querySelector("img.xyStand")].concat([].slice.call(wrap.querySelectorAll("img.xyStandF")));
+     buildRig(wrap,bodies,[].slice.call(wrap.querySelectorAll(".xyBlink")).concat([wrap.querySelector(".xyMouth")]),1);
+   }
+ }
+ var ch=document.getElementById("xyMuseChar");
+ var rw=ch?ch.querySelector(".xyMuseRealWrap"):null;
+ if(rw&&rw.querySelector("img.xyMuseRealImg")&&!rw.querySelector(".xyHeadRig")){
+   buildRig(rw,[rw.querySelector("img.xyMuseRealImg")],
+     [].slice.call(rw.querySelectorAll(".xyMuseLid")).concat([rw.querySelector(".xyMuseMouthDot")]),0.62);
+ }
+ return rigs.length>=2;
+}
+
+/* ---------- 口型时间轴：按正在念的话逐字排 ---------- */
+var lip={text:"",segs:[],start:0,end:0,amp:0,width:1,active:false,anchored:false};
+var nodImpulse=0,lastSegIdx=-1;
+function buildTimeline(text,startAt){
+ text=String(text||"").replace(/[*#>`]/g,"").trim();
+ if(!text)return;
+ var segs=[],t=0;
+ for(var i=0;i<text.length;i++){
+   var ch=text.charAt(i),dur,amp=0,width=1;
+   if(/[。！？!?…]/.test(ch)){dur=380;}
+   else if(/[，,、；;：:]/.test(ch)){dur=250;}
+   else if(/\s/.test(ch)){dur=110;}
+   else if(/[A-Za-z]/.test(ch)){dur=92;amp=0.55;width=0.9;}
+   else if(/[0-9]/.test(ch)){dur=215;amp=0.6;width=0.85;}
+   else{
+     dur=228;
+     var h=(ch.charCodeAt(0)*37)%100/100;
+     amp=0.5+h*0.5;width=0.78+((ch.charCodeAt(0)*53)%100)/100*0.34;
+     if("啊呀哇哈啦嘛呢吧哦喔额诶嘿哟".indexOf(ch)>=0){amp=0.98;width=1.08;}
+     if("一是在不了有和人这中大为上个国我以要他时来用们生到作地于出就分对成会可主发年动同工也能下过子说产种面而方后多定行学法所民得经十三之进着等部度家电力里如水化高自二理起小物现实加量都两体制机当使点从业本去把性好应开它合还因由其些然前外天政四日那社义事平形相全表间样与关各重新线内数正心反你明看原又么利比或但质气第向道命此变条只没结解问意建月公无系军很情者最立代想已通并提直题党程展五果料象员革位入常文总次品式活设及管特件长求老头基资边流路级少图山统接知较将组见计别她手角期根论运农指几九区强放决西被干做必战先回则任取据处队南给色光门即保治北造百规热领七海口东导器压志世金增争济阶油思术极交受联什认六共权收证改清己美再采转更单风切打白教速花带安场身车例真务具万每目至达走积示议声报斗完类八离华名确才科张信马节话米整空元况今集温传土许步群广石记需段研界拉林律叫且究观越织装影算低持音众书布复容儿须际商非验连断深难近矿千周委素技备半办青省列习响约支般史感劳便团往酸历市克何除消构府称太准精值号率族维划选标写存候毛亲快效斯院查江型眼王按格养易置派层片始却专状育厂京识适属圆包火住调满县局照参红细引听该铁价严龙飞".indexOf(ch)>=0){/*常用字保持自然幅度*/}
+   }
+   segs.push({ch:ch,start:t,dur:dur,amp:amp,width:width});
+   t+=dur;
+ }
+ lip.text=text;lip.segs=segs;lip.start=startAt;lip.end=startAt+t;lip.active=true;lip.anchored=false;lastSegIdx=-1;
+}
+function lipAmpAt(now,talking){
+ if(!talking){lip.active=false;return 0;}
+ if(!lip.active||!lip.segs.length){
+   /* 没拿到念的文字时：按正常念字速度一张一合，句间停顿，不随机乱张 */
+   var cyc=(now%1750)/1750;
+   if(cyc>0.86)return 0;
+   var ph=(now%228)/228;
+   return Math.pow(Math.sin(Math.PI*Math.min(1,ph*1.12)),0.7)*0.72;
+ }
+ var el=now-lip.start;
+ if(el<0)return 0;
+ if(el>lip.end-lip.start){
+   /* 声音还没停（念得比估计慢）：接着按念字速度动，声音停就停 */
+   var over=el-(lip.end-lip.start),cyc2=(over%1750)/1750;
+   if(cyc2>0.86)return 0;
+   var ph2=(over%228)/228;
+   return Math.pow(Math.sin(Math.PI*Math.min(1,ph2*1.12)),0.7)*0.62;
+ }
+ var lo=0,hi=lip.segs.length-1,idx=0;
+ while(lo<=hi){var mid=(lo+hi)>>1;if(lip.segs[mid].start<=el){idx=mid;lo=mid+1}else hi=mid-1;}
+ var seg=lip.segs[idx];
+ if(idx!==lastSegIdx){
+   lastSegIdx=idx;
+   if(seg.amp===0&&seg.dur>=250)nodImpulse=Math.max(nodImpulse,0.8); /* 停顿处轻轻点头 */
+   else if(idx>0&&idx%7===0)nodImpulse=Math.max(nodImpulse,0.45);   /* 说话重音小点头 */
+ }
+ lip.width=seg.width;
+ if(seg.amp===0)return 0; /* 标点停顿：闭口换气，和声音一致 */
+ var p=(el-seg.start)/seg.dur;
+ var env=Math.pow(Math.sin(Math.PI*Math.min(1,p*1.14)),0.65);
+ return seg.amp*(0.16+0.84*env);
+}
+/* 网页朗读：真实逐字信号校准口型 */
+try{
+ if(window.speechSynthesis&&speechSynthesis.speak&&!speechSynthesis.__xyLipWrap){
+   var origSpeak=speechSynthesis.speak.bind(speechSynthesis);
+   speechSynthesis.speak=function(u){
+     try{
+       var txt=u&&u.text?String(u.text):"";
+       if(txt)buildTimeline(txt,performance.now()+70);
+       var onB=function(e){
+         if(e&&typeof e.charIndex==="number"&&lip.segs[e.charIndex]){
+           lip.start=performance.now()-lip.segs[e.charIndex].start;lip.anchored=true;
+         }
+       };
+       if(u.addEventListener){u.addEventListener("boundary",onB);}
+       else{var prev=u.onboundary;u.onboundary=function(e){onB(e);if(prev)prev.call(u,e);};}
+     }catch(err){}
+     return origSpeak(u);
+   };
+   speechSynthesis.__xyLipWrap=1;
+ }
+}catch(e){}
+/* 手机原生播报：念出声的那一刻开始排口型 */
+try{
+ if(window.AndroidBridge&&AndroidBridge.speak){
+   var origNative=AndroidBridge.speak;
+   AndroidBridge.speak=function(t){
+     var r=origNative.call(AndroidBridge,t);
+     if(r)buildTimeline(String(t||""),performance.now()+190);
+     return r;
+   };
+ }
+}catch(e){}
+/* 兜底：说话状态刚打开时，从通话文字里拿到正在念的这句 */
+var wasTalking=false;
+function pollTalkingText(now,talking){
+ if(talking&&!wasTalking){
+   var el=document.getElementById("xyMuseCallText");
+   var txt=el?el.textContent:"";
+   var m=txt.split("Muse：");
+   var said=(m.length>1?m[m.length-1]:txt).trim();
+   if(said&&(!lip.active||lip.text!==said||now-lip.start>400))buildTimeline(said,now+190);
+ }
+ wasTalking=talking;
+}
+
+/* ---------- 头部动作：像真人一样扭头 ---------- */
+var pose={yaw:0,pitch:0,tilt:0},target={yaw:0,pitch:0,tilt:0};
+var nextTarget=0,forced=null,pointerUntil=0,pointerYaw=0,pointerPitch=0;
+var lookSeq=[[-0.78,0.04,-2.2],[0.68,-0.02,2.0],[0,0.1,2.6],[-0.45,0.3,-1.4],[0.82,0.12,1.2],[0,-0.12,-2.4],[0.5,0.34,2.8],[-0.66,-0.06,1.6],[0,0.05,0]];
+var seqI=Math.floor(Math.random()*lookSeq.length);
+window.xyMuseHeadPose=function(yaw,pitch,tilt,ms){
+ forced={yaw:yaw||0,pitch:pitch||0,tilt:tilt||0,until:performance.now()+(ms||3000)};
+};
+document.addEventListener("pointermove",function(e){
+ var call=document.getElementById("xyMuseCall");
+ var anchor=null;
+ if(call&&call.classList.contains("on")&&!call.classList.contains("xyDragging"))anchor=call;
+ else{var st=document.getElementById("xyMuseStage");if(st&&st.offsetParent)anchor=st;}
+ if(!anchor)return;
+ var r=anchor.getBoundingClientRect();
+ var cx=r.left+r.width/2,cy=r.top+r.height*0.32;
+ pointerYaw=Math.max(-1,Math.min(1,(e.clientX-cx)/220));
+ pointerPitch=Math.max(-0.6,Math.min(0.8,(e.clientY-cy)/260));
+ pointerUntil=performance.now()+1100;
+},{passive:true});
+
+function dampWhole(el,rotK,moveK){
+ if(!el)return;
+ var tr=el.style.transform||"";
+ var m=tr.match(/translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)\s*rotate\((-?[\d.]+)deg\)\s*scale\((-?[\d.]+),\s*(-?[\d.]+)\)/);
+ if(m){
+   var x=parseFloat(m[1])*moveK,y=parseFloat(m[2])*0.8,rot=parseFloat(m[3])*rotK;
+   var sx=1+(parseFloat(m[4])-1)*0.4,sy=1+(parseFloat(m[5])-1)*0.4;
+   el.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) rotate("+rot.toFixed(2)+"deg) scale("+sx.toFixed(3)+","+sy.toFixed(3)+")";
+   return;
+ }
+ var m2=tr.match(/translateX\((-?[\d.]+)px\)\s*translateY\((-?[\d.]+)px\)\s*rotate\((-?[\d.]+)deg\)/);
+ if(m2){
+   el.style.transform="translateX("+m2[1]+"px) translateY("+(parseFloat(m2[2])*0.7).toFixed(1)+"px) rotate("+(parseFloat(m2[3])*rotK).toFixed(2)+"deg)";
+ }
+}
+
+var last=performance.now();
+function frame(now){
+ requestAnimationFrame(frame);
+ var dt=Math.min(60,now-last);last=now;
+ tryBuild();
+ var call=document.getElementById("xyMuseCall");
+ var wrap=document.getElementById("xyMuseCallImg");
+ var callOn=!!(call&&call.classList.contains("on"));
+ var thinking=!!(call&&call.classList.contains("xyThinking"));
+ var talking=!!((wrap&&wrap.classList.contains("xyMuseTalking"))||
+   (document.getElementById("xyMuseChar")&&document.getElementById("xyMuseChar").classList.contains("xyMuseTalking")));
+ var micEl=document.getElementById("xyMuseCallMic");
+ var listening=callOn&&micEl&&micEl.classList.contains("xyMicLive");
+ pollTalkingText(now,talking&&callOn);
+
+ /* 决定头看向哪 */
+ if(forced&&now<forced.until){target.yaw=forced.yaw;target.pitch=forced.pitch;target.tilt=forced.tilt;}
+ else if(now<pointerUntil){target.yaw=pointerYaw;target.pitch=pointerPitch;target.tilt=pointerYaw*2.4;}
+ else if(listening){target.yaw=0.06;target.pitch=0.16;target.tilt=3.0;
+   if(now>nextTarget){nodImpulse=Math.max(nodImpulse,0.7);nextTarget=now+2600+Math.random()*1800;}}
+ else if(talking){ /* 说话时主要看着你，偶尔瞥一眼旁边再回来 */
+   if(now>nextTarget){
+     var glance=Math.random()<0.3;
+     target.yaw=glance?(Math.random()<0.5?-0.5:0.5):(Math.random()*0.3-0.15);
+     target.pitch=0.05+Math.random()*0.14;target.tilt=Math.random()*3-1.5;
+     nextTarget=now+(glance?900:2200)+Math.random()*1600;
+   }
+ }
+ else if(now>nextTarget){ /* 安静时自己扭头看看四周，有停顿，不机械重复 */
+   seqI=(seqI+1)%lookSeq.length;
+   var s=lookSeq[seqI];
+   target.yaw=s[0];target.pitch=s[1];target.tilt=s[2];
+   nextTarget=now+1700+Math.random()*2300;
+ }
+ /* 头部平滑转动：先快后慢到位，像真人脖子，不是一格一格晃 */
+ var k=1-Math.exp(-dt/240);
+ pose.yaw+=(target.yaw-pose.yaw)*k;
+ pose.pitch+=(target.pitch-pose.pitch)*k;
+ pose.tilt+=(target.tilt-pose.tilt)*k;
+ nodImpulse*=Math.exp(-dt/260);
+ var nod=Math.sin(Math.min(1,nodImpulse)*Math.PI)*0.34*(nodImpulse>0.02?1:0);
+ var microYaw=Math.sin(now/1700)*0.035+Math.sin(now/613)*0.018;
+ var microPitch=Math.sin(now/2100+1.3)*0.03;
+ var yaw=pose.yaw+microYaw,pitch=pose.pitch+microPitch+nod,tilt=pose.tilt+Math.sin(now/2600)*0.5;
+
+ /* 口型 */
+ var ampTarget=lipAmpAt(now,talking);
+ lip.amp+=(ampTarget-lip.amp)*(ampTarget>lip.amp?0.55:0.4);
+ var amp=lip.amp;
+
+ rigs.forEach(function(r){
+   r.headImgs.forEach(function(im,i){
+     var b=r.bodyImgs[i];
+     if(b)im.style.opacity=b.style.opacity||(b.classList.contains("xyStandF")?"0":"1");
+   });
+   var sc=r.scale;
+   r.rig.style.transform="translate("+(yaw*9*sc).toFixed(2)+"px,"+(pitch*4.5*sc).toFixed(2)+"px)"
+     +" rotate("+(tilt+yaw*2.1).toFixed(2)+"deg)"
+     +" rotateY("+(-yaw*20).toFixed(2)+"deg)"
+     +" rotateX("+(-pitch*7).toFixed(2)+"deg)"
+     +" scale("+(1-Math.abs(yaw)*0.016).toFixed(3)+",1)";
+   r.shade.style.opacity=Math.min(0.85,Math.abs(yaw)).toFixed(2);
+   r.shade.style.background="linear-gradient("+(yaw>0?90:270)+"deg,rgba(122,86,45,.16),rgba(122,86,45,0) 46%,rgba(255,255,255,.10) 78%,rgba(255,255,255,0))";
+   r.shade.style.transform="translateX("+(-yaw*9*sc).toFixed(2)+"px)";
+   /* 眼睛嘴巴比头套多转一点，才像脸真的转过去 */
+   r.faceEls.forEach(function(el){
+     el.style.transform="translateX("+(yaw*4.6*sc).toFixed(2)+"px) translateY("+(pitch*1.6*sc).toFixed(2)+"px)";
+   });
+ });
+ /* 通话浮窗嘴巴：开合大小和声音逐字一致 */
+ var mouth=wrap?wrap.querySelector(".xyMouth"):null;
+ if(mouth){
+   var open=mouth.querySelector(".xyMouthOpen"),smile=mouth.querySelector(".xyMouthSmile");
+   if(open&&smile){
+     if(amp>0.045){
+       open.style.opacity="1";smile.style.opacity="0";
+       open.style.transform="translate(-50%,-50%) scale("+((0.7+amp*0.42)*lip.width).toFixed(3)+","+(0.08+amp*0.98).toFixed(3)+")";
+     }else{open.style.opacity="0";smile.style.opacity="1";}
+   }
+ }
+ /* 主页形象嘴巴同理 */
+ var dot=document.querySelector("#xyMuseChar .xyMuseMouthDot");
+ if(dot){
+   dot.style.opacity=amp>0.045?"0.92":"0";
+   dot.style.transform="translateX("+(yaw*2.1).toFixed(2)+"px) scale("+((0.75+amp*0.4)*lip.width).toFixed(3)+","+(0.25+amp*1.2).toFixed(3)+")";
+ }
+ /* 整图晃动压下去：身体只轻轻呼吸走动，活动主要在头上 */
+ if(callOn)dampWhole(wrap,0.3,0.55);
+ dampWhole(document.getElementById("xyMuseChar"),0.45,1);
+ window.__xyHeadLipState={yaw:+yaw.toFixed(3),pitch:+pitch.toFixed(3),tilt:+tilt.toFixed(2),amp:+amp.toFixed(3),talking:talking,listening:!!listening,rigs:rigs.length};
+}
+requestAnimationFrame(frame);
+var n=0,iv=setInterval(function(){if(tryBuild()||++n>80)clearInterval(iv);},250);
+})();
+</script>
 
 </body></html>
