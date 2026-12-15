@@ -980,7 +980,7 @@ function renderMeBase(){
  identBlock(m,true)+medalLabelsHtml(m)+
  '<br><span class="statuspill">🙏 平安喜乐 ＋</span></div><span class="chev">›</span></div>'+
  '<div class="meBtns"><label class="btn light mebtn">🖼️ 上传头像<input type="file" accept="image/*" class="filepick" onchange="uploadAvatar(this)"></label><label class="btn light mebtn">🌄 背景墙<input type="file" accept="image/*" class="filepick" onchange="uploadBg(this)"></label><button onclick="openPat()">👋 拍一拍</button><button onclick="openQR()">▦ 二维码名片</button>'+
- (currentUser?(m.founder?'<button class="green" onclick="openWorkbench()">👑 创始人工作台</button>':'<button class="green" onclick="logout()">退出登录</button>')
+ (currentUser?(m.founder?'<button class="green" onclick="openWorkbench()">👑 后台管理工作台</button>':'<button class="green" onclick="logout()">退出登录</button>')
   :'<button class="green" onclick="openLogin()">已有账号登录</button>')+"</div>"+
  '<button class="lvbanner'+(m.founder?" goldb":"")+'" onclick="openMedals()"><span class="med">🏅</span><span style="flex:1;min-width:0"><b>'+esc(m.level)+(m.founder?" · 创始人·主官方":(currentUser?" · "+esc(m.name):" 新芽 · "+esc(m.name)))+'</b><small>勋章 '+lit+'/24 枚 · 55款座驾免费体验5天</small></span><span>›</span></button>'+
  '<div class="group" style="margin-top:10px">'+
@@ -999,7 +999,7 @@ function renderMeBase(){
  grow("🔔","#f57c00","通知中心","","openNotifications()")+
  grow("🎧","#1565c0","官方客服","消息必回","openChat(\'service\')")+
  grow("📣","#e53935","客服公告","活动与系统公告","openLook()")+
- (m.founder?grow("👑","#c9a227","创始人工作台","全权管理 · 自动审核","openWorkbench()"):"")+
+ (m.founder?grow("👑","#c9a227","后台管理工作台","全权管理 · 自动审核","openWorkbench()"):"")+
  grow("⚙️","#576b95","设置","账号与安全","openSettings()")+"</div>"+
  '<div class="sysmsg">信仰 v'+VERSION+' · 与网络版一致 · ☁️ 云同步互通</div><div id="meMoments"></div>';
  renderHeader();
@@ -1120,7 +1120,7 @@ function openPlugins(){openPage("插件管理",'<div class="group">'+grow("🧩"
 function openAuthManage(){openPage("授权管理",'<div class="group">'+grow("🔐","#576b95","账号授权","邮箱 / 社交账号绑定","openAccountSecurity()")+grow("📷","#f57c00","相机与麦克风","语音、扫一扫、直播需要","toast('在手机系统设置里管理权限')")+grow("📍","#07c160","位置授权","附近功能需要","openNearby()")+"</div>")}
 function openAccountSecurity(){var m=me();openPage("账号与安全",'<div class="card"><div class="kv"><span>账号</span><b>'+esc(m.name)+'</b></div><div class="kv"><span>信仰号</span><b class="num">'+esc(m.num)+'</b></div><div class="kv"><span>云同步</span><b>'+(cloudSession?"☁️ 已开启互通":"登录后开启")+'</b></div></div><div class="group">'+grow("✉️","#1565c0","邮箱登录 / 绑定","邮箱账号网络版手机版通用","openLogin()")+grow("🔑","#c9a227","修改密码","云端账号密码","openLogin()")+grow("🛡️","#07c160","找回密码","邮箱验证找回","openLogin()")+'</div><div class="sec">社交账号登录</div><div class="group">'+["QQ","抖音","快手","小红书","微博","B站","GitHub","Google","Apple"].map(function(x){return grow("🔗","#576b95",x+" 登录","需在开放平台申请 AppID 后启用，先用邮箱登录","toast('"+x+" 登录需申请开放平台资质，请先用邮箱账号登录')")}).join("")+"</div>")}
 function openWorkbench(){if(!currentUser||!currentUser.founder){toast("创始人工作台仅创始人 Song Fuyin 可见");return}
- openPage("创始人工作台",'<div class="card" style="background:linear-gradient(135deg,#5a3b00,#c9a227);color:#fff"><h3 style="margin:0">👑 Song Fuyin · 创始人工作台</h3><p>信仰号 88888888 · LV99荣耀 · 全权管理</p></div><div class="group">'+
+ openPage("后台管理工作台",'<div class="card" style="background:linear-gradient(135deg,#5a3b00,#c9a227);color:#fff"><h3 style="margin:0">👑 Song Fuyin · 创始人工作台</h3><p>信仰号 88888888 · LV99荣耀 · 全权管理</p></div><div class="group">'+
  grow("👥","#576b95","用户管理","账号、等级、勋章座驾","toast('用户管理：身份不串号已锁定')")+
  grow("📝","#07c160","内容与推荐","每日动态/视频号/公众号自动发布","openMoments()")+
  grow("💬","#1565c0","客服会话","官方客服消息必回、离线补回","openChat('service')")+
@@ -1587,7 +1587,7 @@ function openPayCode(){var m=me();openPage("收付款",'<div class="card" style=
 function toggleSetting(key){settings[key]=!settings[key];saveAll();applySettings();
 if(key==="flash")toast(settings.flash?"闪烁已开启 ✨":"闪烁已关闭（省电）");
 if(pageStack.length){var t=pageStack[pageStack.length-1].title;pageStack.pop();
-if(t==="设置")openSettings();else if(t==="青少年模式")openTeen();else if(t==="创始人工作台")openWorkbench();else if(t==="通知设置")openNotifySettings();else openSettings()}
+if(t==="设置")openSettings();else if(t==="青少年模式")openTeen();else if(t==="后台管理工作台")openWorkbench();else if(t==="通知设置")openNotifySettings();else openSettings()}
 renderMessages();renderMe()}
 function swRow(label,sub,key){return '<div class="kv"><span><b>'+label+'</b>'+(sub?'<br><small class="muted">'+sub+"</small>":"")+'</span><button class="switch '+(settings[key]?"on":"")+'" onclick="toggleSetting(\''+key+'\')"></button></div>'}
 function openSettings(){var m=me();
@@ -1606,7 +1606,7 @@ grow("🛡️","#576b95","隐私设置","黑名单 / 授权 / 可见范围","ope
 grow("⚙️","#888","通用设置","深色模式 / 字体 / 存储","openGeneral()")+
 grow("🧩","#29b6f6","插件管理","经文 / AI / 诗歌插件","openPlugins()")+
 grow("🤖","#7b1fa2","AI大模型中心","179 个免费模型 · 自己定义","openAIcenter()")+
-(m.founder?grow("👑","#c9a227","创始人工作台","数据统计 / 自动运营 / 自动审核","openWorkbench()"):"")+
+(m.founder?grow("👑","#c9a227","后台管理工作台","数据统计 / 自动运营 / 自动审核","openWorkbench()"):"")+
 grow("❓","#42a5f5","帮助与反馈","官方客服消息必回","openHelp()")+
 grow("📣","#e53935","公告","官方公告列表","openAnnouncements()")+
 grow("ℹ️","#f57c00","关于信仰","","openAbout()")+"</div>"+
@@ -1677,7 +1677,7 @@ var opsLogs=store("xy_ops_logs")||[];
 function openWorkbench(){if(!currentUser||!currentUser.founder){toast("创始人工作台仅创始人 Song Fuyin 可见");return}
 var msgCount=Object.keys(chats).reduce(function(s,k){return s+(chats[k]||[]).length},0);
 var unreplied=MSG_ORDER.filter(function(id){var a=chats[id]||[];return a.length&&a[a.length-1].from==="me"}).length;
-openPage("创始人工作台",'<div class="card"><b>📊 真实本地数据统计</b><div class="kv"><span>用户（通讯录）</span><b>'+CONTACTS.length+'</b></div><div class="kv"><span>会话</span><b>'+MSG_ORDER.length+'</b></div><div class="kv"><span>消息总数</span><b>'+msgCount+'</b></div><div class="kv"><span>朋友圈动态</span><b>'+moments.length+'</b></div><div class="kv"><span>视频号视频</span><b>'+videos.length+'</b></div><div class="kv"><span>举报</span><b>'+reports.length+'</b></div><div class="kv"><span>待补回复会话</span><b>'+unreplied+'</b></div></div>'+
+openPage("后台管理工作台",'<div class="card"><b>📊 真实本地数据统计</b><div class="kv"><span>用户（通讯录）</span><b>'+CONTACTS.length+'</b></div><div class="kv"><span>会话</span><b>'+MSG_ORDER.length+'</b></div><div class="kv"><span>消息总数</span><b>'+msgCount+'</b></div><div class="kv"><span>朋友圈动态</span><b>'+moments.length+'</b></div><div class="kv"><span>视频号视频</span><b>'+videos.length+'</b></div><div class="kv"><span>举报</span><b>'+reports.length+'</b></div><div class="kv"><span>待补回复会话</span><b>'+unreplied+'</b></div></div>'+
 '<div class="card">'+swRow("🤖 自动运营","每日内容/互动自动进行","autoOps")+swRow("🛡️ 自动审核","违规自动处理，不用创始人点同意","autoReview")+"</div>"+
 '<div class="card"><b>发布公告</b><input class="field" id="wbTitle" placeholder="公告标题"><textarea class="field" id="wbBody" rows="3" placeholder="公告内容"></textarea><button class="btn gold" onclick="wbAnnounce()">发布公告</button></div>'+
 '<div style="padding:0 12px"><button class="btn" onclick="wbPatrol()">🔍 巡查补回复（客服必回）</button></div>'+
@@ -1694,7 +1694,7 @@ function renderMe(){_renderMeOrig();applySettings();meBadges();
 var body=$("meBody");if(body&&!body.querySelector("[data-xy-extra]")){
 var extra=document.createElement("div");extra.setAttribute("data-xy-extra","1");extra.className="group";
 extra.innerHTML=grow("🤖","#7b1fa2","AI大模型中心","179 个免费模型 · 自己定义","openAIcenter()")+
-(me().founder?grow("👑","#c9a227","创始人工作台","数据 / 自动运营 / 自动审核","openWorkbench()"):"")+
+(me().founder?grow("👑","#c9a227","后台管理工作台","数据 / 自动运营 / 自动审核","openWorkbench()"):"")+
 "";
 body.appendChild(extra)}}
 /* init parity */
@@ -4936,7 +4936,7 @@ function xyWbStats(){
 openWorkbench=function(){
  if(!xyWbGuard())return;
  var st=xyWbStats(),sess=store("xy_session_state")||{};
- openPage("创始人工作台",
+ openPage("后台管理工作台",
  '<div class="card" style="background:linear-gradient(135deg,#5a3b00,#c9a227);color:#fff"><h3 style="margin:0">👑 Song Fuyin · 创始人工作台</h3><p style="line-height:1.8">信仰号 88888888 · LV99荣耀 · 全权管理<br>后台由 Muse 全权负责运营：自动更新、自动审核、客服必回。</p></div>'+
  '<div class="card"><b>📊 数据总览（本机真实数据）</b>'+
  '<div class="kv"><span>用户（通讯录）</span><b>'+CONTACTS.length+'</b></div>'+
@@ -5840,7 +5840,7 @@ window.xyShotToggle=function(key,page){
 };
 /* 通用 toggleSetting：按当前页标题重开，不再跳回设置页 */
 var PAGE_FN={"设置":"openSettings","通知设置":"openNotifySettings","聊天设置":"openChatSettings",
- "青少年模式":"openTeen","未成年关怀":"openTeen","创始人工作台":"openWorkbench","辅助功能":"openAux",
+ "青少年模式":"openTeen","未成年关怀":"openTeen","后台管理工作台":"openWorkbench","辅助功能":"openAux",
  "通用设置":"openGeneral","其他设置":"openOtherSettings","存储空间":"openStorage","隐私设置":"openPrivacy"};
 window.toggleSetting=function(key){
  settings[key]=!settings[key];saveAll();if(typeof applySettings==="function")applySettings();
@@ -6422,7 +6422,7 @@ window.openSettings=function(){
  grow("😊","#f5c542","表情","我的表情","openStickers()")+
  grow("🧭","#42a5f5","辅助功能","邮箱提醒/新闻/群发/运动/收款/游戏","openAux()")+
  grow("🤖","#7b1fa2","AI大模型中心","免费模型 · 自动切换","openAIcenter()")+
- (m.founder?grow("👑","#c9a227","创始人工作台","数据 / 自动运营 / 自动审核","openWorkbench()"):"")+"</div>"+
+ (m.founder?grow("👑","#c9a227","后台管理工作台","数据 / 自动运营 / 自动审核","openWorkbench()"):"")+"</div>"+
  '<div class="card">'+
  sw("🔊 声音增强","","soundEnhance","openSettings")+
  sw("💾 自动保存","","autoSave","openSettings")+
@@ -6903,7 +6903,7 @@ window.renderMe=function(){
  grow("🎧","#1565c0","客服中心","","openChat('service')")+grow("📣","#e53935","官方公告","","openAnnouncements()")+"</div>"+
  '<div class="group">'+grow("🔔","#f57c00","通知中心","","openNotifications()",notifUnread()||0)+
  grow("⚙️","#576b95","设置","","openSettings()")+
- (m.founder?grow("👑","#c9a227","创始人工作台","","openWorkbench()"):"")+"</div>"+
+ (m.founder?grow("👑","#c9a227","后台管理工作台","","openWorkbench()"):"")+"</div>"+
  '<div class="sysmsg">信仰 · 连接彼此 · 传递爱与平安</div>';
  meBadges();
 };
@@ -7804,7 +7804,7 @@ window.openSettings=function(){
  grow("❓","#42a5f5","帮助与反馈","","openHelp()")+
  grow("📣","#e53935","官方公告","","openAnnouncements()")+
  grow("ℹ️","#f57c00","关于信仰","","openAbout()")+
- (m.founder?grow("👑","#c9a227","创始人工作台","","openWorkbench()"):"")+"</div>"+
+ (m.founder?grow("👑","#c9a227","后台管理工作台","","openWorkbench()"):"")+"</div>"+
  '<div class="card"><b>🧹 缓存清理</b><p class="muted">清理缓存垃圾，账号与聊天保留；每日自动清理。</p>'+
  '<button class="btn light" onclick="xyCleanCache();toast(\'缓存已清理，账号与聊天保留 ✓\')">清理缓存</button></div>'+
  '<div style="padding:4px 12px 16px"><button class="btn light" onclick="openLogin()">切换账号</button>'+
@@ -12064,4 +12064,134 @@ function apply(){
 if(!apply()){var n=0;var iv=setInterval(function(){if(apply()||++n>60)clearInterval(iv);},250);}
 })();
 </script>
+
+<script>
+/* v3.0.28 后台管理工作台：统一管理全部软件/浏览器/网站，真实在线检测（实时请求+耗时），不虚构状态 */
+(function(){
+var PRODUCTS=[
+ {id:"xinyang",icon:"🕊️",name:"信仰软件",desc:"手机 APK / 网络版 / 苹果版 同步源",url:"https://szxfuyin.com/xinyang-app/",check:"https://szxfuyin.com/xinyang-app/version.json",ver:function(j){return j.version||""}},
+ {id:"browser",icon:"🌐",name:"信仰浏览器 Xinyang",desc:"纯网址浏览器",url:"https://szxfuyin.com/browser/",check:"https://szxfuyin.com/browser/version.json",ver:function(j){return j.version||""}},
+ {id:"fuyin",icon:"🎬",name:"福音短视频",desc:"福音软件同步源",url:"https://szxfuyin.com/fuyin/version.json",check:"https://szxfuyin.com/fuyin/version.json",ver:function(j){return j.latestVersionName||j.version||""}},
+ {id:"szxfuyin",icon:"✝️",name:"福音传递爱网站",desc:"szxfuyin.com 原网站",url:"https://szxfuyin.com/",check:"https://szxfuyin.com/"},
+ {id:"install",icon:"📲",name:"信仰扫码安装页",desc:"安卓 / 苹果扫码安装",url:"https://szxfuyin.com/xinyang-app/install.html",check:"https://szxfuyin.com/xinyang-app/install.html"},
+ {id:"spacexcom",icon:"🚀",name:"SpaceXSIDragon .com",desc:"马斯克粉丝站",url:"https://spacexsidragon.com/",check:"https://spacexsidragon.com/"},
+ {id:"spacexsi",icon:"🛰️",name:"SpaceXSIDragon .si",desc:"马斯克粉丝站",url:"https://spacexsidragon.si/",check:"https://spacexsidragon.si/"}
+];
+function escA(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function cnt(a){try{return Array.isArray(a)?a.length:0}catch(e){return 0}}
+function localStats(){
+ var msgs=0;try{Object.keys(chats||{}).forEach(function(k){msgs+=(chats[k]||[]).length})}catch(e){}
+ var bytes=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);bytes+=k.length+(localStorage.getItem(k)||"").length}}catch(e){}
+ return {contacts:cnt(window.CONTACTS),msgs:msgs,moments:cnt(window.moments),videos:cnt(window.videos),
+  reports:cnt(window.reports),announce:cnt(window.announcements),favs:cnt(window.favorites),
+  logs:cnt(window.opsLogs),kb:Math.round(bytes/102.4)/10,online:navigator.onLine,
+  cloud:(typeof cloudSession!=="undefined"&&!!cloudSession)};
+}
+window.xyAdminOpen=function(url){window.open(url,"_blank")};
+window.xyAdminCheck=async function(){
+ var btn=document.getElementById("xyAdminCheckBtn");if(btn){btn.disabled=true;btn.textContent="🔍 正在真实检测…"}
+ var ok=0;
+ for(var i=0;i<PRODUCTS.length;i++){
+  var p=PRODUCTS[i],el=document.getElementById("xyAdmSt_"+p.id);
+  if(el)el.innerHTML="⏳ 检测中…";
+  var t0=Date.now(),txt="";
+  try{
+   var ctl=("AbortController" in window)?new AbortController():null;
+   var tm=ctl?setTimeout(function(){ctl.abort()},9000):null;
+   var r=await fetch(p.check+(p.check.indexOf("?")<0?"?":"&")+"t="+Date.now(),{cache:"no-store",signal:ctl?ctl.signal:undefined});
+   if(tm)clearTimeout(tm);
+   var ms=Date.now()-t0;
+   if(r.ok){
+    ok++;var v="";
+    if(p.ver){try{v=p.ver(await r.clone().json())}catch(e){}}
+    txt="🟢 在线 · "+ms+"ms"+(v?" · 版本 "+escA(v):"");
+   }else txt="🔴 异常 · 状态 "+r.status+" · "+ms+"ms";
+  }catch(e){
+   /* 跨域读不到时用不透明请求确认能不能连通，如实标注 */
+   try{
+    var t1=Date.now();
+    await fetch(p.check,{mode:"no-cors",cache:"no-store"});
+    ok++;txt="🟢 能连通 · "+(Date.now()-t1)+"ms · 版本未读到";
+   }catch(e2){txt="🔴 连不上 · 请检查网络"}
+  }
+  if(el)el.innerHTML=txt;
+ }
+ var sum=document.getElementById("xyAdmSummary");
+ if(sum)sum.textContent="真实检测完成："+ok+" / "+PRODUCTS.length+" 个在线 · "+new Date().toLocaleTimeString("zh-CN");
+ try{if(typeof wbLog==="function")wbLog("后台工作台真实检测："+ok+"/"+PRODUCTS.length+" 在线")}catch(e){}
+ if(btn){btn.disabled=false;btn.textContent="🔍 重新真实检测全部"}
+};
+window.xyAdminExportLogs=function(){
+ var logs=[];try{logs=window.opsLogs||[]}catch(e){}
+ var text="信仰后台运营日志 导出 "+new Date().toLocaleString("zh-CN")+"\n"+logs.map(function(x){return new Date(x.time).toLocaleString("zh-CN")+"  "+x.text}).join("\n");
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
+ a.download="xinyang-admin-logs.txt";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+ if(typeof toast==="function")toast("运营日志已导出 ✓");
+};
+window.xyAdminClearCache=function(){
+ if(!confirm("清理浏览器缓存？账号、聊天、收藏不会删。"))return;
+ var done=function(){if(typeof toast==="function")toast("缓存已清理 ✓ 账号聊天保留")};
+ try{
+  if(window.caches&&caches.keys){caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).then(done).catch(done)}
+  else done();
+ }catch(e){done()}
+};
+window.openWorkbench=function(){
+ if(typeof currentUser==="undefined"||!currentUser||!currentUser.founder){
+  if(typeof toast==="function")toast("后台管理工作台仅创始人 Song Fuyin 可见");return;
+ }
+ var s=localStats();
+ var prodHtml=PRODUCTS.map(function(p){
+  return '<div class="card" style="display:flex;gap:10px;align-items:center">'
+   +'<div style="font-size:30px">'+p.icon+'</div>'
+   +'<div style="flex:1;min-width:0"><b>'+escA(p.name)+'</b><br><small class="muted">'+escA(p.desc)+'</small>'
+   +'<br><small id="xyAdmSt_'+p.id+'">⚪ 未检测，点下方按钮真实检测</small></div>'
+   +'<button class="btn" style="width:auto;padding:8px 14px" onclick="xyAdminOpen(\''+p.url+'\')">打开</button></div>';
+ }).join("");
+ var html=
+ '<div class="card" style="background:linear-gradient(135deg,#5a3b00,#c9a227);color:#fff">'
+ +'<h3 style="margin:0">👑 后台管理工作台</h3>'
+ +'<p style="margin:6px 0 0">Song Fuyin 创始人 · 信仰号 88888888 · LV99荣耀<br>Muse 联合创始人·官方运营一起管理 · 全部软件 / 浏览器 / 网站统一在这里</p></div>'
+ +'<div class="card"><b>📊 真实状态</b>'
+ +'<div class="kv"><span>本机网络</span><b>'+(s.online?"🟢 已联网":"🔴 未联网")+'</b></div>'
+ +'<div class="kv"><span>云同步</span><b>'+(s.cloud?"☁️ 已登录互通":"未登录云端")+'</b></div>'
+ +'<div class="kv"><span>通讯录用户</span><b>'+s.contacts+'</b></div>'
+ +'<div class="kv"><span>消息总数</span><b>'+s.msgs+'</b></div>'
+ +'<div class="kv"><span>朋友圈动态</span><b>'+s.moments+'</b></div>'
+ +'<div class="kv"><span>视频号视频</span><b>'+s.videos+'</b></div>'
+ +'<div class="kv"><span>举报待处理</span><b>'+s.reports+'</b></div>'
+ +'<div class="kv"><span>公告</span><b>'+s.announce+'</b></div>'
+ +'<div class="kv"><span>收藏</span><b>'+s.favs+'</b></div>'
+ +'<div class="kv"><span>运营日志</span><b>'+s.logs+' 条</b></div>'
+ +'<div class="kv"><span>本机数据占用</span><b>'+s.kb+' KB</b></div></div>'
+ +'<div class="sec">全部软件 · 浏览器 · 网站</div>'+prodHtml
+ +'<div style="padding:4px 12px"><button class="btn gold" id="xyAdminCheckBtn" onclick="xyAdminCheck()">🔍 真实检测全部在线状态</button>'
+ +'<p class="muted" id="xyAdmSummary" style="text-align:center">检测是当场真请求每个网站，显示真实耗时和版本，不虚构</p></div>'
+ +'<div class="sec">统一管理</div><div class="group">'
+ +grow("💬","#1565c0","客服会话","官方客服消息必回、离线补回","openChat('service')")
+ +grow("📝","#07c160","内容与推荐","朋友圈 / 视频号 / 公众号","openMoments()")
+ +grow("🎬","#e53935","视频号与直播","视频、直播间管理","openLive()")
+ +grow("🤖","#7b1fa2","AI大模型中心","免费模型每日自动更新","openAIcenter()")
+ +grow("🧩","#29b6f6","插件与小程序","插件管理","openPlugins()")
+ +grow("🔔","#f57c00","通知中心","活动与系统通知","openNotifications()")
+ +grow("📣","#e53935","客服公告","查看已发布公告","openLook()")
+ +grow("☁️","#29b6f6","账号与云同步","登录、云后端状态","openSettings()")
+ +grow("🗄️","#576b95","服务器后台 Supabase","数据库 / 登录 / AI函数","xyAdminOpen('https://supabase.com/dashboard/project/ayriahgjhqxtmberyxxu')")
+ +grow("🐙","#24292e","代码仓库 GitHub","全部软件代码与推送记录","xyAdminOpen('https://github.com/songzhaoxi')")
+ +'</div>'
+ +'<div class="card"><b>📣 发布公告</b><input class="field" id="wbTitle" placeholder="公告标题">'
+ +'<textarea class="field" id="wbBody" rows="3" placeholder="公告内容"></textarea>'
+ +'<button class="btn gold" onclick="wbAnnounce()">发布公告</button></div>'
+ +'<div style="padding:0 12px 16px;display:grid;gap:8px">'
+ +'<button class="btn" onclick="wbPatrol()">🔍 巡查补回复（客服必回）</button>'
+ +'<button class="btn light" onclick="xyAdminExportLogs()">📜 导出运营日志</button>'
+ +'<button class="btn light" onclick="xyAdminClearCache()">🧹 清理缓存（保留账号聊天）</button>'
+ +'</div>';
+ openPage("后台管理工作台",html);
+ /* 打开即真实检测一次 */
+ setTimeout(function(){window.xyAdminCheck()},350);
+};
+})();
+</script>
+
 </body></html>
