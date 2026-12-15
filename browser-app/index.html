@@ -10707,4 +10707,120 @@ if(typeof _br==="function")window.xyBrowser=function(){var r=_br.apply(this,argu
 try{decorate()}catch(e){}
 })();
 </script>
+
+<script>
+/* ===== AI模式真问答对话（创始人2026-12-15）：能提问、能回答、多轮对话 =====
+   入口：浏览器主页「✦ AI模式」、搜索分类「AI模式」、小程序「AI总结网页」。
+   回答通道：自己定义的模型（若已配置）→ 免费模型自动切换重试；失败如实提示可重试，不假装回答。 */
+(function(){
+function escA(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function loadHist(){try{var h=JSON.parse(localStorage.getItem("xy_ai_mode_hist")||"[]");return Array.isArray(h)?h:[]}catch(e){return[]}}
+function saveHist(h){try{localStorage.setItem("xy_ai_mode_hist",JSON.stringify(h.slice(-40)))}catch(e){}}
+var hist=loadHist(),busy=false;
+function bubble(m,i){
+ if(m.role==="user")return '<div style="display:flex;justify-content:flex-end;margin:10px 0"><div style="max-width:82%;background:#07c160;color:#fff;border-radius:18px 18px 4px 18px;padding:11px 14px;font-size:16px;line-height:1.7;white-space:pre-wrap;word-break:break-word">'+escA(m.text)+'</div></div>';
+ return '<div style="display:flex;gap:8px;margin:10px 0"><span style="flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#306eff,#07c160);color:#fff;display:grid;place-items:center;font-size:17px">✦</span>'
+ +'<div style="max-width:82%;background:#fff;border:1px solid #eee;border-radius:4px 18px 18px 18px;padding:11px 14px;font-size:16px;line-height:1.8;white-space:pre-wrap;word-break:break-word;color:#222">'+escA(m.text)
+ +(m.text?'<div style="margin-top:8px;display:flex;gap:14px"><button onclick="xyAiModeCopy('+i+')" style="border:0;background:none;color:#888;font-size:13px;cursor:pointer;padding:0">📋 复制</button><button onclick="xyAiModeSpeak('+i+')" style="border:0;background:none;color:#888;font-size:13px;cursor:pointer;padding:0">🔊 朗读</button></div>':"")
+ +'</div></div>';
+}
+function render(typing){
+ var box=document.getElementById("xyAiModeMsgs");if(!box)return;
+ var html="";
+ if(!hist.length)html='<div style="text-align:center;padding:26px 10px 6px"><div style="font-size:44px">✦</div><h3 style="margin:8px 0 4px;font-size:20px">AI模式</h3><p style="color:#888;margin:0;line-height:1.8">问什么答什么：查人物、问知识、写文案、翻译、讲经文都可以。<br>在下面输入问题，点发送就行。</p></div>';
+ html+=hist.map(bubble).join("");
+ if(typing)html+='<div style="display:flex;gap:8px;margin:10px 0"><span style="flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#306eff,#07c160);color:#fff;display:grid;place-items:center">✦</span><div style="background:#fff;border:1px solid #eee;border-radius:4px 18px 18px 18px;padding:11px 14px;color:#888">正在思考…</div></div>';
+ box.innerHTML=html;box.scrollTop=box.scrollHeight;
+}
+function contextPrompt(q){
+ var lines=["你是信仰浏览器里的AI助手，用中文回答，答得具体、准确、好懂；不知道就如实说不知道，不要编造。经文问题给出原文和讲解。"];
+ hist.slice(-8).forEach(function(m){lines.push((m.role==="user"?"用户":"AI")+"："+m.text)});
+ lines.push("用户："+q);lines.push("AI：");
+ return lines.join("\n");
+}
+function cleanReply(t){
+ t=String(t||"").trim();
+ if(!t||t.length<2)return null;
+ if(t.charAt(0)==="{"&&/"success"\s*:\s*false|"error"\s*:/.test(t))return null;
+ return t.replace(/^AI[:：]\s*/,"").slice(0,4000);
+}
+async function askAI(q){
+ /* 1) 自己定义的模型（AI大模型中心配置过才用） */
+ try{
+  var custom=JSON.parse(localStorage.getItem("xy_ai_custom")||"null");
+  var key=localStorage.getItem("xy_ai_key")||"";
+  if(custom&&custom.base&&custom.model&&key){
+   var msgs=[{role:"system",content:custom.role||"你是信仰浏览器里的AI助手，用中文具体准确回答。"}];
+   hist.slice(-8).forEach(function(m){msgs.push({role:m.role==="user"?"user":"assistant",content:m.text})});
+   msgs.push({role:"user",content:q});
+   var r=await fetchTimeout(custom.base.replace(/\/$/,"")+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:custom.model,messages:msgs})},25000);
+   if(r.ok){var j=await r.json();var t=cleanReply(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content);if(t)return t}
+  }
+ }catch(e){}
+ /* 2) 自己的服务器问答通道（信仰专用，免费模型自动切换） */
+ try{
+  var msgs2=[];hist.slice(-8).forEach(function(m){msgs2.push({role:m.role==="user"?"user":"assistant",content:m.text})});
+  msgs2.push({role:"user",content:q});
+  var rf=await fetchTimeout("https://ayriahgjhqxtmberyxxu.supabase.co/functions/v1/xinyang-chat",{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_ANON,"Authorization":"Bearer "+SB_ANON},body:JSON.stringify({messages:msgs2})},45000);
+  if(rf.ok){var jf=await rf.json().catch(function(){return null});var tf=cleanReply(jf&&jf.reply);if(tf)return tf}
+ }catch(e){}
+ /* 3) 免费模型：多通道自动切换重试 */
+ var prompt=contextPrompt(q);
+ for(var attempt=0;attempt<3;attempt++){
+  try{
+   var r2=await fetchTimeout("https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai-fast",{method:"GET"},30000);
+   if(r2.ok){var t2=cleanReply(await r2.text());if(t2)return t2}
+  }catch(e){}
+  try{
+   var r3=await fetchTimeout("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai-fast",messages:[{role:"user",content:prompt}]})},30000);
+   if(r3.ok){var j3=await r3.json().catch(function(){return null});var t3=cleanReply(j3&&j3.choices&&j3.choices[0]&&j3.choices[0].message&&j3.choices[0].message.content);if(t3)return t3}
+  }catch(e){}
+  await new Promise(function(res){setTimeout(res,1200*(attempt+1))});
+ }
+ return null;
+}
+window.xyAiModeAsk=async function(q){
+ q=String(q||"").trim();if(!q||busy)return;
+ busy=true;hist.push({role:"user",text:q});saveHist(hist);render(true);
+ var ans=await askAI(q);
+ hist.push({role:"ai",text:ans||"这次没连上AI（网络或免费模型忙），问题我记下了。点下面「再问一次」重试，或换个问法再发一次。"});saveHist(hist);busy=false;render(false);
+};
+window.xyAiModeSend=function(){
+ var i=document.getElementById("xyAiModeInput");if(!i)return;
+ var q=i.value.trim();if(!q){if(typeof toast==="function")toast("先输入问题");return}
+ i.value="";window.xyAiModeAsk(q);
+};
+window.xyAiModeRetry=function(){
+ for(var i=hist.length-1;i>=0;i--)if(hist[i].role==="user"){var q=hist[i].text;hist=hist.slice(0,i);saveHist(hist);window.xyAiModeAsk(q);return}
+};
+window.xyAiModeClear=function(){hist=[];saveHist(hist);render(false);if(typeof toast==="function")toast("对话已清空")};
+window.xyAiModeCopy=function(i){var m=hist[i];if(!m)return;try{navigator.clipboard.writeText(m.text);toast("已复制 ✓")}catch(e){toast("长按文字复制")}};
+window.xyAiModeSpeak=function(i){var m=hist[i];if(!m)return;try{var u=new SpeechSynthesisUtterance(m.text);u.lang="zh-CN";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("当前浏览器不支持朗读")}};
+window.xyBrAI=function(){
+ var q="";
+ ["xyBrQ2","xyBrQ3","xyBrQ"].forEach(function(id){var el=document.getElementById(id);if(!q&&el&&el.value.trim())q=el.value.trim()});
+ if(!q&&typeof br!=="undefined"&&br.query)q=br.query;
+ var pageUrl=(typeof br!=="undefined"&&br.tabs&&br.tabs[br.cur]&&br.tabs[br.cur].u)||"";
+ var chips=[["📖 今日经文讲解","给我一节今日经文，附原文和讲解"],["🙏 为我祷告","请为我写一段祷告文"],["✍️ 帮我写文案","帮我写一段朋友圈文案，主题是感恩"]];
+ if(pageUrl&&!/^https?:\/\/[^/]*(bing\.com|baidu\.com|sm\.cn)/i.test(pageUrl))chips.unshift(["📄 总结当前网页","请总结这个网页的主要内容："+pageUrl]);
+ openPage("AI模式",
+ '<div style="display:flex;flex-direction:column;height:calc(100dvh - 118px);background:#f7f7f7">'
+ +'<div id="xyAiModeMsgs" style="flex:1;overflow-y:auto;padding:12px 14px;min-height:0"></div>'
+ +'<div style="flex:none;padding:6px 12px 0;display:flex;gap:8px;overflow-x:auto;background:#f7f7f7">'
+ +chips.map(function(c){return '<button onclick="xyAiModeAsk(\''+c[1].replace(/'/g,"")+'\')" style="flex:none;border:1px solid #ddd;background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer">'+c[0]+'</button>'}).join("")
+ +'<button onclick="xyAiModeRetry()" style="flex:none;border:1px solid #ddd;background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer">🔄 再问一次</button>'
+ +'<button onclick="xyAiModeClear()" style="flex:none;border:1px solid #ddd;background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer">🗑️ 清空对话</button></div>'
+ +'<div style="flex:none;display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #eee">'
+ +'<input id="xyAiModeInput" placeholder="输入问题，问什么答什么" aria-label="输入问题" onkeydown="if(event.key===\'Enter\')xyAiModeSend()" style="flex:1;min-width:0;border:1px solid #ddd;border-radius:999px;height:46px;padding:0 16px;font-size:16px;outline:none">'
+ +'<button onclick="xyAiModeSend()" style="flex:none;border:0;border-radius:999px;background:#07c160;color:#fff;font-size:16px;font-weight:700;padding:12px 22px;cursor:pointer">发送</button></div></div>');
+ render(false);
+ if(q&&!/^https?:\/\//.test(q)){
+  var last=hist[hist.length-1];
+  if(!(last&&last.role==="user"&&last.text===q))setTimeout(function(){window.xyAiModeAsk(q)},150);
+ }else{
+  var i=document.getElementById("xyAiModeInput");if(i)setTimeout(function(){i.focus()},200);
+ }
+};
+})();
+</script>
 </body></html>
