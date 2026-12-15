@@ -11436,4 +11436,31 @@ document.addEventListener("click",function(e){
 },true);
 })();
 </script>
+
+<style>
+/* v3.0.18 顶部头像不重叠：顶栏标志固定40px，不溢出 */
+header .hlogo{width:40px!important;height:40px!important;min-width:40px;overflow:hidden;border-radius:10px}
+header .hlogo .brandlogo{width:40px!important;height:40px!important;border-radius:10px;box-shadow:none}
+header .hlogo .brandlogo:before{display:none}
+header .hlogo .brandlogo svg{width:32px;height:32px}
+</style>
+<script>
+/* v3.0.18 在线只留一行：合并游客/用户/客户，去掉创始人重复的在线游客行 */
+(function(){
+ if(window.__xyDedupeOnline)return;window.__xyDedupeOnline=1;
+ function clean(){
+  var guest=document.getElementById("xyOnlineRow");
+  var all=document.getElementById("xyOnlineAllRow");
+  if(guest&&all)guest.remove();
+  var rows=document.querySelectorAll("#xyOnlineAllRow");
+  for(var i=1;i<rows.length;i++)rows[i].remove();
+  rows=document.querySelectorAll("#xyOnlineRow");
+  for(var j=1;j<rows.length;j++)rows[j].remove();
+  if(all){var b=all.querySelector("b");if(b&&b.textContent.indexOf("在线信仰用户")===0)b.textContent=b.textContent.replace("在线信仰用户","在线游客/用户/客户")}
+ }
+ clean();
+ try{new MutationObserver(clean).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ setInterval(clean,1500);
+})();
+</script>
 </body></html>
