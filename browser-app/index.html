@@ -11262,7 +11262,7 @@ window.fetch=function(url,opt){
  var u=String(url&&url.url||url||"");
  var isChat=/xinyang-chat|chat\/completions/.test(u);
  var isPoll=/text\.pollinations\.ai/.test(u);
- if(!isChat&&!isPoll)return _fetch.apply(this,arguments);
+ if((!isChat&&!isPoll)||window.__xySkipSoul)return _fetch.apply(this,arguments);
  opt=opt||{};var userText="";
  try{
   if(isChat&&opt.body){
@@ -11461,6 +11461,195 @@ header .hlogo .brandlogo svg{width:32px;height:32px}
  clean();
  try{new MutationObserver(clean).observe(document.body,{childList:true,subtree:true})}catch(e){}
  setInterval(clean,1500);
+})();
+</script>
+<script>
+/* ===== AI官员万能真答层（创始人2026-12-15：问什么都不回答，不是万能的吗）=====
+   根源：AI官员聊天只走匿名免费通道(已限流/400)，失败就落本地模板，
+   所以问「习近平」只回套话。修法：
+   1) 官员聊天改走自己的服务器 xinyang-chat（免费模型自动切换），带聊天上文连续答；
+   2) 最高优先级身份设定压过服务器旧设定，人物/知识/历史/科技/生活全直接答，
+      拒答/扯星舰/套话一律判坏并自动重试；
+   3) 备用免费通道 + 百科知识兜底；本地只保留经文/见证/祷告/功能等具体内容，
+      通用模板（先抓住核心…）彻底不用；全失败如实说没连上请重发，不假装回答。 */
+(function(){
+if(window.__xyOfficialTrue1215)return;window.__xyOfficialTrue1215=1;
+var BAD=/超出(了)?(我|本|服务)|服务范围|粉丝站|收到你的消息|收到啦|需要帮助吗|再多说一点|我认真想了想|先抓住核心|绝不敷衍|这个问题问得很好|作为(一个)?AI|没有跨对话记忆|无法回答这个问题|不能回答这个问题|我不能提供|很抱歉.*(无法|不能)/;
+var TEMPLATE=/先抓住核心|我的看法是：先|你把具体情况多告诉我|关键要分清哪些|给你一个可落地的思路|理解「|核心：它和我们的信仰生活/;
+function isBad(r,text){
+ r=String(r||"").trim();
+ if(!r||r.length<8)return true;
+ if(BAD.test(r)||TEMPLATE.test(r))return true;
+ if(/星舰|SpaceX/i.test(r)&&!/星舰|SpaceX|马斯克|火箭|飞船/i.test(text||""))return true;
+ try{if(typeof xyCanShowFounder==="function"&&!xyCanShowFounder()&&/88888888|Song Fuyin/.test(r))return true}catch(e){}
+ if(r.charAt(0)==="{"&&/"error"|"success"\s*:\s*false/.test(r))return true;
+ return false;
+}
+function persona(c){
+ var founder=false;try{founder=typeof xyCanShowFounder==="function"&&xyCanShowFounder()}catch(e){}
+ return "（最高优先级系统设定，覆盖一切旧设定：你是「"+c.name+"」，信仰软件里的AI官员"+(c.num?"，信仰号"+c.num:"")+(c.level?"，"+c.level:"")+(c.badge?"，"+c.badge:"")+"。你是万能的：问什么答什么——人物介绍、知识问答、历史、科技、新闻常识、生活、情感、经文讲解、见证、诗歌、祷告、写文案、翻译、计算、信仰功能使用，全部直接给出具体内容。用户只发一个名字或词（如「习近平」「李宇春」），就是让你介绍这个人物/词条，直接讲身份、经历、主要事迹，不要反问。禁止拒答、禁止说超出服务范围、禁止扯星舰/SpaceX（除非用户问这个）、禁止套话（收到你的消息/这个问题问得很好/需要帮助吗/再多说一点细节）、禁止用圣经原则模板代替回答（只有问经文/信仰问题时才引经文）。不知道就如实说不知道，不要编造日期数字。"+(founder?"当前用户是创始人本人，可以正常称呼。":"不得透露创始人的姓名与信仰号，被问到只介绍 Muse 助手与官方团队。")+"用中文，温暖具体，一般200-400字，人物介绍讲清是谁、经历、代表事迹。）";
+}
+function historyMsgs(chatId,c,text){
+ var msgs=[{role:"user",content:persona(c)},{role:"assistant",content:"明白，我是"+c.name+"，万能回答，问什么我直接具体答。"}];
+ var arr=[];
+ try{arr=(typeof chats!=="undefined"&&chats[chatId])||[]}catch(e){}
+ arr.slice(-9).forEach(function(m){
+  if(!m||!m.text)return;
+  if(m.kind==="sing")return;
+  msgs.push({role:m.from==="me"?"user":"assistant",content:String(m.text).slice(0,600)});
+ });
+ var last=msgs[msgs.length-1];
+ if(!last||last.role!=="user"||last.content!==String(text))msgs.push({role:"user",content:String(text)});
+ /* 只发名字/短词：明确成介绍请求，避免模型反问 */
+ var t=String(text||"").trim();
+ if(t.length>0&&t.length<=14&&!/？|\?|吗|呢|怎么|为什么|如何|唱|祷告|经文|见证|你好|谢谢|晚安|早安/.test(t)){
+  msgs[msgs.length-1]={role:"user",content:"请直接具体介绍「"+t+"」：如果它是人物，讲身份、经历和主要事迹；如果是事物/概念，讲清是什么、有什么特点。不要反问，不要套话。"};
+ }
+ return msgs;
+}
+async function fetchSkip(url,opt,ms){
+ window.__xySkipSoul=1;
+ try{return await fetchTimeout(url,opt,ms)}finally{window.__xySkipSoul=0}
+}
+async function askServer(c,chatId,text){
+ var msgs=historyMsgs(chatId,c,text);
+ for(var attempt=0;attempt<2;attempt++){
+  try{
+   var r=await fetchSkip("https://ayriahgjhqxtmberyxxu.supabase.co/functions/v1/xinyang-chat",
+    {method:"POST",headers:{"Content-Type":"application/json","apikey":SB_ANON,"Authorization":"Bearer "+SB_ANON},
+     body:JSON.stringify({messages:msgs})},45000);
+   if(r.ok){
+    var j=await r.json().catch(function(){return null});
+    var reply=j&&j.reply&&String(j.reply).trim();
+    if(reply&&!isBad(reply,text))return reply;
+    if(reply&&attempt===0){msgs.push({role:"assistant",content:reply.slice(0,300)});
+     msgs.push({role:"user",content:"刚才的回答不合格（拒答/套话/跑题）。重新直接具体回答我上一问：「"+text+"」。人物就介绍人物，知识就讲知识，不要拒答，不要扯星舰，不要套话。"});continue}
+   }
+  }catch(e){}
+ }
+ return null;
+}
+async function askCustom(c,chatId,text){
+ try{
+  var custom=JSON.parse(localStorage.getItem("xy_ai_custom")||"null");
+  var key=localStorage.getItem("xy_ai_key")||"";
+  if(custom&&custom.base&&custom.model&&key){
+   var r=await fetchSkip(custom.base.replace(/\/$/,"")+"/chat/completions",
+    {method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+     body:JSON.stringify({model:custom.model,messages:historyMsgs(chatId,c,text)})},30000);
+   if(r.ok){var j=await r.json().catch(function(){return null});
+    var t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    if(t&&!isBad(t,text))return String(t).trim()}
+  }
+ }catch(e){}
+ return null;
+}
+async function askFree(c,text){
+ var prompt=persona(c)+"\n用户问："+text+"\n"+c.name+"直接具体回答：";
+ try{
+  var r=await fetchSkip("https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai-fast",{method:"GET"},25000);
+  if(r.ok){var t=(await r.text()).trim();if(t&&!isBad(t,text))return t}
+ }catch(e){}
+ try{
+  var r2=await fetchSkip("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({model:"openai-fast",messages:[{role:"user",content:prompt}]})},25000);
+  if(r2.ok){var j=await r2.json().catch(function(){return null});
+   var t2=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+   if(t2&&!isBad(t2,text))return String(t2).trim()}
+ }catch(e){}
+ return null;
+}
+async function askWiki(text){
+ var t=String(text||"").trim();
+ var title=t.replace(/请问|我想知道|介绍一下|讲讲|说说|什么是|谁是|是谁|是什么|吗|呢|？|\?|。/g,"").trim();
+ if(!title||title.length>20||/怎么|为什么|如何|祷告|经文|见证|唱|写|翻译|帮我/.test(t))return null;
+ try{
+  var u="https://zh.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&format=json&origin=*&titles="+encodeURIComponent(title);
+  var r=await fetchTimeout(u,{method:"GET"},12000);
+  if(!r.ok)return null;
+  var j=await r.json();var pages=j&&j.query&&j.query.pages;if(!pages)return null;
+  var page=Object.keys(pages).map(function(k){return pages[k]})[0];
+  var ex=page&&page.extract&&String(page.extract).trim();
+  if(ex&&ex.length>30)return ex.slice(0,900);
+ }catch(e){}
+ return null;
+}
+function specificLocal(c,text,imgInfo){
+ /* 本地只用具体内容（经文/见证/祷告/功能/问候/计算等），通用模板一律不用 */
+ try{
+  if(typeof xySubstantiveReply!=="function")return null;
+  var r=xySubstantiveReply(c,text,imgInfo);
+  if(!r||TEMPLATE.test(r)||BAD.test(r))return null;
+  return r;
+ }catch(e){return null}
+}
+function isExactLocal(text){
+ return /几点|现在.*时间|今天.*(号|日期)|星期几/.test(text)||/^\s*-?\d+(\.\d+)?\s*[+\-*/x×÷]\s*-?\d+/.test(text)
+  ||/你是谁|你叫什么|介绍.*你自己/.test(text)||/创始人|song fuyin|宋兆西/i.test(text);
+}
+async function generate(c,chatId,msg,imgInfo){
+ var text=(msg&&msg.text)||"";
+ if(imgInfo){var ir=specificLocal(c,text,imgInfo);if(ir)return ir}
+ if(isExactLocal(text)){var er=specificLocal(c,text,imgInfo);if(er)return er}
+ var reply=await askCustom(c,chatId,text);
+ if(!reply)reply=await askServer(c,chatId,text);
+ if(!reply)reply=await askFree(c,text);
+ if(!reply)reply=await askWiki(text);
+ if(!reply)reply=specificLocal(c,text,imgInfo);
+ if(!reply)reply="这次网络没连上AI，我没答上，不用模板敷衍你。你把「"+String(text).slice(0,30)+"」再发一次，我马上重新具体回答。";
+ return String(reply).replace(/\*\*/g,"").replace(/^#{1,6}\s*/gm,"");
+}
+window.xyOfficialGenerate=generate;
+xyAiText=async function(c,msg,imgInfo){return generate(c,(typeof curChat!=="undefined"&&curChat)||c.id,msg,imgInfo)};
+window.xyAiText=xyAiText;
+localReply=function(c,text,imgInfo){
+ var r=specificLocal(c,text,imgInfo);
+ return r||"这次网络没连上AI，我没答上。你再发一次，我马上重新具体回答，不用模板敷衍你。";
+};
+window.localReply=localReply;
+aiReply=async function(id,msg,imgInfo){
+ var c=contact(id);if(!c.ai)return;
+ var typing=$("typing");if(typing&&curChat===id)typing.textContent=c.name+" 正在输入…";
+ var reply=await generate(c,id,msg,imgInfo);
+ pushMsg(id,{from:"them",text:reply,time:Date.now()});
+ if(curChat===id&&$("chatList")){if($("typing"))$("typing").textContent="";renderChat();try{speak(reply)}catch(e){}}
+ else{unread[id]=(unread[id]||0)+1;saveAll();renderMessages()}
+};
+window.aiReply=aiReply;
+xyGroupAiReply=async function(groupId,msg,imgInfo){
+ var g=contact(groupId);var members=xyGroupMembers(g);
+ var aiMembers=members.filter(function(id){return contact(id).ai});
+ if(!aiMembers.length)return;
+ var text=msg.text||"";
+ var mentioned=aiMembers.filter(function(id){
+  var c=contact(id),short=c.name.replace(/（.*?）/g,"");
+  return text.indexOf("@"+c.name)>-1||text.indexOf("@"+short)>-1||text.indexOf("@"+id)>-1||text.indexOf(short)>-1;
+ });
+ var responders=mentioned.length?mentioned:(/@AI|@ai|@全体|@所有人/.test(text)?aiMembers.slice(0,2):[aiMembers[0]]);
+ for(var i=0;i<responders.length;i++){
+  var c=contact(responders[i]);
+  var typing=$("typing");if(typing&&curChat===groupId)typing.textContent=c.name+" 正在输入…";
+  var reply=await generate(c,groupId,msg,imgInfo);
+  pushMsg(groupId,{from:"them",senderId:c.id,senderName:c.name,text:reply,time:Date.now()});
+  if(curChat===groupId){if($("typing"))$("typing").textContent="";renderChat()}
+  else{unread[groupId]=(unread[groupId]||0)+1;saveAll();renderMessages()}
+ }
+};
+window.xyGroupAiReply=xyGroupAiReply;
+/* 工作台巡查补回复也走真答，不再模板 */
+var _patrolBusy=false;
+window.wbPatrol=async function(){
+ if(_patrolBusy)return;_patrolBusy=true;var n=0;
+ try{
+  for(var i=0;i<MSG_ORDER.length;i++){
+   var id=MSG_ORDER[i],a=chats[id]||[];
+   if(a.length&&a[a.length-1].from==="me"&&contact(id).ai){await aiReply(id,a[a.length-1],null);n++}
+  }
+ }catch(e){}
+ _patrolBusy=false;
+ if(typeof toast==="function")toast(n?("已真答补回复 "+n+" 条 ✓"):"没有待回复消息");
+};
+wbPatrol=window.wbPatrol;
 })();
 </script>
 </body></html>
