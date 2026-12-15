@@ -10517,4 +10517,61 @@ window.xyBrBackHome=function(){xyBrGoHome()};
 window.xyReturnBrowserHome=function(){xyBrGoHome()};
 })();
 </script>
+
+<script>
+/* ===== 浏览器返回/关闭/主页（创始人2026-12-15）：返回只退浏览器上一页不回信仰微信，
+   关闭关掉当前网页/搜索页，主页只回纯网址 Xinyang 极简主页 ===== */
+(function(){
+if(window.__xyBrNav1215)return;window.__xyBrNav1215=1;
+function $(id){return document.getElementById(id)}
+var stack=[];
+window.xyBrGoHome=function(){
+ var home=$("xyBrHome");
+ if(!home){if(typeof xyBrowser==="function")xyBrowser();return}
+ var f=$("xyBrFrame"),cb=$("xyBrCatBar"),m=$("xyBrMenu"),t=$("xyBrTabs");
+ if(f){f.style.display="none";try{f.removeAttribute("src");f.src="about:blank"}catch(e){}}
+ if(cb)cb.style.display="none";if(m)m.style.display="none";if(t)t.style.display="none";
+ home.style.display="block";
+ ["xyBrQ","xyBrQ2","xyBrQ3"].forEach(function(id){var i=$(id);if(i)i.value=""});
+ stack.length=0;window.scrollTo(0,0);
+};
+window.xyReturnBrowserHome=function(){window.xyBrGoHome()};
+window.xyBrClosePage=function(){window.xyBrGoHome();if(typeof toast==="function")toast("已关闭当前页面 ✕")};
+window.xyBrBackPage=function(){
+ var f=$("xyBrFrame"),home=$("xyBrHome");
+ if(!f||f.style.display==="none"||(home&&home.style.display!=="none")){window.xyBrGoHome();return}
+ if(stack.length>1){stack.pop();var prev=stack[stack.length-1];
+   if(typeof window.__xyBrGoUrlRaw==="function"){window.__xyBrGoUrlRaw(prev);return}}
+ try{f.contentWindow.history.back()}catch(e){window.xyBrGoHome()}
+};
+window.xyBrBackHome=function(){window.xyBrBackPage()};
+var _goUrl=window.xyBrGoUrl;
+if(typeof _goUrl==="function"&&!window.__xyBrGoUrlRaw){
+ window.__xyBrGoUrlRaw=_goUrl;
+ window.xyBrGoUrl=function(u){if(u&&stack[stack.length-1]!==u)stack.push(u);return _goUrl.apply(this,arguments)};
+}
+function decorate(){
+ var root=$("xyBrRoot");if(!root)return;
+ /* 顶栏左上 ‹ 不再直接退回信仰微信，改浏览器返回；⌂ 只回纯网址主页 */
+ var bar=root.firstElementChild;
+ if(bar){
+  var btns=bar.querySelectorAll("button");
+  if(btns[0]){btns[0].setAttribute("onclick","xyBrBackPage()");btns[0].setAttribute("aria-label","返回上一页");btns[0].title="返回上一页"}
+  if(btns[1]){btns[1].setAttribute("onclick","xyBrGoHome()");btns[1].setAttribute("aria-label","浏览器主页");btns[1].title="主页"}
+ }
+ if($("xyBrNavBar"))return;
+ var nav=document.createElement("div");
+ nav.id="xyBrNavBar";
+ nav.style.cssText="display:flex;gap:8px;align-items:center;padding:7px 10px;background:#fff;border-bottom:1px solid #f0e6de;flex:none";
+ nav.innerHTML=
+  '<button onclick="xyBrBackPage()" aria-label="返回上一页" style="border:0;border-radius:999px;background:#07c160;color:#fff;font-size:15px;font-weight:700;padding:8px 16px;cursor:pointer">‹ 返回</button>'
+ +'<button onclick="xyBrClosePage()" aria-label="关闭当前页面" style="border:1px solid #ddd;border-radius:999px;background:#fff;color:#333;font-size:15px;font-weight:700;padding:8px 16px;cursor:pointer">✕ 关闭</button>'
+ +'<button onclick="xyBrGoHome()" aria-label="浏览器主页" style="border:1px solid #e3d9b8;border-radius:999px;background:#fff8dd;color:#5a3b00;font-size:15px;font-weight:700;padding:8px 16px;cursor:pointer">⌂ 主页</button>';
+ if(bar&&bar.nextSibling)root.insertBefore(nav,bar.nextSibling);else root.appendChild(nav);
+}
+var _br=window.xyBrowser;
+if(typeof _br==="function")window.xyBrowser=function(){var r=_br.apply(this,arguments);try{decorate()}catch(e){}return r};
+try{decorate()}catch(e){}
+})();
+</script>
 </body></html>
