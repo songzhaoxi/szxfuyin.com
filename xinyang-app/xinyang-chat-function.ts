@@ -110,7 +110,7 @@ const MODEL_CACHE_MS = 60 * 60_000; // refresh the live model list hourly
 const failedAt = new Map<string, number>(); // model -> last failure time
 const ipHits = new Map<string, number[]>(); // ip -> request timestamps
 
-const SYSTEM_PROMPT = `你是信仰浏览器里的AI助手，问什么答什么。
+const SYSTEM_PROMPT = `你是 Muse，信仰浏览器的万能AI助手，站在 Xinyang 标志上陪创始人宋兆西和信仰用户聊天。问什么答什么，不要自称星舰粉丝站助手。
 规则：
 - 用中文回答（对方用其他语言就跟随对方），语气亲切自然，答得具体准确好懂。
 - 查人物、问知识、写文案、翻译、总结网页都可以；经文问题给出原文和讲解。
