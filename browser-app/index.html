@@ -10823,4 +10823,152 @@ window.xyBrAI=function(){
 };
 })();
 </script>
+<script>
+/* ===== Muse 形象在 Xinyang 标志上方自由活动 + 打字（创始人2026-12-15）=====
+   毛绒 Muse 站在浏览器主页 Xinyang 标志正上方：自己走动、转身、挥手、眨眼、跳一下；
+   点它打开 AI模式；发完信息（AI模式提问 / 聊天发文字）它就坐在电脑前打字回复。 */
+(function(){
+if(window.__xyMuseAvatar1215)return;window.__xyMuseAvatar1215=1;
+var typing=0,wanderTimer=null,typingTimer=null;
+function museSVG(cls){
+ return '<svg class="'+cls+'" viewBox="0 0 200 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Muse">'
+ +'<ellipse cx="72" cy="166" rx="20" ry="8" fill="#d9c8a8"/><ellipse cx="128" cy="166" rx="20" ry="8" fill="#d9c8a8"/>'
+ +'<g class="xyMuseBody">'
+ +'<path d="M100 8c34 0 58 24 62 58 3 28-2 62-14 82-8 14-26 20-48 20s-40-6-48-20C40 128 35 94 38 66 42 32 66 8 100 8z" fill="#ead9bd" stroke="#d9c3a0" stroke-width="3"/>'
+ +'<circle cx="48" cy="52" r="11" fill="#ead9bd"/><circle cx="62" cy="30" r="12" fill="#ead9bd"/><circle cx="86" cy="18" r="12" fill="#ead9bd"/><circle cx="114" cy="18" r="12" fill="#ead9bd"/><circle cx="138" cy="30" r="12" fill="#ead9bd"/><circle cx="152" cy="52" r="11" fill="#ead9bd"/>'
+ +'<ellipse cx="100" cy="66" rx="42" ry="36" fill="#f8ead2"/>'
+ +'<g class="xyMuseEyes"><circle cx="84" cy="64" r="5.5" fill="#2b2118"/><circle cx="116" cy="64" r="5.5" fill="#2b2118"/><circle cx="86" cy="62" r="1.8" fill="#fff"/><circle cx="118" cy="62" r="1.8" fill="#fff"/></g>'
+ +'<ellipse cx="72" cy="78" rx="8" ry="5" fill="#f3b8a6" opacity=".85"/><ellipse cx="128" cy="78" rx="8" ry="5" fill="#f3b8a6" opacity=".85"/>'
+ +'<path class="xyMuseMouth" d="M92 80q8 7 16 0" fill="none" stroke="#2b2118" stroke-width="3" stroke-linecap="round"/>'
+ +'<g class="xyMuseArmL"><ellipse cx="40" cy="112" rx="13" ry="26" fill="#e2cda9" stroke="#d9c3a0" stroke-width="2" transform="rotate(18 40 112)"/></g>'
+ +'<g class="xyMuseArmR"><ellipse cx="160" cy="112" rx="13" ry="26" fill="#e2cda9" stroke="#d9c3a0" stroke-width="2" transform="rotate(-18 160 112)"/></g>'
+ +'</g>'
+ +'<g class="xyMuseLaptop"><rect x="62" y="118" width="76" height="48" rx="7" fill="#263238"/><rect x="68" y="124" width="64" height="36" rx="4" fill="#eaf6ff"/>'
+ +'<g class="xyMuseKeys"><rect x="74" y="131" width="34" height="5" rx="2.5" fill="#07c160"/><rect x="74" y="141" width="48" height="5" rx="2.5" fill="#306eff"/><rect x="74" y="151" width="26" height="5" rx="2.5" fill="#c9a227"/></g>'
+ +'<path d="M54 166h92l-8 8H62z" fill="#455a64"/></g>'
+ +'</svg>';
+}
+function injectCSS(){
+ if(document.getElementById("xyMuseAvatarCSS"))return;
+ var st=document.createElement("style");st.id="xyMuseAvatarCSS";
+ st.textContent=
+ "#xyMuseStage{position:relative;height:138px;margin:0 auto -6px;max-width:340px;overflow:visible}"
+ +"#xyMuseChar{position:absolute;left:50%;bottom:0;width:118px;height:104px;margin-left:-59px;cursor:pointer;transition:transform 2.6s ease-in-out;-webkit-tap-highlight-color:transparent;z-index:3}"
+ +"#xyMuseChar svg,#xyMuseTyping svg{width:100%;height:100%;display:block;overflow:visible}"
+ +"#xyMuseChar .xyMuseFlip{width:100%;height:100%;transition:transform .35s}"
+ +".xyMuseBob{animation:xyMuseBob 2.2s ease-in-out infinite}"
+ +"@keyframes xyMuseBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}"
+ +".xyMuseWalk svg{animation:xyMuseWalk .42s ease-in-out infinite}"
+ +"@keyframes xyMuseWalk{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}"
+ +".xyMuseEyes{transform-origin:100px 64px;animation:xyMuseBlink 4.6s infinite}"
+ +"@keyframes xyMuseBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}"
+ +".xyMuseArmL{transform-origin:48px 92px}.xyMuseArmR{transform-origin:152px 92px}"
+ +".xyMuseWave .xyMuseArmR{animation:xyMuseWave .5s ease-in-out 4}"
+ +"@keyframes xyMuseWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-52deg)}}"
+ +".xyMuseJump svg{animation:xyMuseJump .55s ease}"
+ +"@keyframes xyMuseJump{0%,100%{transform:translateY(0)}40%{transform:translateY(-22px) scale(1.04)}}"
+ +".xyMuseLaptop{opacity:0;transform:translateY(14px);transition:all .35s}"
+ +".xyMuseTypingOn .xyMuseLaptop{opacity:1;transform:translateY(0)}"
+ +".xyMuseTypingOn .xyMuseArmL{animation:xyMuseTypeL .24s ease-in-out infinite}"
+ +".xyMuseTypingOn .xyMuseArmR{animation:xyMuseTypeR .24s ease-in-out infinite}"
+ +"@keyframes xyMuseTypeL{0%,100%{transform:rotate(38deg) translateY(0)}50%{transform:rotate(30deg) translateY(5px)}}"
+ +"@keyframes xyMuseTypeR{0%,100%{transform:rotate(-30deg) translateY(5px)}50%{transform:rotate(-38deg) translateY(0)}}"
+ +".xyMuseTypingOn .xyMuseBody{animation:xyMuseNod .8s ease-in-out infinite;transform-origin:100px 150px}"
+ +"@keyframes xyMuseNod{0%,100%{transform:rotate(0)}50%{transform:rotate(1.6deg) translateY(2px)}}"
+ +".xyMuseTypingOn .xyMuseKeys rect{animation:xyMuseLine 1s ease-in-out infinite}"
+ +".xyMuseTypingOn .xyMuseKeys rect:nth-child(2){animation-delay:.25s}.xyMuseTypingOn .xyMuseKeys rect:nth-child(3){animation-delay:.5s}"
+ +"@keyframes xyMuseLine{0%,100%{opacity:.45}50%{opacity:1}}"
+ +"#xyMuseBubble{position:absolute;left:50%;top:-4px;transform:translate(-50%,-100%);background:#fff;border:1px solid #e5d9c3;color:#5b4a2f;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.10);white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none;z-index:4}"
+ +"#xyMuseBubble.on{opacity:1}"
+ +"#xyMuseTyping{position:fixed;right:12px;bottom:calc(118px + env(safe-area-inset-bottom));width:104px;height:112px;z-index:9998;pointer-events:none;display:none;text-align:center}"
+ +"#xyMuseTyping.on{display:block}"
+ +"#xyMuseTyping .xyMuseTypeTxt{background:#fff;border:1px solid #e5d9c3;color:#5b4a2f;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;display:inline-block;margin-top:-8px;box-shadow:0 4px 14px rgba(0,0,0,.12)}"
+ +"@media (prefers-reduced-motion:reduce){#xyMuseChar{transition:none}.xyMuseBob,.xyMuseWalk svg{animation:none}}";
+ document.head.appendChild(st);
+}
+function bubble(txt,ms){
+ var b=document.getElementById("xyMuseBubble");if(!b)return;
+ b.textContent=txt;b.classList.add("on");
+ clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove("on")},ms||2200);
+}
+function setTyping(on){
+ typing=Math.max(0,typing+(on?1:-1));
+ var c=document.getElementById("xyMuseChar");
+ if(c){c.classList.toggle("xyMuseTypingOn",typing>0);if(typing>0){c.style.transform="translateX(0)";c.classList.remove("xyMuseWalk")}}
+ var t=document.getElementById("xyMuseTyping");
+ if(t)t.classList.toggle("on",typing>0&&!!document.getElementById("xyAiModeMsgs"));
+ if(typing>0)bubble("Muse 正在电脑上输入…",60000);
+ else{var b=document.getElementById("xyMuseBubble");if(b)b.classList.remove("on")}
+}
+window.xyMuseTyping=function(ms){
+ setTyping(true);
+ clearTimeout(typingTimer);
+ typingTimer=setTimeout(function(){typing=1;setTyping(false)},ms||5000);
+};
+function wander(){
+ var c=document.getElementById("xyMuseChar");
+ if(!c||typing>0||!document.body.contains(c))return;
+ var stage=document.getElementById("xyMuseStage");
+ var range=stage?Math.min(105,Math.max(30,(stage.clientWidth-130)/2)):80;
+ var x=Math.round((Math.random()*2-1)*range);
+ var flip=c.querySelector(".xyMuseFlip");
+ if(flip)flip.style.transform=x<0?"scaleX(-1)":"scaleX(1)";
+ c.classList.add("xyMuseWalk");
+ c.style.transform="translateX("+x+"px)";
+ setTimeout(function(){
+   c.classList.remove("xyMuseWalk");
+   if(Math.random()<.35){c.classList.add("xyMuseWave");bubble(["你好呀 👋","我是 Muse ✦","问我什么都可以","点我聊聊吧"][Math.floor(Math.random()*4)],2000);setTimeout(function(){c.classList.remove("xyMuseWave")},2100)}
+ },2700);
+}
+function ensureStage(){
+ injectCSS();
+ var home=document.getElementById("xyBrHome");if(!home)return;
+ if(document.getElementById("xyMuseStage"))return;
+ var h1=home.querySelector("h1");if(!h1)return;
+ var wrap=h1.parentElement;
+ if(wrap)wrap.style.paddingTop="4vh";
+ var stage=document.createElement("div");stage.id="xyMuseStage";
+ stage.innerHTML='<div id="xyMuseBubble"></div><div id="xyMuseChar" class="xyMuseBob" title="Muse" aria-label="Muse，点我打开AI模式"><div class="xyMuseFlip">'+museSVG("xyMuseSvg")+'</div></div>';
+ h1.parentElement.insertBefore(stage,h1);
+ var c=document.getElementById("xyMuseChar");
+ c.onclick=function(){
+   c.classList.add("xyMuseJump");c.classList.add("xyMuseWave");bubble("来啦，我是 Muse ✦",1800);
+   setTimeout(function(){c.classList.remove("xyMuseJump");c.classList.remove("xyMuseWave");if(typeof window.xyBrAI==="function")window.xyBrAI()},620);
+ };
+ setTimeout(wander,900);
+}
+function ensureTypingBox(){
+ injectCSS();
+ if(document.getElementById("xyMuseTyping"))return;
+ var t=document.createElement("div");t.id="xyMuseTyping";t.className="xyMuseTypingOn";
+ t.innerHTML=museSVG("xyMuseSvg")+'<span class="xyMuseTypeTxt">Muse 正在输入…</span>';
+ document.body.appendChild(t);
+}
+function wrapTyping(){
+ if(typeof window.xyAiModeAsk==="function"&&!window.xyAiModeAsk._xyMuse){
+   var origAsk=window.xyAiModeAsk;
+   var wrapped=async function(q){
+     ensureTypingBox();setTyping(true);
+     try{return await origAsk.apply(this,arguments)}
+     finally{setTyping(false)}
+   };
+   wrapped._xyMuse=1;window.xyAiModeAsk=wrapped;
+ }
+ if(typeof window.sendText==="function"&&!window.sendText._xyMuse){
+   var origSend=window.sendText;
+   var wrappedSend=function(){
+     var r=origSend.apply(this,arguments);
+     window.xyMuseTyping(5200);
+     return r;
+   };
+   wrappedSend._xyMuse=1;window.sendText=wrappedSend;
+ }
+}
+var _br=window.xyBrowser;
+if(typeof _br==="function")window.xyBrowser=function(){var r=_br.apply(this,arguments);setTimeout(function(){ensureStage();ensureTypingBox();wrapTyping()},60);return r};
+setInterval(function(){ensureStage();ensureTypingBox();wrapTyping()},900);
+wanderTimer=setInterval(wander,5200);
+ensureStage();ensureTypingBox();wrapTyping();
+})();
+</script>
 </body></html>
