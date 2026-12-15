@@ -7553,8 +7553,6 @@ window.xyBrowser=function(q){
  '<div id="xyBrRoot" style="display:flex;flex-direction:column;height:100dvh;width:100%;font-size:17px;background:#fff;position:relative">'
  /* 顶部工具栏：主页 + 地址胶囊 + ＋ + 标签数 + ⋮（谷歌浏览器式，信仰品牌） */
  +'<div style="display:flex;align-items:center;gap:2px;padding:calc(8px + env(safe-area-inset-top)) 6px 8px;background:#fff7f2;border-bottom:1px solid #f3e2d8;flex:none">'
-  +'<button onclick="goBack()" aria-label="返回" style="font-size:26px;padding:2px 4px;flex:none;background:none;border:0;cursor:pointer">‹</button>'
-  +'<button onclick="xyReturnBrowserHome()" aria-label="浏览器主页" title="主页" style="font-size:24px;padding:2px 4px;flex:none;background:none;border:0;cursor:pointer">⌂</button>'
   +'<div style="flex:1;min-width:0;display:flex;align-items:center;background:#fdeee6;border-radius:999px;height:48px;padding:0 4px 0 16px">'
    +'<span id="xyBrDomain" style="display:none">信仰 · 福音传递爱</span>'
    +'<input id="xyBrQ" placeholder="搜索或输入网址" aria-label="搜索或输入网址" onkeydown="if(event.key===\'Enter\')xyBrOpen()" style="flex:1;min-width:0;border:0;background:none;font-size:16px;outline:none;color:#222">'
@@ -10519,7 +10517,7 @@ window.xyReturnBrowserHome=function(){xyBrGoHome()};
 </script>
 
 <script>
-/* ===== 浏览器返回/关闭/主页（创始人2026-12-15）：顶栏左上‹退回信仰微信主页，页内‹返回只退浏览器上一页，
+/* ===== 浏览器返回/关闭/主页只留一组不重复（创始人2026-12-15）：页内‹返回退浏览器上一页、主页时退回信仰微信，
    关闭关掉当前网页/搜索页，主页只回纯网址 Xinyang 极简主页 ===== */
 (function(){
 if(window.__xyBrNav1215)return;window.__xyBrNav1215=1;
@@ -10539,10 +10537,13 @@ window.xyReturnBrowserHome=function(){window.xyBrGoHome()};
 window.xyBrClosePage=function(){window.xyBrGoHome();if(typeof toast==="function")toast("已关闭当前页面 ✕")};
 window.xyBrBackPage=function(){
  var f=$("xyBrFrame"),home=$("xyBrHome");
- if(!f||f.style.display==="none"||(home&&home.style.display!=="none")){window.xyBrGoHome();return}
+ /* 只留一组返回/主页：在浏览器主页点返回退回信仰微信（纯网址下 goBack 留在浏览器主页不露出信仰主页） */
+ if(!f||f.style.display==="none"||(home&&home.style.display!=="none")){
+   if(typeof goBack==="function"){goBack();return}
+   window.xyBrGoHome();return}
  if(stack.length>1){stack.pop();var prev=stack[stack.length-1];
    if(typeof window.__xyBrGoUrlRaw==="function"){window.__xyBrGoUrlRaw(prev);return}}
- try{f.contentWindow.history.back()}catch(e){window.xyBrGoHome()}
+ window.xyBrGoHome();
 };
 window.xyBrBackHome=function(){window.xyBrBackPage()};
 var _goUrl=window.xyBrGoUrl;
@@ -10552,13 +10553,13 @@ if(typeof _goUrl==="function"&&!window.__xyBrGoUrlRaw){
 }
 function decorate(){
  var root=$("xyBrRoot");if(!root)return;
- /* 顶栏左上 ‹ 恢复原样退回信仰微信主页（纯网址下 goBack 留在浏览器主页）；⌂ 只回纯网址主页 */
+ /* 返回/主页只留一组（创始人2026-12-15：有重复）：删顶栏重复的‹/⌂图标和任何层多加的返回/主页按钮，只留页内导航栏一组 */
  var bar=root.firstElementChild;
- if(bar){
-  var btns=bar.querySelectorAll("button");
-  if(btns[0]){btns[0].setAttribute("onclick","goBack()");btns[0].setAttribute("aria-label","返回信仰主页");btns[0].title="返回信仰主页"}
-  if(btns[1]){btns[1].setAttribute("onclick","xyBrGoHome()");btns[1].setAttribute("aria-label","浏览器主页");btns[1].title="主页"}
- }
+ root.querySelectorAll("button").forEach(function(b){
+  if(b.closest&&b.closest("#xyBrNavBar"))return;
+  var t=(b.textContent||"").trim(),a=b.getAttribute("aria-label")||"";
+  if(t==="‹"||t==="⌂"||t==="‹ 返回"||t==="⌂ 主页"||a==="返回信仰主页"||a==="浏览器主页")b.remove();
+ });
  if($("xyBrNavBar"))return;
  var nav=document.createElement("div");
  nav.id="xyBrNavBar";
