@@ -10574,4 +10574,136 @@ if(typeof _br==="function")window.xyBrowser=function(){var r=_br.apply(this,argu
 try{decorate()}catch(e){}
 })();
 </script>
+<script>
+/* ===== 多标签每页X关闭 + 历史彻底删除（创始人2026-12-15）=====
+   网页多了每个标签都有 ✕，点哪个关哪个；只剩一个关掉回 Xinyang 主页。
+   删除历史彻底删除：历史/最近访问/继续浏览/缓存一并清掉，不残留；
+   不动账号、聊天、书签。顶栏左上‹仍退回信仰微信主页（不改）。 */
+(function(){
+if(window.__xyBrTabsHist1215)return;window.__xyBrTabsHist1215=1;
+function $(id){return document.getElementById(id)}
+function esc3(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function store3(k,v){try{return store(k,v)}catch(e){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e2){}}}
+function tabsArr(){try{return (typeof br!=="undefined"&&br&&Array.isArray(br.tabs))?br.tabs:null}catch(e){return null}}
+function curIdx(){try{return br.cur}catch(e){return 0}}
+function renderTabs(){
+ var tabs=tabsArr();if(!tabs)return;
+ var c=$("xyBrTabCount");if(c)c.textContent=tabs.length;
+ var t=$("xyBrTabs");if(!t)return;
+ t.style.alignItems="center";
+ t.innerHTML=tabs.map(function(x,i){
+  var on=i===curIdx();
+  return '<span style="display:inline-flex;align-items:center;flex:none;background:'+(on?"#fff":"#e8e8e8")+';border:1px solid '+(on?"#07c160":"#ddd")+';border-radius:999px;padding:2px 2px 2px 12px;max-width:170px">'
+   +'<button onclick="xyBrTab('+i+')" aria-label="打开标签页" style="border:0;background:none;padding:6px 2px;font-size:13px;font-weight:'+(on?"700":"400")+';max-width:118px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer">'+esc3(x.t||"新标签")+'</button>'
+   +'<button onclick="event.stopPropagation();xyBrCloseTab('+i+')" aria-label="关闭这个页面" title="关闭这个页面" style="border:0;background:'+(on?"#07c160":"#bbb")+';color:#fff;border-radius:50%;width:24px;height:24px;flex:none;font-size:14px;line-height:1;cursor:pointer;padding:0">✕</button></span>';
+ }).join("")
+ +'<button onclick="xyBrNewTab()" aria-label="打开新的标签页" style="border:0;background:none;padding:6px 10px;font-size:20px;flex:none;cursor:pointer">＋</button>'
+ +(tabs.length>1?'<button onclick="xyBrCloseAllTabs()" style="border:1px solid #ddd;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;flex:none;cursor:pointer">关闭全部</button>':"");
+}
+window.brTabs=renderTabs;
+function showTab(i){
+ var tabs=tabsArr();if(!tabs||!tabs.length)return;
+ br.cur=Math.max(0,Math.min(i,tabs.length-1));
+ renderTabs();
+ var u=tabs[br.cur].u;
+ if(u){if(typeof xyBrGoUrl==="function")xyBrGoUrl(u)}
+ else if(typeof xyBrGoHome==="function")xyBrGoHome();
+}
+window.xyBrCloseTab=function(i){
+ var tabs=tabsArr();if(!tabs||i<0||i>=tabs.length)return;
+ var wasCur=i===curIdx();
+ tabs.splice(i,1);
+ if(!tabs.length){tabs.push({t:"新标签",u:""});br.cur=0;br.query="";renderTabs();if(typeof xyBrGoHome==="function")xyBrGoHome();if(typeof toast==="function")toast("已关闭页面 ✕");return}
+ if(i<curIdx())br.cur=curIdx()-1;
+ if(br.cur>=tabs.length)br.cur=tabs.length-1;
+ if(wasCur)showTab(br.cur);else renderTabs();
+ if(typeof toast==="function")toast("已关闭这个页面 ✕ 还剩 "+tabs.length+" 个");
+};
+window.xyBrCloseAllTabs=function(){
+ var tabs=tabsArr();if(!tabs)return;
+ tabs.length=0;tabs.push({t:"新标签",u:""});br.cur=0;br.query="";
+ renderTabs();if(typeof xyBrGoHome==="function")xyBrGoHome();
+ if(typeof toast==="function")toast("全部页面已关闭 ✕");
+};
+var _toggle=window.xyBrToggleTabs;
+window.xyBrToggleTabs=function(){var t=$("xyBrTabs");if(!t)return;var show=t.style.display==="none"||!t.style.display;t.style.display=show?"flex":"none";if(show)renderTabs()};
+/* 最近访问的标签页：每页也有 ✕ 关闭 */
+window.xyBrRecent=function(){
+ var tabs=tabsArr()||[],hist=store3("xy_br_hist")||[];
+ openPage("最近访问的标签页",
+ '<div class="sec">当前标签页（'+tabs.length+'）点 ✕ 关闭这一页</div><div class="group">'
+ +tabs.map(function(x,i){
+   return '<div style="display:flex;align-items:center;gap:10px;background:#fff;padding:14px 16px;border-bottom:1px solid #f3f3f3">'
+   +'<button onclick="xyBrRecentOpen('+i+')" style="flex:1;min-width:0;text-align:left;border:0;background:none;cursor:pointer;padding:0"><b style="display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📑 '+esc3(x.t||"新标签")+(x.group?" · "+esc3(x.group):"")+'</b><small style="color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">'+esc3(x.u||"新标签页")+'</small></button>'
+   +'<button onclick="xyBrCloseTab('+i+');xyBrRecent()" aria-label="关闭这个页面" style="border:0;background:#f0f0f0;color:#333;border-radius:50%;width:34px;height:34px;flex:none;font-size:16px;cursor:pointer">✕</button></div>';
+  }).join("")+'</div>'
+ +(tabs.length>1?'<button class="btn light" style="margin:12px" onclick="xyBrCloseAllTabs();xyBrRecent()">关闭全部标签页</button>':"")
+ +'<div class="sec">最近访问</div>'+(hist.length?'<div class="group">'+hist.slice(0,20).map(function(x){return grow("🕘","#576b95",esc3(x.u),new Date(x.time).toLocaleString("zh-CN"),"xyBrListOpen('"+String(x.u).replace(/'/g,"")+"')")}).join("")+'</div>':'<div class="card muted">暂无最近访问。</div>'));
+};
+/* ===== 历史彻底删除 ===== */
+function wipeHistory(){
+ var removed=0;
+ try{var ks=[];for(var i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(function(k){
+   if(k&&(k==="xy_br_hist"||k.indexOf("xy_br_cache")===0||k.indexOf("xy_br_recent")===0||k.indexOf("xy_br_continue")===0)){localStorage.removeItem(k);removed++}
+ })}catch(e){}
+ try{var ss=[];for(var j=0;j<sessionStorage.length;j++)ss.push(sessionStorage.key(j));ss.forEach(function(k){if(k&&k.indexOf("xy_br")===0)sessionStorage.removeItem(k)})}catch(e){}
+ try{store3("xy_br_hist",[]);localStorage.removeItem("xy_br_hist")}catch(e){}
+ try{if(window.caches&&caches.keys)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
+ try{if(typeof br!=="undefined"&&br)br.query=""}catch(e){}
+ ["xyBrQ","xyBrQ2","xyBrQ3"].forEach(function(id){var i=$(id);if(i&&!(tabsArr()&&tabsArr()[curIdx()]&&tabsArr()[curIdx()].u))i.value=""});
+ return removed;
+}
+window.xyBrWipeHistory=wipeHistory;
+window.xyBrHistDeleteOne=function(idx){
+ var h=store3("xy_br_hist")||[];h.splice(idx,1);
+ if(h.length)store3("xy_br_hist",h);else{try{localStorage.removeItem("xy_br_hist")}catch(e){}}
+ if(typeof toast==="function")toast("这一条历史已删除 🗑️");
+ window.xyBrHistList();
+};
+var _armDelete=false;
+window.xyBrHistDeleteAll=function(btn){
+ if(!_armDelete){_armDelete=true;if(btn){btn.textContent="⚠️ 再点一次，彻底删除全部历史";btn.style.background="#d93025";btn.style.color="#fff"}setTimeout(function(){_armDelete=false},6000);return}
+ _armDelete=false;wipeHistory();
+ if(typeof toast==="function")toast("历史记录已彻底删除 🧹 最近访问和继续浏览也清了");
+ window.xyBrHistList();
+};
+window.xyBrHistList=function(){
+ var h=store3("xy_br_hist")||[];
+ openPage("历史记录",
+ '<div class="card" style="line-height:1.8"><b>🕘 历史记录（'+h.length+' 条）</b>'
+ +'<p class="muted" style="margin:6px 0">彻底删除后，历史记录、最近访问、继续浏览全部清掉，不残留；不动账号、聊天和书签。</p>'
+ +(h.length?'<button class="btn danger" onclick="xyBrHistDeleteAll(this)">🗑️ 彻底删除全部历史记录</button>':'')
+ +'</div>'
+ +(h.length?'<div class="group">'+h.slice(0,50).map(function(x,i){
+   return '<div style="display:flex;align-items:center;gap:10px;background:#fff;padding:14px 16px;border-bottom:1px solid #f3f3f3">'
+   +'<button onclick="xyBrListOpen(\''+String(x.u).replace(/'/g,"")+'\')" style="flex:1;min-width:0;text-align:left;border:0;background:none;cursor:pointer;padding:0"><b style="display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🕘 '+esc3(x.u)+'</b><small style="color:#888">'+new Date(x.time).toLocaleString("zh-CN")+'</small></button>'
+   +'<button onclick="xyBrHistDeleteOne('+i+')" aria-label="删除这一条历史" style="border:0;background:#f0f0f0;color:#333;border-radius:50%;width:34px;height:34px;flex:none;font-size:16px;cursor:pointer">✕</button></div>';
+  }).join("")+'</div>':'<div class="card muted">暂无历史记录，已彻底删除干净。</div>'));
+};
+window.xyBrDeleteData=function(){
+ openPage("删除浏览数据",'<div class="card" style="line-height:1.9"><b>删除浏览数据</b>'
+ +'<p>将<b>彻底删除</b>信仰浏览器的历史记录、最近访问、继续浏览、离线保存和缓存垃圾，不动账号、聊天和书签。删了不能恢复。</p>'
+ +'<button class="btn danger" onclick="xyBrDeleteDataDo(this)">🗑️ 彻底删除浏览数据</button>'
+ +'<button class="btn light" style="margin-top:10px" onclick="goBack()">取消</button></div>');
+};
+var _armData=false;
+window.xyBrDeleteDataDo=function(btn){
+ if(!_armData){_armData=true;if(btn){btn.textContent="⚠️ 再点一次，彻底删除";btn.style.background="#d93025"}setTimeout(function(){_armData=false},6000);return}
+ _armData=false;wipeHistory();
+ try{store3("xy_br_off",[]);localStorage.removeItem("xy_br_off")}catch(e){}
+ if(typeof toast==="function")toast("浏览数据已彻底删除 🧹 历史不残留");
+ try{pageStack.pop()}catch(e){}
+ if(typeof xyBrowser==="function")xyBrowser();
+};
+window.xyBrClean=function(){wipeHistory();if(typeof toast==="function")toast("历史和缓存已彻底清理 🧹 收藏保留")};
+function decorate(){
+ renderTabs();
+ var tabs=tabsArr(),t=$("xyBrTabs");
+ if(t&&tabs&&tabs.length>1)t.style.display="flex";
+}
+var _br=window.xyBrowser;
+if(typeof _br==="function")window.xyBrowser=function(){var r=_br.apply(this,arguments);try{decorate()}catch(e){}return r};
+try{decorate()}catch(e){}
+})();
+</script>
 </body></html>
