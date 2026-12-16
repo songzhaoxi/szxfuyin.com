@@ -13184,4 +13184,109 @@ setTimeout(function(){
 })();
 </script>
 
+<script>
+/* ===== v3.0.40 切后台回来不闪退重进 =====
+   根源:切去玩别的软件时,视频/动画/朗读还在后台跑,占内存被系统回收进程;
+   回来整页重进(开屏+回首页),像闪退。
+   修:1)切后台立刻暂停视频/音频/朗读/动画,省内存不被回收,回来自动恢复播放;
+      2)随时保存当前位置(哪个页签/哪个聊天/输入草稿/滚动),切后台和关页时再存一次;
+      3)万一进程还是被系统回收,回来直接恢复到离开时的聊天和草稿,不看开屏、不回首页。 */
+(function(){
+ var KEY="xy_bg_state_v40";
+ function lsGet(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
+ function lsSet(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
+ var restoring=false;
+ function chatOpen(){try{return !!(typeof curChat!=="undefined"&&curChat&&document.getElementById("chatList")&&typeof pageStack!=="undefined"&&pageStack.length)}catch(e){return false}}
+ function save(){
+  if(restoring)return;
+  try{
+   var inp=document.getElementById("msgInput");
+   var main=document.getElementById("main"),pb=document.getElementById("pageBody"),cl=document.getElementById("chatList");
+   lsSet({t:Date.now(),
+    tab:(typeof curTab!=="undefined"?curTab:"msg"),
+    chat:chatOpen()?curChat:"",
+    draft:inp?inp.value:"",
+    mainScroll:main?main.scrollTop:0,
+    pageScroll:pb?pb.scrollTop:0,
+    chatScroll:cl?cl.scrollTop:0});
+  }catch(e){}
+ }
+ window.xyBgSave=save;
+ /* 导航动作后立刻存位置 */
+ ["switchTab","openChat","goBack"].forEach(function(fn){
+  try{
+   if(typeof window[fn]==="function"&&!window[fn].__xyBg){
+    var orig=window[fn];
+    var wrap=function(){var r=orig.apply(this,arguments);setTimeout(save,60);return r};
+    wrap.__xyBg=1;window[fn]=wrap;
+    try{eval(fn+"=wrap")}catch(e){}
+   }
+  }catch(e){}
+ });
+ document.addEventListener("input",function(e){if(e.target&&e.target.id==="msgInput")save()},true);
+ setInterval(function(){if(!document.hidden)save()},3000);
+ /* 切后台:暂停一切耗电耗内存的,回来恢复 */
+ var wasPlaying=[];
+ function pauseAll(){
+  wasPlaying=[];
+  try{document.querySelectorAll("video,audio").forEach(function(m){
+   if(!m.paused&&!m.ended){wasPlaying.push(m);try{m.pause()}catch(e){}}
+  })}catch(e){}
+  try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
+  try{if(window.AndroidBridge&&AndroidBridge.stopSpeak)AndroidBridge.stopSpeak()}catch(e){}
+  try{document.documentElement.classList.add("xy-bg-paused")}catch(e){}
+ }
+ function resumeAll(){
+  try{document.documentElement.classList.remove("xy-bg-paused")}catch(e){}
+  wasPlaying.forEach(function(m){try{var p=m.play();if(p&&p.catch)p.catch(function(){})}catch(e){}});
+  wasPlaying=[];
+ }
+ var st=document.createElement("style");
+ st.textContent=".xy-bg-paused *{animation-play-state:paused!important;transition:none!important}";
+ document.head.appendChild(st);
+ document.addEventListener("visibilitychange",function(){
+  if(document.hidden){save();pauseAll()}
+  else{resumeAll();setTimeout(save,300)}
+ });
+ window.addEventListener("pagehide",function(){save();pauseAll()});
+ window.addEventListener("pageshow",function(){resumeAll()});
+ /* 进程被回收后回来:恢复离开时的位置,不看开屏不回首页 */
+ var saved=lsGet();
+ var fresh=saved&&saved.t&&(Date.now()-saved.t<24*3600e3);
+ if(fresh&&(saved.chat||(saved.tab&&saved.tab!=="msg")||saved.draft)){
+  restoring=true;
+  /* 恢复期间不弹自动欢迎,免得像重新进 */
+  try{
+   if(typeof window.showWelcome==="function"&&!window.showWelcome.__xyBg){
+    var ow=window.showWelcome;
+    var ww=function(){if(Date.now()-window.__xyBgBoot<4000)return;return ow.apply(this,arguments)};
+    ww.__xyBg=1;window.showWelcome=ww;try{showWelcome=ww}catch(e){}
+   }
+  }catch(e){}
+  window.__xyBgBoot=Date.now();
+  setTimeout(function(){
+   try{
+    var sp=document.getElementById("splash");
+    if(sp&&sp.style.display!=="none"&&typeof closeSplash==="function")closeSplash();
+    if(saved.tab&&["msg","contacts","discover","me"].indexOf(saved.tab)>-1&&typeof switchTab==="function")switchTab(saved.tab);
+    if(saved.chat&&typeof openChat==="function"){
+     openChat(saved.chat);
+     var inp=document.getElementById("msgInput");
+     if(inp&&saved.draft)inp.value=saved.draft;
+     var cl=document.getElementById("chatList");
+     if(cl&&saved.chatScroll)cl.scrollTop=saved.chatScroll;
+    }else{
+     var main=document.getElementById("main");
+     if(main&&saved.mainScroll)main.scrollTop=saved.mainScroll;
+    }
+   }catch(e){}
+   restoring=false;save();
+  },350);
+ }else{
+  window.__xyBgBoot=Date.now();
+  setTimeout(save,800);
+ }
+})();
+</script>
+
 </body></html>
