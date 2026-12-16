@@ -6631,7 +6631,7 @@ var st=document.createElement("style");st.textContent=[
 "[data-xy-vid],[data-xy-mom],[data-xy-set],[data-xy-wallet]{display:none!important}"
 ].join("\n");document.head.appendChild(st);
 /* ---------- 通用件（卡片文案） ---------- */
-function pluginRow(){return '<button class="xy-pluginrow" onclick="openPlugins()"><span style="font-size:24px">🧩</span><span class="t"><b>小程序中心</b><small>2048·六角拼图·扫雷·圣经·天气，点开就能玩</small></span><span class="chev">›</span></button>'}
+function pluginRow(){return '<button class="xy-pluginrow" onclick="openPlugins()"><span style="font-size:24px">🧩</span><span class="t"><b>小程序中心</b><small>NovaCore Portal·Studio·全球开源平台·高级技能，点开真能用</small></span><span class="chev">›</span></button>'}
 window.xyPluginRow=pluginRow;window.xyBuildNav=function(){buildNav()};
 function searchBtn(){return '<button class="xy-searchbtn" onclick="openSearch()">🔍 搜索</button>'}
 function realUnread(){var t=0;Object.keys(unread||{}).forEach(function(k){if(!(typeof convState!=="undefined"&&convState[k]&&convState[k].mute))t+=unread[k]||0});return t}
@@ -15904,7 +15904,7 @@ window.xyNotify47={notifyIncoming:notifyIncoming,playMsgTone:playMsgTone,playCal
 if(window.__xyPro48)return;window.__xyPro48=1;
 function E(s){return (typeof esc==="function")?esc(s==null?"":String(s)):String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 var REMOVE_APPS=["2048","六角拼图","扫雷"];
-var REMOVE_GH=["gh-marked","gh-dayjs","gh-lodash","gh-axios","gh-clipboard","gh-confetti","gh-p5","gh-howler","gh-swiper"];
+var REMOVE_GH=["gh-highlightjs","gh-marked","gh-dayjs","gh-lodash","gh-axios","gh-clipboard","gh-confetti","gh-p5","gh-howler","gh-swiper"];
 try{[window.MINIS,window.XY_MINIS].forEach(function(a){if(Array.isArray(a)){for(var i=a.length-1;i>=0;i--){if(REMOVE_APPS.indexOf(a[i][0])>-1)a.splice(i,1)}}})}catch(e){}
 var SKILLS=[
  ["文档智能摘要","📄","xyProSummary","粘贴长文，本地智能提炼要点和关键词"],
@@ -17325,5 +17325,70 @@ window.xyMiniOpenByName=function(name){
 window.__xyPortal54={ENTRIES:ENTRIES,DOMAINS:DOMAINS,TESTS:TESTS,testStats:testStats};
 })();
 
+</script>
+
+<script>
+/* ===== v3.0.61 小程序中心残留清理（2026-12-16）=====
+   创始人截图: 消息页副标题仍写已删除小游戏; 最近使用残留highlight.js演示插件。
+   修复: 副标题改真实高级技能; 最近使用删除已删游戏/演示插件并防再次写入; 中心页同步清理。 */
+(function(){
+if(window.__xyClean61)return;window.__xyClean61=1;
+var DELETED={"2048":1,"六角拼图":1,"扫雷":1,"highlight.js":1,"marked":1,"dayjs":1,"lodash":1,"axios":1,"clipboard.js":1,"canvas-confetti 撒花":1,"canvas-confetti":1,"confetti撒花":1,"p5.js 画画板":1,"p5画板":1,"howler.js 音效":1,"howler音效":1,"Swiper 轮播图":1,"Swiper轮播":1};
+var DELETED_GH=["gh-highlightjs","gh-marked","gh-dayjs","gh-lodash","gh-axios","gh-clipboard","gh-confetti","gh-p5","gh-howler","gh-swiper"];
+function cleanRecent(){
+ try{
+  var r=JSON.parse(localStorage.getItem("xy_recent_mini")||"[]");
+  if(!Array.isArray(r))r=[];
+  var seen={},out=[];
+  r.forEach(function(x){var n=x&&x.name;if(!n||DELETED[n]||seen[n])return;seen[n]=1;out.push(x)});
+  localStorage.setItem("xy_recent_mini",JSON.stringify(out.slice(0,8)));
+  return out;
+ }catch(e){return[]}
+}
+window.__xyClean61Recent=cleanRecent;
+cleanRecent();
+/* 防再次写入最近使用: 拦截localStorage写入xy_recent_mini */
+try{
+ var _set=localStorage.setItem.bind(localStorage);
+ localStorage.setItem=function(k,v){
+  if(k==="xy_recent_mini"){
+   try{var r=JSON.parse(v||"[]");if(Array.isArray(r)){var seen={},out=[];r.forEach(function(x){var n=x&&x.name;if(!n||DELETED[n]||seen[n])return;seen[n]=1;out.push(x)});v=JSON.stringify(out.slice(0,8))}}catch(e){}
+  }
+  return _set(k,v);
+ };
+}catch(e){}
+/* 副标题与最近使用DOM兜底清理(已渲染页面立即生效) */
+var _cleaning=false;
+function cleanDom(){if(_cleaning)return;_cleaning=true;try{
+ document.querySelectorAll(".xy-pluginrow small").forEach(function(el){
+  if(el.textContent.indexOf("2048")>-1||el.textContent.indexOf("六角拼图")>-1||el.textContent.indexOf("扫雷")>-1)
+   el.textContent="NovaCore Portal·Studio·全球开源平台·高级技能，点开真能用";
+ });
+ document.querySelectorAll(".xy-recent button").forEach(function(b){
+  var t=b.textContent.trim();
+  Object.keys(DELETED).forEach(function(n){if(t===n||t.endsWith(n))b.remove()});
+ });
+ var rec=document.querySelector(".xy-recent");
+ if(rec&&!rec.querySelector("button")){
+  var sec=rec.previousElementSibling;
+  if(sec&&sec.textContent.trim()==="最近使用")sec.remove();
+  rec.remove();
+ }
+ /* 中心页已删插件磁贴 */
+ document.querySelectorAll("#pageBody button").forEach(function(b){
+  var oc=b.getAttribute("onclick")||"";
+  if(DELETED_GH.some(function(id){return oc.indexOf(id)>-1}))b.remove();
+ });
+}finally{_cleaning=false}}
+window.__xyClean61Dom=cleanDom;
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",cleanDom);else cleanDom();
+try{new MutationObserver(function(){cleanDom()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+/* 打开已删项拦截 */
+var _by=window.xyMiniOpenByName;
+window.xyMiniOpenByName=function(name){
+ if(DELETED[name]){cleanRecent();if(typeof toast==="function")toast(name+" 已删除，只留高级技能");if(typeof window.openPlugins==="function")window.openPlugins();return}
+ if(_by)_by(name);
+};
+})();
 </script>
 </body></html>
