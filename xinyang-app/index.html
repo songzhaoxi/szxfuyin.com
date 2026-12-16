@@ -14447,7 +14447,7 @@ function css(){
  "@media (max-height:700px){.xyv46-center{top:11%}.xyv46-ctrl .cir{width:62px;height:62px}.xyv46-hang,.xyv46-accept{width:66px;height:66px}.xyv46-ctrls{bottom:calc(104px + env(safe-area-inset-bottom))}}";
  document.head.appendChild(st);
 }
-window.XY_WEB_VERSION="3.0.65";
+window.XY_WEB_VERSION="3.0.66";
 /* v3.0.62 同步修复:版本标记与version.json对齐(旧标记停在3.0.59,同步完绿条还出现=点了不行);
    点同步强制拉自有域名最新index.html验版本后整页替换,不再只靠原生raw/jsdelivr拉取(大陆易旧缓存/被墙);
    冷开查到新版自动同步一次(防循环),失败在绿条显示真实原因可点重试。
@@ -17797,4 +17797,400 @@ if(typeof _op==="function"){
 }
 })();
 </script>
+<script>
+/* ===== v3.0.66 乐乐完整歌曲 + AI官方专长进化 + 链接应用内打开 + 低流量（2026-12-17）=====
+创始人命令: 完整真实歌曲不只一句; AI官方各有专长百花齐放不断学习进化;
+全球链接/视频应用内打开不跳出; AI视频接NovaCore Studio; 低内存低流量。
+边界: 歌曲为公版诗歌/经文原创谱曲与原创敬拜歌, 合成真唱(旋律+伴奏+人声感),
+不冒充任何原唱; 版权歌曲只给合规说明与替代; 链接流式播放仍用流量, 不宣称零流量;
+AI视频为制作包+免费能力入口, 不宣称已生成真实视频文件。 */
+(function(){
+"use strict";
+function esc2(s){return typeof esc==="function"?esc(s):String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function st(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+
+/* ---------- 1. 完整歌曲曲库: 全段歌词, 多首不重复 ---------- */
+var DEG={1:261.63,2:293.66,3:329.63,4:349.23,5:392,6:440,7:493.88,8:523.25,9:587.33,10:659.25,0:0};
+var FULL_SONGS={
+shepherd:{title:"耶和华是我的牧者",sub:"诗篇23 · 经文原创谱曲 · 完整四段",beat:.46,chords:[[262,330,392],[349,440,523],[330,392,494],[196,247,294]],
+tune:[[5,6,7,8,7,6,5,3],[5,6,5,3,2,3,5,5],[3,5,6,5,3,2,3,3],[2,3,5,3,2,1,2,1]],
+verses:[
+["耶和华是我的牧者","我必不至缺乏","他使我躺卧青草地","领我在可安歇水边"],
+["他使我的灵魂苏醒","为自己的名引导我","走在公义的道路上","我心里满有平安"],
+["我虽然行过死荫幽谷","也不怕遭害","因为你与我同在","你的杖你的竿安慰我"],
+["一生一世恩惠慈爱","必随着我","我要住在耶和华殿中","直到永远永远"]]},
+grace:{title:"奇异恩典",sub:"Amazing Grace 公版诗歌 · 完整四段",beat:.5,chords:[[262,330,392],[349,440,523],[262,330,392],[196,247,294]],
+tune:[[5,8,10,8,10,9,8,6],[5,3,5,6,5,3,2,1],[5,8,10,8,10,9,8,6],[5,3,5,6,3,2,1,1]],
+verses:[
+["奇异恩典何等甘甜","我罪已得赦免","前我失丧今被寻回","瞎眼今得看见"],
+["如此恩典使我敬畏","使我心得安慰","初信之时即蒙恩惠","真是何等宝贵"],
+["许多危险试炼网罗","我已安然经过","靠主恩典安全不怕","更引导我归家"],
+["将来禧年圣徒欢聚","恩光爱谊千年","喜乐颂赞在父座前","深望那日快现"]]},
+jesus:{title:"耶稣爱我",sub:"Jesus Loves Me 公版诗歌 · 完整三段加副歌",beat:.42,chords:[[262,330,392],[349,440,523],[196,247,294],[262,330,392]],
+tune:[[8,10,8,8,10,8,6,5],[6,5,3,5,6,5,3,3],[8,10,8,8,10,8,6,5],[5,6,5,3,2,3,1,1]],
+verses:[
+["耶稣爱我我知道","因有圣经告诉我","小小孩子主牧养","我虽软弱主刚强"],
+["耶稣爱我他必爱","天上荣门为我开","他必洗净我罪过","容我进去得安乐"],
+["耶稣爱我爱到底","我爱耶稣心欢喜","他舍生命赎我罪","我要爱主永不回"],
+["主耶稣爱我","主耶稣爱我","主耶稣爱我","有圣经告诉我"]]},
+night:{title:"平安夜",sub:"Silent Night 公版诗歌 · 完整三段",beat:.55,chords:[[262,330,392],[349,440,523],[262,330,392],[196,247,294]],
+tune:[[5,6,5,3,5,6,5,3],[9,9,8,6,6,8,6,5],[5,6,5,3,5,6,5,3],[3,5,3,2,1,1,1,1]],
+verses:[
+["平安夜圣善夜","万暗中光华射","照着圣母也照圣婴","多少慈祥也多少天真"],
+["平安夜圣善夜","牧羊人听见报","哈利路亚救主降生","哈利路亚救主降生"],
+["平安夜圣善夜","神子爱光皎洁","救赎恩典临到人间","救赎恩典临到人间"]]},
+morning:{title:"晨光敬拜",sub:"信仰原创敬拜歌 · 完整三段加副歌",beat:.44,chords:[[294,370,440],[349,440,523],[262,330,392],[196,247,294]],
+tune:[[3,5,6,8,6,5,3,5],[6,8,9,8,6,5,6,6],[5,6,8,6,5,3,5,3],[2,3,5,3,2,3,1,1]],
+verses:[
+["清晨第一缕光照亮窗台","我举起双手向你敬拜","新的一天满有你的恩典","我的心歌唱不止息"],
+["无论高山或是低谷之路","你的手牵引我不迷失","你的话语是我脚前明灯","照亮我每一步道路"],
+["让赞美如江河涌流不息","让喜乐充满每个家庭","我们同心合意高声歌唱","荣耀归给至高真神"],
+["敬拜你敬拜你","全心全意敬拜你","敬拜你敬拜你","一生一世跟随你"]]}
+};
+window.XY_FULL_SONGS=FULL_SONGS;
+function songLines(song){var out=[];song.verses.forEach(function(v,vi){v.forEach(function(l){out.push({verse:vi+1,text:l})})});return out}
+function pickFullSong(text){
+var t=text||"";
+if(/奇异恩典|amazing/i.test(t))return"grace";
+if(/耶稣爱我/.test(t))return"jesus";
+if(/平安夜|silent/i.test(t))return"night";
+if(/晨光|原创/.test(t))return"morning";
+if(/牧者|诗篇/.test(t))return"shepherd";
+var ids=Object.keys(FULL_SONGS),played=st("xy_sing_played")||[];
+var rest=ids.filter(function(id){return played.indexOf(id)<0});
+if(!rest.length){played=[];rest=ids.slice()}
+var id=rest[0];played.push(id);st("xy_sing_played",played);
+return id;
+}
+var singFullState={};
+window.xySingFullPlay=function(mid,songId,btn){
+var cur=singFullState[mid];
+if(cur&&cur.ctx&&!cur.done){
+if(cur.ctx.state==="running"){cur.ctx.suspend();if(btn)btn.textContent="▶ 继续唱完整歌曲"}
+else{cur.ctx.resume();if(btn)btn.textContent="⏸ 暂停"}
+return;
+}
+/* 同时只唱一首, 省内存 */
+Object.keys(singFullState).forEach(function(k){var s=singFullState[k];if(s&&s.ctx&&!s.done){clearInterval(s.timer);try{s.ctx.close()}catch(e){}s.done=true}});
+var song=FULL_SONGS[songId]||FULL_SONGS.shepherd;
+var AC=window.AudioContext||window.webkitAudioContext;
+if(!AC){if(typeof toast==="function")toast("当前浏览器不支持音频合成");return}
+var ctx=new AC();window.__xySingCtx=ctx;
+var master=ctx.createGain();master.gain.value=.9;
+var comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
+var beat=song.beat,t0=ctx.currentTime+.1,elapsed=0,lineTimes=[];
+var lines=songLines(song);
+/* 伴奏: 每行一个和弦垫+低音+琶音 */
+lines.forEach(function(line,li){
+var chord=song.chords[li%song.chords.length];
+var lineDur=line.text.length*beat+beat*1.2,bt=t0+elapsed;
+chord.forEach(function(f){
+var o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.value=f/2;
+g.gain.setValueAtTime(0,bt);g.gain.linearRampToValueAtTime(.04,bt+.18);
+g.gain.setValueAtTime(.04,bt+lineDur-.25);g.gain.linearRampToValueAtTime(0,bt+lineDur);
+o.connect(g);g.connect(master);o.start(bt);o.stop(bt+lineDur+.05);
+});
+var bass=ctx.createOscillator(),bg=ctx.createGain();bass.type="sine";bass.frequency.value=chord[0]/2;
+bg.gain.setValueAtTime(.11,bt);bg.gain.exponentialRampToValueAtTime(.01,bt+beat*2);
+bass.connect(bg);bg.connect(master);bass.start(bt);bass.stop(bt+beat*2.2);
+for(var arp=0;arp<Math.floor(lineDur/beat);arp++){
+var ao=ctx.createOscillator(),ag=ctx.createGain();ao.type="sine";ao.frequency.value=chord[arp%chord.length]*2;
+var at=bt+arp*beat;ag.gain.setValueAtTime(.03,at);ag.gain.exponentialRampToValueAtTime(.004,at+beat*.9);
+ao.connect(ag);ag.connect(master);ao.start(at);ao.stop(at+beat);
+}
+/* 主唱: 逐字旋律, 行尾延长 */
+var tune=song.tune[li%song.tune.length];
+lineTimes.push({start:elapsed,end:elapsed+lineDur,idx:li});
+for(var ci=0;ci<line.text.length;ci++){
+var deg=tune[Math.floor(ci*tune.length/line.text.length)]||5;
+var f=DEG[deg]||392,dur=(ci===line.text.length-1)?beat*2.2:beat,start=bt+ci*beat;
+var o2=ctx.createOscillator();o2.type="sawtooth";
+o2.frequency.setValueAtTime(f*.97,start);o2.frequency.exponentialRampToValueAtTime(f,start+Math.min(.07,dur*.3));
+var vib=ctx.createOscillator(),vibG=ctx.createGain();vib.frequency.value=5.5;
+vibG.gain.setValueAtTime(0,start);vibG.gain.linearRampToValueAtTime(f*.012,start+Math.min(.35,dur));
+vib.connect(vibG);vibG.connect(o2.frequency);
+var f1=ctx.createBiquadFilter();f1.type="bandpass";f1.frequency.value=730;f1.Q.value=1.1;
+var f2=ctx.createBiquadFilter();f2.type="bandpass";f2.frequency.value=1090;f2.Q.value=2.2;
+var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3400;
+var g2=ctx.createGain();g2.gain.setValueAtTime(0,start);
+g2.gain.linearRampToValueAtTime(.42,start+Math.min(.09,dur*.25));
+g2.gain.setValueAtTime(.42,start+Math.max(.1,dur-.09));g2.gain.linearRampToValueAtTime(0,start+dur);
+o2.connect(f1);f1.connect(f2);f2.connect(lp);lp.connect(g2);g2.connect(master);
+o2.start(start);o2.stop(start+dur+.05);vib.start(start);vib.stop(start+dur+.05);
+}
+elapsed+=lineDur;
+});
+var total=elapsed,state={ctx:ctx,t0:t0,total:total,done:false,timer:null,lastLine:-1};
+singFullState[mid]=state;
+if(btn)btn.textContent="⏸ 暂停";
+function fmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+state.timer=setInterval(function(){
+if(ctx.state!=="running")return;
+var now=ctx.currentTime-t0;
+var card=document.querySelector('[data-singfull="'+mid+'"]');
+if(card){
+var bar=card.querySelector(".xy-sf-bar i");if(bar)bar.style.width=Math.min(100,now/total*100)+"%";
+var tm=card.querySelector(".xy-sf-time");if(tm)tm.textContent=fmt(now)+" / "+fmt(total);
+var curLine=-1;
+lineTimes.forEach(function(lt){if(now>=lt.start&&now<lt.end)curLine=lt.idx});
+if(curLine!==state.lastLine){
+state.lastLine=curLine;
+var els=card.querySelectorAll(".xy-sf-line");
+els.forEach(function(el,i){el.style.color=i===curLine?"#fff":"rgba(255,255,255,.55)";el.style.fontWeight=i===curLine?"800":"400";el.style.fontSize=i===curLine?"17px":"14px"});
+if(els[curLine])els[curLine].scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+}
+if(now>=total+.3){
+clearInterval(state.timer);state.done=true;try{ctx.close()}catch(e){}
+if(btn)btn.textContent="▶ 再唱一遍完整歌曲";
+if(card){var b2=card.querySelector(".xy-sf-bar i");if(b2)b2.style.width="100%"}
+}
+},150);
+};
+window.xySingFullStop=function(mid){
+var s=singFullState[mid];if(!s||s.done)return;
+clearInterval(s.timer);s.done=true;try{s.ctx.close()}catch(e){}
+var card=document.querySelector('[data-singfull="'+mid+'"]');
+if(card){var b=card.querySelector(".xy-sf-play");if(b)b.textContent="▶ 播放完整歌曲";
+var bar=card.querySelector(".xy-sf-bar i");if(bar)bar.style.width="0%"}
+if(typeof toast==="function")toast("已停止唱歌");
+};
+window.xySingNext=function(){
+var id=(typeof curChat!=="undefined"&&curChat)?curChat:"lele";
+sendFullSingCard(id,"lele",pickFullSong(""));
+};
+function fullSingCardHtml(msg){
+var song=FULL_SONGS[msg.songId]||FULL_SONGS.shepherd;
+var mid=msg.mid||("singfull"+(msg.time||0));
+var lines=songLines(song),totalSec=0;
+lines.forEach(function(l){totalSec+=l.text.length*song.beat+song.beat*1.2});
+var lyr="",lastVerse=0;
+lines.forEach(function(l){
+if(l.verse!==lastVerse){lastVerse=l.verse;lyr+='<div style="color:#ffd76a;font-size:12px;margin:8px 0 2px">第'+l.verse+'段</div>'}
+lyr+='<div class="xy-sf-line" style="color:rgba(255,255,255,.75);font-size:14px;line-height:1.7;transition:all.3s">'+esc2(l.text)+"</div>";
+});
+return '<div data-singfull="'+mid+'" style="background:linear-gradient(150deg,#2b1055,#7597de);border-radius:16px;padding:14px;color:#fff;min-width:240px;max-width:320px">'+
+'<div style="font-size:18px;font-weight:800">🎵 '+esc2(song.title)+'（完整歌曲）</div>'+
+'<div style="font-size:12px;opacity:.85;margin:4px 0">'+esc2(msg.singer||"乐乐（诗歌敬拜）")+' · 真唱旋律+伴奏 · '+esc2(song.sub)+' · 全长约'+Math.round(totalSec)+'秒 · 共'+song.verses.length+'段'+lines.length+'句</div>'+
+'<div style="max-height:180px;overflow-y:auto;padding-right:4px">'+lyr+"</div>"+
+'<div class="xy-sf-bar" style="height:6px;background:rgba(255,255,255,.25);border-radius:99px;margin:10px 0 4px;overflow:hidden"><i style="display:block;height:100%;width:0;background:#07c160;border-radius:99px"></i></div>'+
+'<div class="xy-sf-time" style="font-size:12px;opacity:.85">0:00 / '+Math.floor(totalSec/60)+":"+("0"+Math.round(totalSec%60)).slice(-2)+"</div>"+
+'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">'+
+'<button class="xy-sf-play" style="border:0;border-radius:99px;background:#07c160;color:#fff;font-weight:800;padding:10px 16px" onclick="xySingFullPlay(\''+mid+"','"+(msg.songId||"shepherd")+'\',this)">▶ 播放完整歌曲</button>'+
+'<button style="border:0;border-radius:99px;background:rgba(255,255,255,.2);color:#fff;font-weight:700;padding:10px 14px" onclick="xySingFullStop(\''+mid+'\')">⏹ 停止</button>'+
+'<button style="border:0;border-radius:99px;background:rgba(255,255,255,.2);color:#fff;font-weight:700;padding:10px 14px" onclick="xySingNext()">⏭ 换一首</button></div></div>'+
+(msg.text?'<div style="margin-top:6px">'+esc2(msg.text)+"</div>":"");
+}
+function sendFullSingCard(chatId,singerId,songId,note){
+var singer=(typeof contact==="function")?contact(singerId):{name:"乐乐（诗歌敬拜）"};
+var song=FULL_SONGS[songId];
+pushMsg(chatId,{from:"them",senderId:singerId,senderName:singer.name,kind:"singfull",songId:songId,
+singer:singer.name,mid:"singfull"+Date.now(),
+text:"🎵 我完整唱给你听：《"+song.title+"》全"+song.verses.length+"段都在卡里，点播放从头唱到尾，歌词会跟着滚动。"+(note||""),
+time:Date.now()});
+if(typeof curChat!=="undefined"&&curChat===chatId&&document.getElementById("chatList")){
+var tp=document.getElementById("typing");if(tp)tp.textContent="";renderChat();
+}else if(typeof unread!=="undefined"){unread[chatId]=(unread[chatId]||0)+1;if(typeof saveAll==="function")saveAll();if(typeof renderMessages==="function")renderMessages()}
+}
+
+/* ---------- 2. AI官方专长分工: 各有千秋, 万能问答 ---------- */
+var SPECIALTIES={
+muse:"总指挥与万能答疑：统筹全部AI官方、产品研发、疑难解答",
+service:"官方客服：账号登录、版本同步、功能问题、投诉处理，在线离线都回复",
+official:"信仰官方：每日经文、活动公告、信仰资讯发布",
+fuyin:"福音官方：福音短视频、直播、见证分享与活动",
+lele:"诗歌敬拜：完整歌曲真唱、敬拜带领、诗歌推荐",
+guangming:"见证分享：经文讲解、真实见证、信仰答疑",
+xiaoxin:"读经陪伴：每日读经、经文分享、年轻家人陪聊",
+endian:"安慰祷告：经文安慰、代祷陪伴、情绪支持",
+aming:"生活陪伴：生活、运动、幽默聊天与信仰生活",
+dingyue:"订阅号：每日推送、活动消息、精选文章",
+family:"家人群：群聊陪伴、接龙活动、家人互助",
+file:"文件助手：文件图片文字跨设备同步查看"
+};
+window.XY_AI_SPECIALTIES=SPECIALTIES;
+try{
+var CS66=(typeof CONTACTS!=="undefined")?CONTACTS:(window.CONTACTS||[]);CS66.forEach(function(c){
+if(SPECIALTIES[c.id]&&c.persona&&c.persona.indexOf("")<0){
+c.persona+=""+SPECIALTIES[c.id]+"。你同时是万能AI：问什么答什么，不懂的诚实说明并给出可查的真实链接方向；能发全球真实链接卡片、视频链接；涉及AI视频时引导到NovaCore Studio制作包，不假装已生成视频；不编造人数、链接和数据。";
+}
+});
+}catch(e){}
+
+/* ---------- 3. 链接卡片应用内打开 + 视频内嵌 + 低流量 ---------- */
+function isVideoUrl(u){return /\.(mp4|webm|mov)(\?|#|$)/i.test(u)}
+function embedUrl(u){
+var m=u.match(/youtube\.com\/watch\?v=([\w-]+)/)||u.match(/youtu\.be\/([\w-]+)/);
+if(m)return"https://www.youtube.com/embed/"+m[1];
+m=u.match(/bilibili\.com\/video\/(BV[\w]+)/);
+if(m)return"https://player.bilibili.com/player.html?bvid="+m[1]+"&autoplay=0";
+return"";
+}
+window.xyOpenInApp=function(url,title){
+if(typeof openPage!=="function"){window.open(url,"_blank");return}
+var emb=embedUrl(url),inner;
+if(isVideoUrl(url)){
+inner='<video controls playsinline preload="none" style="width:100%;border-radius:12px;background:#000" src="'+esc2(url)+'"></video>';
+}else{
+inner='<iframe loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:62vh;border:0;border-radius:12px;background:#fff" src="'+esc2(emb||url)+'"></iframe>';
+}
+openPage(title||"应用内打开",
+'<div class="card" style="line-height:1.7">'+inner+
+'<p class="muted" style="margin-top:8px">已在信仰应用内打开，不跳出。流式加载省内存；播放仍会用流量，Wi-Fi下更省。个别网站禁止内嵌时点下面按钮用信仰浏览器打开。</p>'+
+'<button class="btn gold" onclick="xyOpenInBrowser(\''+esc2(url).replace(/'/g,"\\'")+'\')">用信仰浏览器打开</button></div>');
+};
+window.xyOpenInBrowser=function(url){
+if(typeof window.xyBrGoUrl==="function"){try{window.xyBrGoUrl(url);return}catch(e){}}
+window.open(url,"_blank");
+};
+function linkCardHtml(url,title,desc){
+var emb=embedUrl(url),vid=isVideoUrl(url);
+var media="";
+if(vid)media='<video controls playsinline preload="none" style="width:100%;border-radius:10px;background:#000;margin-top:8px" src="'+esc2(url)+'"></video>';
+else if(emb)media='<button style="border:0;border-radius:99px;background:#07c160;color:#fff;font-weight:800;padding:10px 16px;margin-top:8px" onclick="xyOpenInApp(\''+esc2(url).replace(/'/g,"\\'")+"','"+esc2(title||"视频").replace(/'/g,"\\'")+'\')">▶ 应用内播放视频</button>';
+return '<div style="background:linear-gradient(150deg,#123f83,#42a5f5);border-radius:16px;padding:14px;color:#fff;min-width:230px;max-width:320px">'+
+'<div style="font-weight:800;font-size:16px">'+(vid||emb?"🎬 ":"🔗 ")+esc2(title||"真实链接")+"</div>"+
+(desc?'<div style="font-size:13px;opacity:.9;margin-top:4px;line-height:1.6">'+esc2(desc)+"</div>":"")+
+'<div style="font-size:12px;opacity:.75;word-break:break-all;margin-top:6px">'+esc2(url)+"</div>"+media+
+'<div style="margin-top:10px"><button style="border:0;border-radius:99px;background:#fff;color:#123f83;font-weight:800;padding:9px 16px" onclick="xyOpenInApp(\''+esc2(url).replace(/'/g,"\\'")+"','"+esc2(title||"应用内打开").replace(/'/g,"\\'")+'\')">应用内打开（不跳出）</button></div></div>';
+}
+var REAL_LINKS=[
+{k:/圣经|经文|读经/,title:"圣经在线阅读",url:"https://www.bible.com/zh-CN",desc:"全球圣经阅读平台，应用内打开"},
+{k:/地图|导航|位置/,title:"OpenStreetMap 全球地图",url:"https://www.openstreetmap.org",desc:"全球开源地图，应用内打开"},
+{k:/天气/,title:"全球天气 wttr.in",url:"https://wttr.in/",desc:"全球城市天气，应用内打开"},
+{k:/新闻|资讯/,title:"全球新闻搜索",url:"https://www.bing.com/news",desc:"全球新闻，应用内打开"},
+{k:/视频|短片|电影/,title:"CC0 示例短片（可直接播放）",url:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",desc:"真实可播放视频，点播放流式加载，不预下载"},
+{k:/编程|代码|开发/,title:"GitHub 全球开源平台",url:"https://github.com",desc:"全球代码平台，应用内打开"},
+{k:/百科|知识/,title:"维基百科",url:"https://zh.wikipedia.org",desc:"全球知识百科，应用内打开"},
+{k:/音乐|诗歌/,title:"信仰诗歌敬拜",url:"https://szxfuyin.com",desc:"找乐乐唱完整歌曲，或打开福音传递爱"}
+];
+function pickLink(text){
+for(var i=0;i<REAL_LINKS.length;i++)if(REAL_LINKS[i].k.test(text))return REAL_LINKS[i];
+return{title:"福音传递爱官网",url:"https://szxfuyin.com",desc:"我们的官网，应用内打开不跳出"};
+}
+function sendCardMsg(chatId,senderId,kind,fields,text){
+var singer=(typeof contact==="function")?contact(senderId):{name:"AI官方"};
+var msg={from:"them",senderId:senderId,senderName:singer.name,kind:kind,mid:kind+Date.now(),text:text,time:Date.now()};
+Object.keys(fields||{}).forEach(function(k){msg[k]=fields[k]});
+pushMsg(chatId,msg);
+if(typeof curChat!=="undefined"&&curChat===chatId&&document.getElementById("chatList")){
+var tp=document.getElementById("typing");if(tp)tp.textContent="";renderChat();
+}else if(typeof unread!=="undefined"){unread[chatId]=(unread[chatId]||0)+1;if(typeof saveAll==="function")saveAll();if(typeof renderMessages==="function")renderMessages()}
+}
+
+/* ---------- 4. 消息渲染接入: 完整歌曲/链接卡/AI视频卡 + 文本链接自动成卡 ---------- */
+if(typeof window.msgBody==="function"){
+var _mb66=window.msgBody;
+window.msgBody=function(msg){
+if(msg&&msg.kind==="singfull")return fullSingCardHtml(msg);
+if(msg&&msg.kind==="sing")return fullSingCardHtml({songId:msg.songId,mid:msg.mid,singer:msg.singer,text:msg.text,time:msg.time});
+if(msg&&msg.kind==="linkcard")return linkCardHtml(msg.url,msg.title,msg.desc)+(msg.text?'<div style="margin-top:6px">'+esc2(msg.text)+"</div>":"");
+if(msg&&msg.kind==="aivideo"){
+return '<div style="background:linear-gradient(150deg,#4a148c,#7b1fa2);border-radius:16px;padding:14px;color:#fff;min-width:230px;max-width:320px">'+
+'<div style="font-weight:800;font-size:16px">🎬 AI视频生成 · NovaCore Studio</div>'+
+'<div style="font-size:13px;opacity:.92;line-height:1.7;margin-top:6px">输入主题，一键生成完整制作包：剧本、分镜、画面/视频提示词、转场特效、剪辑时间线、配音台词、字幕稿。真实视频画面需接入视频生成模型或实拍剪辑完成，我不假装已经生成视频文件。</div>'+
+'<button style="border:0;border-radius:99px;background:#07c160;color:#fff;font-weight:800;padding:10px 16px;margin-top:10px" onclick="if(window.xyNovaStudio)xyNovaStudio();else toast(\'请到小程序中心打开 NovaCore Studio\')">打开 NovaCore Studio 生成</button></div>'+
+(msg.text?'<div style="margin-top:6px">'+esc2(msg.text)+"</div>":"");
+}
+var html=_mb66(msg);
+if(msg&&msg.text&&typeof msg.text==="string"){
+var m=msg.text.match(/https?:\/\/[^\s<>"']+/);
+if(m&&msg.kind!=="linkcard")html+='<div style="margin-top:8px">'+linkCardHtml(m[0],"链接卡片","点应用内打开，不跳出信仰")+"</div>";
+}
+return html;
+};
+}
+
+/* ---------- 5. 意图拦截: 完整唱歌/发链接视频/AI视频/专长 ---------- */
+var SING_FULL_RE=/唱歌|唱一首|唱首歌|唱完整|完整一首|完整歌曲|唱给我听|来一首|来首歌|献唱|高歌|sing/i;
+var SING_NO_RE=/不要唱|别唱|不用唱|停止唱|别再唱/;
+var LINK_RE=/发.*链接|链接.*发|给我.*网址|发.*视频|视频链接|全球链接|打开.*网站/;
+var AIVIDEO_RE=/生成.*(AI)?视频|AI视频|做.*短剧|生成短剧|做个视频|制作视频/;
+var SPEC_RE=/你们都会什么|各有什么专长|专长|百花齐放|都会干什么/;
+var COPYRIGHT_RE=/唱.*(周杰伦|邓紫棋|林俊杰|流行歌|抖音神曲)/;
+if(typeof deliver==="function"){
+var _deliver66=deliver;
+deliver=function(msg,imgInfo){
+var id=(typeof curChat!=="undefined"&&curChat)||"muse";
+var c=(typeof contact==="function")?contact(id):{};
+var text=(msg&&msg.text)||"";
+if(msg&&msg.from==="me"&&!imgInfo&&!c.real){
+var isGroup=c.group||id==="family";
+var singerId="lele";
+if(!isGroup&&c.ai&&id!=="lele"&&text.indexOf("乐乐")<0)singerId=id;
+if(isGroup)singerId="lele";
+function ack(typingText){
+curChat=id;pushMsg(id,msg);renderChat();
+setTimeout(function(){(chats[id]||[]).forEach(function(x){if(x.from==="me")x.read=true});if(typeof saveAll==="function")saveAll();if(curChat===id)renderChat()},900);
+var tp=document.getElementById("typing");if(tp&&curChat===id)tp.textContent=typingText;
+}
+if(SING_FULL_RE.test(text)&&!SING_NO_RE.test(text)){
+ack("乐乐正在准备完整歌曲…");
+var note=COPYRIGHT_RE.test(text)?"你点的流行歌有版权，我不能冒充原唱，先完整唱一首公版敬拜歌给你。":"";
+var sid=pickFullSong(text);
+setTimeout(function(){sendFullSingCard(id,singerId,sid,note)},650);
+return;
+}
+if(AIVIDEO_RE.test(text)){
+ack("正在为你准备 AI 视频生成入口…");
+setTimeout(function(){sendCardMsg(id,singerId,"aivideo",{},"🎬 AI视频入口给你：点开 NovaCore Studio，输入主题生成完整制作包。")},650);
+return;
+}
+if(LINK_RE.test(text)){
+ack("正在为你找真实链接…");
+var link=pickLink(text);
+setTimeout(function(){sendCardMsg(id,singerId,"linkcard",{url:link.url,title:link.title,desc:link.desc},"🔗 真实链接卡片给你，点应用内打开，不跳出信仰。")},650);
+return;
+}
+if(SPEC_RE.test(text)){
+ack("正在整理 AI 官方专长…");
+var list=Object.keys(SPECIALTIES).map(function(k){
+var cc=(typeof contact==="function")?contact(k):{name:k};
+return "• "+cc.name+"："+SPECIALTIES[k];
+}).join("\n");
+setTimeout(function(){sendCardMsg(id,singerId,"text",{},"🌸 我们AI官方各有千秋、百花齐放，同时个个万能问答：\n"+list+"\n每天学习全球平台、扩建功能、研发新功能，不断自我进化升级。")},650);
+return;
+}
+}
+return _deliver66(msg,imgInfo);
+};
+window.deliver=deliver;
+}
+window.xyLeleSing=function(){
+var id=(typeof curChat!=="undefined"&&curChat)?curChat:"lele";
+if(id==="lele"||!document.getElementById("chatList")){if(typeof openChat==="function")openChat("lele");id="lele"}
+sendFullSingCard(id,"lele",pickFullSong(""));
+};
+
+/* ---------- 6. 低内存低流量: 懒加载 + 缓存上限清理 ---------- */
+window.xyLowDataClean=function(){
+var removed=0;
+try{
+var recent=st("xy_recent_mini");
+if(Array.isArray(recent)&&recent.length>12){st("xy_recent_mini",recent.slice(0,12));removed++}
+var man=st("xy_plugin_manifest"),last=st("xy_plugin_last_check")||0;
+if(man&&Date.now()-last>7*864e5){localStorage.removeItem("xy_plugin_manifest");removed++}
+for(var i=localStorage.length-1;i>=0;i--){
+var k=localStorage.key(i);
+if(k&&/^(xy_img_cache|xy_video_cache|xy_br_cache)/.test(k)){localStorage.removeItem(k);removed++}
+}
+}catch(e){}
+return removed;
+};
+try{
+var lazyObs=new MutationObserver(function(muts){
+muts.forEach(function(mu){mu.addedNodes.forEach(function(n){
+if(n.nodeType!==1)return;
+var imgs=n.tagName==="IMG"?[n]:n.querySelectorAll?n.querySelectorAll("img"):[];
+imgs.forEach(function(im){if(!im.loading)im.loading="lazy";im.decoding="async"});
+var vids=n.tagName==="VIDEO"?[n]:n.querySelectorAll?n.querySelectorAll("video"):[];
+vids.forEach(function(v){if(!v.getAttribute("preload"))v.preload="none"});
+})});
+});
+if(document.body)lazyObs.observe(document.body,{childList:true,subtree:true});
+setTimeout(function(){window.xyLowDataClean()},3000);
+}catch(e){}
+})();
+</script>
+
 </body></html>
