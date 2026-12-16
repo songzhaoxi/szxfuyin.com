@@ -14447,7 +14447,7 @@ function css(){
  "@media (max-height:700px){.xyv46-center{top:11%}.xyv46-ctrl .cir{width:62px;height:62px}.xyv46-hang,.xyv46-accept{width:66px;height:66px}.xyv46-ctrls{bottom:calc(104px + env(safe-area-inset-bottom))}}";
  document.head.appendChild(st);
 }
-window.XY_WEB_VERSION="3.0.62";
+window.XY_WEB_VERSION="3.0.64";
 /* v3.0.62 同步修复:版本标记与version.json对齐(旧标记停在3.0.59,同步完绿条还出现=点了不行);
    点同步强制拉自有域名最新index.html验版本后整页替换,不再只靠原生raw/jsdelivr拉取(大陆易旧缓存/被墙);
    冷开查到新版自动同步一次(防循环),失败在绿条显示真实原因可点重试。
@@ -17433,6 +17433,252 @@ window.xyMiniOpenByName=function(name){
  if(DELETED[name]){cleanRecent();if(typeof toast==="function")toast(name+" 已删除，只留高级技能");if(typeof window.openPlugins==="function")window.openPlugins();return}
  if(_by)_by(name);
 };
+})();
+</script>
+
+<script>
+/* ===== v3.0.63 插件自助卸载/停用（2026-12-17）=====
+   创始人问: 信仰插件我自己能卸载吗。
+   实现: 小程序中心「管理插件」按钮进入管理模式, 每个插件右上角出现✕卸载;
+   也可长按任意插件直接卸载。确认后从中心和最近使用消失, 名单存本机
+   xy_uninstalled_plugins, 重开不恢复。「已卸载」页可恢复安装。
+   核心功能(消息/通讯录/发现/我/通话/客服)不是插件, 不可卸载。
+   已删除演示插件(2048/highlight.js等)不进恢复名单, 不恢复。 */
+(function(){
+if(window.__xyUninstall63)return;window.__xyUninstall63=1;
+var KEY="xy_uninstalled_plugins";
+var CORE={"消息":1,"通讯录":1,"发现":1,"我":1,"通话":1,"视频通话":1,"语音通话":1,"客服":1,"信仰官方客服":1,"官方团队":1,"小程序中心":1,"公众号":1,"视频号":1,"搜索":1};
+var DELETED={"2048":1,"六角拼图":1,"扫雷":1,"highlight.js":1,"marked":1,"dayjs":1,"lodash":1,"axios":1,"clipboard.js":1,"canvas-confetti 撒花":1,"canvas-confetti":1,"confetti撒花":1,"p5.js 画画板":1,"p5画板":1,"howler.js 音效":1,"howler音效":1,"Swiper 轮播图":1,"Swiper轮播":1};
+var SKIP={"检查自动更新":1,"首页":1,"上一页":1,"下一页":1,"末页":1,"置顶":1,"📌已置顶":1,"管理插件":1,"完成管理":1,"已卸载":1,"恢复安装":1,"发现页入口管理":1,"推荐排序":1,"名称A-Z":1,"分类排序":1,"全部":1,"已安装":1,"常用":1};
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"{}");return (o&&typeof o==="object")?o:{}}catch(e){return{}}}
+function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function E(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+var managing=false;
+function pluginName(b){
+ var el=b.querySelector(".name")||b.querySelector("b");
+ var t=el?el.textContent.trim():"";
+ if(!t){t=(b.textContent||"").trim().split("\n")[0].trim()}
+ t=t.replace(/✅/g,"").replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/,"").trim();
+ /* 技能卡 b 为纯名称; 磁贴 span 名称在 b 之后, b 是图标时取第二个文本块 */
+ if(t.length<=2){var spans=b.querySelectorAll("span");for(var i=0;i<spans.length;i++){var st=spans[i].textContent.trim();if(st.length>2&&st!=="点开能用"){t=st;break}}}
+ return t;
+}
+function isPluginBtn(b){
+ if(b.hasAttribute("data-xy-managebar"))return false;
+ var oc=b.getAttribute("onclick")||"";
+ if(/xyManage|xyUninstalled|xyRestore|xy2Pin|xy2PageTo|xy2Sort|xy2Cat|switchTab/.test(oc))return false;
+ var n=pluginName(b);
+ if(!n||n.length>30||SKIP[n]||CORE[n])return false;
+ if(b.closest&&b.closest(".chips"))return false;
+ return true;
+}
+function decorate(){
+ var body=document.getElementById("pageBody");if(!body)return;
+ var un=load();
+ /* 管理条 */
+ if(!body.querySelector("[data-xy-managebar]")){
+  var bar=document.createElement("div");bar.setAttribute("data-xy-managebar","1");
+  bar.style.cssText="display:flex;gap:8px;padding:10px 12px;align-items:center";
+  bar.innerHTML='<button data-xy-managebar="1" onclick="xyManagePlugins()" style="flex:1;padding:11px;border:0;border-radius:12px;background:#12305e;color:#fff;font-size:15px;font-weight:700">⚙️ 管理插件（卸载/停用）</button>'
+   +'<button data-xy-managebar="1" onclick="xyUninstalledPage()" style="flex:1;padding:11px;border:0;border-radius:12px;background:#eef2f8;color:#12305e;font-size:15px;font-weight:700">🗑️ 已卸载（<span data-xy-uncount>'+Object.keys(un).length+'</span>）· 恢复</button>';
+  body.insertBefore(bar,body.firstChild);
+ }else{
+  var c=body.querySelector("[data-xy-uncount]");if(c)c.textContent=Object.keys(un).length;
+  var mb=body.querySelector("[data-xy-managebar] button");
+  if(mb)mb.textContent=managing?"✅ 完成管理":"⚙️ 管理插件（卸载/停用）";
+ }
+ body.querySelectorAll("button").forEach(function(b){
+  if(!isPluginBtn(b))return;
+  var n=pluginName(b);b.setAttribute("data-xy-plugin-name",n);
+  if(un[n]){b.style.display="none";return}
+  b.style.display="";
+  var x=b.querySelector("[data-xy-unx]");
+  if(managing){
+   if(getComputedStyle(b).position==="static")b.style.position="relative";
+   if(!x){x=document.createElement("span");x.setAttribute("data-xy-unx","1");
+    x.textContent="✕ 卸载";
+    x.style.cssText="position:absolute;top:4px;right:4px;z-index:5;background:#e53935;color:#fff;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.25)";
+    x.addEventListener("click",function(ev){ev.stopPropagation();ev.preventDefault();window.xyUninstallPlugin(n)},true);
+    b.appendChild(x);}
+   x.style.display="";
+  }else if(x){x.style.display="none"}
+ });
+ /* 最近使用同步隐藏已卸载 */
+ document.querySelectorAll(".xy-recent button").forEach(function(b){
+  var t=b.textContent.trim();
+  Object.keys(un).forEach(function(n){if(t===n||t.endsWith(n))b.remove()});
+ });
+}
+window.xyManagePlugins=function(){managing=!managing;
+ if(typeof toast==="function")toast(managing?"管理模式：点插件右上角红色✕卸载，或长按插件卸载":"已退出管理模式");
+ decorate();};
+window.xyUninstallPlugin=function(name){
+ if(CORE[name]){if(typeof toast==="function")toast(name+" 是核心功能，不能卸载");return}
+ if(DELETED[name]){if(typeof toast==="function")toast(name+" 已删除，不恢复");return}
+ if(!confirm("卸载「"+name+"」吗？\n卸载后它会从小程序中心和最近使用消失，重开信仰也不会恢复。\n想装回来时到「已卸载」页恢复安装。"))return;
+ var un=load();un[name]={at:Date.now()};save(un);
+ try{var r=JSON.parse(localStorage.getItem("xy_recent_mini")||"[]");
+  if(Array.isArray(r))localStorage.setItem("xy_recent_mini",JSON.stringify(r.filter(function(x){return x&&x.name!==name})));
+ }catch(e){}
+ if(typeof toast==="function")toast("已卸载「"+name+"」，在已卸载页可恢复");
+ decorate();
+};
+window.xyRestorePlugin=function(name){
+ var un=load();delete un[name];save(un);
+ if(typeof toast==="function")toast("已恢复安装「"+name+"」");
+ window.xyUninstalledPage();
+};
+window.xyUninstalledPage=function(){
+ var un=load(),names=Object.keys(un);
+ var rows=names.length?names.map(function(n){
+   return '<div class="xy-conv"><span style="font-size:24px;width:44px;text-align:center">🧩</span>'
+    +'<span class="grow"><span class="nm">'+E(n)+'</span><span class="last">已卸载 · 本机停用中</span></span>'
+    +'<button class="btn" style="width:auto;padding:8px 14px" onclick="xyRestorePlugin(\''+E(n).replace(/'/g,"")+'\')">恢复安装</button></div>';
+  }).join("")
+  :'<div class="card muted">还没有卸载的插件。在小程序中心点「管理插件」，或长按任意插件，就能自己卸载。</div>';
+ var html='<div class="card" style="line-height:1.85"><b>🗑️ 已卸载插件（'+names.length+'）</b><br>'
+  +'这里是你自己卸载/停用的插件，点「恢复安装」就装回来，回到小程序中心。<br>'
+  +'<small>核心功能不能卸载：消息、通讯录、发现、我、通话、客服是信仰本身，不是插件，所以没有卸载按钮。'
+  +'已删除的小游戏和演示插件（2048、扫雷、highlight.js 等）不在这里，不恢复。</small></div>'
+  +'<div class="group">'+rows+'</div>'
+  +'<div style="padding:12px"><button class="btn gold" style="width:100%" onclick="openPlugins()">回小程序中心</button></div>';
+ if(typeof openPage==="function")openPage("已卸载插件",html);
+};
+/* 长按卸载 + 管理模式拦截打开 */
+var pressTimer=null,longFired=false;
+document.addEventListener("touchstart",function(ev){
+ var b=ev.target.closest&&ev.target.closest("#pageBody button[data-xy-plugin-name]");
+ if(!b)return;longFired=false;
+ pressTimer=setTimeout(function(){longFired=true;window.xyUninstallPlugin(b.getAttribute("data-xy-plugin-name"))},650);
+},{passive:true});
+document.addEventListener("touchend",function(){clearTimeout(pressTimer)},{passive:true});
+document.addEventListener("touchmove",function(){clearTimeout(pressTimer)},{passive:true});
+document.addEventListener("click",function(ev){
+ if(longFired){ev.stopPropagation();ev.preventDefault();longFired=false;return}
+ if(managing){
+  var b=ev.target.closest&&ev.target.closest("#pageBody button[data-xy-plugin-name]");
+  if(b&&!ev.target.closest("[data-xy-unx]")){ev.stopPropagation();ev.preventDefault();
+   if(typeof toast==="function")toast("管理模式中：点右上角红色✕卸载，点完成管理退出");}
+ }
+},true);
+/* 中心页渲染后装饰; 已卸载打开拦截 */
+var _op=window.openPlugins;
+if(typeof _op==="function"){window.openPlugins=function(){var r=_op.apply(this,arguments);
+ setTimeout(decorate,60);setTimeout(decorate,350);return r}}
+var _by=window.xyMiniOpenByName;
+window.xyMiniOpenByName=function(name){
+ if(load()[name]){if(typeof toast==="function")toast("「"+name+"」已卸载，在已卸载页恢复安装");window.xyUninstalledPage();return}
+ if(_by)_by(name);
+};
+/* 首页最近使用已卸载清理 */
+function cleanHome(){var un=load();
+ document.querySelectorAll(".xy-recent button").forEach(function(b){
+  var t=b.textContent.trim();
+  Object.keys(un).forEach(function(n){if(t===n||t.endsWith(n))b.remove()});
+ });
+ var rec=document.querySelector(".xy-recent");
+ if(rec&&!rec.querySelector("button")){var sec=rec.previousElementSibling;
+  if(sec&&sec.textContent.trim()==="最近使用")sec.remove();rec.remove()}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",cleanHome);else cleanHome();
+try{new MutationObserver(function(){cleanHome()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+window.__xyUninstall63Decorate=decorate;
+})();
+</script>
+<script>
+/* ===== v3.0.64 真实插件审计（2026-12-17）=====
+   创始人命令: 重视真实插件, 能用能运行, 不要演示的虚构。
+   逐个点开审计结论: GitHub原插件区10个为演示型/重复/假数据
+   (markdown-it/DOMPurify/QRCode.js/Chart.js/Leaflet/html2canvas/
+    three.js旋转方块/Tone.js小钢琴/math.js/ECharts随机假数据),
+   且依赖CDN拉原代码, 拉不到就点不开。整段删除, 不再加回。
+   科学计算器改本地真运行(不依赖CDN)。只留真实可用高级技能+真应用。
+   规则: 新插件必须逐个点开运行验收、真实数据、无演示虚构、无凑数。 */
+(function(){
+if(window.__xyReal64)return;window.__xyReal64=1;
+var DELETED_GH=["gh-markdown-it","gh-dompurify","gh-qrcodejs","gh-chartjs","gh-leaflet","gh-html2canvas","gh-three","gh-tone","gh-mathjs","gh-echarts","gh-html-to-image"];
+var DELETED_NAMES={"markdown-it":1,"DOMPurify":1,"QRCode.js":1,"Chart.js":1,"Leaflet":1,"html2canvas":1,"three.js 3D":1,"Tone.js 小钢琴":1,"math.js 科学计算":1,"ECharts 数据图":1,"html-to-image":1};
+/* 清最近使用残留 */
+try{
+ var r=JSON.parse(localStorage.getItem("xy_recent_mini")||"[]");
+ if(Array.isArray(r))localStorage.setItem("xy_recent_mini",JSON.stringify(r.filter(function(x){return x&&!DELETED_NAMES[x.name]}).slice(0,8)));
+}catch(e){}
+/* 本地科学计算器: 安全表达式求值(只允许数字/运算符/函数名白名单) */
+window.xyRealCalc=function(){
+ openPage("🧮 科学计算器",
+  '<div class="card" style="line-height:1.8"><b>🧮 科学计算器</b><br><small>本地真运行，不联网。支持 + - * / ^ 括号、sqrt、sin、cos、tan、log、ln、pi、e。例如 sqrt(3^2+4^2)+sin(pi/2)</small>'
+  +'<input id="xyCalcIn" value="sqrt(3^2+4^2)+sin(pi/2)" style="width:100%;box-sizing:border-box;padding:14px;font-size:19px;border:1px solid #ddd;border-radius:12px;margin-top:12px">'
+  +'<button class="btn gold" style="width:100%;margin-top:10px" onclick="xyRealCalcRun()">计算</button>'
+  +'<div id="xyCalcOut" style="font-size:24px;font-weight:800;color:#12305e;text-align:center;margin-top:16px"></div></div>');
+ xyRealCalcRun();
+};
+window.xyRealCalcRun=function(){
+ var el=document.getElementById("xyCalcIn"),out=document.getElementById("xyCalcOut");if(!el||!out)return;
+ var expr=String(el.value||"").trim();
+ try{
+  if(!/^[0-9+\-*/^().,\sA-Za-z]+$/.test(expr))throw new Error("bad");
+  var js=expr.replace(/\^/g,"**")
+   .replace(/\bsqrt\b/g,"Math.sqrt").replace(/\bsin\b/g,"Math.sin").replace(/\bcos\b/g,"Math.cos")
+   .replace(/\btan\b/g,"Math.tan").replace(/\blog\b/g,"Math.log10").replace(/\bln\b/g,"Math.log")
+   .replace(/\babs\b/g,"Math.abs").replace(/\bpi\b/g,"Math.PI").replace(/\be\b/g,"Math.E");
+  if(/[A-Za-z]/.test(js.replace(/Math\.(sqrt|sin|cos|tan|log10|log|abs|PI|E)/g,"")))throw new Error("bad");
+  var v=Function('"use strict";return('+js+')')();
+  if(typeof v!=="number"||!isFinite(v))throw new Error("bad");
+  out.textContent="= "+(Math.round(v*1e10)/1e10);
+ }catch(e){out.textContent="公式有误，检查后再算";out.style.fontSize="17px";return}
+ out.style.fontSize="24px";
+};
+/* 科学计算器入口走本地版, 不再拉CDN */
+var _appOpen=window.xy2AppOpen;
+if(typeof _appOpen==="function"){
+ window.xy2AppOpen=function(i){
+  if(i===3){window.xyRealCalc();return}
+  return _appOpen.apply(this,arguments);
+ };
+}
+/* 已删演示插件打开拦截 */
+window.xy2GhOpen=function(){if(typeof toast==="function")toast("演示插件已删除，只留真实可用高级技能");if(typeof window.openPlugins==="function")window.openPlugins()};
+var _by=window.xyMiniOpenByName;
+window.xyMiniOpenByName=function(name){
+ if(DELETED_NAMES[name]){if(typeof toast==="function")toast(name+" 是演示插件，已删除，只留真实可用");if(typeof window.openPlugins==="function")window.openPlugins();return}
+ if(name==="科学计算器"){window.xyRealCalc();return}
+ if(_by)_by(name);
+};
+/* 中心页清理: 删GitHub演示区整段 + 修正真实计数(高级8+节拍器+真应用10) */
+function clean(){
+ var body=document.getElementById("pageBody");if(!body)return;
+ body.querySelectorAll("button").forEach(function(b){
+  var oc=b.getAttribute("onclick")||"";
+  if(DELETED_GH.some(function(id){return oc.indexOf(id)>-1}))b.remove();
+ });
+ body.querySelectorAll(".sec").forEach(function(s){
+  if(s.textContent.indexOf("GitHub")>-1&&(s.textContent.indexOf("原插件")>-1))s.remove();
+  if(s.textContent.indexOf("我的插件")>-1){
+   var n=s.nextElementSibling;
+   if(n&&n.textContent.indexOf("还没有置顶")>-1){n.remove();s.remove()}
+  }
+ });
+ body.querySelectorAll(".card").forEach(function(el){
+  var t=el.textContent;
+  if(t.indexOf("GitHub高级原插件")>-1||t.indexOf("GitHub原插件")>-1){
+   el.innerHTML="<h3 style=\"margin:4px 0\">🧩 小程序中心 · 真实精选</h3>高级技能 <b>8</b> 个 · 敬拜节拍器 <b>1</b> 个 · 真应用 <b>10</b> 个，全部点开真能用、真实数据。<br><small>演示插件、假数据图表、小游戏和凑数目录已删除。新插件必须逐个点开运行验收后才上架。</small>";
+  }
+ });
+ document.querySelectorAll(".xy-recent button").forEach(function(b){
+  var t=b.textContent.trim();
+  Object.keys(DELETED_NAMES).forEach(function(n){if(t===n||t.endsWith(n))b.remove()});
+ });
+ body.querySelectorAll("button small").forEach(function(el){
+  if(el.textContent.indexOf("josdejong/mathjs")>-1)el.textContent="本地真运行 · 不联网";
+ });
+}
+var _op=window.openPlugins;
+if(typeof _op==="function"){
+ window.openPlugins=function(){var r=_op.apply(this,arguments);
+  try{clean()}catch(e){}setTimeout(clean,80);setTimeout(clean,400);return r};
+}
+window.__xyReal64Clean=clean;
+window.__xyReal64Deleted=DELETED_NAMES;
 })();
 </script>
 </body></html>

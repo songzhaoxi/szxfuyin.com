@@ -14447,7 +14447,7 @@ function css(){
  "@media (max-height:700px){.xyv46-center{top:11%}.xyv46-ctrl .cir{width:62px;height:62px}.xyv46-hang,.xyv46-accept{width:66px;height:66px}.xyv46-ctrls{bottom:calc(104px + env(safe-area-inset-bottom))}}";
  document.head.appendChild(st);
 }
-window.XY_WEB_VERSION="3.0.63";
+window.XY_WEB_VERSION="3.0.64";
 /* v3.0.62 同步修复:版本标记与version.json对齐(旧标记停在3.0.59,同步完绿条还出现=点了不行);
    点同步强制拉自有域名最新index.html验版本后整页替换,不再只靠原生raw/jsdelivr拉取(大陆易旧缓存/被墙);
    冷开查到新版自动同步一次(防循环),失败在绿条显示真实原因可点重试。
@@ -17583,6 +17583,102 @@ function cleanHome(){var un=load();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",cleanHome);else cleanHome();
 try{new MutationObserver(function(){cleanHome()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 window.__xyUninstall63Decorate=decorate;
+})();
+</script>
+<script>
+/* ===== v3.0.64 真实插件审计（2026-12-17）=====
+   创始人命令: 重视真实插件, 能用能运行, 不要演示的虚构。
+   逐个点开审计结论: GitHub原插件区10个为演示型/重复/假数据
+   (markdown-it/DOMPurify/QRCode.js/Chart.js/Leaflet/html2canvas/
+    three.js旋转方块/Tone.js小钢琴/math.js/ECharts随机假数据),
+   且依赖CDN拉原代码, 拉不到就点不开。整段删除, 不再加回。
+   科学计算器改本地真运行(不依赖CDN)。只留真实可用高级技能+真应用。
+   规则: 新插件必须逐个点开运行验收、真实数据、无演示虚构、无凑数。 */
+(function(){
+if(window.__xyReal64)return;window.__xyReal64=1;
+var DELETED_GH=["gh-markdown-it","gh-dompurify","gh-qrcodejs","gh-chartjs","gh-leaflet","gh-html2canvas","gh-three","gh-tone","gh-mathjs","gh-echarts","gh-html-to-image"];
+var DELETED_NAMES={"markdown-it":1,"DOMPurify":1,"QRCode.js":1,"Chart.js":1,"Leaflet":1,"html2canvas":1,"three.js 3D":1,"Tone.js 小钢琴":1,"math.js 科学计算":1,"ECharts 数据图":1,"html-to-image":1};
+/* 清最近使用残留 */
+try{
+ var r=JSON.parse(localStorage.getItem("xy_recent_mini")||"[]");
+ if(Array.isArray(r))localStorage.setItem("xy_recent_mini",JSON.stringify(r.filter(function(x){return x&&!DELETED_NAMES[x.name]}).slice(0,8)));
+}catch(e){}
+/* 本地科学计算器: 安全表达式求值(只允许数字/运算符/函数名白名单) */
+window.xyRealCalc=function(){
+ openPage("🧮 科学计算器",
+  '<div class="card" style="line-height:1.8"><b>🧮 科学计算器</b><br><small>本地真运行，不联网。支持 + - * / ^ 括号、sqrt、sin、cos、tan、log、ln、pi、e。例如 sqrt(3^2+4^2)+sin(pi/2)</small>'
+  +'<input id="xyCalcIn" value="sqrt(3^2+4^2)+sin(pi/2)" style="width:100%;box-sizing:border-box;padding:14px;font-size:19px;border:1px solid #ddd;border-radius:12px;margin-top:12px">'
+  +'<button class="btn gold" style="width:100%;margin-top:10px" onclick="xyRealCalcRun()">计算</button>'
+  +'<div id="xyCalcOut" style="font-size:24px;font-weight:800;color:#12305e;text-align:center;margin-top:16px"></div></div>');
+ xyRealCalcRun();
+};
+window.xyRealCalcRun=function(){
+ var el=document.getElementById("xyCalcIn"),out=document.getElementById("xyCalcOut");if(!el||!out)return;
+ var expr=String(el.value||"").trim();
+ try{
+  if(!/^[0-9+\-*/^().,\sA-Za-z]+$/.test(expr))throw new Error("bad");
+  var js=expr.replace(/\^/g,"**")
+   .replace(/\bsqrt\b/g,"Math.sqrt").replace(/\bsin\b/g,"Math.sin").replace(/\bcos\b/g,"Math.cos")
+   .replace(/\btan\b/g,"Math.tan").replace(/\blog\b/g,"Math.log10").replace(/\bln\b/g,"Math.log")
+   .replace(/\babs\b/g,"Math.abs").replace(/\bpi\b/g,"Math.PI").replace(/\be\b/g,"Math.E");
+  if(/[A-Za-z]/.test(js.replace(/Math\.(sqrt|sin|cos|tan|log10|log|abs|PI|E)/g,"")))throw new Error("bad");
+  var v=Function('"use strict";return('+js+')')();
+  if(typeof v!=="number"||!isFinite(v))throw new Error("bad");
+  out.textContent="= "+(Math.round(v*1e10)/1e10);
+ }catch(e){out.textContent="公式有误，检查后再算";out.style.fontSize="17px";return}
+ out.style.fontSize="24px";
+};
+/* 科学计算器入口走本地版, 不再拉CDN */
+var _appOpen=window.xy2AppOpen;
+if(typeof _appOpen==="function"){
+ window.xy2AppOpen=function(i){
+  if(i===3){window.xyRealCalc();return}
+  return _appOpen.apply(this,arguments);
+ };
+}
+/* 已删演示插件打开拦截 */
+window.xy2GhOpen=function(){if(typeof toast==="function")toast("演示插件已删除，只留真实可用高级技能");if(typeof window.openPlugins==="function")window.openPlugins()};
+var _by=window.xyMiniOpenByName;
+window.xyMiniOpenByName=function(name){
+ if(DELETED_NAMES[name]){if(typeof toast==="function")toast(name+" 是演示插件，已删除，只留真实可用");if(typeof window.openPlugins==="function")window.openPlugins();return}
+ if(name==="科学计算器"){window.xyRealCalc();return}
+ if(_by)_by(name);
+};
+/* 中心页清理: 删GitHub演示区整段 + 修正真实计数(高级8+节拍器+真应用10) */
+function clean(){
+ var body=document.getElementById("pageBody");if(!body)return;
+ body.querySelectorAll("button").forEach(function(b){
+  var oc=b.getAttribute("onclick")||"";
+  if(DELETED_GH.some(function(id){return oc.indexOf(id)>-1}))b.remove();
+ });
+ body.querySelectorAll(".sec").forEach(function(s){
+  if(s.textContent.indexOf("GitHub")>-1&&(s.textContent.indexOf("原插件")>-1))s.remove();
+  if(s.textContent.indexOf("我的插件")>-1){
+   var n=s.nextElementSibling;
+   if(n&&n.textContent.indexOf("还没有置顶")>-1){n.remove();s.remove()}
+  }
+ });
+ body.querySelectorAll(".card").forEach(function(el){
+  var t=el.textContent;
+  if(t.indexOf("GitHub高级原插件")>-1||t.indexOf("GitHub原插件")>-1){
+   el.innerHTML="<h3 style=\"margin:4px 0\">🧩 小程序中心 · 真实精选</h3>高级技能 <b>8</b> 个 · 敬拜节拍器 <b>1</b> 个 · 真应用 <b>10</b> 个，全部点开真能用、真实数据。<br><small>演示插件、假数据图表、小游戏和凑数目录已删除。新插件必须逐个点开运行验收后才上架。</small>";
+  }
+ });
+ document.querySelectorAll(".xy-recent button").forEach(function(b){
+  var t=b.textContent.trim();
+  Object.keys(DELETED_NAMES).forEach(function(n){if(t===n||t.endsWith(n))b.remove()});
+ });
+ body.querySelectorAll("button small").forEach(function(el){
+  if(el.textContent.indexOf("josdejong/mathjs")>-1)el.textContent="本地真运行 · 不联网";
+ });
+}
+var _op=window.openPlugins;
+if(typeof _op==="function"){
+ window.openPlugins=function(){var r=_op.apply(this,arguments);
+  try{clean()}catch(e){}setTimeout(clean,80);setTimeout(clean,400);return r};
+}
+window.__xyReal64Clean=clean;
+window.__xyReal64Deleted=DELETED_NAMES;
 })();
 </script>
 </body></html>
