@@ -2808,8 +2808,9 @@ function openCall(id,video){
   xyCallUI(c,video,video?"📹 正在视频呼叫 "+c.name+"…":"📞 正在语音呼叫 "+c.name+"…");
   xyCallSetSub("正在接通官方AI账号…");
   if(video)xyCallCamera(true);
+  var aiGen2=xyCall.gen;
   setTimeout(function(){
-   if(!xyCall||xyCall.contact!==c)return;
+   if(!alive(aiGen2))return;
    xyCallSetState("通话中 · 已接通 ✓");
    xyCallStartTimer();
    var greet="你好呀，我是"+c.name+"，已经接通啦。你说话我就听得到，问什么都可以，我会语音回答你。";
@@ -14388,6 +14389,8 @@ var ICO={
  flip:'<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M20 5h-2V3h-3l4-3 4 3h-3v2zM4 19h2v2h3l-4 3-4-3h3v-2z" transform="scale(.92) translate(1 1)"/><path d="M21 12a9 9 0 0 1-15.5 6.2l1.4-1.4A7 7 0 0 0 19 12h-2l3.5-3.5L24 12h-3zM3 12a9 9 0 0 1 15.5-6.2l-1.4 1.4A7 7 0 0 0 5 12h2L3.5 15.5 0 12h3z" transform="scale(.9) translate(1.3 1.3)"/></svg>',
  shrink:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="13" height="11" rx="2"/><rect x="12" y="12" width="9" height="8" rx="2" fill="currentColor" stroke="none"/></svg>'
 };
+var callGen=0;
+function alive(gen){return !!(xyCall&&!xyCall.dead&&(gen==null||xyCall.gen===gen))}
 function css(){
  if($("xyCallV46CSS"))return;
  var st=document.createElement("style");st.id="xyCallV46CSS";
@@ -14429,6 +14432,7 @@ function css(){
  ".xyv46-ctrl span{font-size:16px;text-shadow:0 1px 6px rgba(0,0,0,.65)}"+
  ".xyv46-bottom{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;justify-content:space-evenly;padding:0 8px}"+
  ".xyv46-side{width:64px;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:#fff;cursor:pointer;font-size:13px;text-shadow:0 1px 6px rgba(0,0,0,.65)}"+
+ ".xyv46-force{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:50;border:0;border-radius:99px;background:#fa5151;color:#fff;font-size:16px;font-weight:700;padding:11px 18px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)}"+
  ".xyv46-hang{width:76px;height:76px;border-radius:50%;border:0;background:#fa5151;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}"+
  ".xyv46-accept{width:76px;height:76px;border-radius:50%;border:0;background:#07c160;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}"+
  ".xyv46-big{display:flex;flex-direction:column;align-items:center;gap:9px;color:#fff;font-size:16px;text-shadow:0 1px 6px rgba(0,0,0,.65)}"+
@@ -14437,8 +14441,9 @@ function css(){
  "@media (max-height:700px){.xyv46-center{top:11%}.xyv46-ctrl .cir{width:62px;height:62px}.xyv46-hang,.xyv46-accept{width:66px;height:66px}.xyv46-ctrls{bottom:calc(104px + env(safe-area-inset-bottom))}}";
  document.head.appendChild(st);
 }
-window.XY_WEB_VERSION="3.0.56";
-/* v3.0.56 版本同步:冷开后查最新版,两台不一样时提示同步,不再各停旧版 */
+window.XY_WEB_VERSION="3.0.57";
+/* v3.0.57 通话卡死修复:挂断/超时/权限申请中挂断全部清理,看门狗强制退出,常驻强制结束按钮。
+   v3.0.56 版本同步:冷开后查最新版,两台不一样时提示同步,不再各停旧版 */
 (function(){
  function cmp(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<3;i++){var d=(parseInt(x[i])||0)-(parseInt(y[i])||0);if(d)return d}return 0}
  setTimeout(function(){
@@ -14507,8 +14512,9 @@ function xyCallUI(c,video,stateText){
   +'<video id="xyRemoteVideo" autoplay playsinline></video>'
   +'<video id="xySelfVideo" autoplay playsinline muted></video>'
   +'<div class="xyv46-shade"></div>'
+  +'<button class="xyv46-force" onclick="xyCallForceEnd()" aria-label="强制结束通话">✕ 结束</button>'
   +'<div class="xyv46-top"><button onclick="xyCallShrink()" aria-label="缩小">'
-  +ICO.shrink+'</button><div id="xyCallTimer"></div><span style="width:42px"></span></div>'
+  +ICO.shrink+'</button><div id="xyCallTimer"></div><span style="width:110px"></span></div>'
   +'<div class="xyv46-center" id="xyCallCenter">'+avaHtml(c,"lg")
   +'<div class="xyv46-name">'+E(c.name)+'</div>'
   +'<div class="xyv46-pill" id="callState">'+E(stateText||"")+'</div>'
@@ -14537,7 +14543,7 @@ function renderControls(){
  if(phase==="failed"){
   ctrls.innerHTML="";
   bot.innerHTML='<button class="xyv46-retry" onclick="xyCallRetry()">重新拨打</button>'
-   +'<button class="xyv46-close" onclick="closeCall()">关闭</button>';
+   +'<button class="xyv46-close" onclick="xyCallForceEnd()">关闭回消息</button>';
   return;
  }
  if(phase==="permwait"){
@@ -14545,7 +14551,7 @@ function renderControls(){
    ?'<button class="xyv46-close" onclick="AndroidBridge.openAppSettings()">打开手机权限设置</button>'
    :(window.AndroidBridge?'<button class="xyv46-close" onclick="toast(\'旧版APK：请到扫码安装页覆盖安装最新版信仰APK\')">旧版APK，需覆盖安装新版</button>':"");
   bot.innerHTML='<button class="xyv46-retry" onclick="xyCallPermRetry()">允许麦克风，继续</button>'
-   +'<button class="xyv46-close" onclick="closeCall()">关闭</button>';
+   +'<button class="xyv46-close" onclick="xyCallForceEnd()">挂断关闭</button>';
   return;
  }
  if(phase==="incoming"){
@@ -14574,6 +14580,7 @@ function fmtT(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60
 function xyCallStartTimer(){
  if(!xyCall||xyCall.timer)return;
  xyCall.connected=true;xyCall.phase="connected";xyCall.startAt=Date.now();
+ clearTimeout(xyCall.timeout);clearTimeout(xyCall.watchTimer);clearTimeout(xyCall.ringCheck);
  ringStop();xyCallWave(false);
  var r=rootEl();
  if(r){r.classList.remove("self-full");if(xyCall.video)r.classList.add("self-pip")}
@@ -14612,6 +14619,13 @@ function gumCons(video,facing,plain){
   video:video?{facingMode:facing||"user",width:{ideal:1280},height:{ideal:720}}:false};
 }
 function gum(video,facing){return navigator.mediaDevices.getUserMedia(gumCons(video,facing,false))}
+function gumTimeout(cons,ms){
+ var p=navigator.mediaDevices.getUserMedia(cons),timedOut=false;
+ p.then(function(st){if(timedOut)st.getTracks().forEach(function(t){t.stop()})}).catch(function(){});
+ return Promise.race([p,new Promise(function(_,rej){
+  setTimeout(function(){timedOut=true;var e=new Error("getUserMedia timeout");e.name="TimeoutError";rej(e)},ms||12000);
+ })]);
+}
 /* v3.0.56:先问原生层系统权限是否已允许;已允许直接拿麦克风,不再等网页弹窗。
    旧APK没有这个桥时如实提示覆盖安装新版APK。 */
 function nativePermState(){
@@ -14672,7 +14686,7 @@ async function acquire(video,facing){
  for(var i=0;i<attempts.length;i++){
   var a=attempts[i];
   try{
-   var stream=await navigator.mediaDevices.getUserMedia(gumCons(a.v,facing,a.plain));
+   var stream=await gumTimeout(gumCons(a.v,facing,a.plain),12000);
    return {stream:stream,video:a.v,camFail:!!video&&!a.v};
   }catch(e){
    lastErr=e;
@@ -14694,6 +14708,8 @@ function permFailText(video,e){
  var head="对方手机已经收到来电。";
  if(name==="NotReadableError"||name==="AbortError")
   return head+"麦克风或相机正被别的软件占用（错误 "+name+"）。请关掉正在用麦克风/相机的软件，回来点「允许麦克风，继续」，不用重新拨打。";
+ if(name==="TimeoutError")
+  return head+"申请麦克风权限超时，手机没有返回结果。请点「允许麦克风，继续」重试；还不行就挂断关闭、覆盖安装最新版信仰APK再拨。";
  if(name==="NotFoundError"||name==="OverconstrainedError")
   return head+"这台手机没找到可用的麦克风/相机（错误 "+name+"）。点「允许麦克风，继续」重试，或换一台手机拨打。";
  if(perm&&perm.mic&&(!video||perm.cam))
@@ -14716,6 +14732,22 @@ function sigTo(toNum,callId,signal){
 function sig(signal){
  if(!xyCall||!xyCall.contact)return;
  sigTo(xyCall.contact.num,xyCall.callId,signal);
+}
+function sigBye(){
+ /* 挂断信令连发3次防丢包:对方收到任意一次就退出通话页 */
+ if(!xyCall||!xyCall.contact||xyCall.kind!=="peer")return;
+ var to=xyCall.contact.num,id=xyCall.callId;
+ sigTo(to,id,{kind:"bye"});
+ setTimeout(function(){sigTo(to,id,{kind:"bye"})},400);
+ setTimeout(function(){sigTo(to,id,{kind:"bye"})},1200);
+}
+function armWatchdog(ms,msg){
+ if(!xyCall)return;
+ clearTimeout(xyCall.watchTimer);
+ var gen=xyCall.gen;
+ xyCall.watchTimer=setTimeout(function(){
+  if(alive(gen)&&!xyCall.connected)forceEnd46(msg||"通话超时，已自动结束。",true);
+ },ms);
 }
 function sendInvite(){
  if(!xyCall||xyCall.kind!=="peer")return;
@@ -14764,7 +14796,7 @@ function setupPC(){
   if(e.candidate)sig({kind:"ice",candidate:e.candidate.toJSON?e.candidate.toJSON():e.candidate});
  };
  pc.ontrack=function(e){
-  if(!xyCall)return;
+  if(!xyCall||xyCall.pc!==pc||xyCall.dead)return;
   var rv=$("xyRemoteVideo");
   var stream=(e.streams&&e.streams[0])||xyCall.remoteStream||new MediaStream();
   if(!e.streams||!e.streams[0])stream.addTrack(e.track);
@@ -14784,7 +14816,7 @@ function setupPC(){
   if(!xyCall||xyCall.pc!==pc)return;
   var st=pc.connectionState;
   if(st==="connected"){
-   clearTimeout(xyCall.timeout);clearInterval(xyCall.inviteTimer);clearInterval(xyCall.acceptTimer);
+   clearTimeout(xyCall.timeout);clearTimeout(xyCall.watchTimer);clearInterval(xyCall.inviteTimer);clearInterval(xyCall.acceptTimer);
    xyCallSetSub("");
    xyCallStartTimer();
    if(xyCall.video)xyCallSetState("");
@@ -14805,12 +14837,15 @@ function setupPC(){
  return pc;
 }
 async function makeOffer(restart){
- if(!xyCall||!xyCall.pc)return;
+ if(!alive()||!xyCall.pc)return;
+ var gen=xyCall.gen,pc=xyCall.pc;
  try{
-  var offer=await xyCall.pc.createOffer(restart?{iceRestart:true}:undefined);
-  await xyCall.pc.setLocalDescription(offer);
+  var offer=await pc.createOffer(restart?{iceRestart:true}:undefined);
+  if(!alive(gen)||xyCall.pc!==pc)return;
+  await pc.setLocalDescription(offer);
+  if(!alive(gen)||xyCall.pc!==pc)return;
   xyCall.offerSent=true;xyCall.offerAt=Date.now();
-  sig({kind:"offer",sdp:{type:xyCall.pc.localDescription.type,sdp:xyCall.pc.localDescription.sdp}});
+  sig({kind:"offer",sdp:{type:pc.localDescription.type,sdp:pc.localDescription.sdp}});
  }catch(e){}
 }
 function iceRestart(){
@@ -14820,18 +14855,22 @@ function iceRestart(){
  else sig({kind:"restart-req"});
 }
 async function applyOffer(sdp){
- if(!xyCall||!xyCall.pc)return;
+ if(!alive()||!xyCall.pc)return;
+ var gen=xyCall.gen;
  try{
   if(xyCall.pc.signalingState!=="stable"){
    try{await xyCall.pc.setLocalDescription({type:"rollback"})}catch(e){}
   }
   await xyCall.pc.setRemoteDescription(new RTCSessionDescription(sdp));
+  if(!alive(gen))return;
   var pend=xyCall.pendingIce||[];xyCall.pendingIce=[];
   for(var i=0;i<pend.length;i++){
    try{await xyCall.pc.addIceCandidate(new RTCIceCandidate(pend[i]))}catch(e){}
   }
   var answer=await xyCall.pc.createAnswer();
+  if(!alive(gen))return;
   await xyCall.pc.setLocalDescription(answer);
+  if(!alive(gen))return;
   sig({kind:"answer",sdp:{type:xyCall.pc.localDescription.type,sdp:xyCall.pc.localDescription.sdp}});
  }catch(e){}
 }
@@ -14855,14 +14894,15 @@ function openCall46(id,video){
  if(xyCall)closeCall46(true);
  var isAI=(c.ai&&typeof XY_AI_IDS!=="undefined"&&XY_AI_IDS.indexOf(id)>-1)||(c.ai&&!c.real);
  if(isAI){
-  xyCall={kind:"ai",contact:c,video:!!video,muted:false,speaker:true,
+  xyCall={kind:"ai",contact:c,video:!!video,muted:false,speaker:true,gen:++callGen,
    camOn:!!video,listening:false,phase:"calling",facing:"user",callAt:Date.now()};
   xyCallUI(c,video,video?"等待对方接受邀请":"正在呼叫…");
   xyCallWave(true);
   var type=$("xyCallType");if(type)type.style.display="flex";
   if(video){
+   var aiGen=xyCall.gen;
    acquire(true,"user").then(function(r){
-    if(!xyCall||xyCall.contact!==c){r.stream.getTracks().forEach(function(t){t.stop()});return}
+    if(!alive(aiGen)){r.stream.getTracks().forEach(function(t){t.stop()});return}
     xyCall.stream=r.stream;xyCall.camOn=r.video;showSelf();renderControls();
     if(r.camFail)xyCallSetSub("摄像头未授权，已先语音接通；点摄像头按钮可再开。");
    }).catch(function(){xyCall.camOn=false;renderControls()});
@@ -14880,7 +14920,7 @@ function openCall46(id,video){
  if(typeof xyRequireLogin==="function"&&!xyRequireLogin())return;
  if(!c.num||String(c.num)==="guest"){toast("对方还没有信仰号，暂时不能通话");return}
  xyStartListening46();
- xyCall={kind:"peer",contact:c,video:!!video,muted:false,speaker:true,camOn:!!video,
+ xyCall={kind:"peer",contact:c,video:!!video,muted:false,speaker:true,camOn:!!video,gen:++callGen,
   role:"caller",callId:"call"+Date.now()+Math.random().toString(36).slice(2,7),
   phase:"calling",facing:"user",pendingIce:[],callAt:Date.now()};
  xyCallUI(c,video,"等待对方接受邀请");
@@ -14899,34 +14939,29 @@ async function startPeer(c,video){
   if(xyCall&&!xyCall.connected&&!xyCall.ringing&&xyCall.phase!=="permwait")
    xyCallSetSub("还没收到对方手机的响铃回执：请确认对方手机已打开信仰、登录的是这个信仰号、网络正常。邀请还在继续发送。");
  },12000);
- xyCall.timeout=setTimeout(function(){
-  if(xyCall&&!xyCall.connected){
-   sig({kind:"bye"});
-   xyCallFail(xyCall.ringing
-    ?"对方手机已收到来电，但暂时没有接听。可以重新拨打，或先发消息告诉对方。"
-    :"对方手机没有收到来电回执（可能没打开信仰、登录的不是这个信仰号，或网络不通）。请让对方打开信仰后重新拨打。");
-  }
- },60000);
+ armWatchdog(60000,"通话超时：对方暂时没有接听，已自动结束。可以重新拨打，或先发消息告诉对方。");
+ xyCall.timeout=xyCall.watchTimer;
  await acquireCallerMedia(c,video);
 }
 async function acquireCallerMedia(c,video){
- var got;
+ var gen=xyCall?xyCall.gen:null,got;
  try{got=await acquire(!!video,"user")}
  catch(e){
-  if(!xyCall)return;
+  if(!alive(gen))return;
   if(e&&e.message==="unsupported"){
    sig({kind:"bye"});
    xyCallFail("这台设备不支持音视频通话，请换浏览器或更新信仰后再试。");
   }else{
    /* 权限没给不挂断：对方继续响铃，本机点按钮原地继续 */
    xyCall.phase="permwait";xyCall.permRole="caller";
+   armWatchdog(45000,"申请麦克风权限超时，已自动结束通话。请允许麦克风后重新拨打。");
    xyCallSetState("等待你允许麦克风");
    xyCallSetSub(permFailText(!!video,e));
    renderControls();
   }
   return;
  }
- if(!xyCall||xyCall.contact!==c){got.stream.getTracks().forEach(function(t){t.stop()});return}
+ if(!alive(gen)){got.stream.getTracks().forEach(function(t){t.stop()});return}
  xyCall.stream=got.stream;xyCall.camOn=got.video;xyCall.phase="calling";
  showSelf();renderControls();
  if(got.camFail)xyCallSetSub("摄像头未授权，已先语音呼叫；接通后点摄像头按钮可再开。");
@@ -14937,7 +14972,8 @@ async function acquireCallerMedia(c,video){
  if(xyCall.accepted&&!xyCall.offerSent)makeOffer(false);
 }
 async function xyCallPermRetry46(){
- if(!xyCall||xyCall.phase!=="permwait")return;
+ if(!alive()||xyCall.phase!=="permwait")return;
+ clearTimeout(xyCall.watchTimer);
  xyCallSetSub("正在申请麦克风权限，手机弹出时请点「允许」…");
  if(xyCall.permRole==="callee"){
   xyCall.phase="incoming";
@@ -14950,6 +14986,7 @@ async function xyCallPermRetry46(){
 /* ---------- 被叫 ---------- */
 function xyIncomingCall46(e){
  if(!e||!e.fromNum)return;
+ if(xyCall&&(xyCall.dead||xyCall.phase==="failed")){cleanup();xyCall=null;var w0=$("callWrap");if(w0){w0.classList.remove("on","xyv46min");w0.innerHTML=""}}
  if(xyCall){
   if(xyCall.callId!==e.callId)sigTo(e.fromNum,e.callId,{kind:"reject",busy:true});
   else if(xyCall.role==="callee"&&!xyCall.connected)
@@ -14973,31 +15010,32 @@ function xyIncomingCall46(e){
    c.founderContact=true;c.invitedByFounder=true;c.real=true;
   }catch(err){}
  }
- xyCall={kind:"peer",contact:c,video:!!e.video,muted:false,speaker:true,camOn:!!e.video,
+ xyCall={kind:"peer",contact:c,video:!!e.video,muted:false,speaker:true,camOn:!!e.video,gen:++callGen,
   role:"callee",callId:e.callId,phase:"incoming",facing:"user",pendingIce:[],callAt:Date.now()};
  xyCallUI(c,!!e.video,e.video?"邀请你视频通话":"邀请你语音通话");
  xyCallWave(true);
  ringStart(true);
  sig({kind:"ringing"});
- xyCall.timeout=setTimeout(function(){
-  if(xyCall&&xyCall.phase==="incoming"){toast("未接来电："+c.name);closeCall46(true)}
- },45000);
+ armWatchdog(45000,"未接来电："+c.name+"，已自动结束。");
+ xyCall.timeout=xyCall.watchTimer;
 }
 async function xyAcceptCall46(){
- if(!xyCall||xyCall.phase!=="incoming")return;
- var c=xyCall.contact;
+ if(!alive()||xyCall.phase!=="incoming")return;
+ var c=xyCall.contact,gen=xyCall.gen;
  xyCall.phase="connecting";
- xyCallSetState("正在接通…");renderControls();ringStop();
+ xyCallSetState("正在接通…");xyCallSetSub("正在申请麦克风权限…");renderControls();ringStop();
+ armWatchdog(45000,"申请麦克风权限超时，已自动结束通话。请允许麦克风后让对方重新拨打。");
  var got;
  try{got=await acquire(!!xyCall.video,"user")}
  catch(e){
-  if(!xyCall)return;
+  if(!alive(gen))return;
   if(e&&e.message==="unsupported"){
    sig({kind:"reject"});
    xyCallFail("这台设备不支持音视频通话，请换浏览器或更新信仰后再试。");
   }else{
    /* 被叫权限没给不拒接：告诉主叫等一下，本机点按钮原地继续接听 */
    xyCall.phase="permwait";xyCall.permRole="callee";
+   armWatchdog(45000,"申请麦克风权限超时，已自动结束通话。请允许麦克风后让对方重新拨打。");
    sig({kind:"permwait"});
    xyCallSetState("等待你允许麦克风");
    xyCallSetSub(permFailText(!!xyCall.video,e));
@@ -15005,7 +15043,7 @@ async function xyAcceptCall46(){
   }
   return;
  }
- if(!xyCall)return;
+ if(!alive(gen)){got.stream.getTracks().forEach(function(t){t.stop()});return}
  xyCall.stream=got.stream;xyCall.camOn=got.video;
  showSelf();renderControls();
  if(got.camFail)xyCallSetSub("摄像头未授权，已先语音接通；点摄像头按钮可再开。");
@@ -15017,23 +15055,34 @@ async function xyAcceptCall46(){
   if(xyCall&&!xyCall.connected&&!xyCall.gotOffer)sig({kind:"accept"});
  },3000);
  if(xyCall.pendingOffer){var o=xyCall.pendingOffer;xyCall.pendingOffer=null;applyOffer(o)}
- clearTimeout(xyCall.timeout);
- xyCall.timeout=setTimeout(function(){
-  if(xyCall&&!xyCall.connected)
-   xyCallFail("连接没能建立（双方网络互相连不上）。请确认双方都在线后重新拨打。");
- },30000);
+ armWatchdog(30000,"连接没能建立（双方网络互相连不上），已自动结束。请确认双方都在线后重新拨打。");
+ xyCall.timeout=xyCall.watchTimer;
 }
 function xyRejectCall46(){
- if(xyCall)sig({kind:"reject"});
+ if(xyCall&&xyCall.contact){
+  var to=xyCall.contact.num,id=xyCall.callId;
+  sigTo(to,id,{kind:"reject"});
+  setTimeout(function(){sigTo(to,id,{kind:"reject"})},400);
+  setTimeout(function(){sigTo(to,id,{kind:"reject"})},1200);
+ }
  closeCall46(true);
 }
 /* ---------- 信令处理 ---------- */
 function xyOnCallSignal46(e){
  if(!e||!e.signal)return;
  if(String(e.toNum)!==myNum())return;
- if(!xyCall)return;
- if(e.callId&&xyCall.callId&&e.callId!==xyCall.callId)return;
  var sigd=e.signal;
+ if(!xyCall||xyCall.dead||xyCall.phase==="failed"){
+  if(sigd.kind==="bye"||sigd.kind==="reject"){
+   cleanup();xyCall=null;
+   var w=$("callWrap");if(w){w.classList.remove("on","xyv46min");w.innerHTML=""}
+  }
+  return;
+ }
+ if(e.callId&&xyCall.callId&&e.callId!==xyCall.callId){
+  /* 挂断/拒绝不看callId:同一对方发来的就退出,防旧通话卡死 */
+  if(!((sigd.kind==="bye"||sigd.kind==="reject")&&xyCall.contact&&String(e.fromNum)===String(xyCall.contact.num)))return;
+ }
  if(sigd.kind==="ringing"){
   if(xyCall.role==="caller"){
    xyCall.ringing=true;clearTimeout(xyCall.ringCheck);
@@ -15085,10 +15134,9 @@ function xyOnCallSignal46(e){
  }else if(sigd.kind==="restart-req"){
   if(xyCall.role==="caller")makeOffer(true);
  }else if(sigd.kind==="reject"){
-  xyCallFail(sigd.busy?"对方正在通话中，请稍后再拨。":"对方已拒绝通话。");
+  forceEnd46(sigd.busy?"对方正在通话中，请稍后再拨。":"对方已拒绝通话。",false);
  }else if(sigd.kind==="bye"){
-  toast("对方已挂断");
-  closeCall46(true);
+  forceEnd46("对方已挂断",false);
  }
 }
 /* ---------- 控制按钮 ---------- */
@@ -15136,9 +15184,9 @@ async function xyCallSwitch46(){
  }
  /* 语音转视频：新开摄像头并重新协商 */
  try{
-  var st=await navigator.mediaDevices.getUserMedia(
-   {video:{facingMode:xyCall.facing||"user",width:{ideal:1280},height:{ideal:720}},audio:false});
-  if(!xyCall){st.getTracks().forEach(function(t){t.stop()});return}
+  var genS=xyCall.gen;
+  var st=await gumTimeout({video:{facingMode:xyCall.facing||"user",width:{ideal:1280},height:{ideal:720}},audio:false},12000);
+  if(!alive(genS)){st.getTracks().forEach(function(t){t.stop()});return}
   var track=st.getVideoTracks()[0];
   if(!xyCall.stream)xyCall.stream=new MediaStream();
   xyCall.stream.addTrack(track);
@@ -15153,11 +15201,11 @@ async function xyCallFlip46(){
  if(!xyCall||!xyCall.camOn){toast("先打开摄像头再翻转");return}
  var next=xyCall.facing==="user"?"environment":"user";
  try{
-  var st=await navigator.mediaDevices.getUserMedia(
-   {video:{facingMode:{exact:next}},audio:false}).catch(function(){
-    return navigator.mediaDevices.getUserMedia({video:{facingMode:next},audio:false});
+  var genF=xyCall.gen;
+  var st=await gumTimeout({video:{facingMode:{exact:next}},audio:false},12000).catch(function(){
+    return gumTimeout({video:{facingMode:next},audio:false},12000);
    });
-  if(!xyCall){st.getTracks().forEach(function(t){t.stop()});return}
+  if(!alive(genF)){st.getTracks().forEach(function(t){t.stop()});return}
   var track=st.getVideoTracks()[0];
   var old=xyCall.stream?xyCall.stream.getVideoTracks()[0]:null;
   if(xyCall.pc){
@@ -15175,7 +15223,7 @@ async function xyCallFlip46(){
 function xyCallRetry46(){
  if(!xyCall)return;
  var c=xyCall.contact,video=xyCall.video;
- xyCall=null;
+ xyCall.dead=true;callGen++;cleanup();xyCall=null;
  var w=$("callWrap");if(w){w.classList.remove("on","xyv46min");w.innerHTML=""}
  openCall46(c.id,video);
 }
@@ -15192,18 +15240,41 @@ function logCall(){
 }
 function cleanup(){
  ringStop();
+ try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
  if(!xyCall)return;
  clearInterval(xyCall.timer);clearInterval(xyCall.inviteTimer);clearInterval(xyCall.acceptTimer);
  clearTimeout(xyCall.timeout);clearTimeout(xyCall.discTimer);clearTimeout(xyCall.ringCheck);
- if(xyCall.rec){try{xyCall.rec.stop()}catch(e){}}
- if(xyCall.stream)xyCall.stream.getTracks().forEach(function(t){t.stop()});
- if(xyCall.camStream)xyCall.camStream.getTracks().forEach(function(t){t.stop()});
- if(xyCall.pc){try{xyCall.pc.close()}catch(e){}}
+ clearTimeout(xyCall.watchTimer);
+ xyCall.pendingIce=[];xyCall.pendingOffer=null;
+ if(xyCall.rec){try{xyCall.rec.stop()}catch(e){}xyCall.rec=null}
+ if(xyCall.stream){xyCall.stream.getTracks().forEach(function(t){t.stop()});xyCall.stream=null}
+ if(xyCall.camStream){xyCall.camStream.getTracks().forEach(function(t){t.stop()});xyCall.camStream=null}
+ if(xyCall.remoteStream){xyCall.remoteStream.getTracks().forEach(function(t){t.stop()});xyCall.remoteStream=null}
+ if(xyCall.pc){
+  try{xyCall.pc.onicecandidate=null;xyCall.pc.ontrack=null;xyCall.pc.onconnectionstatechange=null}catch(e){}
+  try{xyCall.pc.close()}catch(e){}
+  xyCall.pc=null;
+ }
+ var sv=$("xySelfVideo");if(sv)sv.srcObject=null;
+ var rv=$("xyRemoteVideo");if(rv)rv.srcObject=null;
+}
+function hideCallUI(){
+ var w=$("callWrap");
+ if(w){w.classList.remove("on","xyv46min");w.innerHTML=""}
+}
+function forceEnd46(reason,notifyPeer){
+ if(!xyCall){hideCallUI();return}
+ xyCall.dead=true;callGen++;
+ if(notifyPeer)sigBye();
+ logCall();cleanup();xyCall=null;hideCallUI();
+ if(reason)toast(reason);
+ try{if(typeof switchTab==="function")switchTab("msg")}catch(e){}
 }
 function xyCallFail46(reason){
  if(!xyCall)return;
+ xyCall.dead=true;callGen++;
  logCall();
- var keep={contact:xyCall.contact,video:xyCall.video,kind:xyCall.kind,
+ var keep={contact:xyCall.contact,video:xyCall.video,kind:xyCall.kind,gen:callGen,dead:true,
   phase:"failed",muted:false,speaker:true,camOn:false,callAt:xyCall.callAt,logged:true};
  cleanup();
  xyCall=keep;
@@ -15219,12 +15290,11 @@ function xyCallFail46(reason){
 }
 function closeCall46(silent){
  if(xyCall){
-  if(xyCall.kind==="peer"&&xyCall.phase!=="failed")sig({kind:"bye"});
+  xyCall.dead=true;callGen++;
+  if(xyCall.kind==="peer"&&xyCall.phase!=="failed")sigBye();
   logCall();cleanup();xyCall=null;
  }
- try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
- var w=$("callWrap");
- if(w){w.classList.remove("on","xyv46min");w.innerHTML=""}
+ hideCallUI();
  if(!silent)toast("通话已结束");
 }
 /* 资料页「音视频通话」先出选择单（像微信截图：视频通话/语音通话/取消） */
@@ -15277,10 +15347,21 @@ setGlobal("xyCallFlip",xyCallFlip46);
 setGlobal("xyCallShrink",xyCallShrink);
 setGlobal("xyCallRetry",xyCallRetry46);
 setGlobal("xyCallPermRetry",xyCallPermRetry46);
+setGlobal("xyCallForceEnd",function(){forceEnd46("通话已结束",true)});
 setGlobal("xyStartListening",xyStartListening46);
 if(typeof window.xyCardCall==="function")window.xyCardCall=xyCardCall46;
+/* 重开不恢复已结束通话:清掉任何残留通话页 */
+xyCall=null;hideCallUI();
 setTimeout(xyStartListening46,600);
 setInterval(xyStartListening46,15000);
+/* 卡死看门狗:未接通超过90秒或UI残留无通话状态,一律强制退出回消息页 */
+setInterval(function(){
+ var w=$("callWrap");
+ if(xyCall&&!xyCall.connected&&xyCall.phase!=="failed"&&xyCall.callAt&&Date.now()-xyCall.callAt>90000){
+  forceEnd46("通话超时，已自动结束。",true);return;
+ }
+ if(!xyCall&&w&&w.classList.contains("on"))hideCallUI();
+},5000);
 document.addEventListener("visibilitychange",function(){
  if(!document.hidden)xyStartListening46();
 });
