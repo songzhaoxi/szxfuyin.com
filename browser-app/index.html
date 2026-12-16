@@ -14437,6 +14437,37 @@ function css(){
  "@media (max-height:700px){.xyv46-center{top:11%}.xyv46-ctrl .cir{width:62px;height:62px}.xyv46-hang,.xyv46-accept{width:66px;height:66px}.xyv46-ctrls{bottom:calc(104px + env(safe-area-inset-bottom))}}";
  document.head.appendChild(st);
 }
+window.XY_WEB_VERSION="3.0.56";
+/* v3.0.56 版本同步:冷开后查最新版,两台不一样时提示同步,不再各停旧版 */
+(function(){
+ function cmp(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<3;i++){var d=(parseInt(x[i])||0)-(parseInt(y[i])||0);if(d)return d}return 0}
+ setTimeout(function(){
+  var urls=["https://szxfuyin.com/xinyang-app/version.json","https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/xinyang-app/version.json"];
+  (async function(){
+   for(var i=0;i<urls.length;i++){
+    try{
+     var r=await fetch(urls[i]+"?t="+Date.now(),{cache:"no-store"});
+     if(!r.ok)continue;
+     var j=await r.json();
+     if(j&&j.version&&cmp(j.version,window.XY_WEB_VERSION)>0){
+      if(window.xyCall)return;
+      var bar=document.createElement("div");
+      bar.id="xyVerSyncBar";
+      bar.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:9999;background:#07c160;color:#fff;border-radius:14px;padding:13px 16px;font-size:16px;font-weight:700;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.35);cursor:pointer";
+      bar.textContent="信仰有新版 v"+j.version+"（本机 v"+window.XY_WEB_VERSION+"），点这里同步到最新版";
+      bar.onclick=function(){
+       bar.textContent="正在同步最新版…";
+       if(window.AndroidBridge&&window.AndroidBridge.checkUpdate)window.AndroidBridge.checkUpdate();
+       else location.reload();
+      };
+      document.body.appendChild(bar);
+     }
+     return;
+    }catch(e){}
+   }
+  })();
+ },2500);
+})();
 /* ---------- 铃声（真发声，可停） ---------- */
 var ringCtx=null,ringTimer=null;
 function ringStart(incoming){
@@ -14511,7 +14542,8 @@ function renderControls(){
  }
  if(phase==="permwait"){
   ctrls.innerHTML=(window.AndroidBridge&&window.AndroidBridge.openAppSettings)
-   ?'<button class="xyv46-close" onclick="AndroidBridge.openAppSettings()">打开手机权限设置</button>':"";
+   ?'<button class="xyv46-close" onclick="AndroidBridge.openAppSettings()">打开手机权限设置</button>'
+   :(window.AndroidBridge?'<button class="xyv46-close" onclick="toast(\'旧版APK：请到扫码安装页覆盖安装最新版信仰APK\')">旧版APK，需覆盖安装新版</button>':"");
   bot.innerHTML='<button class="xyv46-retry" onclick="xyCallPermRetry()">允许麦克风，继续</button>'
    +'<button class="xyv46-close" onclick="closeCall()">关闭</button>';
   return;
@@ -14574,28 +14606,102 @@ function showSelf(){
  }
 }
 /* ---------- 媒体获取：摄像头失败转语音，不整通话失败 ---------- */
-function gum(video,facing){
- var cons={audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
+function gumCons(video,facing,plain){
+ if(plain)return {audio:true,video:video?{facingMode:facing||"user"}:false};
+ return {audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
   video:video?{facingMode:facing||"user",width:{ideal:1280},height:{ideal:720}}:false};
- return navigator.mediaDevices.getUserMedia(cons);
+}
+function gum(video,facing){return navigator.mediaDevices.getUserMedia(gumCons(video,facing,false))}
+/* v3.0.56:先问原生层系统权限是否已允许;已允许直接拿麦克风,不再等网页弹窗。
+   旧APK没有这个桥时如实提示覆盖安装新版APK。 */
+function nativePermState(){
+ try{
+  if(window.AndroidBridge&&window.AndroidBridge.getPermissionState)
+   return JSON.parse(window.AndroidBridge.getPermissionState());
+ }catch(e){}
+ return null;
+}
+function ensureNativePerms(video){
+ return new Promise(function(resolve){
+  var st=nativePermState();
+  if(!st){resolve({bridge:false});return}
+  if(st.mic&&(!video||st.cam)){resolve({bridge:true,mic:true,cam:!!st.cam});return}
+  if(!(window.AndroidBridge&&window.AndroidBridge.requestMediaPermissions)){
+   resolve({bridge:true,mic:!!st.mic,cam:!!st.cam});return;
+  }
+  var done=false;
+  window.__xyPermResult=function(mic,cam){
+   if(done)return;done=true;resolve({bridge:true,mic:!!mic,cam:!!cam});
+  };
+  try{window.AndroidBridge.requestMediaPermissions(!!video)}catch(e){
+   if(!done){done=true;resolve({bridge:true,mic:!!st.mic,cam:!!st.cam})}
+  }
+  setTimeout(function(){
+   if(!done){done=true;var s2=nativePermState()||{};
+    resolve({bridge:true,mic:!!s2.mic,cam:!!s2.cam,timeout:true})}
+  },20000);
+ });
+}
+function stopCompetingMedia(){
+ /* 扫码/直播/AI语音识别占着麦克风相机时,通话会报NotReadableError被占用 */
+ try{var sv=document.getElementById("scanVideo");
+  if(sv&&sv._st){sv._st.getTracks().forEach(function(t){t.stop()});sv._st=null}}catch(e){}
+ try{if(window.live&&live.stream){live.stream.getTracks().forEach(function(t){t.stop()});live.stream=null}}catch(e){}
+ try{if(window.AndroidBridge&&window.AndroidBridge.stopVoice)window.AndroidBridge.stopVoice()}catch(e){}
+ try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
+}
+function errInfo(e){
+ return {name:(e&&e.name)||"Error",msg:(e&&e.message)||String(e||"")};
 }
 async function acquire(video,facing){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia
-   ||typeof RTCPeerConnection==="undefined")
-  throw new Error("unsupported");
+   ||typeof RTCPeerConnection==="undefined"){
+  var ue=new Error("unsupported");ue.name="UnsupportedError";throw ue;
+ }
+ stopCompetingMedia();
+ var perm=await ensureNativePerms(!!video);
+ window.__xyLastPerm=perm;
+ var attempts=[];
  if(video){
-  try{return {stream:await gum(true,facing),video:true}}
-  catch(e){
-   /* 摄像头没授权/被占用：先语音接通，通话中点摄像头可再开 */
-   try{return {stream:await gum(false),video:false,camFail:true}}
-   catch(e2){throw e2}
+  attempts.push({v:true,plain:false});
+  attempts.push({v:true,plain:true});
+ }
+ attempts.push({v:false,plain:true});
+ attempts.push({v:false,plain:false});
+ var lastErr=null;
+ for(var i=0;i<attempts.length;i++){
+  var a=attempts[i];
+  try{
+   var stream=await navigator.mediaDevices.getUserMedia(gumCons(a.v,facing,a.plain));
+   return {stream:stream,video:a.v,camFail:!!video&&!a.v};
+  }catch(e){
+   lastErr=e;
+   var n=(e&&e.name)||"";
+   /* 被占用/临时失败:等一下再试下一档;权限拒绝也继续试纯音频档 */
+   if(n==="NotReadableError"||n==="AbortError")
+    await new Promise(function(r){setTimeout(r,700)});
   }
  }
- return {stream:await gum(false),video:false};
+ /* 全部失败:把真实错误类型带出去,不再一律说未授权 */
+ var info=errInfo(lastErr);
+ var fe=new Error(info.msg||info.name);
+ fe.name=info.name;fe.perm=perm;
+ throw fe;
 }
-function permFailText(video){
- return "对方手机已经收到来电，正在等你允许麦克风。点下面「允许麦克风，继续」，手机弹出权限时点「允许」，不用重新拨打；"
-  +"如果不再弹窗，到手机设置→应用→信仰→权限里把麦克风"+(video?"和相机":"")+"打开，回来再点「允许麦克风，继续」。";
+function permFailText(video,e){
+ var name=(e&&e.name)||"";
+ var perm=(e&&e.perm)||window.__xyLastPerm||null;
+ var head="对方手机已经收到来电。";
+ if(name==="NotReadableError"||name==="AbortError")
+  return head+"麦克风或相机正被别的软件占用（错误 "+name+"）。请关掉正在用麦克风/相机的软件，回来点「允许麦克风，继续」，不用重新拨打。";
+ if(name==="NotFoundError"||name==="OverconstrainedError")
+  return head+"这台手机没找到可用的麦克风/相机（错误 "+name+"）。点「允许麦克风，继续」重试，或换一台手机拨打。";
+ if(perm&&perm.mic&&(!video||perm.cam))
+  return head+"系统设置里麦克风"+(video?"和相机":"")+"已经是允许，但网页层没拿到（错误 "+(name||"未知")+"）。请点「允许麦克风，继续」重试；还不行就覆盖安装最新版信仰APK再拨。";
+ if(perm&&!perm.bridge&&window.AndroidBridge)
+  return head+"这台手机装的是旧版信仰APK，通话权限桥不完整，所以系统已允许也拿不到麦克风。请覆盖安装最新版信仰APK（扫码安装页下载），装好重开再拨，不用卸载、账号不会丢。";
+ return head+"正在等你允许麦克风"+(name?"（错误 "+name+"）":"")+"。点下面「允许麦克风，继续」，手机弹出权限时点「允许」，不用重新拨打；"
+  +"如果不再弹窗，点「打开手机权限设置」把麦克风"+(video?"和相机":"")+"打开，回来再点继续。";
 }
 /* ---------- 信令：走对方一直在监听的 xy-user-频道 ---------- */
 function myNum(){try{return String(xyMyNum())}catch(e){return ""}}
@@ -14815,7 +14921,7 @@ async function acquireCallerMedia(c,video){
    /* 权限没给不挂断：对方继续响铃，本机点按钮原地继续 */
    xyCall.phase="permwait";xyCall.permRole="caller";
    xyCallSetState("等待你允许麦克风");
-   xyCallSetSub(permFailText(!!video));
+   xyCallSetSub(permFailText(!!video,e));
    renderControls();
   }
   return;
@@ -14894,8 +15000,7 @@ async function xyAcceptCall46(){
    xyCall.phase="permwait";xyCall.permRole="callee";
    sig({kind:"permwait"});
    xyCallSetState("等待你允许麦克风");
-   xyCallSetSub("点下面「允许麦克风，继续」，手机弹出权限时点「允许」，就会直接接通，不用对方重拨；"
-    +"如果不再弹窗，到手机设置→应用→信仰→权限里把麦克风"+(xyCall.video?"和相机":"")+"打开，回来再点继续。");
+   xyCallSetSub(permFailText(!!xyCall.video,e));
    renderControls();
   }
   return;
