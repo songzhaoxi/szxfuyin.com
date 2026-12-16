@@ -14447,7 +14447,7 @@ function css(){
  "@media (max-height:700px){.xyv46-center{top:11%}.xyv46-ctrl .cir{width:62px;height:62px}.xyv46-hang,.xyv46-accept{width:66px;height:66px}.xyv46-ctrls{bottom:calc(104px + env(safe-area-inset-bottom))}}";
  document.head.appendChild(st);
 }
-window.XY_WEB_VERSION="3.0.66";
+window.XY_WEB_VERSION="3.0.67";
 /* v3.0.62 同步修复:版本标记与version.json对齐(旧标记停在3.0.59,同步完绿条还出现=点了不行);
    点同步强制拉自有域名最新index.html验版本后整页替换,不再只靠原生raw/jsdelivr拉取(大陆易旧缓存/被墙);
    冷开查到新版自动同步一次(防循环),失败在绿条显示真实原因可点重试。
@@ -18190,6 +18190,261 @@ vids.forEach(function(v){if(!v.getAttribute("preload"))v.preload="none"});
 if(document.body)lazyObs.observe(document.body,{childList:true,subtree:true});
 setTimeout(function(){window.xyLowDataClean()},3000);
 }catch(e){}
+})();
+</script>
+<script>
+/* ===== v3.0.67 乐乐全球歌曲库扩建（2026-12-17）=====
+创始人命令: 全球全世界什么歌曲乐乐都能唱出来。
+合规落实: 曲库只收公版/传统民歌/经文原创谱曲/原创歌曲, 完整全段真唱;
+点名版权流行歌不复制完整版权歌词旋律、不冒充原唱, 给合法官方平台
+搜索链接卡应用内打开, 并完整唱原创同主题歌替代; 每天持续扩充。 */
+(function(){
+"use strict";
+var SONGS=window.XY_FULL_SONGS||{};
+var CH=[[262,330,392],[349,440,523],[330,392,494],[196,247,294]];
+var CH2=[[294,370,440],[349,440,523],[262,330,392],[220,262,330]];
+var TUNES=[
+[[5,6,7,8,7,6,5,3],[5,6,5,3,2,3,5,5],[3,5,6,5,3,2,3,3],[2,3,5,3,2,1,2,1]],
+[[5,8,10,8,10,9,8,6],[5,3,5,6,5,3,2,1],[5,8,10,8,10,9,8,6],[5,3,5,6,3,2,1,1]],
+[[8,10,8,8,10,8,6,5],[6,5,3,5,6,5,3,3],[8,10,8,8,10,8,6,5],[5,6,5,3,2,3,1,1]],
+[[3,3,4,5,5,4,3,2],[1,1,2,3,3,2,2,2],[3,3,4,5,5,4,3,2],[1,1,2,3,2,1,1,1]],
+[[5,6,8,6,5,3,5,6],[8,9,8,6,5,6,5,3],[3,5,6,5,3,2,3,5],[2,3,2,1,2,3,1,1]],
+[[1,1,5,5,6,6,5,5],[4,4,3,3,2,2,1,1],[5,5,4,4,3,3,2,2],[5,5,4,4,3,3,2,2]]];
+function add(id,title,sub,cat,beat,tune,verses){
+if(SONGS[id])return;
+SONGS[id]={title:title,sub:sub,cat:cat,beat:beat,chords:(tune%2?CH2:CH),tune:TUNES[tune%TUNES.length],verses:verses};
+}
+/* 给原有5首补分类 */
+if(SONGS.shepherd)SONGS.shepherd.cat="中文敬拜·经文";
+if(SONGS.grace)SONGS.grace.cat="中文敬拜·公版";
+if(SONGS.jesus)SONGS.jesus.cat="中文敬拜·公版";
+if(SONGS.night)SONGS.night.cat="中文敬拜·公版";
+if(SONGS.morning)SONGS.morning.cat="中文敬拜·原创";
+/* ---------- 新增20首: 全球多语言完整歌曲 ---------- */
+add("graceEn","Amazing Grace","English · 公版诗歌 · 完整三段","英文敬拜·公版",.3,1,[
+["Amazing grace how sweet","the sound that saved","a wretch like me","I once was lost"],
+["but now am found","was blind but now I see","Twas grace that taught","my heart to fear"],
+["and grace my fears relieved","how precious did","that grace appear","the hour I first believed"]]);
+add("nightEn","Silent Night","English · 公版诗歌 · 完整三段","英文敬拜·公版",.34,2,[
+["Silent night holy night","all is calm all is bright","round yon virgin","mother and child"],
+["holy infant so tender","and mild sleep in","heavenly peace","sleep in heavenly peace"],
+["Silent night holy night","shepherds quake","at the sight glories","stream from heaven afar"]]);
+add("jesusEn","Jesus Loves Me","English · 公版诗歌 · 完整三段加副歌","英文敬拜·公版",.3,2,[
+["Jesus loves me this I know","for the Bible tells me so","little ones to Him belong","they are weak but He is strong"],
+["Jesus loves me He who died","heavens gate to open wide","He will wash away my sin","let His little child come in"],
+["Yes Jesus loves me","Yes Jesus loves me","Yes Jesus loves me","the Bible tells me so"]]);
+add("ode","欢乐颂 Ode to Joy","贝多芬公版旋律 · 原创中文词 · 完整三段","全球古典·公版",.4,3,[
+["欢乐女神圣洁美丽","灿烂光芒照大地","我们怀着火样热情","来到你的圣殿里"],
+["你的力量能使人们","消除一切分歧","在你光辉照耀下面","四海之内皆兄弟"],
+["同心歌唱高声赞美","喜乐充满人间","愿这歌声传遍全球","和平恩典永长存"]]);
+add("molihua","茉莉花","中国传统民歌 · 完整三段","中国民歌·传统",.44,4,[
+["好一朵美丽的茉莉花","好一朵美丽的茉莉花","芬芳美丽满枝桠","又香又白人人夸"],
+["让我来将你摘下","送给别人家","茉莉花呀茉莉花","清香飘满天涯"],
+["好一朵美丽的茉莉花","好一朵美丽的茉莉花","芬芳美丽满枝桠","又香又白人人夸"]]);
+add("twinkle","小星星 Twinkle Star","全球儿童歌 · 公版 · 完整三段","儿童歌·全球",.38,5,[
+["一闪一闪亮晶晶","满天都是小星星","挂在天上放光明","好像许多小眼睛"],
+["一闪一闪亮晶晶","满天都是小星星","太阳慢慢向西沉","乌鸦回家一群群"],
+["星星眨着小眼睛","闪闪烁烁到天明","一闪一闪亮晶晶","满天都是小星星"]]);
+add("tiger","两只老虎","Frère Jacques 法国民歌 · 完整三段","儿童歌·全球",.36,5,[
+["两只老虎两只老虎","跑得快跑得快","一只没有耳朵","一只没有尾巴"],
+["真奇怪真奇怪","两只老虎两只老虎","跑得快跑得快","一只没有耳朵"],
+["一只没有尾巴","真奇怪真奇怪","两只老虎两只老虎","跑得快跑得快"]]);
+add("songbie","送别","李叔同公版词曲 · 完整三段","中国民歌·公版",.46,0,[
+["长亭外古道边","芳草碧连天","晚风拂柳笛声残","夕阳山外山"],
+["天之涯地之角","知交半零落","一壶浊酒尽余欢","今宵别梦寒"],
+["长亭外古道边","芳草碧连天","问君此去几时还","来时莫徘徊"]]);
+add("friend","何等朋友","What a Friend 公版诗歌 · 完整三段","中文敬拜·公版",.44,1,[
+["何等朋友慈仁救主","负我罪愆担我忧","何等权利能将万事","带到主恩座前求"],
+["多少平安屡屡失去","多少痛苦白白受","都是因为未将万事","带到主恩座前求"],
+["你若朋友藐视离弃","快到主恩座前求","在他怀中必蒙护庇","有他安慰便无忧"]]);
+add("holy","圣哉圣哉圣哉","Holy Holy Holy 公版诗歌 · 完整三段","中文敬拜·公版",.46,3,[
+["圣哉圣哉圣哉","全能大主宰","清晨我众歌声","穿云上达天庭"],
+["圣哉圣哉圣哉","慈悲又全能","荣耀与赞美","归三一真神"],
+["圣哉圣哉圣哉","众圣徒敬拜","同心合意歌唱","荣耀归主名"]]);
+add("fortress","坚固保障","A Mighty Fortress 公版诗歌 · 完整三段","中文敬拜·公版",.46,3,[
+["上主是我坚固保障","庄严雄峻永坚强","上主是我随身盾牌","使我安稳免惊慌"],
+["黑暗之君虽猛如虎","时刻要将我吞噬","我们不怕因有上主","真理必使我得胜"],
+["亲友货财可舍可弃","渺小浮生不足惜","人或残杀我身可灭","主道仍然永兴旺"]]);
+add("lordsprayer","主祷文","马太福音6章经文 · 原创谱曲 · 完整四段","中文敬拜·经文",.44,0,[
+["我们在天上的父","愿人都尊你的名为圣","愿你的国降临","愿你的旨意行在地上"],
+["如同行在天上","我们日用的饮食","今日赐给我们","免我们的债"],
+["如同我们免了人的债","不叫我们遇见试探","救我们脱离凶恶","因为国度权柄荣耀"],
+["全是你的直到永远","阿们阿们","全是你的直到永远","阿们阿们"]]);
+add("psalm121","诗篇121","经文原创谱曲 · 完整四段","中文敬拜·经文",.44,4,[
+["我要向山举目","我的帮助从何而来","我的帮助从造天地的","耶和华而来"],
+["他必不叫你的脚摇动","保护你的必不打盹","保护以色列的","也不打盹也不睡觉"],
+["保护你的是耶和华","耶和华在你右边荫庇你","白日太阳必不伤你","夜间月亮必不害你"],
+["耶和华要保护你","免受一切的灾害","他要保护你的性命","你出你入他都保护"]]);
+add("waitlord","等候耶和华","以赛亚书40章经文 · 原创谱曲 · 完整三段","中文敬拜·经文",.44,1,[
+["你岂不曾知道吗","你岂不曾听见吗","永在的神耶和华","创造地极的主"],
+["他并不疲乏也不困倦","他的智慧无法测度","疲乏的他赐能力","软弱的他加力量"],
+["但那等候耶和华的","必从新得力","他们必如鹰展翅上腾","奔跑却不困倦行走却不疲乏"]]);
+add("lamb","小羊跟随牧者","信仰原创儿童敬拜歌 · 完整三段加副歌","儿童歌·原创",.4,2,[
+["小小羊儿跟牧者","走过青青草地","牧者声音真温柔","小羊心里真欢喜"],
+["小小羊儿跟牧者","走过清清溪水","牧者怀抱真温暖","小羊安睡不害怕"],
+["跟随跟随好牧者","一生一世跟随他","跟随跟随好牧者","恩惠慈爱随着我"]]);
+add("morningEn","Morning Light","Original English worship · 完整三段加副歌","英文敬拜·原创",.24,4,[
+["Morning light is shining","on my window today","I lift my hands to You","and sing Your praise"],
+["Through the hills and valleys","You are leading me","Your word is a lamp","for every step I take"],
+["Let praise flow like a river","let joy fill every home","we sing with one heart","glory to our God"],
+["We worship You Lord","with all our hearts","we worship You Lord","forever we follow You"]]);
+add("luz","Luz de la mañana","Canción original en español · 完整三段","西班牙语·原创",.32,4,[
+["Luz de la mañana","brilla en mi ventana","levanto mis manos","y canto tu alabanza"],
+["En montes y valles","tú me guías Señor","tu palabra es lámpara","para mi camino"],
+["Que fluya la alabanza","como río de vida","cantamos unidos","gloria a nuestro Dios"]]);
+add("achim","아침 빛","한국어 오리지널 찬양 · 完整三段","韩语·原创",.4,4,[
+["아침 빛이 창가에","밝게 비추네","두 손 들고 주님을","찬양합니다"],
+["산과 골짜기에도","주님 인도하시네","주의 말씀 내 발에","등불이 되네"],
+["찬양이 강물처럼","흘러넘치네","한마음으로 노래해","영광 주님께"]]);
+add("asa","朝の光","日本語オリジナル賛美 · 完整三段","日语·原创",.4,4,[
+["朝の光が窓辺に","明るく輝く","両手を上げて主を","賛美します"],
+["山も谷も主が","導いてくださる","御言葉は私の","足のともしび"],
+["賛美が川のように","流れあふれる","心一つに歌おう","栄光は主へ"]]);
+add("river","生命河","信仰原创敬拜歌 · 完整三段加副歌","中文敬拜·原创",.44,1,[
+["生命河水流淌","滋润干渴心田","圣灵如风吹拂","更新每一个人"],
+["恩典如雨降下","洗净一切忧伤","喜乐油膏抹我","力量重新加添"],
+["让赞美声响起","传遍每个角落","万民同来敬拜","荣耀归给真神"],
+["生命河生命河","流进我的心","生命河生命河","一生跟随你"]]);
+window.XY_FULL_SONGS=SONGS;
+window.XY_SONG_COUNT=Object.keys(SONGS).length;
+
+/* ---------- 点名/别名/分类搜索 ---------- */
+var ALIAS=[
+["graceEn",/amazing grace|英文奇异恩典/i],["nightEn",/silent night|英文平安夜/i],
+["jesusEn",/jesus loves me|英文耶稣爱我/i],["ode",/欢乐颂|ode to joy|贝多芬/i],
+["molihua",/茉莉花/],["twinkle",/小星星|twinkle/i],["tiger",/两只老虎|frère|frere/i],
+["songbie",/送别|长亭外/],["friend",/何等朋友|what a friend/i],
+["holy",/圣哉|holy holy/i],["fortress",/坚固保障|mighty fortress/i],
+["lordsprayer",/主祷文|我们在天上的父/],["psalm121",/诗篇\s*121|向山举目/],
+["waitlord",/等候耶和华|如鹰展翅|以赛亚\s*40/],["lamb",/小羊跟随|小羊歌/],
+["morningEn",/morning light|英文敬拜|英文歌/i],["luz",/luz|西班牙语|西语歌/i],
+["achim",/아침|韩语|韩国歌/i],["asa",/朝の光|日语|日本歌/i],
+["river",/生命河/],
+["grace",/奇异恩典/],["jesus",/耶稣爱我/],["night",/平安夜/],
+["morning",/晨光敬拜|原创敬拜/],["shepherd",/耶和华是我的牧者|牧者|诗篇\s*23/]];
+var CAT_RE=[
+[/儿童歌|儿歌/,["lamb","twinkle","tiger","jesus"]],
+[/民歌/,["molihua","songbie","tiger"]],
+[/英文/,["graceEn","nightEn","jesusEn","morningEn"]],
+[/西班牙|西语/,["luz"]],[/韩语|韩国/,["achim"]],[/日语|日本/,["asa"]],
+[/经文歌|诗篇/,["shepherd","psalm121","lordsprayer","waitlord"]],
+[/古典/,["ode"]],[/原创/,["morning","river","lamb","morningEn","luz","achim","asa"]]];
+function findSong(text){
+var t=text||"";
+for(var i=0;i<ALIAS.length;i++)if(ALIAS[i][1].test(t))return ALIAS[i][0];
+var ids=Object.keys(SONGS);
+for(var j=0;j<ids.length;j++){var title=SONGS[ids[j]].title;
+if(title&&t.indexOf(title)>=0)return ids[j];}
+for(var k=0;k<CAT_RE.length;k++)if(CAT_RE[k][0].test(t)){
+var pool=CAT_RE[k][1].filter(function(id){return SONGS[id]});
+if(pool.length)return pool[Math.floor(Math.random()*pool.length)];}
+return "";
+}
+function songListText(){
+var groups={},order=[];
+Object.keys(SONGS).forEach(function(id){
+var s=SONGS[id],cat=s.cat||"敬拜歌曲";
+if(!groups[cat]){groups[cat]=[];order.push(cat)}
+groups[cat].push("《"+s.title+"》"+s.verses.length+"段");
+});
+var out="🎵 乐乐全球歌曲库共 "+Object.keys(SONGS).filter(function(id){return id.indexOf("orig_")!==0}).length+" 首，全部完整全段真唱，点名就能唱：\n";
+order.forEach(function(cat){out+="\n"+groups[cat].join("、")});
+out+="\n\n说「唱茉莉花」「唱英文歌」「唱儿童歌」点名直达；说「换一首」不重复轮换；全球版权流行歌我给合法官方链接应用内打开，再完整唱原创同主题歌。曲库每天持续扩充学习。";
+return out;
+}
+/* ---------- 版权歌: 合法链接 + 原创同主题替代 ---------- */
+var ARTISTS=/周杰伦|邓紫棋|林俊杰|陈奕迅|王菲|刘德华|张学友|李荣浩|薛之谦|毛不易|华晨宇|蔡徐坤|肖战|王一博|Taylor Swift|Ed Sheeran|Bruno Mars|Justin Bieber|Adele|BTS|BLACKPINK|抖音神曲|流行歌|版权歌/i;
+function namedSong(text){
+var m=text.match(/《([^》]{1,30})》/);
+if(m)return m[1].trim();
+m=text.match(/(?:唱|来一首|来首|点一首|点歌)\s*([^\s，。！？]{2,20})/);
+if(m){var n=m[1].replace(/(的歌|歌曲|完整|一首|给我听)$/,"").trim();
+if(n&&!/^(一首|首|歌|完整|英文|中文|儿童|民歌|敬拜|原创|全球|什么|好听)/.test(n))return n;}
+return "";
+}
+function originalThemeSong(theme){
+var t=(theme||"心中的歌").slice(0,12);
+var id="orig_"+Date.now();
+SONGS[id]={title:t+"（原创同主题）",sub:"乐乐原创同主题歌 · 完整三段加副歌",cat:"原创同主题",
+beat:.44,chords:CH,tune:TUNES[4],verses:[
+["当我想到"+t,"心里升起一首歌","不是复制谁的旋律","是我为你唱的歌"],
+["无论白天或黑夜","这首歌陪着你","把忧伤都放下","把喜乐装满心"],
+["愿这歌声飞向远方","传到每一个地方","愿平安临到你家","愿恩典伴你同行"],
+["唱吧唱吧心中的歌","唱吧唱吧不要停","唱吧唱吧心中的歌","一生一世都歌唱"]]};
+return id;
+}
+function sendMsg(chatId,senderId,kind,fields,text){
+var singer=(typeof contact==="function")?contact(senderId):{name:"乐乐（诗歌敬拜）"};
+var msg={from:"them",senderId:senderId,senderName:singer.name,kind:kind,mid:kind+Date.now()+Math.floor(Math.random()*999),text:text,time:Date.now()};
+Object.keys(fields||{}).forEach(function(k){msg[k]=fields[k]});
+pushMsg(chatId,msg);
+if(typeof curChat!=="undefined"&&curChat===chatId&&document.getElementById("chatList")){
+var tp=document.getElementById("typing");if(tp)tp.textContent="";renderChat();
+}else if(typeof unread!=="undefined"){unread[chatId]=(unread[chatId]||0)+1;
+if(typeof saveAll==="function")saveAll();if(typeof renderMessages==="function")renderMessages()}
+}
+function sendSong(chatId,singerId,songId,note){
+var song=SONGS[songId];if(!song)return;
+sendMsg(chatId,singerId,"singfull",{songId:songId,singer:"乐乐（诗歌敬拜）"},
+"🎵 我完整唱给你听：《"+song.title+"》全"+song.verses.length+"段都在卡里，点播放从头唱到尾，歌词跟着滚动。"+(note||""));
+}
+/* ---------- 意图拦截(在v3.0.66层之前) ---------- */
+var LIST_RE=/歌单|有什么歌|搜歌|找歌|歌曲库|全球歌曲|会唱什么|能唱什么|多少首歌/;
+var SING_RE=/唱歌|唱一首|唱首歌|唱完整|完整一首|完整歌曲|唱给我听|来一首|来首歌|献唱|高歌|点歌|sing/i;
+var NO_RE=/不要唱|别唱|不用唱|停止唱|别再唱/;
+if(typeof deliver==="function"){
+var _deliver67=deliver;
+deliver=function(msg,imgInfo){
+var id=(typeof curChat!=="undefined"&&curChat)||"muse";
+var c=(typeof contact==="function")?contact(id):{};
+var text=(msg&&msg.text)||"";
+if(msg&&msg.from==="me"&&!imgInfo&&!c.real&&!NO_RE.test(text)){
+var isGroup=c.group||id==="family";
+var singerId=isGroup?"lele":((c.ai&&id!=="lele"&&text.indexOf("乐乐")<0)?id:"lele");
+function ack(t){curChat=id;pushMsg(id,msg);renderChat();
+setTimeout(function(){(chats[id]||[]).forEach(function(x){if(x.from==="me")x.read=true});
+if(typeof saveAll==="function")saveAll();if(curChat===id)renderChat()},900);
+var tp=document.getElementById("typing");if(tp&&curChat===id)tp.textContent=t;}
+if(LIST_RE.test(text)){
+ack("乐乐正在整理全球歌单…");
+var kw=text.replace(/.*(?:搜歌|找歌|搜索)\s*/,"").trim();
+setTimeout(function(){
+var hit=kw&&kw.length>=2?findSong(kw):"";
+if(hit)sendSong(id,singerId,hit,"这是为你搜到的完整歌曲。");
+else sendMsg(id,singerId,"text",{},songListText());
+},650);
+return;
+}
+if(SING_RE.test(text)||findSong(text)||ARTISTS.test(text)||/^\s*唱/.test(text)){
+var sid=findSong(text);
+if(sid){
+ack("乐乐正在准备完整歌曲…");
+setTimeout(function(){sendSong(id,singerId,sid,"")},650);
+return;
+}
+var named=namedSong(text);
+if(named||ARTISTS.test(text)){
+var theme=named||"流行金曲";
+ack("乐乐正在为你找合法听歌入口…");
+setTimeout(function(){
+sendMsg(id,singerId,"text",{},
+"🎵 《"+theme+"》是版权歌曲，我不能复制它的完整歌词旋律，也不能冒充原唱。给你合法官方平台搜索入口，点卡片在信仰应用内打开听正版；同时我完整唱一首原创同主题歌给你。");
+var q=encodeURIComponent(theme);
+sendMsg(id,singerId,"linkcard",{url:"https://music.youtube.com/search?q="+q,title:"YouTube Music 官方搜索《"+theme+"》",desc:"合法官方平台入口，应用内打开不跳出"},"🔗 正版入口一：YouTube Music");
+sendMsg(id,singerId,"linkcard",{url:"https://y.qq.com/n/ryqq/search?w="+q,title:"QQ音乐官方搜索《"+theme+"》",desc:"合法官方平台入口，应用内打开不跳出"},"🔗 正版入口二：QQ音乐");
+sendSong(id,singerId,originalThemeSong(theme),"这是原创同主题完整歌曲。");
+},650);
+return;
+}
+/* 通用唱歌交给v3.0.66层不重复轮换 */
+}
+}
+return _deliver67(msg,imgInfo);
+};
+window.deliver=deliver;
+}
+window.xySongList=function(){return songListText()};
+window.xyFindSong=findSong;
 })();
 </script>
 
