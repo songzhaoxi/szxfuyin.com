@@ -14447,38 +14447,82 @@ function css(){
  "@media (max-height:700px){.xyv46-center{top:11%}.xyv46-ctrl .cir{width:62px;height:62px}.xyv46-hang,.xyv46-accept{width:66px;height:66px}.xyv46-ctrls{bottom:calc(104px + env(safe-area-inset-bottom))}}";
  document.head.appendChild(st);
 }
-window.XY_WEB_VERSION="3.0.59";
-/* v3.0.60 翻转深修:先停旧轨逐颗deviceId轮换+同颗弃用+诊断小字;v3.0.59 翻转摄像头修复:deviceId选后置+先停旧轨再开+失败回退不黑屏;v3.0.58 通话画面:全屏/小屏切换,小画面拖动移动/双指与按钮缩放/点击互换,控件不遮挡。
-   v3.0.57 通话卡死修复:挂断/超时/权限申请中挂断全部清理,看门狗强制退出,常驻强制结束按钮。
-   v3.0.56 版本同步:冷开后查最新版,两台不一样时提示同步,不再各停旧版 */
+window.XY_WEB_VERSION="3.0.62";
+/* v3.0.62 同步修复:版本标记与version.json对齐(旧标记停在3.0.59,同步完绿条还出现=点了不行);
+   点同步强制拉自有域名最新index.html验版本后整页替换,不再只靠原生raw/jsdelivr拉取(大陆易旧缓存/被墙);
+   冷开查到新版自动同步一次(防循环),失败在绿条显示真实原因可点重试。
+   v3.0.61 小程序副标题删已删游戏+最近使用清演示插件;v3.0.60 翻转深修;v3.0.59 翻转修复;v3.0.58 通话画面全屏/小屏/拖动/缩放/互换;v3.0.57 通话卡死修复;v3.0.56 版本同步提示 */
 (function(){
  function cmp(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<3;i++){var d=(parseInt(x[i])||0)-(parseInt(y[i])||0);if(d)return d}return 0}
+ var INDEX_URLS=["https://szxfuyin.com/xinyang-app/index.html","https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/xinyang-app/index.html","https://cdn.jsdelivr.net/gh/songzhaoxi/szxfuyin.com@main/xinyang-app/index.html"];
+ var VER_URLS=["https://szxfuyin.com/xinyang-app/version.json","https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/xinyang-app/version.json"];
+ function barEl(){
+  var bar=document.getElementById("xyVerSyncBar");
+  if(!bar){bar=document.createElement("div");bar.id="xyVerSyncBar";
+   bar.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:9999;background:#07c160;color:#fff;border-radius:14px;padding:13px 16px;font-size:16px;font-weight:700;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.35);cursor:pointer";
+   document.body.appendChild(bar);}
+  return bar;
+ }
+ async function fetchLatestIndex(wantVer){
+  var errs=[];
+  for(var i=0;i<INDEX_URLS.length;i++){
+   try{
+    var r=await fetch(INDEX_URLS[i]+"?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok){errs.push(INDEX_URLS[i].split("/")[2]+" HTTP "+r.status);continue}
+    var html=await r.text();
+    var m=html.match(/XY_WEB_VERSION="([0-9.]+)"/);
+    var v=m?m[1]:"";
+    if(!v||html.length<5000){errs.push(INDEX_URLS[i].split("/")[2]+" 内容异常");continue}
+    if(cmp(v,window.XY_WEB_VERSION)<=0){errs.push(INDEX_URLS[i].split("/")[2]+" 还是旧版 v"+v);continue}
+    return {html:html,version:v};
+   }catch(e){errs.push(INDEX_URLS[i].split("/")[2]+" "+(e&&e.message?e.message:"网络错误"))}
+  }
+  throw new Error(errs.join("；")||"拉取失败");
+ }
+ async function doSync(bar,wantVer,auto){
+  if(window.xyCall){if(bar)bar.textContent="通话中先不更新，挂断后点这里同步 v"+wantVer;return}
+  if(bar)bar.textContent=(auto?"发现新版 v"+wantVer+"，正在自动同步…":"正在同步最新版 v"+wantVer+"…");
+  try{
+   var got=await fetchLatestIndex(wantVer);
+   try{sessionStorage.setItem("xy_sync_done_"+got.version,"1")}catch(e){}
+   if(bar)bar.textContent="已拉到 v"+got.version+"，正在打开新版…";
+   setTimeout(function(){document.open();document.write(got.html);document.close();},60);
+  }catch(e){
+   var b=barEl();
+   b.style.background="#e64340";
+   b.textContent="同步失败："+(e&&e.message?e.message:e)+"。点这里重试同步 v"+wantVer;
+   b.onclick=function(){b.style.background="#07c160";doSync(b,wantVer,false)};
+   if(window.AndroidBridge&&window.AndroidBridge.checkUpdate&&!auto){
+    /* 网页拉取全失败时再让原生拉一次兜底 */
+    try{window.AndroidBridge.checkUpdate()}catch(_){}
+   }
+  }
+ }
+ window.__xySyncLatest=function(v){doSync(barEl(),v||"",false)};
  setTimeout(function(){
-  var urls=["https://szxfuyin.com/xinyang-app/version.json","https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/xinyang-app/version.json"];
   (async function(){
-   for(var i=0;i<urls.length;i++){
+   for(var i=0;i<VER_URLS.length;i++){
     try{
-     var r=await fetch(urls[i]+"?t="+Date.now(),{cache:"no-store"});
+     var r=await fetch(VER_URLS[i]+"?t="+Date.now(),{cache:"no-store"});
      if(!r.ok)continue;
      var j=await r.json();
      if(j&&j.version&&cmp(j.version,window.XY_WEB_VERSION)>0){
       if(window.xyCall)return;
-      var bar=document.createElement("div");
-      bar.id="xyVerSyncBar";
-      bar.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:9999;background:#07c160;color:#fff;border-radius:14px;padding:13px 16px;font-size:16px;font-weight:700;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.35);cursor:pointer";
+      var bar=barEl();
       bar.textContent="信仰有新版 v"+j.version+"（本机 v"+window.XY_WEB_VERSION+"），点这里同步到最新版";
-      bar.onclick=function(){
-       bar.textContent="正在同步最新版…";
-       if(window.AndroidBridge&&window.AndroidBridge.checkUpdate)window.AndroidBridge.checkUpdate();
-       else location.reload();
-      };
-      document.body.appendChild(bar);
+      bar.onclick=function(){doSync(bar,j.version,false)};
+      /* 冷开自动同步:每版只自动试一次,失败留绿条手动重试,不循环 */
+      var tried="";try{tried=sessionStorage.getItem("xy_sync_auto_"+j.version)||""}catch(e){}
+      if(!tried){
+       try{sessionStorage.setItem("xy_sync_auto_"+j.version,"1")}catch(e){}
+       setTimeout(function(){if(!window.xyCall)doSync(bar,j.version,true)},600);
+      }
      }
      return;
     }catch(e){}
    }
   })();
- },2500);
+ },1800);
 })();
 /* ---------- 铃声（真发声，可停） ---------- */
 var ringCtx=null,ringTimer=null;
