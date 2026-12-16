@@ -12885,4 +12885,303 @@ window.__xyLogoutRegisterState=function(){var m=document.getElementById("loginMo
 })();
 </script>
 
+<script>
+/* ===== v3.0.39 二维码加好友跨手机通知修复（2026-12-16）=====
+   根源：创始人扫码加普通用户时，对方手机把创始人联系人按「创始人隐藏」规则
+   直接丢弃（xyAddFriendRecord 对 88888888 返回 null、消息/通讯录列表再过滤），
+   所以对方什么都看不到；且好友申请/真人消息只有即时广播、没有等确认重发，
+   对方不在线或切后台就丢；「新的朋友」角标读的 xy_friend_reqs 从没人写。
+   修复：创始人隐藏只针对陌生人公开场合；创始人主动扫码/发申请/发消息给某个人时，
+   那个人必须看到好友申请和消息（founderContact 标记，仅该设备可见）。
+   全部真人好友申请/消息入队重发到对方确认收到为止；收到申请写入新的朋友+角标。 */
+(function(){
+if(window.__xyFriendReqV39)return;window.__xyFriendReqV39=1;
+function S(k,v){try{return store(k,v)}catch(e){return undefined}}
+function E(x){return typeof esc==="function"?esc(String(x==null?"":x)):String(x==null?"":x)}
+function myId(){
+ try{
+  if(typeof currentUser!=="undefined"&&currentUser)return String((typeof me==="function"?me().num:currentUser.num)||currentUser.num);
+ }catch(e){}
+ return S("xy_guest_id")||"guest";
+}
+function isFounderMe(){return !!(typeof currentUser!=="undefined"&&currentUser&&currentUser.founder)}
+/* ---- 创始人主动联系的人：对方设备上可见（陌生人公开场合仍隐藏） ---- */
+if(typeof xyAddFriendRecord==="function"){
+ var _add=xyAddFriendRecord;
+ var addWrap=function(info){
+  if(info&&String(info.num)==="88888888"&&!(typeof xyIsFounderViewer==="function"&&xyIsFounderViewer())){
+   var ex=null;
+   try{ex=(xyFriends||[]).find(function(f){return String(f.num)==="88888888"})||(CONTACTS||[]).find(function(c){return String(c.num)==="88888888"})}catch(e){}
+   if(!ex){
+    ex={id:"u88888888",name:info.name||"Song Fuyin",num:"88888888",level:"LV99荣耀",badge:"创始人·主官方",
+     ava:"🕊️",bg:"radial-gradient(circle at 50% 35%,#3a2c00,#0a0a12 72%)",ring:"goldring",
+     mount:"天堂战车·六翼天使",mountCls:"",medals:["🏅","🥇","👑","✨","🪽"],
+     ai:false,real:true,founder:true,uid:info.uid||""};
+   }
+   ex.founder=true;ex.founderContact=true;ex.invitedByFounder=true;ex.real=true;
+   if(info.name)ex.name=info.name;
+   try{
+    if(xyFriends.indexOf(ex)<0)xyFriends.push(ex);
+    if(typeof xySaveFriends==="function")xySaveFriends();
+    if(typeof xyMergePeople==="function")xyMergePeople();
+    if(typeof MSG_ORDER!=="undefined"&&MSG_ORDER.indexOf(ex.id)<0)MSG_ORDER.push(ex.id);
+   }catch(e){}
+   return ex;
+  }
+  return _add(info);
+ };
+ window.xyAddFriendRecord=addWrap;try{xyAddFriendRecord=addWrap}catch(e){}
+}
+if(typeof xyVisible==="function"){
+ var _vis=xyVisible;
+ var visWrap=function(p){
+  if(p&&(p.founderContact||p.invitedByFounder))return true;
+  return _vis(p);
+ };
+ window.xyVisible=visWrap;try{xyVisible=visWrap}catch(e){}
+}
+/* 已收到过创始人联系的设备：旧记录补标记，消息列表不再过滤掉 */
+try{
+ var _changed=false;
+ (typeof xyFriends!=="undefined"?xyFriends:[]).forEach(function(f){
+  if(f&&String(f.num)==="88888888"&&!f.founderContact){f.founder=true;f.founderContact=true;f.invitedByFounder=true;_changed=true}
+ });
+ if(_changed&&typeof xySaveFriends==="function")xySaveFriends();
+}catch(e){}
+/* 点创始人头像看资料（仅被创始人主动联系过的人） */
+if(typeof openProfile==="function"){
+ var _op=openProfile;
+ var opWrap=function(id){
+  var c=null;try{c=(typeof profilePerson==="function")?profilePerson(id):null}catch(e){}
+  if(c&&String(c.num)==="88888888"&&(c.founderContact||c.invitedByFounder)&&!isFounderMe()){
+   openPage("朋友资料",
+    '<div class="card" style="text-align:center">'+(typeof avaHtml==="function"?avaHtml(c,"lg"):"")
+    +'<h3 style="margin:8px 0 4px">👑 '+E(c.name||"Song Fuyin")+'</h3>'
+    +'<p class="muted">创始人·主官方 · LV99荣耀<br>信仰号 🪽🪽🪽 88888888 🪽🪽🪽<br>'+E(c.mount||"天堂战车·六翼天使")+'</p></div>'
+    +'<div style="padding:0 12px"><button class="btn gold" onclick="openChat(\''+E(c.id)+'\')">💬 发信息</button></div>');
+   return;
+  }
+  return _op(id);
+ };
+ window.openProfile=opWrap;try{openProfile=opWrap}catch(e){}
+}
+/* ---- 消息去重：多层接收处理同一条时只显示一次 ---- */
+if(typeof pushMsg==="function"){
+ var _push=pushMsg;
+ var pushWrap=function(id,msg){
+  try{
+   var arr=(typeof chats!=="undefined"&&chats[id])||[];
+   if(msg&&msg.mid&&arr.some(function(m){return m&&m.mid===msg.mid}))return;
+   if(msg&&msg.from==="them"&&msg.text&&arr.some(function(m){
+     return m&&m.from==="them"&&m.text===msg.text&&Math.abs((m.time||0)-(msg.time||0))<3000;
+   }))return;
+  }catch(e){}
+  return _push(id,msg);
+ };
+ window.pushMsg=pushWrap;try{pushMsg=pushWrap}catch(e){}
+}
+/* ---- 发送队列：好友申请/真人消息等对方确认，未确认自动重发 ---- */
+var QKEY="xy_peer_queue_v39";
+function loadQ(){return S(QKEY)||[]}
+function saveQ(q){S(QKEY,q.slice(-100))}
+function enqueue(to,entry){
+ if(!entry||!entry.mid)return;
+ if(["friend_req","chat","group_invite","group_chat"].indexOf(entry.type)<0)return;
+ var q=loadQ();
+ if(q.some(function(x){return x.entry&&x.entry.mid===entry.mid}))return;
+ q.push({to:String(to),entry:entry,tries:0,last:Date.now(),born:Date.now()});
+ saveQ(q);
+}
+function flushQ(force){
+ var q=loadQ();if(!q.length)return;
+ var now=Date.now(),keep=[];
+ q.forEach(function(x){
+  if(now-(x.born||now)>7*864e5)return;
+  keep.push(x);
+  if(!force&&now-(x.last||0)<12000)return;
+  x.last=now;x.tries=(x.tries||0)+1;
+  try{xyRT("xy-user-"+x.to).send(x.entry.type||"chat",x.entry)}catch(e){}
+ });
+ saveQ(keep);
+}
+window.xyPeerQueueV39=function(){return loadQ()};
+setInterval(function(){flushQ(false)},15000);
+setTimeout(function(){flushQ(true)},3000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)flushQ(true)});
+window.addEventListener("online",function(){flushQ(true)});
+/* 包装两个真人发送入口，全部入队（原来只有发给游客/创始人才排队，好友申请从不排队） */
+if(typeof xySendToPeer==="function"){
+ var _send1=xySendToPeer;
+ var sendWrap1=function(toNum,entry){
+  entry=entry||{};
+  if(isFounderMe()&&/^g/.test(String(toNum))){entry.fromName="信仰官方";entry.fromNum="official"}
+  var e=_send1(toNum,entry);
+  enqueue(toNum,e||entry);
+  return e;
+ };
+ window.xySendToPeer=sendWrap1;try{xySendToPeer=sendWrap1}catch(e){}
+}
+if(typeof window.xySendPeerV2==="function"){
+ var _send2=window.xySendPeerV2;
+ window.xySendPeerV2=function(toNum,entry){
+  var e=_send2(toNum,entry||{});
+  enqueue(toNum,e||entry);
+  return e;
+ };
+}
+/* ---- 接收确认 + 好友申请记录（新的朋友/角标） ---- */
+function recordReq(e){
+ var reqs=S("xy_friend_reqs")||[];
+ if(reqs.some(function(r){return r&&r.mid===e.mid}))return false;
+ reqs.push({mid:e.mid,fromNum:String(e.fromNum||""),fromName:e.fromName||"信仰家人",time:e.time||Date.now()});
+ S("xy_friend_reqs",reqs.slice(-50));
+ try{if(typeof meBadges==="function")meBadges()}catch(err){}
+ try{if(typeof renderContacts==="function")renderContacts()}catch(err){}
+ return true;
+}
+function sendAck(e){
+ try{
+  var ackTo=String(e.fromNum)==="official"?"88888888":String(e.fromNum||"");
+  if(!ackTo)return;
+  xyRT("xy-user-"+ackTo).send("dm_ack",{type:"dm_ack",mid:"ack"+e.mid,ackMid:e.mid,fromNum:myId(),toNum:ackTo,time:Date.now()});
+ }catch(err){}
+}
+function onEntry(ev,p){
+ var e=p;if(!e||!e.mid)return;
+ if(e.type==="dm_ack"){
+  var q=loadQ(),n=q.length;
+  q=q.filter(function(x){return !(x.entry&&x.entry.mid===e.ackMid)});
+  if(q.length!==n)saveQ(q);
+  return;
+ }
+ if(["friend_req","chat","group_invite","group_chat"].indexOf(e.type)<0)return;
+ var mine=myId();
+ if(e.toNum&&String(e.toNum)!==mine)return;
+ if(String(e.fromNum||"")===mine)return;
+ /* 先确保联系人存在且可见（创始人主动联系时对方必须看得到）；
+    消息正文仍由原有接收层写入，去重层保证只显示一次 */
+ if((e.type==="friend_req"||e.type==="chat")&&e.fromNum&&String(e.fromNum)!=="official"){
+  try{xyAddFriendRecord({name:e.fromName||"信仰家人",num:String(e.fromNum),uid:e.fromUid||""})}catch(err){}
+ }
+ if(e.type==="friend_req"){
+  if(recordReq(e))try{toast("👤 新的好友申请："+(e.fromName||"信仰家人")+"（通讯录·新的朋友）")}catch(err){}
+ }
+ sendAck(e);
+ try{if(typeof renderMessages==="function")renderMessages()}catch(err){}
+}
+var _listening={};
+function listenMineV39(){
+ var id=myId();if(!id||id==="guest")return;
+ if(_listening[id])return;_listening[id]=1;
+ try{xyRT("xy-user-"+id,onEntry)}catch(e){}
+}
+listenMineV39();setInterval(listenMineV39,5000);
+/* 聊天界面发送走闭包 sendPeer、绕过上面的包装，这里补入队等确认 */
+if(typeof deliver==="function"){
+ var _deliver39=deliver;
+ var deliverWrap39=function(msg,imgInfo){
+  var c=null;try{c=(typeof contact==="function")?contact(curChat||"muse"):null}catch(e){}
+  var isReal=c&&c.real&&msg&&msg.from==="me";
+  var isOfficialDm=c&&c.id==="official-dm"&&msg&&msg.from==="me";
+  if((isReal||isOfficialDm)&&!msg.mid)msg.mid="x"+Date.now()+Math.random().toString(36).slice(2,8);
+  var r=_deliver39(msg,imgInfo);
+  try{
+   if(isOfficialDm){
+    enqueue("88888888",{type:"chat",text:msg.text||"",mid:msg.mid,fromNum:myId(),
+     fromName:(typeof currentUser!=="undefined"&&currentUser)?currentUser.name:("游客"+String(myId()).slice(-4).toUpperCase()),
+     toNum:"88888888",time:msg.time||Date.now()});
+   }else if(isReal&&c.group&&c.realGroup){
+    (c.memberNums||[]).forEach(function(n){
+     if(String(n)===myId())return;
+     enqueue(n,{type:"group_chat",groupId:c.id,groupName:c.name,memberNums:c.memberNums,
+      text:msg.text||"[图片/卡片]",mid:msg.mid+"-"+n,fromNum:myId(),
+      fromName:(typeof currentUser!=="undefined"&&currentUser)?currentUser.name:"信仰家人",
+      toNum:String(n),time:msg.time||Date.now()});
+    });
+   }else if(isReal){
+    var fromNum=myId(),fromName=(typeof currentUser!=="undefined"&&currentUser)?currentUser.name:("游客"+String(myId()).slice(-4).toUpperCase());
+    if(isFounderMe()&&/^g/.test(String(c.num))){fromNum="official";fromName="信仰官方"}
+    enqueue(c.num,{type:"chat",text:msg.text||"",kind:msg.kind,img:msg.img,src:msg.src,mid:msg.mid,
+     fromNum:fromNum,fromName:fromName,toNum:String(c.num),time:msg.time||Date.now()});
+   }
+  }catch(e){}
+  return r;
+ };
+ window.deliver=deliverWrap39;try{deliver=deliverWrap39}catch(e){}
+}
+/* ---- 新的朋友：真实申请列表 ---- */
+window.openNewFriends=function(){
+ var reqs=(S("xy_friend_reqs")||[]).slice().reverse();
+ var reals=[];
+ try{reals=(typeof xyFriends!=="undefined"?xyFriends:[]).filter(function(c){return typeof xyVisible!=="function"||xyVisible(c)})}catch(e){}
+ var html='<div class="group">'+grow("👤","#f57c00","添加朋友","搜信仰号 / 扫一扫 / 名片添加","openAddFriend()")+"</div>";
+ if(reqs.length){
+  html+='<div class="sec">新的好友申请</div>'+reqs.map(function(r){
+   var f=null;try{f=xyFriends.find(function(x){return String(x.num)===String(r.fromNum)})}catch(e){}
+   var cid=f?f.id:"";
+   var t=r.time?new Date(r.time):null;
+   return '<div class="card"><b>'+E(r.fromName||"信仰家人")+'</b>'
+    +'<p class="muted" style="margin:4px 0">信仰号 '+E(r.fromNum)
+    +(t?" · "+(t.getMonth()+1)+"月"+t.getDate()+"日 "+t.getHours()+":"+String(t.getMinutes()).padStart(2,"0"):"")
+    +' · 想加你为好友</p>'
+    +(cid?'<div style="display:flex;gap:10px"><button class="btn gold" style="flex:1;width:auto" onclick="openChat(\''+E(cid)+'\')">💬 发信息</button>'
+      +'<button class="btn light" style="flex:1;width:auto" onclick="openProfile(\''+E(cid)+'\')">查看资料</button></div>':"")
+    +"</div>";
+  }).join("");
+ }else{
+  html+='<div class="card muted">暂无新的好友申请。有人扫你的二维码或搜你的信仰号加你，这里和消息列表都会显示。</div>';
+ }
+ if(reals.length)html+='<div class="sec">我的真人好友</div>'+reals.map(function(c){return msgRow(c,true)}).join("");
+ openPage("新的朋友",html);
+ /* 看过后角标清零；联系人和聊天记录保留在通讯录/消息里 */
+ if(reqs.length){S("xy_friend_reqs",[]);try{if(typeof meBadges==="function")meBadges()}catch(e){}}
+};
+try{openNewFriends=window.openNewFriends}catch(e){}
+/* ---- 扫码加好友：扫到真人直接发申请（原来已在通讯录时只打开资料、不发申请） ---- */
+if(typeof scanResolve==="function"){
+ var _scan=scanResolve;
+ var scanWrap=function(code){
+  code=String(code||"").trim();
+  if(code.indexOf("xinyang://group")===0)return _scan(code);
+  var guestM=code.match(/num=(g[0-9a-z]+)/i);
+  if(guestM)return _scan(code);
+  var m=code.match(/num=([A-Za-z0-9_-]+)/)||code.match(/(^|\D)(\d{4,})(\D|$)/);
+  var num=m?(m[2]&&/^\d+$/.test(m[2])&&m[1]!==undefined&&code.indexOf("num=")<0?m[2]:m[1]):"";
+  if(!num)return _scan(code);
+  if(num===myId()){toast("这是你自己的名片");return}
+  if(num==="88888888"&&!isFounderMe())return _scan(code);
+  var c=null;
+  try{c=(CONTACTS||[]).find(function(x){return String(x.num)===num})}catch(e){}
+  if(c&&c.ai)return _scan(code);
+  var nameM=code.match(/name=([^&]+)/),uidM=code.match(/uid=([^&]+)/);
+  var nm=nameM?decodeURIComponent(nameM[1]):(c?c.name:undefined);
+  if(typeof xyRequestFriendByNum==="function"){
+   xyRequestFriendByNum(num,nm,uidM?decodeURIComponent(uidM[1]):(c&&c.uid)||"");
+   return;
+  }
+  return _scan(code);
+ };
+ window.scanResolve=scanWrap;try{scanResolve=scanWrap}catch(e){}
+}
+/* ---- 补发最近48小时发出但对方还没回复的好友申请（修本次扫码对方没收到） ---- */
+setTimeout(function(){
+ try{
+  if(S("xy_req_resent_v39"))return;
+  S("xy_req_resent_v39",Date.now());
+  var now=Date.now();
+  (typeof xyFriends!=="undefined"?xyFriends:[]).forEach(function(f){
+   if(!f||!f.real||f.group)return;
+   var arr=(typeof chats!=="undefined"&&chats[f.id])||[];
+   var mine=arr.filter(function(x){return x&&x.from==="me"&&/想加你为好友/.test(x.text||"")&&now-(x.time||0)<48*3600e3});
+   var replied=arr.some(function(x){return x&&x.from==="them"});
+   if(mine.length&&!replied&&typeof xySendToPeer==="function"){
+    xySendToPeer(f.num,{type:"friend_req",text:"想加你为好友"});
+    xySendToPeer(f.num,{type:"chat",text:mine[mine.length-1].text});
+   }
+  });
+ }catch(e){}
+},4000);
+})();
+</script>
+
 </body></html>
