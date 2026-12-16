@@ -14244,4 +14244,113 @@ if(returning&&!sameSession){
 })();
 </script>
 
+
+<script>
+/* ===== v3.0.45 官方团队点得开 + 有新消息排最上面（2026-12-16）=====
+   根源1：别的手机收到创始人主动发的好友申请/消息后，消息列表能看到
+   「官方团队」一行（v3.0.39 已让被联系的人看得到），但点开聊天时旧的
+   创始人隐藏拦截（openChat/openProfile/openCall 共用 xyIsFounderPerson 判断）
+   还在挡，点了没反应、4条消息看不了。
+   修：被创始人主动联系过的人（founderContact/invitedByFounder，或本机已有
+   与官方团队的聊天记录/未读）不再被隐藏拦截挡住，能点开看消息、同意/不同意、
+   回复、看资料；陌生人公开场合（搜号/扫创始人码）仍隐藏不变。
+   根源2：消息首页按固定顺序排，好友新来的消息被压在下面看不见。
+   修：消息列表按最新消息时间排，置顶的在最前，其余谁最新谁在最上面；
+   有聊天记录的会话全部进列表，不漏。 */
+(function(){
+if(window.__xyOfficialTeamV45)return;window.__xyOfficialTeamV45=1;
+function isFounderMe(){return !!(typeof currentUser!=="undefined"&&currentUser&&currentUser.founder)}
+/* ---- 1) 已收到官方团队消息的设备：补标记，保证点得开 ---- */
+try{
+ var changed=false,pools=[];
+ if(typeof xyFriends!=="undefined")pools.push(xyFriends);
+ if(typeof CONTACTS!=="undefined")pools.push(CONTACTS);
+ pools.forEach(function(pool){
+  (pool||[]).forEach(function(c){
+   if(!c||String(c.num)!=="88888888"||isFounderMe())return;
+   var hasChat=(typeof chats!=="undefined"&&chats[c.id]&&chats[c.id].length);
+   var hasUnread=(typeof unread!=="undefined"&&(unread[c.id]||0)>0);
+   if(hasChat||hasUnread||c.founderContact||c.invitedByFounder){
+    if(!c.founderContact||!c.invitedByFounder){c.founderContact=true;c.invitedByFounder=true;changed=true}
+    c.real=true;
+    if(typeof xyFriends!=="undefined"&&xyFriends.indexOf(c)<0)xyFriends.push(c);
+    if(typeof MSG_ORDER!=="undefined"&&MSG_ORDER.indexOf(c.id)<0)MSG_ORDER.push(c.id);
+   }
+  });
+ });
+ if(changed&&typeof xySaveFriends==="function")xySaveFriends();
+ if(typeof xyMergePeople==="function")xyMergePeople();
+}catch(e){}
+/* 隐藏拦截只挡陌生人：被创始人主动联系过的人，点开聊天/资料/通话都放行 */
+if(typeof xyIsFounderPerson==="function"&&!xyIsFounderPerson.__xyV45){
+ var _isFP=xyIsFounderPerson;
+ var isFP=function(p){
+  if(p&&(p.founderContact||p.invitedByFounder)&&!isFounderMe())return false;
+  return _isFP(p);
+ };
+ isFP.__xyV45=1;
+ window.xyIsFounderPerson=isFP;try{xyIsFounderPerson=isFP}catch(e){}
+}
+/* ---- 2) 消息首页：有新消息排最上面 ---- */
+function ensureAllConvs(){
+ try{
+  if(typeof xyMergePeople==="function")xyMergePeople();
+  if(typeof MSG_ORDER==="undefined")return;
+  var seen={},dedup=[];
+  MSG_ORDER.forEach(function(id){if(id&&!seen[id]){seen[id]=1;dedup.push(id)}});
+  MSG_ORDER.length=0;dedup.forEach(function(id){MSG_ORDER.push(id)});
+  if(typeof chats!=="undefined"){
+   Object.keys(chats).forEach(function(id){
+    if(!chats[id]||!chats[id].length)return;
+    if(MSG_ORDER.indexOf(id)>-1)return;
+    var exists=false;
+    try{exists=((typeof CONTACTS!=="undefined"&&CONTACTS.some(function(c){return c.id===id}))
+      ||(typeof xyFriends!=="undefined"&&xyFriends.some(function(c){return c.id===id})))}catch(e){}
+    if(exists)MSG_ORDER.push(id);
+   });
+  }
+ }catch(e){}
+}
+function rowId(el){
+ var oc=(el.getAttribute&&el.getAttribute("onclick"))||"";
+ var m=oc.match(/openChat\('([^']+)'\)/);
+ return m?m[1]:"";
+}
+function sortMsgList(){
+ var list=document.getElementById("msgList");if(!list)return;
+ var rows=[].slice.call(list.children).filter(function(el){
+  return el.classList&&el.classList.contains("xy-conv");
+ });
+ if(rows.length<2)return;
+ function pin(id){try{return !!(typeof convState!=="undefined"&&convState[id]&&convState[id].pin)}catch(e){return false}}
+ function tm(id){try{var a=(typeof chats!=="undefined"&&chats[id])||[];return a.length?(a[a.length-1].time||0):0}catch(e){return 0}}
+ function un(id){try{return (typeof unread!=="undefined"&&(unread[id]||0))||0}catch(e){return 0}}
+ var order=(typeof MSG_ORDER!=="undefined")?MSG_ORDER:[];
+ rows.sort(function(a,b){
+  var ia=rowId(a),ib=rowId(b);
+  return (pin(ib)?1:0)-(pin(ia)?1:0)
+   || tm(ib)-tm(ia)
+   || (un(ib)>0?1:0)-(un(ia)>0?1:0)
+   || order.indexOf(ia)-order.indexOf(ib);
+ });
+ /* 在线行等非会话行留在顶部，会话行按新顺序排在下面 */
+ rows.forEach(function(el){list.appendChild(el)});
+}
+window.xySortMsgListV45=sortMsgList;
+if(typeof renderMessages==="function"){
+ var _rm45=renderMessages;
+ var rm45=function(){
+  ensureAllConvs();
+  var r=_rm45.apply(this,arguments);
+  try{sortMsgList()}catch(e){}
+  return r;
+ };
+ window.renderMessages=rm45;try{renderMessages=rm45}catch(e){}
+}
+setTimeout(function(){
+ try{ensureAllConvs();if(document.getElementById("msgList"))sortMsgList()}catch(e){}
+},800);
+})();
+</script>
+
 </body></html>
