@@ -16091,5 +16091,343 @@ try{
 }catch(e){}
 })();
 
+
+
+/* ===== v3.0.52 全球开源平台更高级层（2026-12-16）=====
+   创始人追问: 还能接入吗更高级得吗。
+   在 v3.0.51 专门页面(24平台翻页/分类/收藏/学习清单)基础上:
+   1) 一键全网搜扩源 4->8 个真接口: GitHub/GitLab/Hugging Face/npm +
+      crates.io/NuGet/Stack Overflow/PyPI精确包名直查(均实测浏览器跨域可用)。
+      Docker Hub/RubyGems/Maven 未开放浏览器跨域、ModelScope 接口404、
+      Gitee 未授权搜索返回空: 如实保留官网搜入口, 不虚构。
+   2) 统一高级卡片: 来源/项目名/简介/星数/下载量/版本/许可证(接口真给才显示)
+      + 打开原项目/复制链接/收藏项目/加入研发学习清单。
+   3) 按来源筛选, 按相关/星数/下载量排序。
+   4) AI帮我选: 调信仰已有AI通道(xinyang-chat服务器+免费模型兜底)解读结果。
+   5) 今日研发方向: 按日期轮换方向词(标注非热榜), 点词直接一键全网搜。 */
+(function(){
+if(window.__xyOpen52)return;window.__xyOpen52=1;
+function E(s){return (typeof esc==="function")?esc(s==null?"":String(s)):String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function LS(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function fmt(n){if(n==null||isNaN(n))return null;n=+n;if(n>=100000000)return (n/100000000).toFixed(1)+"亿";if(n>=10000)return (n/10000).toFixed(1)+"万";return String(n)}
+function ft(url,ms){
+ return new Promise(function(resolve,reject){
+  var ctl=("AbortController" in window)?new AbortController():null;
+  var timer=setTimeout(function(){if(ctl)try{ctl.abort()}catch(e){}reject(new Error("timeout"))},ms||15000);
+  fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(timer);resolve(r)},function(e){clearTimeout(timer);reject(e)});
+ });
+}
+function getJson(url){return ft(url,15000).then(function(r){if(!r.ok)throw new Error("http"+r.status);return r.json()})}
+
+var SOURCES=["GitHub","GitLab","Hugging Face","npm","crates.io","NuGet","Stack Overflow","PyPI"];
+var state=window.__xyOpen52State||(window.__xyOpen52State={q:"",results:[],ok:[],fail:[],notes:[],filter:"全部",sort:"相关",seq:0,aiBusy:false,aiText:""});
+function favProj(){var f=LS("xy_open_favproj52");return Array.isArray(f)?f:[]}
+function isFav(url){return favProj().some(function(x){return x.url===url})}
+function learns(){var f=LS("xy_open_learn51");return Array.isArray(f)?f:[]}
+
+function mk(source,icon,name,desc,url,o){
+ o=o||{};
+ return {_id:++state.seq,source:source,icon:icon,name:String(name||""),desc:String(desc||""),
+  url:String(url||""),stars:(o.stars==null?null:+o.stars),starLabel:o.starLabel||"⭐ 星数",
+  downloads:(o.downloads==null?null:+o.downloads),version:o.version?String(o.version):null,
+  license:o.license?String(o.license):null,extra:o.extra?String(o.extra):null};
+}
+var JOBS=[
+ {name:"GitHub",run:function(q){return getJson("https://api.github.com/search/repositories?q="+encodeURIComponent(q)+"&sort=stars&per_page=5").then(function(d){
+   return (d.items||[]).map(function(x){return mk("GitHub","🐙",x.full_name,x.description,x.html_url,
+    {stars:x.stargazers_count,license:x.license&&(x.license.spdx_id&&x.license.spdx_id!=="NOASSERTION"?x.license.spdx_id:null),
+     extra:[x.language,x.forks_count!=null?"🍴 "+fmt(x.forks_count):null].filter(Boolean).join(" · ")||null})});
+ })}},
+ {name:"GitLab",run:function(q){return getJson("https://gitlab.com/api/v4/projects?search="+encodeURIComponent(q)+"&order_by=star_count&sort=desc&per_page=5").then(function(d){
+   return (d||[]).map(function(x){return mk("GitLab","🦊",x.path_with_namespace,x.description,x.web_url,
+    {stars:x.star_count,extra:x.forks_count!=null?"🍴 "+fmt(x.forks_count):null})});
+ })}},
+ {name:"Hugging Face",run:function(q){return getJson("https://huggingface.co/api/models?search="+encodeURIComponent(q)+"&sort=downloads&direction=-1&limit=5&full=true").then(function(d){
+   return (d||[]).map(function(x){
+    var lic=null;(x.tags||[]).forEach(function(t){if(t.indexOf("license:")===0)lic=t.slice(8)});
+    return mk("Hugging Face","🤗",x.id,x.pipeline_tag?("AI模型 · "+x.pipeline_tag):"AI模型","https://huggingface.co/"+x.id,
+     {downloads:x.downloads,license:lic,extra:x.likes!=null?"❤️ "+fmt(x.likes):null});
+   });
+ })}},
+ {name:"npm",run:function(q){return getJson("https://registry.npmjs.org/-/v1/search?text="+encodeURIComponent(q)+"&size=5").then(function(d){
+   return ((d&&d.objects)||[]).map(function(o){var x=o.package||{};
+    return mk("npm","📦",x.name,x.description,(x.links&&x.links.npm)||("https://www.npmjs.com/package/"+x.name),
+     {downloads:o.downloads&&o.downloads.monthly,version:x.version,license:x.license,
+      extra:o.downloads?"月下载量":null});
+   });
+ })}},
+ {name:"crates.io",run:function(q){return getJson("https://crates.io/api/v1/crates?q="+encodeURIComponent(q)+"&per_page=5").then(function(d){
+   return ((d&&d.crates)||[]).map(function(x){return mk("crates.io","🦀",x.name,x.description,
+    "https://crates.io/crates/"+x.name,
+    {downloads:x.downloads,version:x.max_stable_version||x.default_version||x.newest_version,extra:"Rust 软件包"})});
+ })}},
+ {name:"NuGet",run:function(q){return getJson("https://azuresearch-usnc.nuget.org/query?q="+encodeURIComponent(q)+"&take=5").then(function(d){
+   return ((d&&d.data)||[]).map(function(x){return mk("NuGet","🪟",x.id,x.description,
+    "https://www.nuget.org/packages/"+x.id,
+    {downloads:x.totalDownloads,version:x.version,license:x.licenseExpression||null,extra:".NET 软件包"})});
+ })}},
+ {name:"Stack Overflow",run:function(q){return getJson("https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=votes&q="+encodeURIComponent(q)+"&site=stackoverflow&pagesize=5").then(function(d){
+   return ((d&&d.items)||[]).map(function(x){return mk("Stack Overflow","❓",x.title,
+    "问答 · "+(x.answer_count||0)+" 个回答"+(x.is_answered?" · 已有采纳答案":"")+" · 标签 "+((x.tags||[]).join(" / ")),
+    x.link,{stars:x.score,starLabel:"👍 票数",extra:x.view_count!=null?"👀 "+fmt(x.view_count)+" 次浏览":null})});
+ })}},
+ {name:"PyPI",onlyToken:true,run:function(q){
+   return ft("https://pypi.org/pypi/"+encodeURIComponent(q)+"/json",15000).then(function(r){
+    if(r.status===404)return [];
+    if(!r.ok)throw new Error("http"+r.status);
+    return r.json().then(function(d){var x=(d&&d.info)||{};
+     var lic=x.license&&String(x.license).length<=60?x.license:null;
+     if(!lic)(x.classifiers||[]).forEach(function(c){var m=/^License :: OSI Approved :: (.+)$/.exec(c);if(m&&!lic)lic=m[1]});
+     return [mk("PyPI","🐍",x.name,x.summary,x.project_url||("https://pypi.org/project/"+x.name+"/"),
+      {version:x.version,license:lic,extra:"Python 包 · 精确包名直查"})];
+    });
+   });
+ }}
+];
+
+/* ---- 今日研发方向: 按日期轮换, 是研发方向不是热榜 ---- */
+var DIRECTIONS=[
+ ["🎙️ 语音识别","speech recognition whisper"],["📹 视频会议","video conferencing webrtc"],
+ ["📄 文档摘要","document summarization"],["🌐 离线翻译","offline translation"],
+ ["🖼️ 图片理解","image captioning vision"],["🔐 安全加密","encryption password manager"],
+ ["🎸 敬拜调音器","guitar tuner pitch detection"],["📊 数据图表","chart visualization"],
+ ["🔊 语音合成","text to speech"],["📡 直播连麦","live streaming webrtc"],
+ ["🎧 智能客服","chatbot customer service"],["🗝️ 密码保险箱","password vault"]
+];
+function todayDirections(){
+ var now=new Date(),start=new Date(now.getFullYear(),0,0);
+ var day=Math.floor((now-start)/86400000);
+ var out=[];for(var i=0;i<4;i++)out.push(DIRECTIONS[(day+i)%DIRECTIONS.length]);
+ return out;
+}
+window.xyOpen52Direction=function(i){
+ var d=todayDirections()[i];if(!d)return;
+ var inp=document.getElementById("xyOpenQ");if(inp)inp.value=d[1];
+ if(typeof toast==="function")toast("今日研发方向："+d[0]+"，正在全网搜");
+ window.xyOpenSearch();
+};
+function directionHtml(){
+ var ds=todayDirections();
+ return '<div class="card" style="line-height:1.7;box-sizing:border-box" data-xy-open52-dir="1">'
+ +'<b>🧭 今日研发方向</b> <small style="color:#888">按日期轮换的研发方向，不是热榜；点一个直接一键全网搜真结果</small>'
+ +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'
+ +ds.map(function(d,i){
+   return '<button type="button" onclick="xyOpen52Direction('+i+')" style="flex:1 1 42%;min-height:46px;border:0;border-radius:12px;padding:10px 8px;font-size:15px;font-weight:700;cursor:pointer;'
+   +(i===0?"background:#07c160;color:#fff":"background:#eef4ff;color:#12305e")+'">'+E(d[0])+(i===0?" · 今日主方向":"")+'</button>';
+  }).join("")
+ +'</div></div>';
+}
+
+/* ---- 统一高级卡片 ---- */
+function btn(label,fn,primary){
+ return '<button type="button" onclick="'+fn+'" style="flex:1 1 30%;min-width:96px;min-height:46px;border:0;border-radius:12px;padding:10px 8px;font-size:15px;font-weight:700;cursor:pointer;white-space:normal;word-break:keep-all;'
+ +(primary?"background:#07c160;color:#fff":"background:#eef4ff;color:#12305e")+'">'+label+'</button>';
+}
+function chip(text,bg,color){
+ return '<span style="display:inline-block;background:'+bg+';color:'+color+';border-radius:999px;padding:2px 9px;font-size:13px;font-weight:700;margin:0 6px 6px 0">'+E(text)+'</span>';
+}
+function cardHtml(x){
+ var metas="";
+ metas+=chip(x.icon+" "+x.source,"#e8f5ee","#067a45");
+ if(x.stars!=null)metas+=chip(x.starLabel+" "+fmt(x.stars),"#fff4e5","#8a5200");
+ if(x.downloads!=null)metas+=chip("⬇ 下载量 "+fmt(x.downloads),"#eef4ff","#12305e");
+ if(x.version)metas+=chip("版本 v"+x.version,"#f0f0f0","#333");
+ if(x.license)metas+=chip("⚖️ 许可证 "+x.license,"#fdecea","#a33");
+ if(x.extra)metas+=chip(x.extra,"#f5f0ff","#5b3ea8");
+ var fav=isFav(x.url);
+ return '<div class="card" data-xy-result="'+x._id+'" style="margin:0 0 10px;line-height:1.65;box-sizing:border-box;overflow:hidden">'
+ +'<b style="font-size:16px;word-break:break-word">'+E(x.name)+'</b>'
+ +(x.desc?'<small style="display:block;margin-top:4px;color:#444;word-break:break-word">'+E(x.desc)+'</small>':"")
+ +'<div style="margin-top:8px">'+metas+'</div>'
+ +(x.license?'<small style="display:block;color:#a33">商用/接入前先看许可证「'+E(x.license)+'」是否允许，保留出处。</small>':"")
+ +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'
+ +btn("打开原项目","xyOpen52Open("+x._id+")",1)
+ +btn("复制链接","xyOpen52Copy("+x._id+")",0)
+ +btn(fav?"⭐ 已收藏项目":"☆ 收藏项目","xyOpen52Fav("+x._id+")",0)
+ +btn("📌 加入学习清单","xyOpen52Learn("+x._id+")",0)
+ +'</div></div>';
+}
+function visibleResults(){
+ var list=state.results.slice();
+ if(state.filter==="⭐ 收藏项目")list=list.filter(function(x){return isFav(x.url)});
+ else if(state.filter!=="全部")list=list.filter(function(x){return x.source===state.filter});
+ if(state.sort==="星数")list.sort(function(a,b){return (b.stars==null?-1:b.stars)-(a.stars==null?-1:a.stars)});
+ else if(state.sort==="下载量")list.sort(function(a,b){return (b.downloads==null?-1:b.downloads)-(a.downloads==null?-1:a.downloads)});
+ return list;
+}
+function renderResults(){
+ var out=document.getElementById("xyOpenOut");if(!out)return;
+ var counts={};state.results.forEach(function(x){counts[x.source]=(counts[x.source]||0)+1});
+ var filters=["全部"].concat(SOURCES.filter(function(s){return counts[s]})).concat(["⭐ 收藏项目"]);
+ var h='<div class="card" style="line-height:1.75;box-sizing:border-box">'
+ +'<b>🔎 「'+E(state.q)+'」全网搜结果 '+state.results.length+' 条</b><br>'
+ +'<small style="color:#555">真接口已返回：'+E(state.ok.join(" / ")||"无")
+ +(state.fail.length?'<br>这次没连上：'+E(state.fail.join(" / "))+"（可点下面平台卡片去官网搜）":"")
+ +(state.notes.length?'<br>'+state.notes.map(E).join("<br>"):"")
+ +'<br>Docker Hub / RubyGems / Maven 未开放浏览器跨域、ModelScope 魔搭接口暂不可用、Gitee 未授权搜索无结果：这几个保留在下面平台卡片里点「在这个平台搜」，不虚构结果。</small>'
+ +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'
+ +filters.map(function(f){
+   var label=f==="全部"?"全部（"+state.results.length+"）":(f==="⭐ 收藏项目"?f+"（"+favProj().length+"）":f+"（"+counts[f]+"）");
+   return '<button type="button" onclick="xyOpen52Filter(\''+f+'\')" style="flex:none;min-height:44px;border:0;border-radius:999px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;'
+   +(state.filter===f?"background:#07c160;color:#fff":"background:#f0f0f0;color:#333")+'">'+E(label)+'</button>';
+  }).join("")
+ +'</div>'
+ +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center"><small style="color:#888;font-weight:700">排序：</small>'
+ +["相关","星数","下载量"].map(function(s){
+   return '<button type="button" onclick="xyOpen52Sort(\''+s+'\')" style="flex:none;min-height:44px;border:0;border-radius:999px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;'
+   +(state.sort===s?"background:#12305e;color:#fff":"background:#eef4ff;color:#12305e")+'">'+s+'</button>';
+  }).join("")
+ +'</div>'
+ +'<button type="button" class="btn gold" style="width:100%;min-height:48px;margin-top:10px" onclick="xyOpen52AI()">🤖 AI 帮我选：哪个更值得学、能做成什么品牌功能</button>'
+ +'<div id="xyOpen52AiOut" style="margin-top:8px">'
+ +(state.aiBusy?'<div class="card muted">🤖 AI 正在看这些真实结果，帮你挑…</div>'
+   :(state.aiText?'<div class="card" style="line-height:1.8;white-space:pre-wrap;word-break:break-word">'+E(state.aiText)+'</div>':""))
+ +'</div></div>';
+ var list=visibleResults();
+ h+=list.length?list.map(cardHtml).join("")
+  :'<div class="card muted" style="line-height:1.7">这个筛选下没有结果。换个来源，或点「全部」看全部结果。</div>';
+ out.innerHTML=h;
+}
+window.xyOpen52Filter=function(f){state.filter=f;renderResults()};
+window.xyOpen52Sort=function(s){state.sort=s;renderResults()};
+function byId(id){return state.results.filter(function(x){return x._id===id})[0]}
+window.xyOpen52Open=function(id){var x=byId(id);if(x&&x.url)window.open(x.url,"_blank")};
+window.xyOpen52Copy=function(id){
+ var x=byId(id);if(!x)return;var url=x.url;
+ function done(){if(typeof toast==="function")toast("已复制项目链接 ✓")}
+ function fallback(){try{var ta=document.createElement("textarea");ta.value=url;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();done()}catch(e){if(typeof toast==="function")toast("复制失败，请打开原项目后复制网址")}}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,fallback);else fallback();
+};
+window.xyOpen52Fav=function(id){
+ var x=byId(id);if(!x)return;var f=favProj(),at=-1;
+ f.forEach(function(y,i){if(y.url===x.url)at=i});
+ if(at>-1){f.splice(at,1);if(typeof toast==="function")toast("已取消收藏项目")}
+ else{f.unshift({name:x.name,source:x.source,url:x.url,at:Date.now()});if(typeof toast==="function")toast("已收藏项目 ⭐")}
+ LS("xy_open_favproj52",f.slice(0,100));renderResults();
+};
+window.xyOpen52Learn=function(id){
+ var x=byId(id);if(!x)return;
+ var list=learns(),t=x.source+"："+x.name;
+ if(list.some(function(y){return y.t===t})){if(typeof toast==="function")toast("学习清单里已经有了");return}
+ list.unshift({t:t,url:x.url,at:Date.now()});LS("xy_open_learn51",list.slice(0,100));
+ if(typeof toast==="function")toast("已加入研发学习清单 📌");
+ if(typeof window.xyOpen51Render==="function")window.xyOpen51Render();
+};
+
+/* ---- 一键全网搜扩源版 ---- */
+window.xyOpenSearch=function(){
+ var q=((document.getElementById("xyOpenQ")||{}).value||"").trim();
+ var out=document.getElementById("xyOpenOut");if(!out)return;
+ if(!q){if(typeof toast==="function")toast("先输入想找的功能");return}
+ state.q=q;state.results=[];state.ok=[];state.fail=[];state.notes=[];state.filter="全部";state.sort="相关";state.aiText="";state.aiBusy=false;
+ var tokenLike=/^[A-Za-z0-9][A-Za-z0-9._-]{1,}$/.test(q);
+ var jobs=JOBS.filter(function(j){return !j.onlyToken||tokenLike});
+ if(!tokenLike)state.notes.push("PyPI 是精确包名直查：输入单个英文包名（如 requests）时才查，这次已跳过。");
+ out.innerHTML='<div class="card" style="line-height:1.75">🔎 正在 '+jobs.length+' 个平台同时真搜「'+E(q)+'」：'
+  +E(jobs.map(function(j){return j.name}).join(" / "))+'…</div>';
+ var settled=jobs.map(function(j){
+  return j.run(q).then(function(items){
+   state.ok.push(j.name);
+   if(j.name==="PyPI"&&!items.length)state.notes.push("PyPI 没有叫「"+q+"」的精确包名，已如实跳过。");
+   return items;
+  },function(){state.fail.push(j.name);return []});
+ });
+ Promise.all(settled).then(function(parts){
+  state.results=[];parts.forEach(function(items){items.forEach(function(x){state.results.push(x)})});
+  renderResults();
+ });
+};
+
+/* ---- AI 帮我选: 信仰已有 AI 通道 ---- */
+function aiPrompt(){
+ var lines=["你是信仰的研发助手。下面是刚从全球开源平台真实接口搜到的项目结果，关键词是「"+state.q+"」。只能根据下面给出的信息判断，不要编造星数、下载量或许可证；没写许可证的就说未提供、接入前需核查。",
+ "请用中文简洁回答三部分：1) 最值得学的 2-3 个项目及理由（结合星数/下载量/简介）；2) 适合做成什么自有品牌功能（信仰聊天/福音短视频/信仰浏览器/AI模式等）；3) 许可证风险提醒。",
+ "结果列表："];
+ state.results.slice(0,12).forEach(function(x,i){
+  lines.push((i+1)+". ["+x.source+"] "+x.name
+   +(x.stars!=null?" 星/票数"+x.stars:"")+(x.downloads!=null?" 下载量"+x.downloads:"")
+   +(x.version?" 版本"+x.version:"")+" 许可证"+(x.license||"未提供")
+   +(x.desc?" 简介："+String(x.desc).slice(0,120):""));
+ });
+ return lines.join("\n");
+}
+function cleanAi(t){
+ t=String(t||"").trim();
+ if(!t||t.length<10)return null;
+ if(/没连上|有点忙|超出.*服务范围|粉丝站/.test(t))return null;
+ if(t.charAt(0)==="{"&&/"error"|"success"\s*:\s*false/.test(t))return null;
+ return t.slice(0,3000);
+}
+window.xyOpen52AI=function(){
+ if(state.aiBusy)return;
+ if(!state.results.length){if(typeof toast==="function")toast("先一键全网搜出结果，再让 AI 帮你选");return}
+ state.aiBusy=true;state.aiText="";renderResults();
+ var prompt=aiPrompt();
+ var msgs=[{role:"user",content:"（系统设定：你是信仰的研发助手，只根据用户给出的真实搜索结果分析，不编造数据，用中文。）"},
+           {role:"assistant",content:"好，我只根据给出的真实结果分析。"},
+           {role:"user",content:prompt}];
+ function finish(text){
+  state.aiBusy=false;
+  state.aiText=text||"这次 AI 没连上，没能帮你选。结果卡片还在上面，可以先按星数/下载量排序看，或稍后再点一次「AI 帮我选」。";
+  renderResults();
+ }
+ function postServer(){
+  if(typeof SB_ANON==="undefined"||!SB_ANON)return Promise.resolve(null);
+  return new Promise(function(resolve){
+   var ctl=("AbortController" in window)?new AbortController():null;
+   var timer=setTimeout(function(){if(ctl)try{ctl.abort()}catch(e){}resolve(null)},45000);
+   fetch("https://ayriahgjhqxtmberyxxu.supabase.co/functions/v1/xinyang-chat",
+    {method:"POST",headers:{"Content-Type":"application/json","apikey":SB_ANON,"Authorization":"Bearer "+SB_ANON},
+     body:JSON.stringify({messages:msgs}),signal:ctl?ctl.signal:undefined})
+   .then(function(r){clearTimeout(timer);if(!r.ok)return resolve(null);return r.json().then(function(j){resolve(cleanAi(j&&j.reply))},function(){resolve(null)})},
+         function(){clearTimeout(timer);resolve(null)});
+  });
+ }
+ postServer().then(function(text){
+  if(text)return finish(text);
+  return ft("https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai-fast",30000)
+   .then(function(r){return r.ok?r.text():""},function(){return ""})
+   .then(function(t){finish(cleanAi(t))});
+ });
+};
+
+/* ---- 注入专门页面: 今日研发方向 + 文案更新, 不破坏翻页/分类/收藏/清单 ---- */
+var _openPlatforms51=window.xyOpenPlatforms;
+window.xyOpenPlatforms=function(){
+ var r=_openPlatforms51?_openPlatforms51.apply(this,arguments):undefined;
+ try{
+  var inp=document.getElementById("xyOpenQ");
+  if(inp&&!document.querySelector("[data-xy-open52-dir]")){
+   var wrap=inp.parentNode;
+   var holder=document.createElement("div");holder.innerHTML=directionHtml();
+   wrap.parentNode.insertBefore(holder.firstChild,wrap);
+  }
+  var body=document.getElementById("pageBody");
+  if(body)body.querySelectorAll(".card").forEach(function(el){
+   if(el.textContent.indexOf("一键全网搜真实调用 GitHub / GitLab / Hugging Face / npm 接口")>-1){
+    el.innerHTML="<small>一键全网搜真实调用 8 个平台接口：GitHub / GitLab / Hugging Face / npm / crates.io / NuGet / Stack Overflow / PyPI 精确包名直查。结果是统一高级卡片，可按来源筛选、按星数/下载量排序，还能点「AI 帮我选」。Docker Hub / RubyGems / Maven 未开放浏览器跨域、ModelScope 魔搭接口暂不可用、Gitee 未授权搜索无结果，这几个点平台卡片「在这个平台搜」去官网搜，不虚构。收藏和学习清单保存在这台手机本机，换手机需重新收藏。</small>";
+   }
+  });
+ }catch(e){}
+ return r;
+};
+var _openMini52=window.openMini;
+if(typeof _openMini52==="function"){
+ window.openMini=function(){var r=_openMini52.apply(this,arguments);
+  try{var sm=document.querySelector("[data-xy-open51-entry] small");
+   if(sm)sm.textContent="专门页面 · 24个平台翻页 · 8接口一键全网搜 · AI帮我选 · 今日研发方向";}catch(e){}
+  return r};
+}
+var _openPlugins52=window.openPlugins;
+if(typeof _openPlugins52==="function"){
+ window.openPlugins=function(){var r=_openPlugins52.apply(this,arguments);
+  try{var entry=document.querySelector("[data-xy-open49] small");
+   if(entry)entry.textContent="专门页面：24个平台翻页 · 8接口一键全网搜高级卡片 · AI帮我选 · 今日研发方向";}catch(e){}
+  return r};
+}
+window.__xyOpen52={state:state,todayDirections:todayDirections,visibleResults:visibleResults,
+ renderResults:renderResults,cardHtml:cardHtml,directionHtml:directionHtml,SOURCES:SOURCES,JOBS:JOBS};
+})();
+
 </script>
 </body></html>
