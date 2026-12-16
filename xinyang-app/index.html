@@ -14170,4 +14170,78 @@ window.__xyFriendSettingsState=function(){
 })();
 </script>
 
+<script>
+/* ===== v3.0.44 回信仰不自动重进 + 删除好友/朋友设置样板随本版推送（2026-12-16）=====
+   创始人:去别的页面再回信仰,还没点就自动重新进了,回回这样。
+   根源:1)进程被回收/页面重建后开屏重播、欢迎重弹、回首页,像重新进;
+        2)资料页/朋友设置位置没保存,回来不在刚才那页;
+        3)APK原生层拉到新版就整页重渲染(原生层同轮修:只渲染一次,新版只存缓存下次冷开生效)。
+   本层:12小时内回来=无开屏、无欢迎、直接恢复离开时的页签/聊天/个人资料/朋友设置/草稿/滚动;
+        位置随点随存,切后台/关页立刻存。同进程切回来什么都不重做。 */
+(function(){
+if(window.__xyNoReenterV44)return;window.__xyNoReenterV44=1;
+var KEY="xy_resume_v44",now=Date.now(),prev=null;
+try{prev=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+if(!prev||!prev.t){try{var old=JSON.parse(localStorage.getItem("xy_bg_state_v40")||"null");if(old&&old.t)prev=old}catch(e){}}
+var returning=!!(prev&&prev.t&&(now-prev.t<12*3600e3));
+var sameSession=false;
+try{sameSession=!!sessionStorage.getItem("xy_alive_v44");sessionStorage.setItem("xy_alive_v44","1")}catch(e){}
+function save(){
+ try{
+  var top=(typeof pageStack!=="undefined"&&pageStack.length)?pageStack[pageStack.length-1]:null;
+  var inp=document.getElementById("msgInput");
+  var main=document.getElementById("main"),pb=document.getElementById("pageBody"),cl=document.getElementById("chatList");
+  var person=window.__xyCardPerson;
+  var onCard=!!(top&&(top.title==="个人资料"||top.title==="朋友设置")&&person&&person.num);
+  localStorage.setItem(KEY,JSON.stringify({t:Date.now(),
+   tab:(typeof curTab!=="undefined"?curTab:"msg"),
+   chat:(top&&cl&&typeof curChat!=="undefined"&&curChat&&!onCard)?curChat:"",
+   pageTitle:top?top.title:"",
+   personNum:onCard?String(person.num):"",
+   personName:onCard?(person.name||""):"",
+   draft:inp?inp.value:"",
+   mainScroll:main?main.scrollTop:0,
+   pageScroll:pb?pb.scrollTop:0,
+   chatScroll:cl?cl.scrollTop:0}));
+ }catch(e){}
+}
+window.xyResumeSaveV44=save;
+document.addEventListener("click",function(){setTimeout(save,90)},true);
+document.addEventListener("input",function(){save()},true);
+document.addEventListener("visibilitychange",function(){save()});
+window.addEventListener("pagehide",save);
+setInterval(function(){if(!document.hidden)save()},2000);
+if(returning&&!sameSession){
+ var sp=document.getElementById("splash");if(sp)sp.style.display="none";
+ try{
+  if(typeof window.showWelcome==="function"&&!window.showWelcome.__xyV44){
+   var ow=window.showWelcome;
+   var ww=function(){if(Date.now()-now<6000)return;return ow.apply(this,arguments)};
+   ww.__xyV44=1;window.showWelcome=ww;try{showWelcome=ww}catch(e){}
+  }
+ }catch(e){}
+ setTimeout(function(){
+  try{
+   var sp2=document.getElementById("splash");if(sp2)sp2.style.display="none";
+   if(prev.tab&&["msg","contacts","discover","me"].indexOf(prev.tab)>-1&&typeof switchTab==="function")switchTab(prev.tab);
+   if(prev.personNum&&typeof window.xyOpenPersonCard==="function"){
+    window.xyOpenPersonCard(prev.personNum,prev.personName||"");
+    if(prev.pageTitle==="朋友设置"&&typeof window.xyFriendSettings==="function")window.xyFriendSettings();
+   }else if(prev.chat&&typeof openChat==="function"){
+    openChat(prev.chat);
+    var inp=document.getElementById("msgInput");if(inp&&prev.draft)inp.value=prev.draft;
+    var cl=document.getElementById("chatList");if(cl&&prev.chatScroll)cl.scrollTop=prev.chatScroll;
+   }else{
+    var main=document.getElementById("main");if(main&&prev.mainScroll)main.scrollTop=prev.mainScroll;
+   }
+   var pb=document.getElementById("pageBody");if(pb&&prev.pageScroll)pb.scrollTop=prev.pageScroll;
+  }catch(e){}
+  save();
+ },60);
+}else{
+ setTimeout(save,900);
+}
+})();
+</script>
+
 </body></html>
