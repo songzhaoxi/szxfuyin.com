@@ -9253,7 +9253,7 @@ window.openPlugins=function(){
  var ghMeta=S("xy_gh_plugins")||{};
  openPage("小程序中心",
   '<div class="card" style="background:linear-gradient(135deg,#12305e,#1565c0);color:#fff;line-height:1.8"><h3 style="margin:4px 0">🧩 小程序中心</h3>'
-  +'真应用 <b>14</b> 个 · GitHub原插件 <b>20</b> 个 · 应用市场 <b>10000</b> 个（内置12 · 真实知名153 · 生态目录9835），共 <b>10034</b> 条目，点开都能用。</div>'
+  +'真应用 <b>15</b> 个 · GitHub原插件 <b>20</b> 个 · 应用市场 <b>10000</b> 个（内置12 · 真实知名153 · 生态目录9835），共 <b>10035</b> 条目，点开都能用。</div>'
   +'<div class="sec">真应用 · 点开就能玩（8）</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 12px">'
   +XY2_APPS.slice(0,8).map(function(a,i){return xy2Tile(a,i)}).join("")+'</div>'
   +'<div class="sec">🌍 全球开源应用 · 点开能用（5）</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:0 12px">'
@@ -9358,7 +9358,7 @@ window.xyMiniOpenByName=function(name){
 };
 window.xyOpenGhPlugins=function(){window.openPlugins()};
 if(typeof xyPlugBanner==="function"){
- window.xyPlugBanner=function(){return '<button class="row" data-xy-plugpin="1" onclick="openPlugins()" style="background:linear-gradient(90deg,#fff8e1,#f3e5f5)"><span class="ic" style="background:#7b1fa2">🧩</span><span class="grow"><span class="name">📌 小程序中心</span><span class="last" style="display:block">真应用14 · GitHub原插件20 · 应用市场10000 · 共10034条目点开能用</span></span><span class="chev">›</span></button>'};
+ window.xyPlugBanner=function(){return '<button class="row" data-xy-plugpin="1" onclick="openPlugins()" style="background:linear-gradient(90deg,#fff8e1,#f3e5f5)"><span class="ic" style="background:#7b1fa2">🧩</span><span class="grow"><span class="name">📌 小程序中心</span><span class="last" style="display:block">真应用15 · GitHub原插件20 · 应用市场10000 · 共10035条目点开能用</span></span><span class="chev">›</span></button>'};
 }
 
 /* ---------- 真实联网摇一摇: Supabase Realtime广播在场信令, 同时摇才匹配, 绝不拿AI冒充 ----------
@@ -13286,6 +13286,116 @@ setTimeout(function(){
   window.__xyBgBoot=Date.now();
   setTimeout(save,800);
  }
+})();
+</script>
+<script>
+/* ===== 每日开源新功能 2026-12-16: 敬拜节拍器(参考GitHub开源 francoischalifour/metronome MIT Web Audio精准节拍, 原创本地实现) ===== */
+(function(){
+if(window.__xyMetro)return;window.__xyMetro=1;
+var ITEM=["敬拜节拍器","开源参考 · 本地运行","local:metronome","🎼"];
+try{if(window.MINIS&&!MINIS.some(function(m){return m[0]===ITEM[0]}))MINIS.push(ITEM.slice())}catch(e){}
+try{if(window.XY_MINIS&&!XY_MINIS.some(function(m){return m[0]===ITEM[0]}))XY_MINIS.push(ITEM.slice())}catch(e){}
+try{if(window.MINI_TITLES)MINI_TITLES["敬拜节拍器"]=1}catch(e){}
+var M={bpm:72,beats:4,running:false,ctx:null,timer:null,nextTime:0,beat:0,taps:[],vibrate:true};
+try{var sv=store("xy_metro");if(sv){M.bpm=Math.min(208,Math.max(40,sv.bpm||72));M.beats=[2,3,4,6].indexOf(sv.beats)>-1?sv.beats:4}}catch(e){}
+function save(){try{store("xy_metro",{bpm:M.bpm,beats:M.beats})}catch(e){}}
+function tempoName(b){return b<56?"慢歌 · 安静敬拜":b<76?"敬拜慢歌":b<108?"中速诗歌":b<144?"快歌 · 赞美":"欢庆快歌"}
+function paint(){
+ var n=document.getElementById("xyMetroBpm");if(!n)return;
+ n.textContent=M.bpm;
+ var t=document.getElementById("xyMetroTempo");if(t)t.textContent=tempoName(M.bpm)+" · "+M.beats+"/4 拍";
+ var s=document.getElementById("xyMetroSlider");if(s&&+s.value!==M.bpm)s.value=M.bpm;
+ var b=document.getElementById("xyMetroBtn");if(b)b.textContent=M.running?"⏸ 停止":"▶ 开始打拍子";
+ var dots=document.getElementById("xyMetroDots");
+ if(dots){var h="";for(var i=0;i<M.beats;i++)h+='<span data-beat="'+i+'" style="display:inline-block;width:'+(i===0?26:20)+'px;height:'+(i===0?26:20)+'px;margin:0 7px;border-radius:50%;background:#e3e8f2;vertical-align:middle;transition:background .06s"></span>';dots.innerHTML=h}
+ [2,3,4,6].forEach(function(x){var el=document.getElementById("xyMetroBeat"+x);if(el){el.style.background=x===M.beats?"#7b1fa2":"#fff";el.style.color=x===M.beats?"#fff":"#7b1fa2"}});
+}
+function flash(beat,when){
+ var delay=Math.max(0,(when-M.ctx.currentTime)*1000);
+ setTimeout(function(){
+  var dots=document.querySelectorAll("#xyMetroDots [data-beat]");
+  dots.forEach(function(d,i){d.style.background=i===beat?(beat===0?"#f5c542":"#7b1fa2"):"#e3e8f2"});
+  if(M.vibrate&&beat===0){try{if(navigator.vibrate)navigator.vibrate(35)}catch(e){}}
+ },delay);
+}
+function click(when,accent){
+ var o=M.ctx.createOscillator(),g=M.ctx.createGain();
+ o.type="sine";o.frequency.value=accent?1568:1046;
+ g.gain.setValueAtTime(0.0001,when);
+ g.gain.exponentialRampToValueAtTime(accent?0.5:0.32,when+0.004);
+ g.gain.exponentialRampToValueAtTime(0.0001,when+0.09);
+ o.connect(g);g.connect(M.ctx.destination);o.start(when);o.stop(when+0.1);
+}
+function scheduler(){
+ while(M.nextTime<M.ctx.currentTime+0.12){
+  click(M.nextTime,M.beat===0);flash(M.beat,M.nextTime);
+  M.nextTime+=60/M.bpm;M.beat=(M.beat+1)%M.beats;
+ }
+}
+window.xyMetroToggle=function(){
+ if(M.running){M.running=false;if(M.timer){clearInterval(M.timer);M.timer=null}paint();return}
+ try{
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC){toast("这台设备不支持节拍声音");return}
+  if(!M.ctx)M.ctx=new AC();if(M.ctx.resume)M.ctx.resume();
+ }catch(e){toast("节拍声音没打开，请再点一次");return}
+ M.running=true;M.beat=0;M.nextTime=M.ctx.currentTime+0.06;
+ scheduler();M.timer=setInterval(scheduler,25);paint();
+};
+window.xyMetroSetBpm=function(b){M.bpm=Math.min(208,Math.max(40,Math.round(+b||72)));save();paint()};
+window.xyMetroStep=function(d){window.xyMetroSetBpm(M.bpm+d)};
+window.xyMetroSetBeats=function(x){M.beats=x;M.beat=0;save();paint()};
+window.xyMetroTap=function(){
+ var now=Date.now();M.taps=M.taps.filter(function(t){return now-t<2500});M.taps.push(now);
+ if(M.taps.length>1){
+  var gaps=[];for(var i=1;i<M.taps.length;i++)gaps.push(M.taps[i]-M.taps[i-1]);
+  var avg=gaps.reduce(function(a,b){return a+b},0)/gaps.length;
+  window.xyMetroSetBpm(60000/avg);toast("测出速度 "+M.bpm+" BPM 🎼");
+ }else toast("跟着诗歌节奏连续点几下测速");
+};
+window.openMetronome=function(){
+ var beatBtns=[2,3,4,6].map(function(x){return '<button id="xyMetroBeat'+x+'" onclick="xyMetroSetBeats('+x+')" style="flex:1;padding:11px 0;border:1px solid #7b1fa2;border-radius:10px;background:#fff;color:#7b1fa2;font-size:16px;font-weight:700">'+x+'/4</button>'}).join("");
+ var presets=[[60,"慢歌 60"],[72,"敬拜 72"],[96,"中速 96"],[120,"快歌 120"]].map(function(p){return '<button onclick="xyMetroSetBpm('+p[0]+')" style="flex:1;padding:10px 0;border:1px solid #d7c4ea;border-radius:10px;background:#faf5ff;color:#7b1fa2;font-size:14px">'+p[1]+'</button>'}).join("");
+ openPage("🎼 敬拜节拍器",
+ '<div style="padding:18px 16px;text-align:center">'
+ +'<div id="xyMetroDots" style="min-height:34px;margin:6px 0 10px"></div>'
+ +'<div style="font-size:76px;font-weight:800;color:#333;line-height:1"><span id="xyMetroBpm">'+M.bpm+'</span><small style="font-size:20px;color:#999"> BPM</small></div>'
+ +'<div id="xyMetroTempo" style="font-size:16px;color:#7b1fa2;margin:8px 0 16px"></div>'
+ +'<div style="display:flex;align-items:center;gap:12px"><button onclick="xyMetroStep(-1)" style="width:48px;height:48px;border-radius:50%;border:1px solid #ccc;background:#fff;font-size:24px">−</button>'
+ +'<input id="xyMetroSlider" type="range" min="40" max="208" value="'+M.bpm+'" oninput="xyMetroSetBpm(this.value)" style="flex:1;accent-color:#7b1fa2;height:32px">'
+ +'<button onclick="xyMetroStep(1)" style="width:48px;height:48px;border-radius:50%;border:1px solid #ccc;background:#fff;font-size:24px">＋</button></div>'
+ +'<div style="display:flex;gap:10px;margin:16px 0 10px">'+presets+'</div>'
+ +'<div style="display:flex;gap:10px;margin:0 0 16px">'+beatBtns+'</div>'
+ +'<button id="xyMetroBtn" onclick="xyMetroToggle()" style="width:100%;padding:16px 0;border:0;border-radius:12px;background:#7b1fa2;color:#fff;font-size:19px;font-weight:700">▶ 开始打拍子</button>'
+ +'<button onclick="xyMetroTap()" style="width:100%;padding:13px 0;margin-top:10px;border:1px solid #7b1fa2;border-radius:12px;background:#fff;color:#7b1fa2;font-size:16px;font-weight:700">👆 点按测速（跟着诗歌点）</button>'
+ +'<div style="margin-top:16px;font-size:14px;color:#999;line-height:1.8">第一拍是金色重音，其余拍紫色；唱诗歌、带敬拜、练琴都能用。<br>本地运行不用联网 · 速度和拍号会自动记住</div>'
+ +'</div>');
+ paint();
+};
+var _byName=window.xyMiniOpenByName;
+window.xyMiniOpenByName=function(name){if(name==="敬拜节拍器"){window.openMetronome();return}if(_byName)_byName(name)};
+/* 小程序中心顶部注入入口卡（与番茄钟并排可见，点开真用） */
+var _openPlugins=window.openPlugins;
+if(typeof _openPlugins==="function"){
+ window.openPlugins=function(){
+  var r=_openPlugins.apply(this,arguments);
+  try{
+   var body=document.getElementById("pageBody");
+   if(body&&!body.querySelector("[data-xy-metro]")){
+    var b=document.createElement("button");
+    b.type="button";b.setAttribute("data-xy-metro","1");
+    b.setAttribute("aria-label","敬拜节拍器，点开打拍子");
+    b.style.cssText="display:flex;align-items:center;gap:14px;width:calc(100% - 24px);margin:12px;text-align:left;border:0;border-radius:16px;padding:16px;background:linear-gradient(135deg,#4a148c,#7b1fa2);color:#fff;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.18)";
+    b.innerHTML='<span style="width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:30px;flex:none">🎼</span>'
+     +'<span style="flex:1;min-width:0"><b style="display:block;font-size:19px">敬拜节拍器</b>'
+     +'<small style="opacity:.92;font-size:13px">新功能 · 唱诗歌打拍子，速度拍号都能调，点开就能用</small></span>'
+     +'<span style="font-size:22px">›</span>';
+    b.onclick=function(){window.openMetronome()};
+    body.insertBefore(b,body.firstChild);
+   }
+  }catch(e){}
+  return r;
+ };
+}
 })();
 </script>
 
