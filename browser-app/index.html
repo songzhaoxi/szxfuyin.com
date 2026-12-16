@@ -9833,7 +9833,7 @@ function myId(){return kind()==="guest"?gid:("u"+String(currentUser.num))}
 function myName(){return kind()==="guest"?("游客"+gid.slice(-4).toUpperCase()):String(currentUser.name||"信仰家人")}
 function device(){var u=navigator.userAgent||"";if(/iPhone|iPad/.test(u))return "苹果手机";if(/Android/.test(u))return "安卓手机";return "电脑"}
 var online={};window.xyOnlineGuests=function(){return Object.keys(online).map(function(k){return online[k]}).filter(function(m){return m&&m.kind==="guest"&&m.id!==gid})};
-var ws=null,ref=0,joined=false,curKey="",trackTimer=null;
+var ws=null,ref=0,joined=false,curKey="",trackTimer=null,hbTimer=null,reTimer=null,lastMsg=0,gen=0,joinWait=0;
 function send(o){try{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}catch(e){}}
 function track(){
  if(!joined)return;
@@ -9847,25 +9847,39 @@ function applyState(state){
  renderOnlineRow();flushQueue();
 }
 function connect(){
+ var g=++gen;joined=false;joinWait=0;lastMsg=Date.now();
  var key=kind()==="founder"?("obs"+Math.random().toString(36).slice(2,10)):myId();
  curKey=key+":"+kind();
  try{ws=new WebSocket(SB_URL.replace("https://","wss://")+"/realtime/v1/websocket?apikey="+encodeURIComponent(SB_ANON)+"&vsn=1.0.0")}catch(e){return}
  ws.onopen=function(){send({topic:"realtime:xy-presence-v1",event:"phx_join",payload:{config:{broadcast:{ack:false,self:false},presence:{key:key}},access_token:SB_ANON},ref:String(++ref)})};
- ws.onmessage=function(ev){try{var m=JSON.parse(ev.data);
+ ws.onmessage=function(ev){if(g!==gen)return;lastMsg=Date.now();try{var m=JSON.parse(ev.data);
   if(m.event==="phx_reply"&&m.payload&&m.payload.status==="ok"&&!joined){joined=true;track()}
   else if(m.event==="presence_state")applyState(m.payload);
   else if(m.event==="presence_diff"){
    var j=(m.payload&&m.payload.joins)||{},l=(m.payload&&m.payload.leaves)||{};
+   Object.keys(l).forEach(function(k){if(!j[k])delete online[k]});
    Object.keys(j).forEach(function(k){var metas=j[k].metas||[];if(metas.length)online[k]=metas[metas.length-1]});
-   Object.keys(l).forEach(function(k){delete online[k]});
    renderOnlineRow();flushQueue();
   }
  }catch(e){}};
- ws.onclose=function(){joined=false;setTimeout(connect,4000)};
+ ws.onclose=function(){if(g!==gen)return;joined=false;setTimeout(connect,1500)};
  if(trackTimer)clearInterval(trackTimer);
- trackTimer=setInterval(function(){track();flushQueue()},90000);
- setInterval(function(){try{if(ws&&ws.readyState===1)send({topic:"phoenix",event:"heartbeat",payload:{},ref:String(++ref)})}catch(e){}},25000);
+ trackTimer=setInterval(function(){track();flushQueue()},20000);
+ if(hbTimer)clearInterval(hbTimer);
+ /* v3.0.37 跨手机游客在线自愈：手机切后台/换网后连接会静默半死（不触发onclose），
+    心跳65秒无任何回复就主动断开重连重新登记；每150秒重新登记一次，
+    让创始人那台手机即使错过首次上线通知也能收到；回前台/恢复网络立即重新登记。 */
+ hbTimer=setInterval(function(){
+  try{if(ws&&ws.readyState===1)send({topic:"phoenix",event:"heartbeat",payload:{},ref:String(++ref)})}catch(e){}
+  if(!joined){joinWait++;if(joinWait>1){try{ws&&ws.close()}catch(e){}}}
+  else if(Date.now()-lastMsg>65000){try{ws&&ws.close()}catch(e){}}
+ },20000);
+ if(reTimer)clearTimeout(reTimer);
+ reTimer=setTimeout(function(){try{ws&&ws.close()}catch(e){}},150000);
 }
+function reRegister(){try{if(ws&&(ws.readyState===0||ws.readyState===1))ws.close();else connect()}catch(e){try{connect()}catch(e2){}}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)reRegister()});
+window.addEventListener("online",reRegister);
 /* 身份变化（登录/退出/创始人）自动重新登记 */
 setInterval(function(){
  var want=(kind()==="founder"?"obs":myId())+":"+kind();
@@ -10019,7 +10033,7 @@ function myNum(){return (typeof currentUser!=="undefined"&&currentUser)?String(c
 function myName(){return (typeof currentUser!=="undefined"&&currentUser)?String(currentUser.name||"信仰家人"):("游客"+gid.slice(-4).toUpperCase())}
 function kindLabel(m){if(m.kind==="guest")return "游客";var lv=parseInt(String(m.level||"").replace(/\D/g,""),10);return lv>=40?"客户":"用户"}
 /* ---- 在线观察（只观察不登记，不重复计数） ---- */
-var online={},ws=null,ref=0;
+var online={},ws=null,ref=0,lastMsg=0,gen=0,hbTimer=null,reTimer=null;
 function renderRow(){
  var list=document.getElementById("msgList");if(!list)return;
  var old=document.getElementById("xyOnlineAllRow");if(old)old.remove();
@@ -10044,17 +10058,31 @@ window.xyOnlineUsers=function(){
 };
 function applyState(state){online={};Object.keys(state||{}).forEach(function(k){var metas=(state[k]&&state[k].metas)||[];if(metas.length)online[k]=metas[metas.length-1]});renderRow()}
 function connectObs(){
+ var g=++gen;lastMsg=Date.now();
  try{ws=new WebSocket(SB_URL.replace("https://","wss://")+"/realtime/v1/websocket?apikey="+encodeURIComponent(SB_ANON)+"&vsn=1.0.0")}catch(e){return}
  ws.onopen=function(){try{ws.send(JSON.stringify({topic:"realtime:xy-presence-v1",event:"phx_join",payload:{config:{broadcast:{ack:false,self:false},presence:{key:"watch"+Math.random().toString(36).slice(2,10)}},access_token:SB_ANON},ref:String(++ref)}))}catch(e){}};
- ws.onmessage=function(ev){try{var m=JSON.parse(ev.data);
+ ws.onmessage=function(ev){if(g!==gen)return;lastMsg=Date.now();try{var m=JSON.parse(ev.data);
   if(m.event==="presence_state")applyState(m.payload);
   else if(m.event==="presence_diff"){var j=(m.payload&&m.payload.joins)||{},l=(m.payload&&m.payload.leaves)||{};
-   Object.keys(j).forEach(function(k){var metas=j[k].metas||[];if(metas.length)online[k]=metas[metas.length-1]});
-   Object.keys(l).forEach(function(k){delete online[k]});renderRow();}
+   Object.keys(l).forEach(function(k){if(!j[k])delete online[k]});
+   Object.keys(j).forEach(function(k){var metas=j[k].metas||[];if(metas.length)online[k]=metas[metas.length-1]});renderRow();}
  }catch(e){}};
- ws.onclose=function(){setTimeout(connectObs,5000)};
- setInterval(function(){try{if(ws&&ws.readyState===1)ws.send(JSON.stringify({topic:"phoenix",event:"heartbeat",payload:{},ref:String(++ref)}))}catch(e){}},25000);
+ ws.onclose=function(){if(g!==gen)return;setTimeout(connectObs,1500)};
+ if(hbTimer)clearInterval(hbTimer);
+ /* v3.0.37 观察端自愈：心跳65秒无回复主动重连；每70秒重新同步一次在线名单
+    （重连会收到当前全部在线者的登记），回前台/恢复网络立即重新同步，
+    另一台手机的游客不会再因为这台手机切过后台就看不见。 */
+ hbTimer=setInterval(function(){
+  try{if(ws&&ws.readyState===1)ws.send(JSON.stringify({topic:"phoenix",event:"heartbeat",payload:{},ref:String(++ref)}))}catch(e){}
+  if(Date.now()-lastMsg>65000){try{ws&&ws.close()}catch(e){}}
+ },20000);
+ if(reTimer)clearTimeout(reTimer);
+ reTimer=setTimeout(function(){try{ws&&ws.close()}catch(e){}},70000);
 }
+function reSync(){try{if(ws&&(ws.readyState===0||ws.readyState===1))ws.close();else connectObs()}catch(e){try{connectObs()}catch(e2){}}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)reSync()});
+window.addEventListener("online",reSync);
+setInterval(renderRow,15000);
 window.xyOpenOnlineUsers=function(){
  var users=window.xyOnlineUsers();
  var html=users.length?users.map(function(u){
