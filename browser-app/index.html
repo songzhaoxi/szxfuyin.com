@@ -13399,4 +13399,408 @@ if(typeof _openPlugins==="function"){
 })();
 </script>
 
+
+<script>
+/* ===== v3.0.42 扫码资料页 + 加好友同意/不同意（2026-12-16）=====
+   创始人要求（像微信）：扫对方二维码 -> 先出现对方个人资料页，可「添加好友」
+   也可「发信息」，不是直接进聊天页、也不是自动发申请；
+   点添加好友后对方收到好友申请（新的朋友+消息），对方可「同意」或「不同意」；
+   同意后双方都进通讯录；不同意则不进通讯录，申请方能看到结果、可再申请。
+   状态：pending_out 我已申请等对方同意 / pending_in 对方申请等我同意 /
+         friend 已是好友（进通讯录）/ rejected 对方没同意。 */
+(function(){
+if(window.__xyFriendV42)return;window.__xyFriendV42=1;
+function S(k,v){try{return store(k,v)}catch(e){return undefined}}
+function E(x){return typeof esc==="function"?esc(String(x==null?"":x)):String(x==null?"":x).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function myId(){
+ try{if(typeof currentUser!=="undefined"&&currentUser)return String((typeof me==="function"?me().num:currentUser.num)||currentUser.num)}catch(e){}
+ return S("xy_guest_id")||"guest";
+}
+function myName(){
+ try{if(typeof currentUser!=="undefined"&&currentUser)return String(currentUser.name||"信仰家人")}catch(e){}
+ return "游客"+String(myId()).slice(-4).toUpperCase();
+}
+function isFounderMe(){return !!(typeof currentUser!=="undefined"&&currentUser&&currentUser.founder)}
+var KEY="xy_friend_state_v42";
+function loadSt(){return S(KEY)||{}}
+function saveSt(st){S(KEY,st)}
+function statusOf(num){var st=loadSt();return st[String(num)]?st[String(num)].status:""}
+function setStatus(num,status,extra){
+ var st=loadSt();var cur=st[String(num)]||{};
+ cur.status=status;cur.time=Date.now();
+ if(extra)Object.keys(extra).forEach(function(k){cur[k]=extra[k]});
+ st[String(num)]=cur;saveSt(st);
+ /* 同步到联系人记录，通讯录只认 friend */
+ try{
+  var f=(typeof xyFriends!=="undefined"?xyFriends:[]).find(function(x){return String(x.num)===String(num)});
+  if(f){f.friendStatus=status;if(cur.name)f.name=cur.name;if(typeof xySaveFriends==="function")xySaveFriends()}
+ }catch(e){}
+ syncReqs();
+ return cur;
+}
+/* 新的朋友角标 = 待我同意的申请数（与旧 xy_friend_reqs 对齐） */
+function syncReqs(){
+ var st=loadSt();
+ var reqs=Object.keys(st).filter(function(n){return st[n].status==="pending_in"}).map(function(n){
+  return {mid:st[n].mid||("req"+n),fromNum:n,fromName:st[n].name||"信仰家人",time:st[n].time||Date.now(),greeting:st[n].greeting||""};
+ });
+ S("xy_friend_reqs",reqs);
+ try{if(typeof meBadges==="function")meBadges()}catch(e){}
+}
+function pendingIn(){var st=loadSt();return Object.keys(st).filter(function(n){return st[n].status==="pending_in"}).map(function(n){var r=st[n];r.num=n;return r}).sort(function(a,b){return (b.time||0)-(a.time||0)})}
+function pendingOut(){var st=loadSt();return Object.keys(st).filter(function(n){return st[n].status==="pending_out"}).map(function(n){var r=st[n];r.num=n;return r}).sort(function(a,b){return (b.time||0)-(a.time||0)})}
+/* ---- 旧数据迁移：已聊过天的真人=已是好友；只发过申请没回复=等待对方同意 ---- */
+try{
+ if(!S("xy_friend_v42_migrated")){
+  S("xy_friend_v42_migrated",Date.now());
+  var st0=loadSt();
+  (typeof xyFriends!=="undefined"?xyFriends:[]).forEach(function(f){
+   if(!f||!f.real||f.group||st0[String(f.num)])return;
+   var arr=(typeof chats!=="undefined"&&chats[f.id])||[];
+   var sentReq=arr.some(function(x){return x&&x.from==="me"&&/想加你为好友/.test(x.text||"")});
+   var replied=arr.some(function(x){return x&&x.from==="them"});
+   st0[String(f.num)]={status:(sentReq&&!replied)?"pending_out":"friend",name:f.name,time:Date.now()};
+   f.friendStatus=st0[String(f.num)].status;
+  });
+  (S("xy_friend_reqs")||[]).forEach(function(r){
+   if(r&&r.fromNum&&!st0[String(r.fromNum)])st0[String(r.fromNum)]={status:"pending_in",name:r.fromName,mid:r.mid,time:r.time||Date.now()};
+  });
+  saveSt(st0);
+  if(typeof xySaveFriends==="function")xySaveFriends();
+ }
+}catch(e){}
+syncReqs();setTimeout(syncReqs,2500);
+/* ---- 真人发送（登录走 xySendToPeer 入队等确认；游客走 V2） ---- */
+function sendEntry(to,entry){
+ try{
+  if(typeof currentUser!=="undefined"&&currentUser&&typeof xySendToPeer==="function")return xySendToPeer(to,entry);
+  if(typeof window.xySendPeerV2==="function")return window.xySendPeerV2(to,entry);
+  if(typeof xySendToPeer==="function")return xySendToPeer(to,entry);
+ }catch(e){}
+ return entry;
+}
+function ensureRecord(num,name,uid,extra){
+ var info={name:name||undefined,num:String(num),uid:uid||""};
+ if(extra)Object.keys(extra).forEach(function(k){if(extra[k])info[k]=extra[k]});
+ try{return (typeof xyAddFriendRecord==="function")?xyAddFriendRecord(info):null}catch(e){return null}
+}
+function personInfo(num,name,uid){
+ var c=null;
+ try{c=(typeof CONTACTS!=="undefined"?CONTACTS:[]).find(function(x){return String(x.num)===String(num)})||null}catch(e){}
+ var online=null;
+ try{if(typeof window.xyOnlineUsers==="function")online=window.xyOnlineUsers().find(function(u){return String(u.num||u.id).replace(/^u/,"")===String(num)})||null}catch(e){}
+ var st=loadSt()[String(num)]||{};
+ return {
+  num:String(num),
+  name:name||(c&&c.name)||st.name||(online&&online.name)||("信仰家人"+String(num).slice(-4)),
+  uid:uid||(c&&c.uid)||"",
+  level:(c&&c.level)||(online&&online.level)||"LV10",
+  badge:(c&&c.badge)||(String(num)==="88888888"?"创始人·主官方":"信仰家人"),
+  ava:(c&&c.ava)||String(name||(c&&c.name)||"信").slice(0,1),
+  bg:(c&&c.bg)||"linear-gradient(135deg,#26a69a,#00897b)",
+  mount:(c&&c.mount)||"🕊️ 白鸽小车",
+  medals:(c&&c.medals)||["🌱","⭐"],
+  region:(c&&c.region)||"中国",
+  intro:(c&&(c.intro||c.signature))||"",
+  online:!!online,
+  contact:c
+ };
+}
+function statusText(num){
+ var s=statusOf(num);
+ if(s==="friend")return "✅ 已是好友，在通讯录里";
+ if(s==="pending_out")return "⏳ 好友申请已发送，等待对方同意";
+ if(s==="pending_in")return "👤 对方申请加你为好友，请同意或不同意";
+ if(s==="rejected")return "对方暂时没有同意，可以再发送申请";
+ return "还不是好友，点「添加好友」发送申请";
+}
+function cardBtns(p){
+ var s=statusOf(p.num);
+ var msg='<button class="btn" style="flex:1;width:auto;padding:14px 8px;font-size:17px" onclick="xyCardMsg()">💬 发信息</button>';
+ if(s==="friend")return msg+'<button class="btn light" style="flex:1;width:auto;padding:14px 8px;font-size:17px" onclick="toast(\'已是好友 ✓ 在通讯录里\')">✓ 已是好友</button>';
+ if(s==="pending_in")return '<button class="btn gold" style="flex:1;width:auto;padding:14px 8px;font-size:17px" onclick="xyCardAccept()">同意</button>'
+   +'<button class="btn light" style="flex:1;width:auto;padding:14px 8px;font-size:17px" onclick="xyCardReject()">不同意</button>'+msg;
+ if(s==="pending_out")return '<button class="btn light" style="flex:1;width:auto;padding:14px 8px;font-size:16px" onclick="xyCardAdd()">⏳ 等待对方同意 · 再发一次</button>'+msg;
+ return '<button class="btn gold" style="flex:1;width:auto;padding:14px 8px;font-size:17px" onclick="xyCardAdd()">＋ 添加好友</button>'+msg;
+}
+/* ---- 对方个人资料页（扫码/搜号/点头像都进这里，像微信） ---- */
+window.xyOpenPersonCard=function(num,name,uid){
+ num=String(num||"");if(!num)return;
+ if(num===myId()){toast("这是你自己的名片");return}
+ if(num==="88888888"&&!isFounderMe()){
+  var ex=null;try{ex=(typeof xyFriends!=="undefined"?xyFriends:[]).find(function(f){return String(f.num)==="88888888"})}catch(e){}
+  if(!ex||!(ex.founderContact||ex.invitedByFounder)){toast("未识别到可添加的账号");return}
+ }
+ var p=personInfo(num,name,uid);
+ window.__xyCardPerson=p;
+ var st=loadSt()[num]||{};
+ var greeting=(statusOf(num)==="pending_in"&&st.greeting)?'<div class="card" style="background:#f0fff4"><b>好友申请留言</b><p style="margin:6px 0 0;line-height:1.8">'+E(st.greeting)+'</p></div>':"";
+ openPage("个人资料",
+  '<div class="card" style="text-align:center;padding:26px 16px 20px">'
+  +(typeof avaHtml==="function"?avaHtml(p,"lg"):'<div style="font-size:56px">'+E(p.ava)+'</div>')
+  +'<h3 style="margin:12px 0 4px;font-size:23px">'+(num==="88888888"?"👑 ":"")+E(p.name)+'</h3>'
+  +'<p class="muted" style="margin:0;line-height:1.9">'+E(p.badge)+" · "+E(p.level)+(p.online?' · <span style="color:#07c160;font-weight:700">🟢 在线</span>':"")
+  +'<br>信仰号 '+(num==="88888888"?"🪽🪽🪽 88888888 🪽🪽🪽":E(p.num))+'</p>'
+  +'<p id="xyCardStatus" style="margin:10px 0 0;color:#07c160;font-weight:700">'+E(statusText(num))+'</p></div>'
+  +greeting
+  +'<div class="card">'
+  +'<div class="kv"><span>昵称</span><b>'+E(p.name)+'</b></div>'
+  +'<div class="kv"><span>信仰号</span><b>'+E(p.num)+'</b></div>'
+  +'<div class="kv"><span>身份 / 等级</span><b>'+E(p.badge)+" · "+E(p.level)+'</b></div>'
+  +'<div class="kv"><span>地区</span><b>'+E(p.region)+'</b></div>'
+  +(p.intro?'<div class="kv"><span>个人介绍</span><b>'+E(p.intro)+'</b></div>':"")
+  +'<div class="kv"><span>座驾</span><b>'+E(p.mount)+'</b></div>'
+  +'</div>'
+  +'<div id="xyCardBtns" style="display:flex;gap:10px;padding:4px 12px 18px">'+cardBtns(p)+'</div>');
+};
+function refreshCard(){
+ var p=window.__xyCardPerson;if(!p)return;
+ var b=document.getElementById("xyCardBtns");if(b)b.innerHTML=cardBtns(p);
+ var s=document.getElementById("xyCardStatus");if(s)s.textContent=statusText(p.num);
+}
+/* ---- 添加好友：只发申请，不直接进聊天；对方同意后进通讯录 ---- */
+window.xySendFriendRequest=function(num,name,uid){
+ num=String(num||"");if(!num)return false;
+ if(num===myId()){toast("不能添加自己");return false}
+ if(statusOf(num)==="friend"){toast("已是好友 ✓ 在通讯录里");return false}
+ if(statusOf(num)==="pending_in"){toast("对方已申请加你，请点同意");return false}
+ var p=personInfo(num,name,uid);
+ ensureRecord(num,p.name,uid);
+ var greeting="👋 你好，我是"+myName()+"（信仰号"+myId()+"），想加你为好友！";
+ sendEntry(num,{type:"friend_req",text:"想加你为好友",greeting:greeting});
+ setStatus(num,"pending_out",{name:p.name,greeting:greeting});
+ toast("好友申请已发送 ✓ 对方同意后自动进通讯录");
+ try{if(typeof renderContacts==="function")renderContacts()}catch(e){}
+ return true;
+};
+window.xyCardAdd=function(){var p=window.__xyCardPerson;if(!p)return;window.xySendFriendRequest(p.num,p.name,p.uid);refreshCard()};
+window.xyCardMsg=function(){
+ var p=window.__xyCardPerson;if(!p)return;
+ var f=ensureRecord(p.num,p.name,p.uid);
+ if(f&&typeof openChat==="function")openChat(f.id);
+ else toast("暂时打不开聊天，请稍后再试");
+};
+/* ---- 同意 / 不同意 ---- */
+window.xyAcceptFriend=function(num){
+ num=String(num||"");var st=loadSt()[num]||{};
+ var p=personInfo(num,st.name,"");
+ ensureRecord(num,p.name,"");
+ setStatus(num,"friend",{name:p.name});
+ /* friend_accept 即时通知 + 一条真消息入队等确认，对方离线也能收到并进通讯录 */
+ sendEntry(num,{type:"friend_accept",text:"已同意你的好友申请"});
+ sendEntry(num,{type:"chat",text:"✅ 我通过了你的朋友验证请求，现在我们可以开始聊天了 🙏"});
+ try{
+  var f=(typeof xyFriends!=="undefined"?xyFriends:[]).find(function(x){return String(x.num)===num});
+  if(f&&typeof pushMsg==="function")pushMsg(f.id,{from:"me",text:"✅ 我通过了你的朋友验证请求，现在我们可以开始聊天了 🙏",time:Date.now(),read:false});
+ }catch(e){}
+ toast("已同意 ✓ "+p.name+" 已在通讯录里");
+ try{if(typeof renderContacts==="function")renderContacts();if(typeof renderMessages==="function")renderMessages()}catch(e){}
+};
+window.xyRejectFriend=function(num){
+ num=String(num||"");var st=loadSt()[num]||{};
+ var p=personInfo(num,st.name,"");
+ setStatus(num,"rejected",{name:p.name});
+ sendEntry(num,{type:"friend_reject",text:"暂时没有同意好友申请"});
+ sendEntry(num,{type:"chat",text:"🙏 对方暂时没有同意好友申请，可以过段时间再试。"});
+ toast("已不同意，不会进通讯录");
+ try{if(typeof renderContacts==="function")renderContacts()}catch(e){}
+};
+window.xyCardAccept=function(){var p=window.__xyCardPerson;if(!p)return;window.xyAcceptFriend(p.num);refreshCard()};
+window.xyCardReject=function(){var p=window.__xyCardPerson;if(!p)return;window.xyRejectFriend(p.num);refreshCard()};
+window.xyAcceptFriendIdx=function(i){var r=pendingIn()[i];if(!r)return;window.xyAcceptFriend(r.num);try{pageStack.pop()}catch(e){}window.openNewFriends()};
+window.xyRejectFriendIdx=function(i){var r=pendingIn()[i];if(!r)return;window.xyRejectFriend(r.num);try{pageStack.pop()}catch(e){}window.openNewFriends()};
+/* ---- 新的朋友：待同意申请（同意/不同意）+ 我发出的申请 + 已是好友 ---- */
+window.openNewFriends=function(){
+ var ins=pendingIn(),outs=pendingOut();
+ var html='<div class="group">'+grow("👤","#f57c00","添加朋友","搜信仰号 / 扫一扫 / 名片添加","openAddFriend()")+"</div>";
+ if(ins.length){
+  html+='<div class="sec">新的好友申请（'+ins.length+'）</div>'+ins.map(function(r,i){
+   var p=personInfo(r.num,r.name,"");
+   var t=r.time?new Date(r.time):null;
+   return '<div class="card"><div style="display:flex;align-items:center;gap:12px">'
+    +(typeof avaHtml==="function"?avaHtml(p):"")
+    +'<span style="flex:1;min-width:0"><b style="display:block;font-size:17px">'+(r.num==="88888888"?"👑 ":"")+E(p.name)+'</b>'
+    +'<small style="color:#666">信仰号 '+E(r.num)+(t?" · "+(t.getMonth()+1)+"月"+t.getDate()+"日 "+t.getHours()+":"+String(t.getMinutes()).padStart(2,"0"):"")+'</small></span></div>'
+    +(r.greeting?'<p style="margin:10px 0 0;line-height:1.8;color:#444">'+E(r.greeting)+'</p>':'<p style="margin:10px 0 0;color:#444">想加你为好友</p>')
+    +'<div style="display:flex;gap:10px;margin-top:12px">'
+    +'<button class="btn gold" style="flex:1;width:auto;padding:12px 8px" onclick="xyAcceptFriendIdx('+i+')">同意</button>'
+    +'<button class="btn light" style="flex:1;width:auto;padding:12px 8px" onclick="xyRejectFriendIdx('+i+')">不同意</button>'
+    +'<button class="btn" style="flex:1;width:auto;padding:12px 8px" onclick="xyOpenPersonCard(\''+E(r.num).replace(/'/g,"")+'\')">看资料</button>'
+    +'</div></div>';
+  }).join("");
+ }else{
+  html+='<div class="card muted">暂无新的好友申请。有人扫你的二维码或搜你的信仰号加你，这里会出现申请，你可以同意或不同意。</div>';
+ }
+ if(outs.length){
+  html+='<div class="sec">我发出的申请（等待对方同意）</div>'+outs.map(function(r){
+   var p=personInfo(r.num,r.name,"");
+   return '<div class="card"><b>'+E(p.name)+'</b><p class="muted" style="margin:4px 0 0">信仰号 '+E(r.num)+' · ⏳ 等待对方同意，同意后自动进通讯录</p></div>';
+  }).join("");
+ }
+ var friends=[];
+ try{friends=(typeof xyFriends!=="undefined"?xyFriends:[]).filter(function(c){return c&&c.real&&!c.group&&statusOf(c.num)==="friend"&&(typeof xyVisible!=="function"||xyVisible(c))})}catch(e){}
+ if(friends.length)html+='<div class="sec">我的真人好友（已在通讯录）</div>'+friends.map(function(c){return msgRow(c,true)}).join("");
+ openPage("新的朋友",html);
+};
+try{openNewFriends=window.openNewFriends}catch(e){}
+/* ---- 通讯录只显示已同意的好友（申请中/没同意的不进通讯录） ---- */
+if(typeof window.renderContacts==="function"){
+ var _rc42=window.renderContacts;
+ var rcWrap=function(){
+  var r=_rc42.apply(this,arguments);
+  try{
+   var sec=document.getElementById("tab-contacts");if(!sec)return r;
+   sec.querySelectorAll("button.xy-conv").forEach(function(btn){
+    var oc=btn.getAttribute("onclick")||"";
+    var m=oc.match(/openProfile\('([^']+)'\)/);if(!m)return;
+    var c=null;try{c=(typeof CONTACTS!=="undefined"?CONTACTS:[]).find(function(x){return x.id===m[1]})}catch(e){}
+    if(c&&c.real&&!c.group&&statusOf(c.num)!=="friend")btn.remove();
+   });
+   /* 去掉空的字母分组，人数按实际显示重算 */
+   sec.querySelectorAll(".sec").forEach(function(s){
+    if(/^xyAlpha-/.test(s.id||"")){
+     var n=s.nextElementSibling;
+     if(!n||!(n.classList&&n.classList.contains("xy-conv")))s.remove();
+    }
+   });
+   var rows=sec.querySelectorAll("button.xy-conv").length;
+   var selfRow=sec.querySelector('button[onclick*="switchTab"]')?1:0;
+   var sys=sec.querySelector(".sysmsg");if(sys)sys.textContent=Math.max(0,rows-selfRow)+"位朋友";
+  }catch(e){}
+  return r;
+ };
+ window.renderContacts=rcWrap;try{renderContacts=rcWrap}catch(e){}
+}
+/* ---- 扫码：先出对方资料页，不自动发申请、不直接进聊天 ---- */
+if(typeof scanResolve==="function"){
+ var _scan42=scanResolve;
+ var scanWrap42=function(code){
+  code=String(code||"").trim();
+  if(code.indexOf("xinyang://group")===0)return _scan42(code);
+  var nameM=code.match(/name=([^&]+)/),uidM=code.match(/uid=([^&]+)/);
+  var numM=code.match(/num=([A-Za-z0-9_-]+)/)||code.match(/(^|\D)(\d{4,})(\D|$)/);
+  var num=numM?(code.indexOf("num=")>-1?numM[1]:numM[2]):"";
+  if(!num)return _scan42(code);
+  if(num===myId()){toast("这是你自己的名片");return}
+  var c=null;try{c=(typeof CONTACTS!=="undefined"?CONTACTS:[]).find(function(x){return String(x.num)===num})}catch(e){}
+  if(c&&c.ai){toast("识别到 "+c.name);if(typeof openProfile==="function")openProfile(c.id);return}
+  var nm=nameM?decodeURIComponent(nameM[1]):(c?c.name:undefined);
+  toast("识别到 "+(nm||("信仰号 "+num)));
+  window.xyOpenPersonCard(num,nm,uidM?decodeURIComponent(uidM[1]):(c&&c.uid)||"");
+ };
+ window.scanResolve=scanWrap42;try{scanResolve=scanWrap42}catch(e){}
+}
+/* ---- 搜号/名片添加：同样先资料页，点添加好友才发申请 ---- */
+window.xyRequestFriendByNum=function(num,name,uid){
+ try{if(typeof closeLogin==="function")closeLogin()}catch(e){}
+ window.xyOpenPersonCard(String(num||""),name,uid||"");
+};
+try{xyRequestFriendByNum=window.xyRequestFriendByNum}catch(e){}
+/* 在线用户「加好友」：进资料页确认，不直接进聊天 */
+window.xyAddOnline=function(num,name){window.xyOpenPersonCard(String(num||""),name,"")};
+/* 摇一摇加好友：走同一套申请状态 */
+if(typeof window.xyShakeAddFriend==="function"){
+ window.xyShakeAddFriend=function(){
+  var p=null;try{p=eval("_shake.matched")}catch(e){}
+  if(!p){toast("还没有匹配到人");return}
+  window.xyOpenPersonCard(String(p.num),p.name,p.uid||"");
+ };
+}
+/* ---- 真人资料页统一：点头像/通讯录点人，先看资料+状态按钮 ---- */
+if(typeof openProfile==="function"){
+ var _op42=openProfile;
+ var opWrap42=function(id){
+  var c=null;try{c=(typeof profilePerson==="function")?profilePerson(id):null}catch(e){}
+  if(c&&c.real&&!c.group&&String(c.num)!==myId()){
+   window.xyOpenPersonCard(String(c.num),c.name,c.uid||"");
+   return;
+  }
+  return _op42(id);
+ };
+ window.openProfile=opWrap42;try{openProfile=opWrap42}catch(e){}
+}
+/* ---- 聊天页顶部申请横幅：对方申请时可直接同意/不同意 ---- */
+if(typeof openChat==="function"){
+ var _oc42=openChat;
+ var ocWrap42=function(id){
+  var r=_oc42.apply(this,arguments);
+  try{
+   var c=(typeof contact==="function")?contact(id):null;
+   if(c&&c.real&&!c.group){
+    var s=statusOf(c.num);
+    var wrap=document.getElementById("chatWrap");
+    if(wrap&&!document.getElementById("xyFriendBanner")&&(s==="pending_in"||s==="pending_out")){
+     var d=document.createElement("div");d.id="xyFriendBanner";
+     d.style.cssText="margin:10px 12px 0;padding:12px 14px;border-radius:14px;background:#f0fff4;border:1px solid #b7e4c7";
+     if(s==="pending_in"){
+      window.__xyCardPerson=personInfo(String(c.num),c.name,c.uid||"");
+      d.innerHTML='<b>👤 '+E(c.name)+' 申请加你为好友</b>'
+       +'<div style="display:flex;gap:10px;margin-top:10px">'
+       +'<button class="btn gold" style="flex:1;width:auto;padding:11px 8px" onclick="xyCardAccept();var b=document.getElementById(\'xyFriendBanner\');if(b)b.innerHTML=\'<b>✅ 已同意，已在通讯录里</b>\'">同意</button>'
+       +'<button class="btn light" style="flex:1;width:auto;padding:11px 8px" onclick="xyCardReject();var b=document.getElementById(\'xyFriendBanner\');if(b)b.innerHTML=\'<b>已不同意，不会进通讯录</b>\'">不同意</button></div>';
+     }else{
+      d.innerHTML='<b>⏳ 好友申请已发送，等待对方同意</b><div style="color:#666;margin-top:4px">对方同意后自动进通讯录，就可以像微信一样聊天了。</div>';
+     }
+     wrap.insertBefore(d,wrap.firstChild);
+    }
+   }
+  }catch(e){}
+  return r;
+ };
+ window.openChat=ocWrap42;try{openChat=ocWrap42}catch(e){}
+}
+/* ---- 接收：好友申请 / 同意 / 不同意 ---- */
+var seen42={};
+try{(S("xy_friend_seen_v42")||[]).forEach(function(m){seen42[m]=1})}catch(e){}
+function markSeen(mid){
+ if(!mid||seen42[mid])return false;
+ seen42[mid]=1;
+ var arr=Object.keys(seen42).slice(-200);S("xy_friend_seen_v42",arr);
+ return true;
+}
+function onEntry42(ev,p){
+ var e=p;if(!e||!e.mid)return;
+ if(["friend_req","friend_accept","friend_reject","chat"].indexOf(e.type)<0)return;
+ var mine=myId();
+ if(e.toNum&&String(e.toNum)!==mine)return;
+ var from=String(e.fromNum||"");
+ if(!from||from===mine)return;
+ if(from==="official")from="88888888";
+ if(!markSeen(e.mid))return;
+ if(e.type==="friend_req"){
+  if(statusOf(from)==="friend")return;
+  ensureRecord(from,e.fromName||"信仰家人",e.fromUid||"");
+  setStatus(from,"pending_in",{name:e.fromName||"信仰家人",mid:e.mid,greeting:e.greeting||("👋 我是"+(e.fromName||"信仰家人")+"（信仰号"+from+"），想加你为好友！")});
+  toast("👤 "+(e.fromName||"信仰家人")+" 申请加你为好友（通讯录·新的朋友，可同意/不同意）");
+  try{if(typeof renderContacts==="function")renderContacts();if(typeof renderMessages==="function")renderMessages()}catch(err){}
+  return;
+ }
+ if(e.type==="friend_accept"||(e.type==="chat"&&/^✅ 我通过了你的朋友验证请求/.test(e.text||""))){
+  ensureRecord(from,e.fromName||"信仰家人",e.fromUid||"");
+  if(statusOf(from)!=="friend"){
+   setStatus(from,"friend",{name:e.fromName||undefined});
+   toast("🎉 "+(e.fromName||"对方")+" 已同意你的好友申请，已在通讯录里");
+  }
+  try{if(typeof renderContacts==="function")renderContacts();if(typeof renderMessages==="function")renderMessages()}catch(err){}
+  return;
+ }
+ if(e.type==="friend_reject"||(e.type==="chat"&&/^🙏 对方暂时没有同意好友申请/.test(e.text||""))){
+  if(statusOf(from)==="pending_out"){
+   setStatus(from,"rejected",{});
+   toast("对方暂时没有同意好友申请，可以过段时间再试");
+  }
+  try{if(typeof renderContacts==="function")renderContacts()}catch(err){}
+ }
+}
+var listening42={};
+function listen42(){
+ var id=myId();if(!id||id==="guest")return;
+ if(listening42[id])return;listening42[id]=1;
+ try{xyRT("xy-user-"+id,onEntry42)}catch(e){}
+}
+listen42();setInterval(listen42,5000);
+window.__xyFriendStateV42=function(){return loadSt()};
+})();
+</script>
+
 </body></html>
