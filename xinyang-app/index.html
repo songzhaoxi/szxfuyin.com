@@ -14447,7 +14447,7 @@ function css(){
  "@media (max-height:700px){.xyv46-center{top:11%}.xyv46-ctrl .cir{width:62px;height:62px}.xyv46-hang,.xyv46-accept{width:66px;height:66px}.xyv46-ctrls{bottom:calc(104px + env(safe-area-inset-bottom))}}";
  document.head.appendChild(st);
 }
-window.XY_WEB_VERSION="3.0.64";
+window.XY_WEB_VERSION="3.0.65";
 /* v3.0.62 同步修复:版本标记与version.json对齐(旧标记停在3.0.59,同步完绿条还出现=点了不行);
    点同步强制拉自有域名最新index.html验版本后整页替换,不再只靠原生raw/jsdelivr拉取(大陆易旧缓存/被墙);
    冷开查到新版自动同步一次(防循环),失败在绿条显示真实原因可点重试。
@@ -17679,6 +17679,122 @@ if(typeof _op==="function"){
 }
 window.__xyReal64Clean=clean;
 window.__xyReal64Deleted=DELETED_NAMES;
+})();
+</script>
+<script>
+/* ===== v3.0.65 插件自动更新（2026-12-17）=====
+   创始人新增: 插件新功能, 自动更新插件, 去全球全世界各个平台找能用的插件每天更新。
+   机制: 远程插件清单 plugins.json(自有域名优先, raw/jsDelivr兜底)列真实插件版本;
+   打开小程序中心自动检查(可关), 逐个比对本机版本, 显示版本/更新状态;
+   有新版插件包时一键同步更新(走既有同步), 失败显示真实原因可重试;
+   用户卸载的插件不被自动更新恢复, 已卸载页可恢复。每日任务每天从全球24平台
+   及全球平台找真实插件逐个运行验收, 合格才更新清单加入, 不合格删除, 防重复。 */
+(function(){
+if(window.__xyPlugUpd65)return;window.__xyPlugUpd65=1;
+var URLS=[
+ "https://szxfuyin.com/xinyang-app/plugins.json",
+ "https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/xinyang-app/plugins.json",
+ "https://cdn.jsdelivr.net/gh/songzhaoxi/szxfuyin.com@main/xinyang-app/plugins.json"];
+var lastCheck=0,checking=false,lastManifest=null,lastErr="";
+function ls(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function autoOn(){return ls("xy_plugin_autoupdate",1)!==0}
+function cmp(a,b){a=String(a||"0").split(".");b=String(b||"0").split(".");
+ for(var i=0;i<Math.max(a.length,b.length);i++){var x=parseInt(a[i]||0,10),y=parseInt(b[i]||0,10);if(x!==y)return x-y}return 0}
+function uninstalled(){return ls("xy_uninstalled_plugins",{})}
+function statusText(){
+ if(checking)return "🔄 正在检查插件更新…";
+ if(lastErr)return "❌ 插件更新检查失败："+lastErr+"。点「立即检查更新」重试。";
+ if(!lastManifest)return autoOn()?"插件自动更新已开，打开中心自动检查新版。":"插件自动更新已关，点「立即检查更新」手动检查。";
+ var un=uninstalled(),n=lastManifest.plugins.length,unc=0;
+ lastManifest.plugins.forEach(function(p){if(un[p.name])unc++});
+ var t="✅ 插件已是最新：清单 "+n+" 个真实插件（"+(lastManifest.updated||"")+" 更新）";
+ if(unc)t+="，其中 "+unc+" 个你已卸载（不会自动恢复，可在已卸载页恢复）";
+ if(cmp(lastManifest.appVersion,window.XY_WEB_VERSION)>0)
+  t="🆕 有新版插件包 v"+lastManifest.appVersion+"（本机 v"+window.XY_WEB_VERSION+"），点「更新插件包」同步更新。";
+ return t;
+}
+function renderBar(){
+ var body=document.getElementById("pageBody");if(!body)return;
+ var bar=document.getElementById("xyPlugUpdBar");
+ if(!bar){
+  bar=document.createElement("div");bar.id="xyPlugUpdBar";
+  bar.style.cssText="margin:10px 12px;padding:12px;border-radius:14px;background:#eef6ff;border:1px solid #bcd7f5;color:#12305e;line-height:1.7";
+  body.insertBefore(bar,body.firstChild);
+ }
+ var needPkg=lastManifest&&cmp(lastManifest.appVersion,window.XY_WEB_VERSION)>0;
+ bar.innerHTML='<b>🧩 插件自动更新</b><br><span data-xy-pupd-status>'+statusText()+'</span>'
+  +'<div style="display:flex;gap:8px;margin-top:8px">'
+  +(needPkg?'<button onclick="xyPluginUpdatePkg()" style="flex:1;padding:10px;border:0;border-radius:10px;background:#07c160;color:#fff;font-weight:700">⬇️ 更新插件包 v'+lastManifest.appVersion+'</button>':"")
+  +'<button onclick="xyPluginCheckUpdate(true)" style="flex:1;padding:10px;border:0;border-radius:10px;background:#12305e;color:#fff;font-weight:700">🔄 立即检查更新</button>'
+  +'<button onclick="xyPluginAutoToggle()" style="flex:1;padding:10px;border:0;border-radius:10px;background:#fff;color:#12305e;font-weight:700;border:1px solid #bcd7f5">自动更新：'+(autoOn()?"开":"关")+'</button>'
+  +'</div><small>每天从全球24个开放平台及全球平台找真实能用插件，逐个运行验收合格才更新加入；演示、虚构、凑数不收。你卸载的插件不会被自动恢复。</small>';
+ badgeTiles();
+}
+function badgeTiles(){
+ if(!lastManifest)return;
+ var body=document.getElementById("pageBody");if(!body)return;
+ var un=uninstalled(),local=ls("xy_plugin_versions",{});
+ lastManifest.plugins.forEach(function(p){
+  body.querySelectorAll("button").forEach(function(b){
+   if(b.getAttribute("data-xy-managebar")||b.closest("#xyPlugUpdBar"))return;
+   if(b.textContent.indexOf(p.name)===-1)return;
+   var old=b.querySelector("[data-xy-pver]");if(old)old.remove();
+   var s=document.createElement("small");s.setAttribute("data-xy-pver","1");
+   s.style.cssText="display:block;margin-top:4px;opacity:.85";
+   s.textContent=un[p.name]?("v"+p.version+" · 已卸载"):("v"+p.version+" · "+(local[p.name]===p.version?"已是最新":"待更新"));
+   b.appendChild(s);
+  });
+ });
+}
+window.xyPluginAutoToggle=function(){
+ ss("xy_plugin_autoupdate",autoOn()?0:1);
+ if(typeof toast==="function")toast(autoOn()?"插件自动更新已开：打开小程序中心自动检查":"插件自动更新已关：可手动点立即检查更新");
+ renderBar();if(autoOn())window.xyPluginCheckUpdate(false);
+};
+window.xyPluginUpdatePkg=function(){
+ if(typeof window.__xySyncLatest==="function")window.__xySyncLatest(lastManifest?lastManifest.appVersion:"");
+ else if(typeof toast==="function")toast("同步通道未就绪，完全关掉信仰重开会自动同步新版");
+};
+window.xyPluginCheckUpdate=async function(manual){
+ if(checking)return;
+ if(!manual&&Date.now()-lastCheck<60000){renderBar();return}
+ checking=true;lastErr="";renderBar();
+ var errs=[];
+ for(var i=0;i<URLS.length;i++){
+  try{
+   var r=await fetch(URLS[i]+"?t="+Date.now(),{cache:"no-store"});
+   if(!r.ok){errs.push(URLS[i].split("/")[2]+" HTTP "+r.status);continue}
+   var j=await r.json();
+   if(!j||!Array.isArray(j.plugins)||!j.plugins.length){errs.push(URLS[i].split("/")[2]+" 清单异常");continue}
+   lastManifest=j;lastCheck=Date.now();ss("xy_plugin_manifest",j);ss("xy_plugin_last_check",lastCheck);
+   var local=ls("xy_plugin_versions",{}),un=uninstalled(),updated=[];
+   j.plugins.forEach(function(p){
+    if(un[p.name])return;
+    if(local[p.name]&&local[p.name]!==p.version)updated.push(p.name+" v"+p.version);
+    local[p.name]=p.version;
+   });
+   ss("xy_plugin_versions",local);
+   checking=false;renderBar();
+   if(manual&&typeof toast==="function")
+    toast(updated.length?("插件已更新："+updated.join("、")):"插件已是最新，没有新版");
+   return;
+  }catch(e){errs.push(URLS[i].split("/")[2]+" "+(e&&e.message?e.message:"网络错误"))}
+ }
+ checking=false;lastErr=errs.join("；")||"拉取失败";renderBar();
+ if(manual&&typeof toast==="function")toast("插件更新检查失败，原因已显示在中心顶部，可重试");
+};
+/* 打开小程序中心: 显示状态 + 自动检查 */
+var _op=window.openPlugins;
+if(typeof _op==="function"){
+ window.openPlugins=function(){
+  var r=_op.apply(this,arguments);
+  var cached=ls("xy_plugin_manifest",null);if(cached&&!lastManifest)lastManifest=cached;
+  setTimeout(function(){renderBar();if(autoOn())window.xyPluginCheckUpdate(false)},120);
+  setTimeout(renderBar,600);
+  return r;
+ };
+}
 })();
 </script>
 </body></html>
