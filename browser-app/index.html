@@ -7696,7 +7696,7 @@ window.openSettings=function(){
 };
 window.xyLogoutConfirm=function(){
  var d=document.createElement("div");d.className="xy-sheetmask";d.id="xySheetMask";
- d.innerHTML='<div class="xy-sheet"><div class="card" style="text-align:center"><b>退出登录？</b><p class="muted">退出后为游客身份，账号数据云端保留。</p>'+
+ d.innerHTML='<div class="xy-sheet"><div class="card" style="text-align:center"><b>退出登录？</b><p class="muted">退出后回到注册页，账号数据云端保留。</p>'+
  '<button class="btn danger" onclick="xyCloseSheet();logout();goBack()">退出登录</button>'+
  '<button class="btn light" style="margin-top:10px" onclick="xyCloseSheet()">取消</button></div></div>';
  d.onclick=function(e){if(e.target===d)d.remove()};document.body.appendChild(d);
@@ -9732,7 +9732,7 @@ if(typeof _pers==="function")window.xyBrPersonal=function(){var r=_pers.apply(th
   var d=document.createElement("div");d.setAttribute("data-xy-acct-rows","1");
   d.innerHTML=row("👤",logged?"切换账号":"登录 / 注册",logged?"换一个账号登录，数据互不串号":"邮箱/手机号注册登录，各大平台logo登录","xySwitchAccount()")
    +row("🌐","各大平台登录","GitHub·谷歌·QQ·微信·抖音·快手等品牌logo","openLogin()")
-   +(logged?row("🚪","退出登录","退出后为游客浏览","logout();xyBrowser()"):"");
+   +(logged?row("🚪","退出登录","退出后回到注册页","logout();xyBrowser()"):"");
   body.insertBefore(d,body.children[1]||null);
  }
  return r};
@@ -9797,7 +9797,7 @@ window.xyBrPersonal=function(){
  +'<div style="flex:1;background:#f6f8f7;border-radius:12px;padding:10px"><b style="font-size:19px">'+(Array.isArray(dls)?dls.length:0)+'</b><br><small style="color:#888">下载/离线</small></div></div></div>'
  +row("👤",logged?"切换账号":"登录 / 注册",logged?"换一个账号登录，数据互不串号":"邮箱/手机号注册登录，各大平台logo登录","xySwitchAccount()")
  +row("🌐","各大平台登录","GitHub·谷歌·QQ·微信·抖音·快手等品牌logo","openLogin()")
- +(logged?row("🚪","退出登录","退出后为游客浏览","logout();xyBrowser()"):"")
+ +(logged?row("🚪","退出登录","退出后回到注册页","logout();xyBrowser()"):"")
  +row("🧩","小程序","小程序中心，信仰主页也在里面","openMini()")
  +row("🧩","插件扩展","插件中心，点安装就能用","openPlugins()")
  +row("⭐","书签","已收藏 "+favs.length+" 个网页","xyBrFavList()")
@@ -12823,6 +12823,65 @@ window.authorPage=function(name,tab){
  }catch(e){}
 };
 window.__xyVideoFixState=function(){return{cat:cat,idx:idx,soundOn:soundOn,videos:(videos||[]).map(function(v){return{id:v.id,src:v.src||"",parts:!!(v.videoParts&&v.videoParts.length)}})}};
+})();
+</script>
+
+<script>
+/* ===== v3.0.38 退出回注册页（2026-12-16）=====
+   创始人实测：游客点退出后还显示游客。改：退出游客/退出登录后直接回到注册页
+   （邮箱注册表单，手机号注册/密码登录/各平台登录/游客浏览都在同一页），
+   不再停留在游客身份页面；只有自己点「游客浏览」才以游客进入。 */
+(function(){
+if(window.__xyLogoutRegister)return;window.__xyLogoutRegister=1;
+function openRegister(){
+ try{if(typeof closeWelcome==="function")closeWelcome()}catch(e){}
+ try{var w=document.getElementById("welcome");if(w)w.classList.remove("on")}catch(e){}
+ try{if(typeof xyLoginTab==="function"){xyLoginTab("邮箱注册");return}}catch(e){}
+ try{if(typeof openLogin==="function")openLogin()}catch(e){}
+}
+var _logout=(typeof logout==="function")?logout:null;
+window.logout=function(){
+ var wasGuest=!(typeof currentUser!=="undefined"&&currentUser);
+ if(_logout)_logout();
+ try{toast(wasGuest?"已退出游客，请注册或登录":"已退出登录，请注册或登录")}catch(e){}
+ openRegister();
+};
+try{logout=window.logout}catch(e){}
+/* 确认框文案同步：退出后回注册页，不再说游客身份 */
+if(typeof window.xyLogoutConfirm==="function"){
+ window.xyLogoutConfirm=function(){
+  var d=document.createElement("div");d.className="xy-sheetmask";d.id="xySheetMask";
+  d.innerHTML='<div class="xy-sheet"><div class="card" style="text-align:center"><b>退出登录？</b><p class="muted">退出后回到注册页，账号数据云端保留。</p>'+
+  '<button class="btn danger" onclick="xyCloseSheet();logout()">退出登录</button>'+
+  '<button class="btn light" style="margin-top:10px" onclick="xyCloseSheet()">取消</button></div></div>';
+  d.onclick=function(e){if(e.target===d)d.remove()};document.body.appendChild(d);
+ };
+}
+/* 游客「我」页加明确的退出游客按钮，点完回注册页 */
+function injectGuestExit(){
+ try{
+  if(typeof currentUser!=="undefined"&&currentUser)return;
+  var body=document.getElementById("meBody");
+  if(!body||!body.children.length||body.querySelector("[data-xy-guest-exit]"))return;
+  var wrap=document.createElement("div");
+  wrap.setAttribute("data-xy-guest-exit","1");
+  wrap.style.cssText="padding:4px 12px 16px";
+  var b=document.createElement("button");
+  b.className="btn danger";
+  b.textContent="退出游客（回到注册页）";
+  b.onclick=function(){window.logout()};
+  wrap.appendChild(b);
+  body.appendChild(wrap);
+ }catch(e){}
+}
+var _rm=window.renderMe;
+if(typeof _rm==="function"&&!_rm.__xyGuestExitWrapped){
+ var w=function(){var r=_rm.apply(this,arguments);try{injectGuestExit()}catch(e){}return r};
+ w.__xyGuestExitWrapped=1;window.renderMe=w;try{renderMe=w}catch(e){}
+}
+try{injectGuestExit()}catch(e){}
+setInterval(injectGuestExit,3000);
+window.__xyLogoutRegisterState=function(){var m=document.getElementById("loginModal");return{guest:!(typeof currentUser!=="undefined"&&currentUser),loginOpen:!!(m&&m.classList.contains("on"))}};
 })();
 </script>
 
