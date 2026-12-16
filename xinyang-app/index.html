@@ -13803,4 +13803,371 @@ window.__xyFriendStateV42=function(){return loadSt()};
 })();
 </script>
 
+<script>
+/* ===== v3.0.43 朋友资料页对齐微信 + 朋友设置 + 删除好友（2026-12-16）=====
+   创始人对照微信截图指出差距：微信资料页头像在左、昵称/微信号/地区在右，
+   下面朋友资料/签名/朋友圈/视频号，再发消息/音视频通话；点右上角进朋友设置，
+   有设置朋友资料/朋友权限/把他推荐给朋友/添加到桌面/设为星标朋友/加入黑名单/
+   投诉/删除。信仰真人资料页此前没有朋友设置入口，也没有删除好友。
+   本层补齐（原创品牌，不抄微信素材）：资料页按此结构重排，朋友设置整页补上，
+   删除好友真实生效（双方通讯录移除、会话隐藏、聊天记录本机保留、可重新申请）。 */
+(function(){
+if(window.__xyFriendSettingsV43)return;window.__xyFriendSettingsV43=1;
+function S(k,v){try{return store(k,v)}catch(e){return undefined}}
+function E(x){return typeof esc==="function"?esc(String(x==null?"":x)):String(x==null?"":x).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function myId(){
+ try{if(typeof currentUser!=="undefined"&&currentUser)return String((typeof me==="function"?me().num:currentUser.num)||currentUser.num)}catch(e){}
+ return S("xy_guest_id")||"guest";
+}
+function isFounderMe(){return !!(typeof currentUser!=="undefined"&&currentUser&&currentUser.founder)}
+var KEY="xy_friend_state_v42";
+function loadSt(){return S(KEY)||{}}
+function statusOf(num){var st=loadSt();return st[String(num)]?st[String(num)].status:""}
+function clearStatus(num){
+ var st=loadSt();delete st[String(num)];S(KEY,st);
+ var reqs=(S("xy_friend_reqs")||[]).filter(function(r){return String(r.fromNum)!==String(num)});
+ S("xy_friend_reqs",reqs);
+ try{if(typeof meBadges==="function")meBadges()}catch(e){}
+}
+function contactByNum(num){
+ var c=null;
+ try{c=(typeof xyFriends!=="undefined"?xyFriends:[]).find(function(x){return String(x.num)===String(num)})||null}catch(e){}
+ if(!c){try{c=(typeof CONTACTS!=="undefined"?CONTACTS:[]).find(function(x){return String(x.num)===String(num)})||null}catch(e){}}
+ return c;
+}
+function ensureRecord(p){
+ try{return (typeof xyAddFriendRecord==="function")?xyAddFriendRecord({name:p.name,num:String(p.num),uid:p.uid||""}):contactByNum(p.num)}catch(e){return contactByNum(p.num)}
+}
+function personInfo(num,name,uid){
+ var c=contactByNum(num);
+ var online=null;
+ try{if(typeof window.xyOnlineUsers==="function")online=window.xyOnlineUsers().find(function(u){return String(u.num||u.id).replace(/^u/,"")===String(num)})||null}catch(e){}
+ var st=loadSt()[String(num)]||{};
+ return {
+  num:String(num),
+  name:name||(c&&c.name)||st.name||(online&&online.name)||("信仰家人"+String(num).slice(-4)),
+  uid:uid||(c&&c.uid)||"",
+  level:(c&&c.level)||(online&&online.level)||"LV10",
+  badge:(c&&c.badge)||(String(num)==="88888888"?"创始人·主官方":"信仰家人"),
+  ava:(c&&c.ava)||String(name||(c&&c.name)||"信").slice(0,1),
+  avaImg:(c&&c.avaImg)||"",
+  bg:(c&&c.bg)||"linear-gradient(135deg,#26a69a,#00897b)",
+  ring:(c&&c.ring)||"",
+  founder:!!(c&&c.founder),
+  mount:(c&&c.mount)||"🕊️ 白鸽小车",
+  region:(c&&c.region)||"中国",
+  intro:(c&&(c.intro||c.signature))||"",
+  online:!!online,
+  contact:c
+ };
+}
+function cidOf(p){var c=contactByNum(p.num);return c?c.id:("u"+p.num)}
+function remarkOf(p){return (S("xy_remarks")||{})[cidOf(p)]||""}
+function statusText(num){
+ var s=statusOf(num);
+ if(s==="friend")return "✅ 已是好友，在通讯录里";
+ if(s==="pending_out")return "⏳ 好友申请已发送，等待对方同意";
+ if(s==="pending_in")return "👤 对方申请加你为好友，请同意或不同意";
+ if(s==="rejected")return "对方暂时没有同意，可以再发送申请";
+ return "还不是好友，点「添加好友」发送申请";
+}
+function sendEntry(to,entry){
+ try{
+  if(typeof currentUser!=="undefined"&&currentUser&&typeof xySendToPeer==="function")return xySendToPeer(to,entry);
+  if(typeof window.xySendPeerV2==="function")return window.xySendPeerV2(to,entry);
+  if(typeof xySendToPeer==="function")return xySendToPeer(to,entry);
+ }catch(e){}
+ return entry;
+}
+function refreshLists(){
+ try{if(typeof renderContacts==="function")renderContacts()}catch(e){}
+ try{if(typeof renderMessages==="function")renderMessages()}catch(e){}
+}
+function unhideConv(id){
+ try{
+  if(typeof convState!=="undefined"&&convState[id]&&convState[id].hidden){convState[id].hidden=false;if(typeof saveExtra==="function")saveExtra()}
+ }catch(e){}
+}
+/* ---- 资料页按钮（像微信：发消息 / 音视频通话；申请状态按钮在上） ---- */
+function cardBtns(p){
+ var s=statusOf(p.num),out="";
+ if(s==="pending_in"){
+  out+='<button class="btn gold" style="padding:14px 8px;font-size:17px" onclick="xyCardAccept()">同意添加好友</button>'
+     +'<button class="btn light" style="padding:14px 8px;font-size:17px" onclick="xyCardReject()">不同意</button>';
+ }else if(s==="pending_out"){
+  out+='<button class="btn light" style="padding:14px 8px;font-size:16px" onclick="xyCardAdd()">⏳ 等待对方同意 · 再发一次申请</button>';
+ }else if(s!=="friend"){
+  out+='<button class="btn gold" style="padding:14px 8px;font-size:17px" onclick="xyCardAdd()">＋ 添加好友</button>';
+ }
+ out+='<button class="btn" style="padding:14px 8px;font-size:17px" onclick="xyCardMsg()">💬 发消息</button>';
+ if(s==="friend"){
+  out+='<button class="btn light" style="padding:14px 8px;font-size:17px" onclick="xyCardCall()">📞 音视频通话</button>'
+     +'<button class="btn danger" style="padding:14px 8px;font-size:17px" onclick="xyDeleteFriendConfirm()">🗑️ 删除好友</button>';
+ }
+ return out;
+}
+/* ---- 对方个人资料页：头像左、昵称/信仰号/地区右（像微信结构） ---- */
+window.xyOpenPersonCard=function(num,name,uid){
+ num=String(num||"");if(!num)return;
+ if(num===myId()){toast("这是你自己的名片");return}
+ if(num==="88888888"&&!isFounderMe()){
+  var ex=contactByNum("88888888");
+  if(!ex||!(ex.founderContact||ex.invitedByFounder)){toast("未识别到可添加的账号");return}
+ }
+ var p=personInfo(num,name,uid);
+ window.__xyCardPerson=p;
+ var st=loadSt()[num]||{};
+ var remark=remarkOf(p),tags=(S("xy_tags")||{})[cidOf(p)]||"";
+ var phone=(S("xy_friend_phones")||{})[num]||"",desc=(S("xy_friend_descs")||{})[num]||"";
+ var greeting=(statusOf(num)==="pending_in"&&st.greeting)
+  ?'<div class="card" style="background:#f0fff4"><b>好友申请留言</b><p style="margin:6px 0 0;line-height:1.8">'+E(st.greeting)+'</p></div>':"";
+ openPage("个人资料",
+  '<div class="card" style="padding:20px 16px"><div style="display:flex;gap:16px;align-items:flex-start">'
+  +(typeof avaHtml==="function"?avaHtml(p,"lg"):'<div style="font-size:56px">'+E(p.ava)+'</div>')
+  +'<div style="flex:1;min-width:0">'
+  +'<h3 style="margin:2px 0 6px;font-size:24px;line-height:1.3">'+(num==="88888888"?"👑 ":"")+E(remark||p.name)
+  +(p.online?' <span style="color:#07c160;font-size:14px;font-weight:700">🟢在线</span>':"")+'</h3>'
+  +(remark?'<p class="muted" style="margin:0 0 4px">昵称：'+E(p.name)+'</p>':"")
+  +'<p class="muted" style="margin:0 0 4px">信仰号：'+(num==="88888888"?"🪽🪽🪽 88888888 🪽🪽🪽":E(p.num))+'</p>'
+  +'<p class="muted" style="margin:0 0 4px">地区：'+E(p.region)+'</p>'
+  +'<p class="muted" style="margin:0">'+E(p.badge)+" · "+E(p.level)+" · "+E(p.mount)+'</p>'
+  +'</div></div>'
+  +'<p id="xyCardStatus" style="margin:14px 0 0;color:#07c160;font-weight:700">'+E(statusText(num))+'</p></div>'
+  +greeting
+  +'<div class="group">'
+  +grow("🏷️","#29b6f6","朋友资料",
+      "备注名"+(remark?"："+E(remark):"未设置")+" · 标签"+(tags?"："+E(tags):"未设置")+(phone?" · 电话："+E(phone):""),
+      "xyFriendSettings()")
+  +grow("✍️","#f57c00","签名",desc?E(desc):(p.intro?E(p.intro):"暂未设置签名"),"xyFriendSettings()")
+  +grow("🌿","#07c160","朋友圈","看信仰家人的动态","xyCardMoments()")
+  +grow("📹","#5e35b1","视频号","看视频号作品","xyCardVideos()")
+  +grow("⚙️","#576b95","朋友设置",statusOf(num)==="friend"?"备注 / 权限 / 星标 / 黑名单 / 删除好友":"备注 / 黑名单 / 投诉","xyFriendSettings()")
+  +'</div>'
+  +'<div id="xyCardBtns" style="display:grid;gap:10px;padding:6px 12px 20px">'+cardBtns(p)+'</div>',
+  "朋友设置",function(){window.xyFriendSettings()});
+};
+try{xyOpenPersonCard=window.xyOpenPersonCard}catch(e){}
+function reopenCard(){
+ var p=window.__xyCardPerson;if(!p)return;
+ try{if(typeof pageStack!=="undefined"&&pageStack.length&&pageStack[pageStack.length-1].title==="个人资料")pageStack.pop()}catch(e){}
+ window.xyOpenPersonCard(p.num,p.name,p.uid);
+}
+/* 添加/同意/不同意后整页刷新，按钮与状态跟微信一致地更新 */
+["xyCardAdd","xyCardAccept","xyCardReject"].forEach(function(fn){
+ var orig=window[fn];
+ if(typeof orig!=="function")return;
+ window[fn]=function(){
+  var r=orig.apply(this,arguments);
+  var p=window.__xyCardPerson;
+  if(p)unhideConv(cidOf(p));
+  reopenCard();refreshLists();
+  return r;
+ };
+});
+window.xyCardCall=function(){
+ var p=window.__xyCardPerson;if(!p)return;
+ var f=ensureRecord(p);
+ if(f&&typeof openCall==="function"){unhideConv(f.id);openCall(f.id,true)}
+ else toast("暂时打不开音视频通话，请稍后再试");
+};
+window.xyCardMoments=function(){if(typeof openMoments==="function")openMoments();else toast("朋友圈暂时打不开")};
+window.xyCardVideos=function(){if(typeof openVideos==="function")openVideos();else toast("视频号暂时打不开")};
+/* ---- 朋友设置整页（像微信右上角 ··· 进去的那页） ---- */
+function switchRow(label,sub,on,fn){
+ return '<div class="kv"><span><b>'+label+'</b>'+(sub?'<br><small class="muted">'+sub+'</small>':"")
+  +'</span><button class="switch '+(on?"on":"")+'" onclick="'+fn+'"></button></div>';
+}
+window.xyFriendSettings=function(){
+ var p=window.__xyCardPerson;if(!p){toast("先打开朋友资料页");return}
+ var c=contactByNum(p.num),id=cidOf(p),s=statusOf(p.num);
+ var remark=remarkOf(p),tags=(S("xy_tags")||{})[id]||"";
+ var black=(S("xy_blacklist")||[]).indexOf(p.name)>-1;
+ var pinned=false;try{pinned=!!(typeof convState!=="undefined"&&convState[id]&&convState[id].pin)}catch(e){}
+ var html='<div class="group">'
+  +grow("🏷️","#29b6f6","设置朋友资料",
+      "备注名"+(remark?"："+E(remark):"未设置")+" · 标签"+(tags?"："+E(tags):"未设置")+" · 电话 / 描述",
+      "xyFriendDataForm()")
+  +'</div>';
+ if(s==="friend"){
+  html+='<div class="group">'
+   +grow("🔐","#576b95","朋友权限","仅聊天 / 朋友圈 / 视频号 / 看一看 / 运动","xyFriendPermOpen()")
+   +grow("↗️","#07c160","把他推荐给朋友","把 TA 的名片发到聊天","xyFriendRecommend()")
+   +grow("📌","#f57c00","添加到桌面","网页版不能建桌面图标，点这里置顶聊天代替","xyFriendPinDesktop()")
+   +'</div>'
+   +'<div class="card">'
+   +switchRow("⭐ 设为星标朋友","星标朋友在通讯录顶部显示",!!(c&&c.star),"xyFriendStarToggle()")
+   +switchRow("📌 置顶聊天",pinned?"已置顶在消息列表顶部":"置顶后在消息列表顶部",pinned,"xyFriendPinDesktop()")
+   +switchRow("🚫 加入黑名单","拉黑后不再接收 TA 的消息",black,"xyFriendBlackToggle()")
+   +'</div>';
+ }else{
+  html+='<div class="card">'
+   +switchRow("🚫 加入黑名单","拉黑后不再接收 TA 的消息",black,"xyFriendBlackToggle()")
+   +'</div>'
+   +'<div class="card muted">'+E(statusText(p.num))+'。成为好友后这里会出现朋友权限、推荐给朋友、星标朋友和删除好友。</div>';
+ }
+ html+='<div class="group">'
+  +grow("🚨","#c62828","投诉","投诉后官方自动审核处理","xyFriendReport()")
+  +'</div>';
+ if(s==="friend"){
+  html+='<div style="padding:6px 12px 20px"><button class="btn danger" style="padding:14px 8px;font-size:17px" onclick="xyDeleteFriendConfirm()">🗑️ 删除好友</button></div>';
+ }else if(s==="pending_out"){
+  html+='<div style="padding:6px 12px 20px"><button class="btn light" style="padding:14px 8px;font-size:16px" onclick="xyCancelFriendRequest()">取消好友申请</button></div>';
+ }else if(s==="pending_in"){
+  html+='<div style="display:grid;gap:10px;padding:6px 12px 20px">'
+   +'<button class="btn gold" style="padding:14px 8px;font-size:17px" onclick="xyCardAccept()">同意添加好友</button>'
+   +'<button class="btn light" style="padding:14px 8px;font-size:17px" onclick="xyCardReject()">不同意</button></div>';
+ }
+ openPage("朋友设置",html);
+};
+function reopenSettings(){
+ try{if(typeof pageStack!=="undefined"&&pageStack.length&&pageStack[pageStack.length-1].title==="朋友设置")pageStack.pop()}catch(e){}
+ window.xyFriendSettings();
+}
+/* ---- 设置朋友资料：备注名 / 标签 / 电话 / 描述 ---- */
+window.xyFriendDataForm=function(){
+ var p=window.__xyCardPerson;if(!p)return;
+ var id=cidOf(p);
+ sheetForm("🏷️ 设置朋友资料 · "+E(p.name),
+  '<label class="muted">备注名</label><input class="field" id="xyFdRemark" placeholder="备注名" value="'+E(remarkOf(p))+'">'
+  +'<label class="muted">标签</label><input class="field" id="xyFdTag" placeholder="标签，如：家人 / 读经小组" value="'+E((S("xy_tags")||{})[id]||"")+'">'
+  +'<label class="muted">电话</label><input class="field" id="xyFdPhone" placeholder="电话号码" value="'+E((S("xy_friend_phones")||{})[p.num]||"")+'">'
+  +'<label class="muted">描述</label><input class="field" id="xyFdDesc" placeholder="对 TA 的描述 / 签名备注" value="'+E((S("xy_friend_descs")||{})[p.num]||"")+'">'
+  +'<button class="btn gold" onclick="xyFriendDataSave()">保存</button>');
+};
+window.xyFriendDataSave=function(){
+ var p=window.__xyCardPerson;if(!p)return;
+ var id=cidOf(p);
+ var r=S("xy_remarks")||{},t=S("xy_tags")||{},ph=S("xy_friend_phones")||{},ds=S("xy_friend_descs")||{};
+ r[id]=document.getElementById("xyFdRemark").value.trim();
+ t[id]=document.getElementById("xyFdTag").value.trim();
+ ph[p.num]=document.getElementById("xyFdPhone").value.trim();
+ ds[p.num]=document.getElementById("xyFdDesc").value.trim();
+ S("xy_remarks",r);S("xy_tags",t);S("xy_friend_phones",ph);S("xy_friend_descs",ds);
+ var c=contactByNum(p.num);
+ if(c){c.remark=r[id];try{if(typeof xySaveFriends==="function")xySaveFriends()}catch(e){}}
+ closeLogin();toast("朋友资料已保存 ✓");reopenSettings();refreshLists();
+};
+window.xyFriendPermOpen=function(){
+ var p=window.__xyCardPerson;if(!p)return;
+ var f=ensureRecord(p);
+ if(f&&typeof openFriendPerm==="function")openFriendPerm(f.id);
+ else toast("朋友权限暂时打不开");
+};
+window.xyFriendRecommend=function(){
+ var p=window.__xyCardPerson;if(!p)return;
+ var f=ensureRecord(p);
+ if(f&&typeof xyShotRecommend==="function")xyShotRecommend(f.id);
+ else toast("推荐给朋友暂时打不开");
+};
+window.xyFriendReport=function(){
+ var p=window.__xyCardPerson;if(!p)return;
+ var f=ensureRecord(p);
+ if(f&&typeof xyShotReport==="function")xyShotReport(f.id);
+ else toast("投诉暂时打不开");
+};
+window.xyFriendStarToggle=function(){
+ var p=window.__xyCardPerson;if(!p)return;
+ var f=ensureRecord(p);if(!f)return;
+ f.star=!f.star;
+ try{if(typeof xySaveFriends==="function")xySaveFriends()}catch(e){}
+ toast(f.star?"已设为星标朋友 ⭐":"已取消星标朋友");
+ reopenSettings();refreshLists();
+};
+window.xyFriendBlackToggle=function(){
+ var p=window.__xyCardPerson;if(!p)return;
+ var black=S("xy_blacklist")||[],i=black.indexOf(p.name);
+ if(i>-1){black.splice(i,1);toast("已移出黑名单")}else{black.push(p.name);toast("已加入黑名单 🚫")}
+ S("xy_blacklist",black);reopenSettings();
+};
+window.xyFriendPinDesktop=function(){
+ var p=window.__xyCardPerson;if(!p)return;
+ var f=ensureRecord(p);if(!f)return;
+ try{
+  if(typeof convState!=="undefined"){
+   convState[f.id]=convState[f.id]||{};
+   convState[f.id].pin=!convState[f.id].pin;
+   convState[f.id].hidden=false;
+   if(typeof saveExtra==="function")saveExtra();
+   toast(convState[f.id].pin?"已置顶聊天 📌（网页版不能在手机桌面建图标，用置顶代替）":"已取消置顶聊天");
+  }
+ }catch(e){}
+ reopenSettings();refreshLists();
+};
+window.xyCancelFriendRequest=function(){
+ var p=window.__xyCardPerson;if(!p)return;
+ clearStatus(p.num);
+ toast("已取消好友申请");
+ try{if(typeof pageStack!=="undefined"&&pageStack.length&&pageStack[pageStack.length-1].title==="朋友设置")pageStack.pop()}catch(e){}
+ reopenCard();refreshLists();
+};
+/* ---- 删除好友：确认 -> 双方通讯录移除 ---- */
+window.xyDeleteFriendConfirm=function(){
+ var p=window.__xyCardPerson;if(!p)return;
+ sheetForm("🗑️ 删除好友",
+  '<p style="line-height:1.9;margin:4px 0 12px">确定删除好友「<b>'+E(remarkOf(p)||p.name)+'</b>」（信仰号 '+E(p.num)+'）吗？<br>'
+  +'删除后双方通讯录都不再显示对方，这个会话会隐藏，聊天记录保留在本机；想再加好友需要重新发送申请、对方同意。</p>'
+  +'<button class="btn danger" style="padding:14px 8px;font-size:17px" onclick="xyDeleteFriendDo()">删除好友</button>');
+};
+function applyDeleted(num,notify){
+ var c=contactByNum(num),id=c?c.id:("u"+num);
+ clearStatus(num);
+ if(c){
+  c.star=false;c.friendStatus="";
+  if(String(num)==="88888888"&&!isFounderMe()){c.founderContact=false;c.invitedByFounder=false}
+  try{if(typeof xySaveFriends==="function")xySaveFriends()}catch(e){}
+ }
+ try{
+  if(typeof convState!=="undefined"){
+   convState[id]=convState[id]||{};
+   convState[id].hidden=true;convState[id].pin=false;
+   if(typeof saveExtra==="function")saveExtra();
+  }
+  if(typeof unread!=="undefined")unread[id]=0;
+  if(typeof saveAll==="function")saveAll();
+ }catch(e){}
+ if(notify)sendEntry(num,{type:"friend_delete",text:"已删除好友"});
+ refreshLists();
+}
+window.xyDeleteFriendDo=function(){
+ var p=window.__xyCardPerson;if(!p)return;
+ if(statusOf(p.num)!=="friend"){toast("还不是好友，不用删除");closeLogin();return}
+ applyDeleted(p.num,true);
+ closeLogin();
+ toast("已删除好友「"+(remarkOf(p)||p.name)+"」，通讯录已移除 ✓");
+ try{
+  if(typeof pageStack!=="undefined"){pageStack.length=0;if(typeof showPage==="function")showPage()}
+  if(typeof switchTab==="function")switchTab("contacts");
+ }catch(e){}
+ refreshLists();
+};
+/* ---- 对方删除我：本机同步移除（双方通讯录都不再显示） ---- */
+var seenDel={};
+try{(S("xy_friend_del_seen")||[]).forEach(function(m){seenDel[m]=1})}catch(e){}
+function onDeleteEntry(ev,payload){
+ var e=payload;if(!e||!e.mid||e.type!=="friend_delete")return;
+ if(e.toNum&&String(e.toNum)!==myId())return;
+ var from=String(e.fromNum||"");
+ if(!from||from===myId())return;
+ if(from==="official")from="88888888";
+ if(seenDel[e.mid])return;
+ seenDel[e.mid]=1;S("xy_friend_del_seen",Object.keys(seenDel).slice(-200));
+ if(statusOf(from)!=="friend"&&statusOf(from)!=="pending_out"&&statusOf(from)!=="pending_in")return;
+ var name=(contactByNum(from)||{}).name||e.fromName||"对方";
+ applyDeleted(from,false);
+ toast("「"+name+"」已删除好友关系，通讯录已移除");
+}
+var listeningDel={};
+function listenDel(){
+ var id=myId();if(!id||id==="guest")return;
+ if(listeningDel[id])return;listeningDel[id]=1;
+ try{xyRT("xy-user-"+id,onDeleteEntry)}catch(e){}
+}
+listenDel();setInterval(listenDel,5000);
+window.__xyFriendSettingsState=function(){
+ var p=window.__xyCardPerson;
+ return {person:p?p.num:null,status:p?statusOf(p.num):null};
+};
+})();
+</script>
+
 </body></html>
