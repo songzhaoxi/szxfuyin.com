@@ -14448,7 +14448,7 @@ function css(){
  document.head.appendChild(st);
 }
 window.XY_WEB_VERSION="3.0.59";
-/* v3.0.59 翻转摄像头修复:deviceId选后置+先停旧轨再开+失败回退不黑屏;v3.0.58 通话画面:全屏/小屏切换,小画面拖动移动/双指与按钮缩放/点击互换,控件不遮挡。
+/* v3.0.60 翻转深修:先停旧轨逐颗deviceId轮换+同颗弃用+诊断小字;v3.0.59 翻转摄像头修复:deviceId选后置+先停旧轨再开+失败回退不黑屏;v3.0.58 通话画面:全屏/小屏切换,小画面拖动移动/双指与按钮缩放/点击互换,控件不遮挡。
    v3.0.57 通话卡死修复:挂断/超时/权限申请中挂断全部清理,看门狗强制退出,常驻强制结束按钮。
    v3.0.56 版本同步:冷开后查最新版,两台不一样时提示同步,不再各停旧版 */
 (function(){
@@ -15331,73 +15331,100 @@ async function xyCallFlip46(){
  if(!xyCall||!xyCall.camOn){toast("先打开摄像头再翻转");return}
  if(xyCall.flipping)return;xyCall.flipping=true;
  var cur=xyCall.facing||"user",next=cur==="user"?"environment":"user";
- var genF=xyCall.gen;
+ var genF=xyCall.gen,diag=[];
  var old=xyCall.stream?xyCall.stream.getVideoTracks()[0]:null;
+ var oldId=null,oldFacing=null;
+ try{var os=old&&old.getSettings?old.getSettings():{};oldId=os.deviceId||null;oldFacing=os.facingMode||null}catch(e){}
  var sender=null;
  if(xyCall.pc)sender=xyCall.pc.getSenders().filter(function(x){return x.track&&x.track.kind==="video"})[0]||null;
  toast(next==="environment"?"正在切换后置摄像头…":"正在切换前置摄像头…");
- async function tryAcquire(facing){
-  /* 1) 按deviceId选另一颗摄像头(权限已给时标签可见) */
+ function shortId(id){return id?String(id).slice(0,6):"无"}
+ function verify(st,label){
+  var t=st&&st.getVideoTracks?st.getVideoTracks()[0]:null;
+  if(!t){diag.push(label+":无轨道");return null}
+  var set={};try{set=t.getSettings?t.getSettings():{}}catch(e){}
+  diag.push(label+":ok id="+shortId(set.deviceId)+" facing="+(set.facingMode||"?"));
+  /* 关键:拿到同一颗摄像头不算翻转成功(旧版video:true兜底会假成功) */
+  if(oldId&&set.deviceId&&set.deviceId===oldId){diag.push(label+":同一颗已弃");st.getTracks().forEach(function(x){x.stop()});return null}
+  if(set.facingMode&&set.facingMode!==next&&label.indexOf("device")<0){diag.push(label+":方向不对已弃");st.getTracks().forEach(function(x){x.stop()});return null}
+  return st;
+ }
+ async function attempt(label,cons){
+  try{var st=await gumTimeout(cons,8000);return verify(st,label)}
+  catch(e){diag.push(label+":"+((e&&e.name)||"Error"));return null}
+ }
+ async function acquireNext(){
+  /* 先枚举记录诊断:标签可能为空,deviceId可能为空 */
+  var cams=[];
   try{
    var devs=await navigator.mediaDevices.enumerateDevices();
-   var cams=devs.filter(function(d){return d.kind==="videoinput"&&d.deviceId});
-   var curId=old&&old.getSettings?old.getSettings().deviceId:null;
-   var pick=null;
-   for(var i=0;i<cams.length;i++){
-    var lab=(cams[i].label||"").toLowerCase();
-    var isBack=/back|rear|environment|后置|背面/.test(lab);
-    var isFront=/front|user|前置|正面|facetime/.test(lab);
-    if(facing==="environment"&&isBack){pick=cams[i];break}
-    if(facing==="user"&&isFront){pick=cams[i];break}
-   }
-   if(!pick&&cams.length>1)pick=cams.filter(function(d){return d.deviceId!==curId})[0]||null;
-   if(pick)return await gumTimeout({video:{deviceId:{exact:pick.deviceId},width:{ideal:1280},height:{ideal:720}},audio:false},12000);
-  }catch(e){}
-  /* 2) facingMode exact -> ideal -> 纯video */
-  try{return await gumTimeout({video:{facingMode:{exact:facing}},audio:false},12000)}catch(e){}
-  try{return await gumTimeout({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false},12000)}catch(e){}
-  return await gumTimeout({video:true,audio:false},12000);
+   cams=devs.filter(function(d){return d.kind==="videoinput"});
+   diag.push("枚举"+cams.length+"颗["+cams.map(function(d,i){return i+":"+(d.label?d.label.slice(0,18):"无标签")+"/"+shortId(d.deviceId)}).join(" ")+"]旧id="+shortId(oldId));
+  }catch(e){diag.push("枚举失败:"+((e&&e.name)||"Error"))}
+  /* 排序:标签匹配方向优先,其次非旧id,其余逐个轮换 */
+  var ordered=cams.slice().sort(function(a,b){
+   function score(d){var lab=(d.label||"").toLowerCase();var back=/back|rear|environment|后置|背面/.test(lab),front=/front|user|前置|正面|facetime/.test(lab);
+    var sc=0;if(next==="environment"&&back)sc-=2;if(next==="user"&&front)sc-=2;if(oldId&&d.deviceId===oldId)sc+=3;return sc}
+   return score(a)-score(b)});
+  for(var i=0;i<ordered.length;i++){
+   if(!ordered[i].deviceId){diag.push("device"+i+":无deviceId跳过");continue}
+   if(oldId&&ordered[i].deviceId===oldId)continue;
+   var st=await attempt("device"+i,{video:{deviceId:{exact:ordered[i].deviceId},width:{ideal:640},height:{ideal:480}},audio:false});
+   if(st)return st;
+   st=await attempt("device"+i+"低清",{video:{deviceId:{exact:ordered[i].deviceId}},audio:false});
+   if(st)return st;
+  }
+  var st2=await attempt("facingExact",{video:{facingMode:{exact:next}},audio:false});if(st2)return st2;
+  st2=await attempt("facingIdeal",{video:{facingMode:{ideal:next},width:{ideal:640},height:{ideal:480}},audio:false});if(st2)return st2;
+  return null;
+ }
+ function showDiag(ok){
+  var txt=(ok?"翻转诊断 ":"翻转失败诊断 ")+diag.join(" | ");
+  try{xyCallSetSub(txt)}catch(e){}
+  var w=$("callWrap");if(w){var d=$("xyFlipDiag");if(!d){d=document.createElement("div");d.id="xyFlipDiag";d.style.cssText="position:absolute;left:8px;right:8px;bottom:8px;z-index:30;font-size:11px;line-height:1.4;color:#ffe9a8;background:rgba(0,0,0,.72);border-radius:8px;padding:6px 8px;word-break:break-all";w.appendChild(d)}d.textContent=txt}
  }
  try{
-  var st=null,err1=null;
-  try{st=await tryAcquire(next)}catch(e){err1=e}
-  if(!st){
-   /* 安卓WebView:前置轨道占着时开后置常报NotReadableError,先停旧视频轨再开 */
-   if(old){try{old.stop()}catch(e){}}
-   await new Promise(function(r){setTimeout(r,350)});
-   st=await tryAcquire(next);
-  }
+  /* 深修:先停旧视频轨释放相机,再开另一颗;音频轨保留 */
+  if(old){try{old.stop()}catch(e){}diag.push("已停旧视频轨")}
+  await new Promise(function(r){setTimeout(r,500)});
+  var st=await acquireNext();
+  if(!st)throw new Error("all camera attempts failed");
   if(!alive(genF)){st.getTracks().forEach(function(t){t.stop()});return}
-  var track=st.getVideoTracks()[0];
-  if(!track)throw new Error("no video track");
-  track.enabled=true;
+  var track=st.getVideoTracks()[0];track.enabled=true;
   if(sender)await sender.replaceTrack(track);
   if(xyCall.stream){
    xyCall.stream.getVideoTracks().forEach(function(t){if(t!==track){xyCall.stream.removeTrack(t);try{t.stop()}catch(e){}}});
    if(xyCall.stream.getVideoTracks().indexOf(track)<0)xyCall.stream.addTrack(track);
   }else xyCall.stream=st;
-  /* 音频轨保留不动,通话不中断 */
   xyCall.facing=next;
   var sv=$("xySelfVideo");
-  if(sv){sv.srcObject=xyCall.stream;sv.style.transform=next==="user"?"scaleX(-1)":"scaleX(1)";var pp=sv.play();if(pp&&pp.catch)pp.catch(function(){})}
-  showSelf();renderControls();
+  if(sv){sv.srcObject=null;sv.srcObject=xyCall.stream;sv.style.transform=next==="user"?"scaleX(-1)":"scaleX(1)";var pp=sv.play();if(pp&&pp.catch)pp.catch(function(){})}
+  showSelf();renderControls();showDiag(true);
   toast(next==="environment"?"已切换后置摄像头":"已切换前置摄像头");
  }catch(e){
-  /* 失败回退:重新拿回原摄像头,不挂断不黑屏 */
-  try{
-   var back=await tryAcquire(cur);
-   if(alive(genF)){
-    var bt=back.getVideoTracks()[0];
-    if(sender&&bt)await sender.replaceTrack(bt);
-    if(xyCall.stream&&bt){
-     xyCall.stream.getVideoTracks().forEach(function(t){if(t!==bt){xyCall.stream.removeTrack(t);try{t.stop()}catch(err){}}});
-     if(xyCall.stream.getVideoTracks().indexOf(bt)<0)xyCall.stream.addTrack(bt);
-    }
-    var sv2=$("xySelfVideo");if(sv2){sv2.srcObject=xyCall.stream;var p2=sv2.play();if(p2&&p2.catch)p2.catch(function(){})}
-    showSelf();
-   }else back.getTracks().forEach(function(t){t.stop()});
-  }catch(e2){}
-  toast("翻转失败，已保持"+(cur==="user"?"前置":"后置")+"摄像头（"+((e&&e.name)||"Error")+"），通话不受影响");
+  diag.push("总失败:"+((e&&e.name)||e.message||"Error"));
+  /* 恢复原摄像头:逐档试,含video:true最后兜底 */
+  var restored=null;
+  var tries=[];
+  if(oldId)tries.push(["恢复device",{video:{deviceId:{exact:oldId}},audio:false}]);
+  tries.push(["恢复facingExact",{video:{facingMode:{exact:cur}},audio:false}]);
+  tries.push(["恢复facingIdeal",{video:{facingMode:{ideal:cur}},audio:false}]);
+  tries.push(["恢复任意",{video:true,audio:false}]);
+  for(var j=0;j<tries.length&&!restored;j++){
+   try{restored=await gumTimeout(tries[j][1],8000);diag.push(tries[j][0]+":ok")}catch(e2){diag.push(tries[j][0]+":"+((e2&&e2.name)||"Error"))}
+  }
+  if(restored&&alive(genF)){
+   var bt=restored.getVideoTracks()[0];
+   if(sender&&bt){try{await sender.replaceTrack(bt)}catch(e3){}}
+   if(xyCall.stream&&bt){
+    xyCall.stream.getVideoTracks().forEach(function(t){if(t!==bt){xyCall.stream.removeTrack(t);try{t.stop()}catch(err){}}});
+    if(xyCall.stream.getVideoTracks().indexOf(bt)<0)xyCall.stream.addTrack(bt);
+   }
+   var sv2=$("xySelfVideo");if(sv2){sv2.srcObject=null;sv2.srcObject=xyCall.stream;sv2.style.transform=cur==="user"?"scaleX(-1)":"scaleX(1)";var p2=sv2.play();if(p2&&p2.catch)p2.catch(function(){})}
+   showSelf();
+  }else if(restored)restored.getTracks().forEach(function(t){t.stop()});
+  showDiag(false);
+  toast("翻转失败，已保持"+(cur==="user"?"前置":"后置")+"摄像头，通话不受影响。诊断小字在通话页下方，截图发来。");
  }finally{if(xyCall)xyCall.flipping=false}
 }
 function xyCallRetry46(){
