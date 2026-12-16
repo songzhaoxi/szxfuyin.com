@@ -14509,6 +14509,13 @@ function renderControls(){
    +'<button class="xyv46-close" onclick="closeCall()">关闭</button>';
   return;
  }
+ if(phase==="permwait"){
+  ctrls.innerHTML=(window.AndroidBridge&&window.AndroidBridge.openAppSettings)
+   ?'<button class="xyv46-close" onclick="AndroidBridge.openAppSettings()">打开手机权限设置</button>':"";
+  bot.innerHTML='<button class="xyv46-retry" onclick="xyCallPermRetry()">允许麦克风，继续</button>'
+   +'<button class="xyv46-close" onclick="closeCall()">关闭</button>';
+  return;
+ }
  if(phase==="incoming"){
   ctrls.innerHTML="";
   bot.innerHTML='<div class="xyv46-big"><button class="xyv46-hang" onclick="xyRejectCall()" aria-label="拒绝">'
@@ -14587,8 +14594,8 @@ async function acquire(video,facing){
  return {stream:await gum(false),video:false};
 }
 function permFailText(video){
- return "麦克风未授权，所以没能接通。请点下面「重新拨打」，手机弹出权限时点「允许」；"
-  +"如果不再弹窗，到手机设置→应用→信仰→权限里把麦克风"+(video?"和相机":"")+"打开，再重新拨打。";
+ return "对方手机已经收到来电，正在等你允许麦克风。点下面「允许麦克风，继续」，手机弹出权限时点「允许」，不用重新拨打；"
+  +"如果不再弹窗，到手机设置→应用→信仰→权限里把麦克风"+(video?"和相机":"")+"打开，回来再点「允许麦克风，继续」。";
 }
 /* ---------- 信令：走对方一直在监听的 xy-user-频道 ---------- */
 function myNum(){try{return String(xyMyNum())}catch(e){return ""}}
@@ -14775,36 +14782,72 @@ function openCall46(id,video){
  startPeer(c,video);
 }
 async function startPeer(c,video){
- var got;
- try{got=await acquire(!!video,"user")}
- catch(e){
-  if(!xyCall)return;
-  if(e&&e.message==="unsupported")
-   xyCallFail("这台设备不支持音视频通话，请换浏览器或更新信仰后再试。");
-  else xyCallFail(permFailText(!!video));
-  return;
- }
- if(!xyCall||xyCall.contact!==c){got.stream.getTracks().forEach(function(t){t.stop()});return}
- xyCall.stream=got.stream;xyCall.camOn=got.video;
- showSelf();renderControls();
- if(got.camFail)xyCallSetSub("摄像头未授权，已先语音呼叫；接通后点摄像头按钮可再开。");
- setupPC();
- got.stream.getTracks().forEach(function(t){xyCall.pc.addTrack(t,got.stream)});
+ /* v3.0.55 根因修复：先发来电邀请让对方手机响铃显示，再申请麦克风。
+    旧版先申请权限，权限没给就直接失败、邀请从未发出，对方手机没任何显示。 */
  sendInvite();
  ringStart(false);
  xyCall.inviteTimer=setInterval(function(){
   if(xyCall&&!xyCall.connected&&!xyCall.accepted)sendInvite();
- },4000);
+ },3000);
+ xyCall.ringCheck=setTimeout(function(){
+  if(xyCall&&!xyCall.connected&&!xyCall.ringing&&xyCall.phase!=="permwait")
+   xyCallSetSub("还没收到对方手机的响铃回执：请确认对方手机已打开信仰、登录的是这个信仰号、网络正常。邀请还在继续发送。");
+ },12000);
  xyCall.timeout=setTimeout(function(){
-  if(xyCall&&!xyCall.connected)
-   xyCallFail("对方暂时没有接听（可能不在线或没看到）。可以重新拨打，或先发消息告诉对方。");
- },45000);
+  if(xyCall&&!xyCall.connected){
+   sig({kind:"bye"});
+   xyCallFail(xyCall.ringing
+    ?"对方手机已收到来电，但暂时没有接听。可以重新拨打，或先发消息告诉对方。"
+    :"对方手机没有收到来电回执（可能没打开信仰、登录的不是这个信仰号，或网络不通）。请让对方打开信仰后重新拨打。");
+  }
+ },60000);
+ await acquireCallerMedia(c,video);
+}
+async function acquireCallerMedia(c,video){
+ var got;
+ try{got=await acquire(!!video,"user")}
+ catch(e){
+  if(!xyCall)return;
+  if(e&&e.message==="unsupported"){
+   sig({kind:"bye"});
+   xyCallFail("这台设备不支持音视频通话，请换浏览器或更新信仰后再试。");
+  }else{
+   /* 权限没给不挂断：对方继续响铃，本机点按钮原地继续 */
+   xyCall.phase="permwait";xyCall.permRole="caller";
+   xyCallSetState("等待你允许麦克风");
+   xyCallSetSub(permFailText(!!video));
+   renderControls();
+  }
+  return;
+ }
+ if(!xyCall||xyCall.contact!==c){got.stream.getTracks().forEach(function(t){t.stop()});return}
+ xyCall.stream=got.stream;xyCall.camOn=got.video;xyCall.phase="calling";
+ showSelf();renderControls();
+ if(got.camFail)xyCallSetSub("摄像头未授权，已先语音呼叫；接通后点摄像头按钮可再开。");
+ else if(xyCall.accepted)xyCallSetSub("对方已接听，正在接通…");
+ else if(xyCall.ringing)xyCallSetSub("对方手机已收到来电，正在响铃，等待接听…");
+ setupPC();
+ got.stream.getTracks().forEach(function(t){xyCall.pc.addTrack(t,got.stream)});
+ if(xyCall.accepted&&!xyCall.offerSent)makeOffer(false);
+}
+async function xyCallPermRetry46(){
+ if(!xyCall||xyCall.phase!=="permwait")return;
+ xyCallSetSub("正在申请麦克风权限，手机弹出时请点「允许」…");
+ if(xyCall.permRole==="callee"){
+  xyCall.phase="incoming";
+  await xyAcceptCall46();
+ }else{
+  xyCall.phase="calling";renderControls();
+  await acquireCallerMedia(xyCall.contact,xyCall.video);
+ }
 }
 /* ---------- 被叫 ---------- */
 function xyIncomingCall46(e){
  if(!e||!e.fromNum)return;
  if(xyCall){
   if(xyCall.callId!==e.callId)sigTo(e.fromNum,e.callId,{kind:"reject",busy:true});
+  else if(xyCall.role==="callee"&&!xyCall.connected)
+   sigTo(e.fromNum,e.callId,{kind:xyCall.phase==="permwait"?"permwait":"ringing"});
   return;
  }
  var c=null;
@@ -14843,10 +14886,18 @@ async function xyAcceptCall46(){
  try{got=await acquire(!!xyCall.video,"user")}
  catch(e){
   if(!xyCall)return;
-  sig({kind:"reject"});
-  xyCallFail(e&&e.message==="unsupported"
-   ?"这台设备不支持音视频通话，请换浏览器或更新信仰后再试。"
-   :permFailText(!!xyCall.video));
+  if(e&&e.message==="unsupported"){
+   sig({kind:"reject"});
+   xyCallFail("这台设备不支持音视频通话，请换浏览器或更新信仰后再试。");
+  }else{
+   /* 被叫权限没给不拒接：告诉主叫等一下，本机点按钮原地继续接听 */
+   xyCall.phase="permwait";xyCall.permRole="callee";
+   sig({kind:"permwait"});
+   xyCallSetState("等待你允许麦克风");
+   xyCallSetSub("点下面「允许麦克风，继续」，手机弹出权限时点「允许」，就会直接接通，不用对方重拨；"
+    +"如果不再弹窗，到手机设置→应用→信仰→权限里把麦克风"+(xyCall.video?"和相机":"")+"打开，回来再点继续。");
+   renderControls();
+  }
   return;
  }
  if(!xyCall)return;
@@ -14879,11 +14930,30 @@ function xyOnCallSignal46(e){
  if(e.callId&&xyCall.callId&&e.callId!==xyCall.callId)return;
  var sigd=e.signal;
  if(sigd.kind==="ringing"){
-  if(xyCall.role==="caller")xyCallSetState("等待对方接受邀请");
+  if(xyCall.role==="caller"){
+   xyCall.ringing=true;clearTimeout(xyCall.ringCheck);
+   if(xyCall.phase!=="permwait"){
+    xyCallSetState("等待对方接受邀请");
+    xyCallSetSub("对方手机已收到来电，正在响铃，等待接听…");
+   }
+  }
+ }else if(sigd.kind==="permwait"){
+  if(xyCall.role==="caller"){
+   xyCall.ringing=true;
+   xyCallSetState("等待对方允许麦克风");
+   xyCallSetSub("对方已看到来电，正在允许麦克风权限，请稍等，不要挂断。");
+  }
  }else if(sigd.kind==="accept"){
   if(xyCall.role!=="caller")return;
-  xyCall.accepted=true;clearInterval(xyCall.inviteTimer);ringStop();
-  xyCallSetState("正在接通…");xyCallWave(true);
+  xyCall.accepted=true;xyCall.ringing=true;clearInterval(xyCall.inviteTimer);ringStop();
+  xyCallWave(true);
+  if(!xyCall.pc){
+   /* 主叫还没拿到麦克风：先记下已接听，权限一给立刻发 offer */
+   xyCallSetState("对方已接听");
+   if(xyCall.phase==="permwait")xyCallSetSub("对方已经接听了，就等你允许麦克风：点下面「允许麦克风，继续」马上接通。");
+   return;
+  }
+  xyCallSetState("正在接通…");
   if(!xyCall.offerSent)makeOffer(false);
   else if(!xyCall.connected&&Date.now()-(xyCall.offerAt||0)>4000)makeOffer(false);
  }else if(sigd.kind==="offer"){
@@ -15019,7 +15089,7 @@ function cleanup(){
  ringStop();
  if(!xyCall)return;
  clearInterval(xyCall.timer);clearInterval(xyCall.inviteTimer);clearInterval(xyCall.acceptTimer);
- clearTimeout(xyCall.timeout);clearTimeout(xyCall.discTimer);
+ clearTimeout(xyCall.timeout);clearTimeout(xyCall.discTimer);clearTimeout(xyCall.ringCheck);
  if(xyCall.rec){try{xyCall.rec.stop()}catch(e){}}
  if(xyCall.stream)xyCall.stream.getTracks().forEach(function(t){t.stop()});
  if(xyCall.camStream)xyCall.camStream.getTracks().forEach(function(t){t.stop()});
@@ -15101,6 +15171,7 @@ setGlobal("xyCallSpeaker",xyCallSpeaker46);
 setGlobal("xyCallFlip",xyCallFlip46);
 setGlobal("xyCallShrink",xyCallShrink);
 setGlobal("xyCallRetry",xyCallRetry46);
+setGlobal("xyCallPermRetry",xyCallPermRetry46);
 setGlobal("xyStartListening",xyStartListening46);
 if(typeof window.xyCardCall==="function")window.xyCardCall=xyCardCall46;
 setTimeout(xyStartListening46,600);
