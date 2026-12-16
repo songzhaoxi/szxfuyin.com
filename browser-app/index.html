@@ -14440,6 +14440,7 @@ function css(){
 /* ---------- 铃声（真发声，可停） ---------- */
 var ringCtx=null,ringTimer=null;
 function ringStart(incoming){
+ if(window.xyRing47){window.xyRing47.start(incoming);return}
  ringStop();
  try{
   var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -14460,6 +14461,7 @@ function ringStart(incoming){
  }catch(e){}
 }
 function ringStop(){
+ if(window.xyRing47)window.xyRing47.stop();
  if(ringTimer){clearInterval(ringTimer);ringTimer=null}
  if(ringCtx){try{ringCtx.close()}catch(e){}ringCtx=null}
  if(navigator.vibrate)try{navigator.vibrate(0)}catch(e){}
@@ -15109,5 +15111,319 @@ document.addEventListener("visibilitychange",function(){
 })();
 </script>
 
+
+<script>
+/* ===== v3.0.47 消息语音通知 + 提示音/来电铃声/自定义歌曲（2026-12-16）=====
+   来消息：提示音 + 震动 + 语音播报谁发来什么（可关）；来电：所选铃声/歌曲循环响；
+   设置→通知设置 里选提示音、来电铃声，可上传自己手机里的任何歌曲当铃声。 */
+(function(){
+"use strict";
+var DEF={voiceNotify:true,voiceNotifyContent:true,notifyTone:"dingdong",callTone:"grace",customToneName:"",customToneUrl:""};
+Object.keys(DEF).forEach(function(k){if(settings[k]===undefined)settings[k]=DEF[k]});
+function E(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function save(){try{saveAll()}catch(e){try{store("xy_settings",settings)}catch(e2){}}}
+/* ---- 内置旋律（合成真发声，公版诗歌/儿歌旋律） ---- */
+var N={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,G5:783.99,A5:880,C6:1046.5};
+function seq(s){return s.split(" ").map(function(x){var p=x.split(":");return[N[p[0]]||0,parseFloat(p[1]||"1")]})}
+var TONES={
+ dingdong:{name:"叮咚",icon:"🔔",notes:seq("E5:1 C5:1.6"),beat:0.16},
+ bell:{name:"铃铛",icon:"🛎️",notes:seq("A5:0.7 E5:0.7 A5:0.7 E5:1.4"),beat:0.13},
+ bird:{name:"小鸟叫",icon:"🐦",notes:seq("E5:0.5 G5:0.5 E5:0.5 C6:1.2"),beat:0.11},
+ pop:{name:"啵啵",icon:"💧",notes:seq("C5:0.6 G4:0.6 C5:1"),beat:0.12},
+ graceShort:{name:"奇异恩典（短）",icon:"🎵",notes:seq("G4:1 C5:1.5 E5:0.5 C5:1 E5:1 D5:2"),beat:0.2},
+ none:{name:"无声",icon:"🔇",notes:[],beat:0.2}
+};
+var CALL_TONES={
+ grace:{name:"奇异恩典",icon:"🎵",notes:seq("G4:1 C5:1.5 E5:0.5 C5:1 E5:1 D5:2 G4:1 C5:1.5 E5:0.5 C5:1 D5:1 E5:2.5"),beat:0.42},
+ joy:{name:"欢乐颂",icon:"🎶",notes:seq("E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 E4:1.5 D4:0.5 D4:2"),beat:0.36},
+ star:{name:"小星星",icon:"⭐",notes:seq("C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2"),beat:0.36},
+ phone:{name:"经典电话铃",icon:"☎️",notes:seq("A5:0.5 A5:0.5 A5:0.5 A5:0.5 A5:0.5 A5:0.5 A5:0.5 A5:2"),beat:0.16},
+ bellLong:{name:"铃铛长响",icon:"🛎️",notes:seq("E5:1 C5:1 E5:1 C5:1 A4:2 E5:1 C5:1 A4:3"),beat:0.34},
+ custom:{name:"我的歌曲",icon:"🎧",notes:null,beat:0}
+};
+var actx=null,toneTimer=null,toneNodes=[],customAudio=null,customUrlCache=null,vibTimer=null;
+function ctx(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!actx)actx=new AC();if(actx.resume)actx.resume();return actx}catch(e){return null}}
+document.addEventListener("pointerdown",function(){ctx()},{passive:true});
+function playNotes(notes,beat,loop){
+ stopTone();
+ var c=ctx();if(!c||!notes||!notes.length)return 0;
+ var total=notes.reduce(function(a,n){return a+n[1]*beat},0);
+ function once(){
+  if(!actx)return;
+  var t=actx.currentTime+0.03;
+  notes.forEach(function(n){
+   if(!n[0]){t+=n[1]*beat;return}
+   var o=actx.createOscillator(),g=actx.createGain(),d=n[1]*beat;
+   o.type="sine";o.frequency.value=n[0];
+   g.gain.setValueAtTime(0.0001,t);
+   g.gain.exponentialRampToValueAtTime(0.22,t+0.03);
+   g.gain.exponentialRampToValueAtTime(0.0001,t+Math.max(0.08,d-0.02));
+   o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+0.05);
+   toneNodes.push(o);t+=d;
+  });
+ }
+ once();
+ if(loop)toneTimer=setInterval(once,(total+0.9)*1000);
+ return total;
+}
+function customSrc(cb){
+ if(settings.customToneUrl){cb(settings.customToneUrl);return}
+ if(customUrlCache){cb(customUrlCache);return}
+ if(typeof xyIdbGet==="function"){
+  xyIdbGet("xy-custom-tone").then(function(rec){
+   if(rec&&rec.blob){customUrlCache=URL.createObjectURL(rec.blob);cb(customUrlCache)}
+   else cb(null);
+  }).catch(function(){cb(null)});
+ }else cb(null);
+}
+function playCustom(loop,fallback){
+ stopTone();
+ customSrc(function(src){
+  if(!src){if(fallback)fallback();return}
+  try{
+   customAudio=new Audio(src);customAudio.loop=!!loop;customAudio.volume=1;
+   var p=customAudio.play();
+   if(p&&p.catch)p.catch(function(){if(fallback)fallback()});
+  }catch(e){if(fallback)fallback()}
+ });
+}
+function stopTone(){
+ if(toneTimer){clearInterval(toneTimer);toneTimer=null}
+ toneNodes.forEach(function(o){try{o.stop()}catch(e){}});toneNodes=[];
+ if(customAudio){try{customAudio.pause();customAudio.src=""}catch(e){}customAudio=null}
+}
+function playMsgTone(){
+ var id=settings.notifyTone||"dingdong";
+ if(id==="custom"){playCustom(false,function(){playNotes(TONES.dingdong.notes,TONES.dingdong.beat,false)});return}
+ var t=TONES[id]||TONES.dingdong;
+ playNotes(t.notes,t.beat,false);
+}
+function playCallTone(){
+ var id=settings.callTone||"grace";
+ if(id==="custom"){playCustom(true,function(){playNotes(CALL_TONES.grace.notes,CALL_TONES.grace.beat,true)});return}
+ var t=CALL_TONES[id]||CALL_TONES.grace;
+ playNotes(t.notes,t.beat,true);
+}
+/* ---- 语音播报（原生优先，排队逐条读） ---- */
+var speakQueue=[],speaking=false;
+function speakOne(text,done){
+ var clean=String(text||"").replace(/[*#<>]/g,"").slice(0,220);
+ if(!clean){done();return}
+ var finished=false;
+ function fin(){if(!finished){finished=true;done()}}
+ try{
+  if(window.AndroidBridge&&AndroidBridge.speak){
+   AndroidBridge.speak(clean);
+   setTimeout(fin,Math.max(1600,clean.length*260));
+   return;
+  }
+ }catch(e){}
+ try{
+  if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
+   var u=new SpeechSynthesisUtterance(clean);u.lang="zh-CN";u.rate=1;
+   u.onend=fin;u.onerror=fin;
+   speechSynthesis.speak(u);
+   setTimeout(fin,Math.max(2500,clean.length*320));
+   return;
+  }
+ }catch(e){}
+ fin();
+}
+function speakQueuePush(text){
+ speakQueue.push(text);
+ if(speaking)return;
+ speaking=true;
+ (function next(){
+  var t=speakQueue.shift();
+  if(!t){speaking=false;return}
+  speakOne(t,function(){setTimeout(next,250)});
+ })();
+}
+function dndNow(){
+ if(!settings.dnd)return false;
+ try{
+  var now=new Date(),cur=now.getHours()*60+now.getMinutes();
+  function m(s){var p=String(s||"").split(":");return (+p[0]||0)*60+(+p[1]||0)}
+  var a=m(settings.dndStart||"22:00"),b=m(settings.dndEnd||"07:00");
+  return a<=b?(cur>=a&&cur<b):(cur>=a||cur<b);
+ }catch(e){return false}
+}
+function msgDesc(msg){
+ if(!msg)return"发来一条消息";
+ if(msg.kind==="image"||msg.img)return"发来一张图片";
+ if(msg.kind==="video")return"发来一个视频";
+ if(msg.kind==="voice"||msg.voice)return"发来一条语音消息";
+ if(msg.kind==="location")return"发来一个位置";
+ if(msg.kind==="redpacket")return"发来一个红包";
+ var t=String(msg.text||"").trim();
+ if(!t)return"发来一条消息";
+ if(/^https?:\/\//.test(t))return"发来一个链接";
+ return t;
+}
+function notifyIncoming(id,msg){
+ try{
+  if(settings.notify===false||dndNow())return;
+  var inThisChat=(typeof curChat!=="undefined"&&curChat===id&&!document.hidden&&document.getElementById("chatList"));
+  if(inThisChat)return;
+  var name=id;
+  try{var c=(typeof contact==="function")?contact(id):null;if(c&&c.name)name=c.name}catch(e){}
+  if(settings.notifyVibrate!==false&&navigator.vibrate)try{navigator.vibrate([180,90,180])}catch(e){}
+  if(settings.notifySound!==false)playMsgTone();
+  if(settings.voiceNotify){
+   var desc=msgDesc(msg);
+   var text=settings.voiceNotifyContent===false?(name+"发来一条新消息"):(name+"发来消息："+desc);
+   setTimeout(function(){speakQueuePush(text)},650);
+  }
+  if(document.hidden&&window.Notification&&Notification.permission==="granted"){
+   try{new Notification("信仰 · "+name,{body:settings.notifyDetail===false?"你有一条新消息":msgDesc(msg),tag:"xy-msg-"+id})}catch(e){}
+  }
+ }catch(e){}
+}
+/* 挂到所有来消息入口：pushMsg 是聊天/AI/真人/群聊统一落点 */
+if(typeof pushMsg==="function"&&!pushMsg.__xy47){
+ var _pushMsg=pushMsg;
+ var wrapped=function(id,msg){
+  var r=_pushMsg(id,msg);
+  try{if(msg&&msg.from==="them")notifyIncoming(id,msg)}catch(e){}
+  return r;
+ };
+ wrapped.__xy47=true;
+ window.pushMsg=wrapped;
+ try{eval("pushMsg=wrapped")}catch(e){}
+}
+/* ---- 来电铃声接管（v3.0.46 ringStart/ringStop 已转到这里） ---- */
+window.xyRing47={
+ start:function(incoming){
+  this.stop();
+  if(incoming){
+   if(settings.callNotify!==false)playCallTone();
+   if(navigator.vibrate){
+    var pat=function(){try{navigator.vibrate([500,350,500,350,500])}catch(e){}};
+    pat();vibTimer=setInterval(pat,2600);
+   }
+  }else{
+   playNotes([[440,3]],0.34,true);
+  }
+ },
+ stop:function(){
+  stopTone();
+  if(vibTimer){clearInterval(vibTimer);vibTimer=null}
+  if(navigator.vibrate)try{navigator.vibrate(0)}catch(e){}
+ }
+};
+/* 来电语音报名字 */
+if(typeof window.xyIncomingCall==="function"&&!window.xyIncomingCall.__xy47){
+ var _incoming=window.xyIncomingCall;
+ var wrappedIn=function(e){
+  var r=_incoming(e);
+  try{
+   if(settings.voiceNotify&&e&&e.fromName){
+    setTimeout(function(){speakQueuePush(e.fromName+(e.video?"邀请你视频通话":"邀请你语音通话"))},700);
+   }
+  }catch(err){}
+  return r;
+ };
+ wrappedIn.__xy47=true;
+ window.xyIncomingCall=wrappedIn;
+ try{eval("xyIncomingCall=wrappedIn")}catch(e){}
+}
+/* ---- 设置页：通知设置（保留原有全部开关 + 语音/铃声/歌曲） ---- */
+function swRow(label,sub,key){
+ return '<div class="kv"><span><b>'+label+'</b>'+(sub?'<br><small class="muted">'+sub+'</small>':"")
+  +'</span><button class="switch '+(settings[key]?"on":"")+'" onclick="xyShotToggle(\''+key+'\',\'openNotifySettings\')"></button></div>';
+}
+function toneRows(map,curKey,fn){
+ return Object.keys(map).map(function(id){
+  var t=map[id],on=settings[curKey]===id;
+  var label=t.name+(id==="custom"&&settings.customToneName?"（"+settings.customToneName+"）":"");
+  return '<div class="kv"><span>'+t.icon+' <b>'+E(label)+'</b>'+(on?' <small style="color:#07c160">使用中</small>':"")
+   +'</span><span><button class="btn light" style="padding:7px 14px" onclick="'+fn+'(\''+id+'\',true)">试听</button> '
+   +'<button class="btn '+(on?"light":"gold")+'" style="padding:7px 14px" onclick="'+fn+'(\''+id+'\',false)">'+(on?"已选":"选用")+'</button></span></div>';
+ }).join("");
+}
+window.xyPickMsgTone=function(id,preview){
+ if(preview){
+  if(id==="custom")playCustom(false,function(){toast("还没有自定义歌曲，先在下面添加")});
+  else if(TONES[id])playNotes(TONES[id].notes,TONES[id].beat,false);
+  return;
+ }
+ settings.notifyTone=id;save();toast("消息提示音已设为「"+(id==="custom"?"我的歌曲":TONES[id].name)+"」✓");
+ if(typeof pageStack!=="undefined"&&pageStack.length)pageStack.pop();
+ window.openNotifySettings();
+};
+window.xyPickCallTone=function(id,preview){
+ if(preview){
+  if(id==="custom")playCustom(false,function(){toast("还没有自定义歌曲，先在下面添加")});
+  else if(CALL_TONES[id]){playNotes(CALL_TONES[id].notes,CALL_TONES[id].beat,false);toast("试听中，点「停止试听」可停")}
+  return;
+ }
+ settings.callTone=id;save();toast("来电铃声已设为「"+(id==="custom"?"我的歌曲":CALL_TONES[id].name)+"」✓");
+ if(typeof pageStack!=="undefined"&&pageStack.length)pageStack.pop();
+ window.openNotifySettings();
+};
+window.xyStopTonePreview=function(){stopTone();toast("已停止")};
+window.xyVoiceNotifyTest=function(){
+ speakQueuePush("语音通知试听：小信发来消息，家人平安，今天一起读经祷告。");
+};
+window.xyCustomToneFile=function(input){
+ var f=input&&input.files&&input.files[0];
+ if(!f)return;
+ function done(){
+  settings.customToneName=f.name.replace(/\.[^.]+$/,"").slice(0,30);
+  settings.customToneUrl="";settings.callTone="custom";save();
+  customUrlCache=null;
+  toast("歌曲「"+settings.customToneName+"」已设为来电铃声 ✓");
+  if(typeof pageStack!=="undefined"&&pageStack.length)pageStack.pop();
+  window.openNotifySettings();
+ }
+ if(typeof xyIdbPut==="function"){
+  xyIdbPut({id:"xy-custom-tone",blob:f,name:f.name,time:Date.now()}).then(done).catch(function(){toast("歌曲保存失败，换一首小一点的试试")});
+ }else toast("这台设备不支持保存歌曲");
+};
+window.xyCustomToneUrlSave=function(){
+ var inp=document.getElementById("xyToneUrl");
+ var url=inp?inp.value.trim():"";
+ if(!/^https?:\/\//.test(url)){toast("请粘贴歌曲的网址链接");return}
+ settings.customToneUrl=url;settings.customToneName="网络歌曲";settings.callTone="custom";save();
+ toast("网络歌曲已设为来电铃声 ✓");
+ if(typeof pageStack!=="undefined"&&pageStack.length)pageStack.pop();
+ window.openNotifySettings();
+};
+window.openNotifySettings=function(){
+ openPage("通知设置",
+  '<div class="card"><p><b>🗣️ 语音通知</b></p>'
+  +swRow("语音播报新消息","谁发来什么，直接读给你听","voiceNotify")
+  +swRow("读出消息内容","关掉后只报谁发来消息","voiceNotifyContent")
+  +'<div class="kv"><span>试听语音通知</span><button class="btn gold" style="padding:8px 16px" onclick="xyVoiceNotifyTest()">▶ 试听</button></div></div>'
+  +'<div class="card"><p><b>🔔 消息提示音</b></p>'
+  +toneRows(Object.assign({},TONES,{custom:{name:"我的歌曲",icon:"🎧"}}),"notifyTone","xyPickMsgTone")
+  +'</div>'
+  +'<div class="card"><p><b>📞 来电铃声（视频/语音通话）</b></p>'
+  +toneRows(CALL_TONES,"callTone","xyPickCallTone")
+  +'<div class="kv"><span>停止试听</span><button class="btn light" style="padding:8px 16px" onclick="xyStopTonePreview()">⏹ 停止</button></div></div>'
+  +'<div class="card"><p><b>🎧 添加自己的歌曲当铃声</b></p>'
+  +'<p class="muted">选手机里的任何音乐文件（mp3 等），保存后自动设为来电铃声；消息提示音也可以选「我的歌曲」。</p>'
+  +'<label class="btn gold" style="display:block;text-align:center;padding:13px;cursor:pointer">📁 选择歌曲文件<input type="file" accept="audio/*" style="display:none" onchange="xyCustomToneFile(this)"></label>'
+  +'<div style="display:flex;gap:8px;margin-top:10px"><input id="xyToneUrl" placeholder="或粘贴歌曲网址链接" value="'+E(settings.customToneUrl||"")+'" style="flex:1;padding:11px;border:1px solid #ddd;border-radius:10px">'
+  +'<button class="btn light" onclick="xyCustomToneUrlSave()">保存</button></div></div>'
+  +'<div class="card">'
+  +swRow("🔔 新消息通知","收到消息时提醒","notify")
+  +swRow("🔊 通知声音","新消息播放提示音","notifySound")
+  +swRow("📳 通知震动","新消息震动提醒","notifyVibrate")
+  +swRow("👀 显示消息详情","通知里显示消息内容","notifyDetail")
+  +swRow("🌿 朋友圈通知","点赞评论提醒","momentNotify")
+  +swRow("📹 视频号通知","关注的视频号更新提醒","videoNotify")
+  +swRow("📞 音视频通话通知","来电提醒","callNotify")
+  +swRow("✉️ 邮箱提醒","重要消息邮件提醒","emailRemind")
+  +swRow("📰 新闻提醒","每日精选新闻推送","newsRemind")
+  +swRow("🌙 免打扰时段","时段内不提醒","dnd")
+  +'<div class="kv"><span>免打扰开始</span><input type="time" value="'+E(settings.dndStart||"22:00")+'" onchange="settings.dndStart=this.value;saveAll()"></div>'
+  +'<div class="kv"><span>免打扰结束</span><input type="time" value="'+E(settings.dndEnd||"07:00")+'" onchange="settings.dndEnd=this.value;saveAll()"></div></div>'
+  +'<div class="group">'+grow("🔔","#e53935","系统通知权限","申请手机系统通知授权","requestAuth('notify')")
+  +grow("📬","#f57c00","通知中心","查看全部通知","openNotifications()")+"</div>");
+};
+window.xyNotify47={notifyIncoming:notifyIncoming,playMsgTone:playMsgTone,playCallTone:playCallTone,stopTone:stopTone};
+})();
+</script>
 
 </body></html>
