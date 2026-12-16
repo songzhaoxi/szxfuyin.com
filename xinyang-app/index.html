@@ -14397,7 +14397,13 @@ function css(){
  st.textContent=
  "#callWrap{background:#111;padding:0!important}"+
  "#callWrap.xyv46min{inset:auto!important;right:12px;bottom:86px;width:148px;height:208px;border-radius:16px;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.5);z-index:190}"+
- "#callWrap.xyv46min .xyv46-ctrls,#callWrap.xyv46min .xyv46-bottom,#callWrap.xyv46min .xyv46-center,#callWrap.xyv46min .xyv46-sub,#callWrap.xyv46min .xyv46-type{display:none!important}"+
+ "#callWrap.xyv46min .xyv46-ctrls,#callWrap.xyv46min .xyv46-bottom,#callWrap.xyv46min .xyv46-center,#callWrap.xyv46min .xyv46-sub,#callWrap.xyv46min .xyv46-type,#callWrap.xyv46min .xyv46-pipbar{display:none!important}"+
+ "#callWrap.xyv46min .xyv46-force{top:6px;right:6px;padding:6px 10px;font-size:13px}"+
+ "#callWrap.xyv46min .xyv46-top{display:none!important}"+
+ ".xyv46-pipbar{position:absolute;left:10px;top:calc(118px + env(safe-area-inset-top));z-index:40;display:flex;flex-direction:column;gap:8px}"+
+ ".xyv46-pipbar button{width:52px;min-height:44px;border:0;border-radius:12px;background:rgba(0,0,0,.48);color:#fff;font-size:14px;font-weight:700;cursor:pointer;padding:6px 2px}"+
+ ".xyv46-pipbar button:active{background:rgba(7,193,96,.75)}"+
+ "#xySelfVideo,#xyRemoteVideo{touch-action:none}"+
  ".xyv46{position:relative;width:100%;height:100%;overflow:hidden;background:linear-gradient(180deg,#3a3f47,#17191d);color:#fff;font-family:inherit}"+
  ".xyv46 video{position:absolute;object-fit:cover;background:#222}"+
  "#xyRemoteVideo{inset:0;width:100%;height:100%;display:none}"+
@@ -14441,8 +14447,9 @@ function css(){
  "@media (max-height:700px){.xyv46-center{top:11%}.xyv46-ctrl .cir{width:62px;height:62px}.xyv46-hang,.xyv46-accept{width:66px;height:66px}.xyv46-ctrls{bottom:calc(104px + env(safe-area-inset-bottom))}}";
  document.head.appendChild(st);
 }
-window.XY_WEB_VERSION="3.0.57";
-/* v3.0.57 通话卡死修复:挂断/超时/权限申请中挂断全部清理,看门狗强制退出,常驻强制结束按钮。
+window.XY_WEB_VERSION="3.0.58";
+/* v3.0.58 通话画面:全屏/小屏切换,小画面拖动移动/双指与按钮缩放/点击互换,控件不遮挡。
+   v3.0.57 通话卡死修复:挂断/超时/权限申请中挂断全部清理,看门狗强制退出,常驻强制结束按钮。
    v3.0.56 版本同步:冷开后查最新版,两台不一样时提示同步,不再各停旧版 */
 (function(){
  function cmp(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<3;i++){var d=(parseInt(x[i])||0)-(parseInt(y[i])||0);if(d)return d}return 0}
@@ -14522,12 +14529,21 @@ function xyCallUI(c,video,stateText){
   +'<div class="xyv46-sub" id="xyCallSub"></div>'
   +'<div class="xyv46-type" id="xyCallType"><input id="xyCallText" placeholder="也可以打字和 TA 说话">'
   +'<button onclick="xyCallSendText()">发送</button></div>'
+  +'<div class="xyv46-pipbar" id="xyPipBar">'
+  +'<button id="xyPipFullBtn" onclick="xyCallToggleMin()" aria-label="全屏小屏切换">小屏</button>'
+  +'<button onclick="xyCallPipZoom(1)" aria-label="放大画面">＋放大</button>'
+  +'<button onclick="xyCallPipZoom(-1)" aria-label="缩小画面">－缩小</button>'
+  +'<button onclick="xyCallSwapPip()" aria-label="大小画面互换">互换</button></div>'
   +'<div class="xyv46-ctrls" id="xyCallCtrls"></div>'
   +'<div class="xyv46-bottom" id="xyCallBottom"></div>'
   +'</div>';
  w.classList.add("on");
- var sv=$("xySelfVideo");
- if(sv)sv.onclick=function(){var r=rootEl();if(r&&xyCall&&xyCall.connected)r.classList.toggle("swap")};
+ attachPipGestures($("xySelfVideo"));
+ attachPipGestures($("xyRemoteVideo"));
+ w.onclick=function(e){
+  if(w.classList.contains("xyv46min")&&!(e.target&&e.target.closest&&e.target.closest("button")))
+   xyCallToggleMin(false);
+ };
  var inp=$("xyCallText");
  if(inp)inp.addEventListener("keydown",function(e){if(e.key==="Enter")xyCallSendText()});
  renderControls();
@@ -14593,11 +14609,123 @@ function xyCallStartTimer(){
   if(t&&xyCall)t.textContent=fmtT(Math.floor((Date.now()-xyCall.startAt)/1000));
  };
  tick();xyCall.timer=setInterval(tick,500);
+ applyPipLayout();
 }
-function xyCallShrink(){
+function xyCallShrink(){xyCallToggleMin()}
+/* ---------- v3.0.58 画面全屏/小屏/拖动/缩放/互换 ---------- */
+function pipState(){
+ if(!xyCall)return null;
+ if(!xyCall.pip)xyCall.pip={x:null,y:null,w:104,swap:false};
+ return xyCall.pip;
+}
+function clampPip(){
+ var r=rootEl(),pip=pipState();if(!r||!pip)return;
+ var W=r.clientWidth||360,H=r.clientHeight||640;
+ pip.w=Math.max(72,Math.min(pip.w,Math.min(240,W*0.62)));
+ var h=pip.w*1.42;
+ if(pip.x==null)pip.x=W-pip.w-12;
+ if(pip.y==null)pip.y=64;
+ pip.x=Math.max(6,Math.min(pip.x,W-pip.w-6));
+ /* 小画面不压底部麦克风/扬声器/相机/挂断控件区 */
+ pip.y=Math.max(56,Math.min(pip.y,Math.max(56,H-h-212)));
+}
+function smallVideoEl(){var pip=pipState();return pip&&pip.swap?$("xyRemoteVideo"):$("xySelfVideo")}
+function applyPipLayout(){
+ var r=rootEl(),sv=$("xySelfVideo"),rv=$("xyRemoteVideo"),pip=pipState();
+ if(!r||!sv||!rv)return;
+ r.classList.toggle("swap",!!(pip&&pip.swap));
+ [sv,rv].forEach(function(v){
+  v.style.left="";v.style.top="";v.style.right="";v.style.width="";
+  v.style.height="";v.style.borderRadius="";v.style.zIndex="";
+ });
+ var w=$("callWrap");
+ if(w&&w.classList.contains("xyv46min")){
+  var big=pip&&pip.swap?sv:rv,small=pip&&pip.swap?rv:sv;
+  big.style.left="0";big.style.top="0";big.style.width="100%";big.style.height="100%";
+  if(big.srcObject)big.style.display="block";
+  small.style.display="none";
+  return;
+ }
+ if(!xyCall||!xyCall.connected||!pip)return;
+ clampPip();
+ var small=smallVideoEl();
+ if(!small||!small.srcObject)return;
+ small.style.display="block";
+ small.style.left=pip.x+"px";small.style.top=pip.y+"px";small.style.right="auto";
+ small.style.width=pip.w+"px";small.style.height=(pip.w*1.42)+"px";
+ small.style.borderRadius="12px";small.style.zIndex="8";
+ small.style.boxShadow="0 4px 18px rgba(0,0,0,.5)";
+}
+function xyCallToggleMin(force){
  var w=$("callWrap");if(!w)return;
- if(w.classList.contains("xyv46min"))w.classList.remove("xyv46min");
- else w.classList.add("xyv46min");
+ var toMin=(force===undefined)?!w.classList.contains("xyv46min"):!!force;
+ w.classList.toggle("xyv46min",toMin);
+ var b=$("xyPipFullBtn");if(b)b.textContent=toMin?"全屏":"小屏";
+ if(toMin)toast("已切到小屏，点小窗口恢复全屏");
+ applyPipLayout();
+ if(!toMin)showSelf();
+}
+function xyCallPipZoom(dir){
+ var pip=pipState();if(!pip)return;
+ pip.w+=dir*28;clampPip();applyPipLayout();
+ toast(dir>0?"画面已放大":"画面已缩小");
+}
+function xyCallSwapPip(){
+ var pip=pipState();if(!pip||!xyCall||!xyCall.connected)return;
+ pip.swap=!pip.swap;
+ applyPipLayout();showSelf();
+ var center=$("xyCallCenter");
+ if(center)center.style.display="none";
+ toast(pip.swap?"已互换：自己大画面，对方小画面":"已互换：对方大画面，自己小画面");
+}
+function attachPipGestures(v){
+ if(!v||v._pipBound)return;v._pipBound=true;
+ var pointers={},drag=null,pinch=null,lastTap=0;
+ v.addEventListener("pointerdown",function(e){
+  if(!xyCall)return;
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ids=Object.keys(pointers);
+  if(ids.length===2){
+   var a=pointers[ids[0]],b=pointers[ids[1]];
+   pinch={d:Math.hypot(a.x-b.x,a.y-b.y),w:pipState()?pipState().w:104};
+   drag=null;
+  }else if(v===smallVideoEl()&&xyCall.connected){
+   var pip=pipState();
+   drag={sx:e.clientX,sy:e.clientY,x:pip.x,y:pip.y,moved:false};
+  }
+  try{v.setPointerCapture(e.pointerId)}catch(err){}
+ });
+ v.addEventListener("pointermove",function(e){
+  if(!pointers[e.pointerId])return;
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ids=Object.keys(pointers),pip=pipState();if(!pip)return;
+  if(pinch&&ids.length>=2){
+   var a=pointers[ids[0]],b=pointers[ids[1]];
+   var d=Math.hypot(a.x-b.x,a.y-b.y);
+   if(pinch.d>0){pip.w=pinch.w*d/pinch.d;clampPip();applyPipLayout()}
+   return;
+  }
+  if(drag){
+   var dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+   if(Math.abs(dx)+Math.abs(dy)>7)drag.moved=true;
+   if(drag.moved){pip.x=drag.x+dx;pip.y=drag.y+dy;clampPip();applyPipLayout()}
+  }
+ });
+ function up(e){
+  var wasDrag=drag&&drag.moved,wasPinch=!!pinch;
+  delete pointers[e.pointerId];
+  if(Object.keys(pointers).length<2)pinch=null;
+  if(drag&&!wasDrag&&!wasPinch&&xyCall&&xyCall.connected&&v===smallVideoEl()){
+   xyCallSwapPip(); /* 点小画面与大画面互换 */
+  }else if(!wasDrag&&!wasPinch&&xyCall&&v!==smallVideoEl()){
+   var now=Date.now();
+   if(now-lastTap<350)xyCallToggleMin(); /* 双击大画面全屏/小屏 */
+   lastTap=now;
+  }
+  drag=null;
+ }
+ v.addEventListener("pointerup",up);
+ v.addEventListener("pointercancel",up);
 }
 function showSelf(){
  var v=$("xySelfVideo"),r=rootEl();if(!v||!xyCall)return;
@@ -14608,9 +14736,10 @@ function showSelf(){
   if(r&&xyCall.connected&&xyCall.video)r.classList.add("self-pip");
   var p=v.play();if(p&&p.catch)p.catch(function(){});
  }else{
-  v.style.display="none";
-  if(r)r.classList.remove("self-full","self-pip","swap");
+  if(!(xyCall&&xyCall.connected&&pipState()&&pipState().swap&&v.srcObject))v.style.display="none";
+  if(r&&!(xyCall&&xyCall.connected))r.classList.remove("self-full","self-pip","swap");
  }
+ applyPipLayout();
 }
 /* ---------- 媒体获取：摄像头失败转语音，不整通话失败 ---------- */
 function gumCons(video,facing,plain){
@@ -14811,6 +14940,7 @@ function setupPC(){
    var center=$("xyCallCenter");
    if(center&&xyCall.connected)center.style.display="none";
   }
+  applyPipLayout();
  };
  pc.onconnectionstatechange=function(){
   if(!xyCall||xyCall.pc!==pc)return;
@@ -15348,6 +15478,9 @@ setGlobal("xyCallShrink",xyCallShrink);
 setGlobal("xyCallRetry",xyCallRetry46);
 setGlobal("xyCallPermRetry",xyCallPermRetry46);
 setGlobal("xyCallForceEnd",function(){forceEnd46("通话已结束",true)});
+setGlobal("xyCallToggleMin",xyCallToggleMin);
+setGlobal("xyCallPipZoom",xyCallPipZoom);
+setGlobal("xyCallSwapPip",xyCallSwapPip);
 setGlobal("xyStartListening",xyStartListening46);
 if(typeof window.xyCardCall==="function")window.xyCardCall=xyCardCall46;
 /* 重开不恢复已结束通话:清掉任何残留通话页 */
