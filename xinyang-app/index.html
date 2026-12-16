@@ -15878,5 +15878,218 @@ window.xyMiniOpenByName=function(name){
 };
 })();
 
+
+/* ===== v3.0.51 信仰浏览器专门页面: 全球开源平台翻页版（2026-12-16）=====
+   创始人命令: 在信仰浏览器里专门建一个页面, 专门接入24个全球开源平台,
+   翻页功能和全部功能都接入。浏览器主页保持极简, 只从小程序专区/小程序中心进入。
+   专门页面: 每页6个共4页, 上一页/下一页/页码, 分类筛选, 平台关键词搜索重新分页,
+   一键全网搜真接口, 打开官网/在该平台搜/复制网址/收藏筛选/研发学习清单增删。 */
+(function(){
+if(window.__xyOpen51)return;window.__xyOpen51=1;
+function E(s){return (typeof esc==="function")?esc(s==null?"":String(s)):String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function LS(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+var P=window.__xyOpenPlatforms||[];
+var DOMESTIC={"Gitee 码云":1,"GitCode":1,"AtomGit":1,"ModelScope 魔搭":1};
+var CATS=["全部","代码托管","AI模型","软件包仓库","学习社区","收藏"];
+var PAGE_SIZE=6;
+var state=window.__xyOpen51State||(window.__xyOpen51State={cat:"全部",filter:"",page:0});
+function catOf(p){var c=p[0]||"";if(c.indexOf("代码托管")>-1)return "代码托管";if(c.indexOf("AI")>-1)return "AI模型";if(c.indexOf("软件包")>-1)return "软件包仓库";return "学习社区"}
+function regionOf(p){return DOMESTIC[p[1]]?"🇨🇳 国内":"🌐 国外"}
+function favs(){var f=LS("xy_open_fav51");return Array.isArray(f)?f:[]}
+function learns(){var f=LS("xy_open_learn51");return Array.isArray(f)?f:[]}
+function filtered(){
+ var q=(state.filter||"").trim().toLowerCase(),fv=favs();
+ return P.map(function(p,i){return{p:p,i:i}}).filter(function(x){
+  if(state.cat==="收藏"&&fv.indexOf(x.p[1])<0)return false;
+  if(state.cat!=="全部"&&state.cat!=="收藏"&&catOf(x.p)!==state.cat)return false;
+  if(q){
+   var hay=(x.p[1]+" "+x.p[3]+" "+catOf(x.p)+" "+regionOf(x.p)+" "+x.p[4]).toLowerCase();
+   if(hay.indexOf(q)<0)return false;
+  }
+  return true;
+ });
+}
+function pageInfo(){
+ var list=filtered(),pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
+ if(state.page>=pages)state.page=pages-1;
+ if(state.page<0)state.page=0;
+ return{list:list,pages:pages,items:list.slice(state.page*PAGE_SIZE,state.page*PAGE_SIZE+PAGE_SIZE)};
+}
+function btn(label,fn,primary){
+ return '<button type="button" onclick="'+fn+'" style="flex:1 1 30%;min-width:96px;min-height:46px;border:0;border-radius:12px;padding:10px 8px;font-size:15px;font-weight:700;cursor:pointer;white-space:normal;word-break:keep-all;'
+ +(primary?"background:#07c160;color:#fff":"background:#eef4ff;color:#12305e")+'">'+label+'</button>';
+}
+function cardHtml(x){
+ var p=x.p,fv=favs(),isFav=fv.indexOf(p[1])>-1;
+ return '<div class="card" data-xy-platform="'+E(p[1])+'" style="margin:0 0 10px;line-height:1.65;box-sizing:border-box;overflow:hidden">'
+ +'<div style="display:flex;gap:10px;align-items:flex-start;min-width:0"><span style="font-size:30px;flex:none;line-height:1.2">'+p[2]+'</span>'
+ +'<span style="flex:1;min-width:0"><b style="font-size:17px;word-break:break-word">'+E(p[1])+'</b>'
+ +'<span style="display:block;margin-top:3px"><span style="display:inline-block;background:#e8f5ee;color:#067a45;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:700;margin-right:6px">'+E(catOf(p))+'</span>'
+ +'<span style="display:inline-block;background:#fff4e5;color:#8a5200;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:700">'+E(regionOf(p))+'</span></span>'
+ +'<small style="display:block;margin-top:6px;color:#444;word-break:break-word">'+E(p[3])+'</small>'
+ +'<small style="display:block;margin-top:4px;color:#888;word-break:break-all">'+E(p[4])+'</small></span></div>'
+ +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'
+ +btn("打开官网","xyOpenGo("+x.i+",0)",1)
+ +btn("在这个平台搜","xyOpenGo("+x.i+",1)",0)
+ +btn("复制网址","xyOpen51Copy("+x.i+")",0)
+ +btn(isFav?"⭐ 已收藏":"☆ 收藏","xyOpen51Fav("+x.i+")",0)
+ +btn("📌 加入学习清单","xyOpen51LearnPlatform("+x.i+")",0)
+ +'</div></div>';
+}
+function chipsHtml(){
+ var fv=favs();
+ return CATS.map(function(c){
+  var on=state.cat===c,label=c==="收藏"?"⭐ 我的收藏（"+fv.length+"）":c;
+  return '<button type="button" onclick="xyOpen51Cat(\''+c+'\')" style="flex:none;min-height:44px;border:0;border-radius:999px;padding:10px 15px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;'
+  +(on?"background:#07c160;color:#fff":"background:#f0f0f0;color:#333")+'">'+E(label)+'</button>';
+ }).join("");
+}
+function pagerHtml(info){
+ var h='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:4px 0 2px">';
+ h+='<button type="button" onclick="xyOpen51Go('+(state.page-1)+')" '+(state.page<=0?"disabled ":"")
+  +'style="min-height:46px;border:0;border-radius:12px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer;'
+  +(state.page<=0?"background:#eee;color:#aaa":"background:#eef4ff;color:#12305e")+'">‹ 上一页</button>';
+ for(var i=0;i<info.pages;i++){
+  h+='<button type="button" onclick="xyOpen51Go('+i+')" aria-label="第'+(i+1)+'页" style="min-width:46px;min-height:46px;border:0;border-radius:12px;padding:10px 12px;font-size:16px;font-weight:800;cursor:pointer;'
+  +(i===state.page?"background:#07c160;color:#fff":"background:#f0f0f0;color:#333")+'">'+(i+1)+'</button>';
+ }
+ h+='<button type="button" onclick="xyOpen51Go('+(state.page+1)+')" '+(state.page>=info.pages-1?"disabled ":"")
+  +'style="min-height:46px;border:0;border-radius:12px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer;'
+  +(state.page>=info.pages-1?"background:#eee;color:#aaa":"background:#eef4ff;color:#12305e")+'">下一页 ›</button></div>'
+  +'<div style="text-align:center;color:#666;font-size:14px;padding:6px 0 10px">第 <b>'+(state.page+1)+'</b> 页 / 共 <b>'+info.pages+'</b> 页 · 当前筛选共 <b>'+info.list.length+'</b> 个平台 · 每页 '+PAGE_SIZE+' 个</div>';
+ return h;
+}
+function learnHtml(){
+ var list=learns();
+ var h='<div class="sec">📌 研发学习清单（'+list.length+'）</div>';
+ if(!list.length)return h+'<div class="card muted" style="line-height:1.7">还没有加入。看到想钻研的平台点「加入学习清单」，或输入功能词点「把关键词加入清单」，每日研发就优先参考这里。</div>';
+ h+='<div style="padding:0 12px">'+list.map(function(x,i){
+  return '<div class="card" data-xy-learn="'+i+'" style="margin:0 0 8px;line-height:1.6;box-sizing:border-box">'
+  +'<b style="word-break:break-word">'+E(x.t)+'</b>'
+  +(x.url?'<br><small style="color:#888;word-break:break-all">'+E(x.url)+'</small>':"")
+  +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'
+  +(x.url?btn("打开","xyOpen51LearnOpen("+i+")",1):"")
+  +btn("删除","xyOpen51LearnDel("+i+")",0)
+  +'</div></div>';
+ }).join("")+'</div>';
+ return h;
+}
+function renderParts(){
+ var info=pageInfo();
+ var listHtml=info.items.length?info.items.map(cardHtml).join("")
+  :'<div class="card muted" style="line-height:1.7">这个筛选下没有平台。换个关键词，或点上面「全部」看全部 24 个。</div>';
+ return{chips:chipsHtml(),list:listHtml,pager:pagerHtml(info),learn:learnHtml(),info:info};
+}
+window.xyOpen51Render=function(){
+ var r=renderParts();
+ var c=document.getElementById("xyOpen51Chips");if(c)c.innerHTML=r.chips;
+ var l=document.getElementById("xyOpen51List");if(l)l.innerHTML=r.list;
+ var pg=document.getElementById("xyOpen51Pager");if(pg)pg.innerHTML=r.pager;
+ var ln=document.getElementById("xyOpen51Learn");if(ln)ln.innerHTML=r.learn;
+ return r;
+};
+window.xyOpenPlatforms=function(){
+ state.cat="全部";state.filter="";state.page=0;
+ var html='<div class="card" style="line-height:1.8;background:linear-gradient(135deg,#004d40,#00897b);color:#fff;box-sizing:border-box">'
+ +'<b style="font-size:19px">🌍 全球开源平台专门页面</b><br><small style="opacity:.95">24 个平台全部接入信仰浏览器：代码托管 8 · AI 模型 3 · 软件包仓库 8 · 学习社区 5。每页 6 个、共 4 页，点页码或上一页/下一页翻页。点左上角「‹ 返回」回到小程序专区。信仰每天从这些平台钻研高级技能，自己开发成品牌产品。</small></div>'
+ +'<div style="padding:0 12px;box-sizing:border-box">'
+ +'<div style="display:flex;flex-wrap:wrap;gap:8px"><input id="xyOpenQ" placeholder="输入想找的功能，如：调音器 / 翻译 / 视频会议" style="flex:1 1 210px;min-width:0;box-sizing:border-box;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:16px">'
+ +'<button type="button" class="btn gold" style="flex:1 1 130px;min-height:48px;white-space:nowrap" onclick="xyOpenSearch()">🔎 一键全网搜</button></div>'
+ +'<button type="button" class="btn light" style="width:100%;min-height:46px;margin-top:8px" onclick="xyOpen51LearnKeyword()">📌 把上面关键词加入研发学习清单</button>'
+ +'<div id="xyOpenOut" style="margin-top:10px"></div>'
+ +'<input id="xyOpen51Filter" placeholder="搜平台：输入 GitHub / 魔搭 / 国内 / AI 等筛选" oninput="xyOpen51Filter(this.value)" style="width:100%;box-sizing:border-box;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin-top:12px">'
+ +'<div id="xyOpen51Chips" style="display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;-webkit-overflow-scrolling:touch"></div>'
+ +'<div id="xyOpen51Pager"></div>'
+ +'<div id="xyOpen51List"></div>'
+ +'<div id="xyOpen51PagerBottom"></div>'
+ +'</div><div id="xyOpen51Learn"></div>'
+ +'<div class="card muted" style="line-height:1.75"><small>一键全网搜真实调用 GitHub / GitLab / Hugging Face / npm 接口，结果点开原项目，连不上会如实提示。其余平台点「在这个平台搜」用同一个功能词去官网搜。收藏和学习清单保存在这台手机本机，换手机需重新收藏。</small></div>';
+ openPage("🌍 全球开源平台",html);
+ var r=window.xyOpen51Render();
+ var b=document.getElementById("xyOpen51PagerBottom");if(b)b.innerHTML=r.pager;
+};
+var _render=window.xyOpen51Render;
+window.xyOpen51Render=function(){var r=_render();var b=document.getElementById("xyOpen51PagerBottom");if(b)b.innerHTML=r.pager;return r};
+window.xyOpen51Go=function(n){var info=pageInfo();state.page=Math.max(0,Math.min(info.pages-1,parseInt(n,10)||0));window.xyOpen51Render();var el=document.getElementById("xyOpen51Chips");if(el&&el.scrollIntoView)try{el.scrollIntoView({block:"start"})}catch(e){}};
+window.xyOpen51Cat=function(c){if(CATS.indexOf(c)<0)c="全部";state.cat=c;state.page=0;window.xyOpen51Render()};
+window.xyOpen51Filter=function(v){state.filter=String(v||"");state.page=0;window.xyOpen51Render()};
+window.xyOpen51Fav=function(i){
+ var p=P[i];if(!p)return;var f=favs(),at=f.indexOf(p[1]);
+ if(at>-1){f.splice(at,1);if(typeof toast==="function")toast("已取消收藏 "+p[1])}
+ else{f.push(p[1]);if(typeof toast==="function")toast("已收藏 "+p[1]+" ⭐")}
+ LS("xy_open_fav51",f);window.xyOpen51Render();
+};
+function addLearn(t,url){
+ t=String(t||"").trim();if(!t)return false;
+ var list=learns();
+ if(list.some(function(x){return x.t===t})) {if(typeof toast==="function")toast("学习清单里已经有了");return false}
+ list.unshift({t:t,url:url||"",at:Date.now()});LS("xy_open_learn51",list.slice(0,100));
+ if(typeof toast==="function")toast("已加入研发学习清单 📌");
+ window.xyOpen51Render();return true;
+}
+window.xyOpen51LearnPlatform=function(i){var p=P[i];if(p)addLearn(p[1]+"（"+catOf(p)+"）",p[4])};
+window.xyOpen51LearnKeyword=function(){
+ var q=((document.getElementById("xyOpenQ")||{}).value||"").trim();
+ if(!q){if(typeof toast==="function")toast("先在上面输入想找的功能");var el=document.getElementById("xyOpenQ");if(el)el.focus();return}
+ addLearn("关键词："+q,"");
+};
+window.xyOpen51LearnDel=function(i){var list=learns();list.splice(i,1);LS("xy_open_learn51",list);window.xyOpen51Render();if(typeof toast==="function")toast("已从学习清单删除")};
+window.xyOpen51LearnOpen=function(i){var x=learns()[i];if(x&&x.url)window.open(x.url,"_blank")};
+window.xyOpen51Copy=function(i){
+ var p=P[i];if(!p)return;var url=p[4];
+ function done(){if(typeof toast==="function")toast("已复制 "+p[1]+" 网址 ✓")}
+ function fallback(){
+  try{
+   var ta=document.createElement("textarea");ta.value=url;ta.style.position="fixed";ta.style.opacity="0";
+   document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();done();
+  }catch(e){if(typeof toast==="function")toast("复制失败，请长按网址复制")}
+ }
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,fallback);
+ else fallback();
+};
+window.__xyOpen51={state:state,filtered:filtered,pageInfo:pageInfo,renderParts:renderParts,favs:favs,learns:learns,catOf:catOf,regionOf:regionOf,PAGE_SIZE:PAGE_SIZE};
+
+/* 浏览器小程序专区入口: 主页保持极简, 只在小程序页顶部加专门入口卡 */
+function injectMiniEntry(){
+ var body=document.getElementById("pageBody");if(!body||body.querySelector("[data-xy-open51-entry]"))return;
+ var t="";try{t=pageStack.length?pageStack[pageStack.length-1].title:""}catch(e){}
+ if(t!=="小程序")return;
+ var b=document.createElement("button");b.type="button";b.setAttribute("data-xy-open51-entry","1");
+ b.setAttribute("aria-label","全球开源平台专门页面，24个平台翻页浏览");
+ b.style.cssText="display:flex;align-items:center;gap:14px;width:calc(100% - 24px);margin:12px;text-align:left;border:0;border-radius:16px;padding:16px;background:linear-gradient(135deg,#004d40,#00897b);color:#fff;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.18);box-sizing:border-box";
+ b.innerHTML='<span style="font-size:36px;flex:none">🌍</span><span style="flex:1;min-width:0"><b style="display:block;font-size:19px">全球开源平台</b><small style="opacity:.92;font-size:13px;line-height:1.5">专门页面 · 24个平台每页6个翻页看 · 分类/搜索/收藏/学习清单</small></span><span style="font-size:22px;flex:none">›</span>';
+ b.onclick=function(){window.xyOpenPlatforms()};
+ if(body.children&&body.children.length>1)body.insertBefore(b,body.children[1]);
+ else body.appendChild(b);
+}
+var _openMini=window.openMini;
+if(typeof _openMini==="function"){
+ window.openMini=function(){var r=_openMini.apply(this,arguments);try{injectMiniEntry()}catch(e){}return r};
+}
+/* 信仰小程序中心原入口保留, 指向同一专门页面; 文案更新为翻页版 */
+var _openPlugins51=window.openPlugins;
+if(typeof _openPlugins51==="function"){
+ window.openPlugins=function(){
+  var r=_openPlugins51.apply(this,arguments);
+  try{
+   var body=document.getElementById("pageBody");
+   var entry=body&&body.querySelector("[data-xy-open49]");
+   if(entry){var sm=entry.querySelector("small");if(sm)sm.textContent="专门页面：24个平台每页6个翻页浏览 · 分类/搜索/收藏/学习清单 · 一键全网搜真结果"}
+  }catch(e){}
+  return r;
+ };
+}
+var _byName51=window.xyMiniOpenByName;
+window.xyMiniOpenByName=function(name){
+ if(name==="全球开源平台"||name==="开源平台"){window.xyOpenPlatforms();return}
+ if(_byName51)return _byName51(name);
+};
+try{
+ [window.MINIS,window.XY_MINIS].forEach(function(a){
+  if(Array.isArray(a)&&!a.some(function(m){return m[0]==="全球开源平台"}))a.push(["全球开源平台","专门页面 · 24个平台翻页","local:open51","🌍"]);
+ });
+}catch(e){}
+})();
+
 </script>
 </body></html>
