@@ -14447,7 +14447,7 @@ function css(){
  "@media (max-height:700px){.xyv46-center{top:11%}.xyv46-ctrl .cir{width:62px;height:62px}.xyv46-hang,.xyv46-accept{width:66px;height:66px}.xyv46-ctrls{bottom:calc(104px + env(safe-area-inset-bottom))}}";
  document.head.appendChild(st);
 }
-window.XY_WEB_VERSION="3.0.69";
+window.XY_WEB_VERSION="3.0.70";
 /* v3.0.62 同步修复:版本标记与version.json对齐(旧标记停在3.0.59,同步完绿条还出现=点了不行);
    点同步强制拉自有域名最新index.html验版本后整页替换,不再只靠原生raw/jsdelivr拉取(大陆易旧缓存/被墙);
    冷开查到新版自动同步一次(防循环),失败在绿条显示真实原因可点重试。
@@ -18818,6 +18818,237 @@ window.xyMiniOpenByName=function(name){
  if(_by69)_by69(name);
 };
 window.__xyLM69={svgLogo:svgLogo,hash:hash,VARIANTS:VARIANTS,PALETTES:PALETTES,INDUSTRIES:INDUSTRIES,STYLES:STYLES};
+})();
+</script>
+
+<script>
+/* ===== v3.0.70 NovaCore Retrieval Lab + 乐乐新歌 + Logo进化（2026-12-17）=====
+今日独一新功能(高级技能第11个): NovaCore Retrieval Lab 星核知识检索实验室。
+方法蒸馏自全球开放平台公开文档(GitHub/Hugging Face/MDN等): BM25精确词检索
++中文双字组余弦找近义说法, RRF(k=60)融合两路排名, 出处引用, 无依据闸门
+不虚构。全部原创代码本地真运行, 资料只存本机不上传。服务 NovaCore Model
+Core 1 知识检索能力域(星核独立产品线, 信仰内仅为现有产品通道)。
+已有更新: 乐乐曲库25->28首(原创/经文谱曲, 查版权防重复); Logo Model
+新增2配色+2行业模板。 */
+(function(){
+"use strict";
+if(window.__xyRetrieval70)return;window.__xyRetrieval70=1;
+function E(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function ls(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+/* ---------- 原创混合检索引擎(JS版, 与Python版同算法) ---------- */
+function tokenize(text){
+ text=String(text||"").toLowerCase();
+ var words=text.match(/[a-z0-9][a-z0-9\-_]*/g)||[];
+ var cjk=(text.match(/[一-鿿]/g)||[]).join("");
+ var out=words.slice();
+ for(var i=0;i<cjk.length-1;i++)out.push(cjk.slice(i,i+2));
+ return out.concat(cjk.split(""));
+}
+function chunkText(text){
+ text=String(text||"").replace(/\s+/g," ").trim().slice(0,20000);
+ if(!text)return[];
+ if(text.length<=420)return[text];
+ var chunks=[],start=0;
+ while(start<text.length){
+  var end=Math.min(start+420,text.length);
+  if(end<text.length){
+   var cut=-1;
+   "。！？.!?；;".split("").forEach(function(c){
+    var p=text.lastIndexOf(c,end-1);if(p>start+210&&p>cut)cut=p;});
+   if(cut>start)end=cut+1;
+  }
+  chunks.push(text.slice(start,end).trim());
+  if(end>=text.length)break;
+  start=Math.max(end-60,start+1);
+ }
+ return chunks.filter(Boolean);
+}
+function buildIndex(docs){
+ var chunks=[];
+ docs.forEach(function(d){
+  chunkText(d.text).forEach(function(piece,i){
+   var tokens={};tokenize(piece).forEach(function(t){tokens[t]=(tokens[t]||0)+1});
+   chunks.push({title:d.title,part:i+1,text:piece,tokens:tokens});
+  });
+ });
+ return chunks;
+}
+function searchIndex(chunks,query,topK){
+ var q=tokenize(String(query||"").slice(0,500));
+ if(!q.length||!chunks.length)return{ok:false,hits:[],answer:"资料库为空或问题为空，未虚构回答。"};
+ var meaningful=q.filter(function(t,i){return t.length>=2&&q.indexOf(t)===i});
+ var found=meaningful.some(function(t){return chunks.some(function(c){return c.tokens[t]})});
+ if(meaningful.length&&!found)return{ok:false,hits:[],answer:"资料中没有找到相关内容，未虚构回答。"};
+ var n=chunks.length,df={},totalLen=0;
+ chunks.forEach(function(c){Object.keys(c.tokens).forEach(function(t){df[t]=(df[t]||0)+1;totalLen+=c.tokens[t]})});
+ var avgLen=totalLen/n||1;
+ function bm25(){
+  var scored=[];
+  chunks.forEach(function(c,idx){
+   var dl=0;Object.keys(c.tokens).forEach(function(t){dl+=c.tokens[t]});
+   var score=0;
+   meaningful.concat(q.filter(function(t){return t.length<2})).forEach(function(t){
+    var tf=c.tokens[t]||0;if(!tf)return;
+    var idf=Math.log(1+(n-(df[t]||0)+0.5)/((df[t]||0)+0.5));
+    score+=idf*tf*2.2/(tf+1.2*(0.25+0.75*(dl||1)/avgLen));
+   });
+   if(score>0)scored.push([score,idx]);
+  });
+  return scored.sort(function(a,b){return b[0]-a[0]}).map(function(x){return x[1]});
+ }
+ function cosine(){
+  var qc={};q.forEach(function(t){qc[t]=(qc[t]||0)+1});
+  var qn=Math.sqrt(Object.keys(qc).reduce(function(s,t){return s+qc[t]*qc[t]},0))||1;
+  var scored=[];
+  chunks.forEach(function(c,idx){
+   var dot=0;Object.keys(qc).forEach(function(t){dot+=qc[t]*(c.tokens[t]||0)});
+   if(dot<=0)return;
+   var norm=Math.sqrt(Object.keys(c.tokens).reduce(function(s,t){return s+c.tokens[t]*c.tokens[t]},0))||1;
+   scored.push([dot/(qn*norm),idx]);
+  });
+  return scored.sort(function(a,b){return b[0]-a[0]}).map(function(x){return x[1]});
+ }
+ var fused={};
+ [bm25(),cosine()].forEach(function(list){
+  list.forEach(function(idx,rank){fused[idx]=(fused[idx]||0)+1/(60+rank+1)});
+ });
+ var best=Object.keys(fused).map(function(k){return[+k,fused[k]]})
+  .sort(function(a,b){return b[1]-a[1]}).slice(0,topK||3);
+ if(!best.length)return{ok:false,hits:[],answer:"资料中没有找到相关内容，未虚构回答。"};
+ var hits=best.map(function(pair,i){
+  var c=chunks[pair[0]];
+  return{title:c.title,part:c.part,score:Math.round(pair[1]*100000)/100000,
+   text:c.text,citation:"["+(i+1)+"] "+c.title+" 第"+c.part+"段"};
+ });
+ return{ok:true,hits:hits,
+  answer:"根据资料："+hits.map(function(h){return h.text.slice(0,120)+" "+h.citation}).join("；")};
+}
+window.__xyRetrieval70Engine={tokenize:tokenize,chunkText:chunkText,
+ buildIndex:buildIndex,searchIndex:searchIndex};
+/* ---------- 界面 ---------- */
+function docs(){return ls("xy_rl70_docs",[])}
+window.xyRL70Add=function(){
+ var title=(document.getElementById("xyRL70Title").value||"未命名资料").trim().slice(0,80);
+ var text=document.getElementById("xyRL70Text").value.trim();
+ if(!text){if(typeof toast==="function")toast("先粘贴资料内容");return}
+ var list=docs();
+ if(list.length>=50){if(typeof toast==="function")toast("资料已达50份上限，先删旧的");return}
+ list.push({title:title,text:text.slice(0,20000),time:Date.now()});
+ ss("xy_rl70_docs",list);
+ if(typeof toast==="function")toast("已存入本机资料库："+title);
+ window.xyRetrieval70();
+};
+window.xyRL70Del=function(i){
+ var list=docs();list.splice(i,1);ss("xy_rl70_docs",list);window.xyRetrieval70();
+};
+window.xyRL70Ask=function(){
+ var q=document.getElementById("xyRL70Q").value.trim();
+ var out=document.getElementById("xyRL70Out");
+ if(!q){out.innerHTML='<div class="card">先输入问题。</div>';return}
+ var chunks=buildIndex(docs());
+ var r=searchIndex(chunks,q,3);
+ if(!r.ok){out.innerHTML='<div class="card">🔍 '+E(r.answer)+'</div>';return}
+ out.innerHTML='<div class="card" style="line-height:1.9"><b>✅ 有出处回答</b><br>'+E(r.answer)+'</div>'
+  +r.hits.map(function(h){
+   return '<div class="card" style="line-height:1.8"><b>'+E(h.citation)+'</b>'
+    +' <small>融合分 '+h.score+'</small><br>'+E(h.text)+'</div>'}).join("");
+};
+window.xyRetrieval70=function(){
+ var list=docs();
+ openPage("🔬 NovaCore Retrieval Lab",
+  '<div class="card" style="background:linear-gradient(135deg,#06281e,#0b1026,#312e81);color:#fff;line-height:1.85">'
+  +'<b style="font-size:18px">🔬 NovaCore Retrieval Lab 星核知识检索实验室</b><br>'
+  +'<small>把你的资料粘贴进来存本机，提问时用 BM25 精确词 + 中文双字组双路检索、RRF 融合排名，给出带出处的回答；资料里没有就如实说没有，不虚构。本地真运行不上传。点顶部「🧩 中心」返回。</small></div>'
+  +'<div class="card" style="line-height:2"><b>📚 加入资料（本机资料库 '+list.length+' 份）</b><br>'
+  +'<input id="xyRL70Title" placeholder="资料标题，如：我的学习笔记" style="width:100%;padding:11px;border:1px solid #ccc;border-radius:10px">'
+  +'<textarea id="xyRL70Text" rows="5" placeholder="粘贴资料全文（最多20000字）" style="width:100%;padding:11px;border:1px solid #ccc;border-radius:10px"></textarea>'
+  +'<button class="btn gold" style="width:100%" onclick="xyRL70Add()">存入本机资料库</button>'
+  +(list.length?list.map(function(d,i){
+    return '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span>📄 '+E(d.title)+' <small>('+d.text.length+'字)</small></span>'
+     +'<button class="btn light" onclick="xyRL70Del('+i+')">删除</button></div>'}).join("")
+   :'<br><small>还没有资料，先粘贴一份试试。</small>')
+  +'</div>'
+  +'<div class="card" style="line-height:2"><b>❓ 按资料提问</b><br>'
+  +'<input id="xyRL70Q" placeholder="如：这份资料里提到的重点是什么" style="width:100%;padding:11px;border:1px solid #ccc;border-radius:10px">'
+  +'<button class="btn gold" style="width:100%;margin-top:8px" onclick="xyRL70Ask()">检索并给出处回答</button>'
+  +'<div id="xyRL70Out"></div></div>');
+};
+/* ---------- 乐乐曲库 25->28（原创/经文谱曲，版权已查） ---------- */
+try{
+ var SONGS=window.XY_FULL_SONGS||{};
+ var CH=[[262,330,392],[349,440,523],[330,392,494],[196,247,294]];
+ var TUNES70=[
+  [[5,6,7,8,7,6,5,3],[5,6,5,3,2,3,5,5],[3,5,6,5,3,2,3,3],[2,3,5,3,2,1,2,1]],
+  [[3,5,6,5,3,2,3,5],[6,8,9,8,6,5,3,2],[3,5,6,5,3,2,1,2],[3,2,1,2,3,3,2,1]],
+  [[8,8,9,10,10,9,8,6],[5,6,8,8,6,5,3,5],[8,8,9,10,10,9,8,6],[5,3,2,3,5,5,3,1]]];
+ function addSong(id,title,sub,cat,beat,tune,verses){
+  if(SONGS[id])return;
+  SONGS[id]={title:title,sub:sub,cat:cat,beat:beat,chords:CH,
+   tune:TUNES70[tune%TUNES70.length],verses:verses};
+ }
+ addSong("friendship70","友谊长存歌","原创歌词旋律 · 完整三段加副歌","中文原创",.42,0,[
+  ["朋友相聚不容易","天南地北心相连","一杯清茶话家常","笑声传遍小院里"],
+  ["岁月匆匆不停留","青丝渐渐变白头","真心相待不改变","患难时候伸援手"],
+  ["愿你前路有光照","愿你心里有平安","无论相隔多遥远","友谊长存不散场"],
+  ["友谊长存友谊长存","手拉手心连心","友谊长存友谊长存","一生一世不分离"]]);
+ addSong("lullaby70","星光摇篮曲","原创摇篮曲 · 完整三段","儿童歌·原创",.5,1,[
+  ["月亮挂在窗外边","星星眨着小眼睛","宝宝闭上小眼睛","妈妈唱着摇篮曲"],
+  ["微风轻轻吹进来","花香飘满小房间","梦里有座彩虹桥","桥的那头是天堂"],
+  ["安睡吧我的宝贝","天使守护在身旁","明天太阳升起来","又是快乐新一天"]]);
+ addSong("psalm150","哈利路亚赞美","诗篇150原创谱曲 · 完整三段加副歌","中文敬拜·经文",.36,2,[
+  ["你们要赞美耶和华","在神的圣所赞美他","在他显能力的穹苍","赞美他的大能作为"],
+  ["用角声赞美他","鼓瑟弹琴赞美他","击鼓跳舞赞美他","丝弦的乐器赞美他"],
+  ["大响的钹赞美他","高声的钹赞美他","凡有气息的都要","赞美耶和华"],
+  ["哈利路亚哈利路亚","赞美耶和华","哈利路亚哈利路亚","赞美耶和华"]]);
+ window.XY_FULL_SONGS=SONGS;
+ window.XY_SONG_COUNT=Object.keys(SONGS).filter(function(id){return id.indexOf("orig_")!==0}).length;
+}catch(e){}
+/* ---------- Logo Model 进化：+2配色 +2行业 ---------- */
+try{
+ if(window.__xyLM69){
+  var P=window.__xyLM69.PALETTES,I=window.__xyLM69.INDUSTRIES;
+  if(!P.some(function(p){return p[0]==="星核金青"}))
+   P.push(["星核金青","#050914","#f5c542","#22d3ee","#ffffff"]);
+  if(!P.some(function(p){return p[0]==="月光银蓝"}))
+   P.push(["月光银蓝","#0f172a","#e2e8f0","#60a5fa","#ffffff"]);
+  ["汽车智能","航天智能"].forEach(function(x){if(I.indexOf(x)<0)I.push(x)});
+ }
+}catch(e){}
+/* ---------- 小程序中心注入（高级技能 10->11） ---------- */
+function inject(){
+ var body=document.getElementById("pageBody");if(!body)return;
+ var wrap=body.querySelector("[data-xy-pro48]");
+ if(wrap){
+  var sec=wrap.querySelector(".sec");
+  if(sec&&sec.textContent.indexOf("高级技能")>-1)sec.textContent="⭐ 高级技能 · 每日更新（11）";
+  var grid=wrap.querySelector("div[style*='grid']")||wrap.children[1];
+  if(grid&&!grid.querySelector("[data-xy-rl70]")){
+   var b=document.createElement("button");b.setAttribute("data-xy-rl70","1");
+   b.setAttribute("onclick","xyRetrieval70()");
+   b.setAttribute("style","text-align:left;background:linear-gradient(135deg,#06281e,#0b1026,#312e81);color:#fff;border:0;border-radius:14px;padding:14px;cursor:pointer;grid-column:1/-1");
+   b.innerHTML='<span style="font-size:28px">🔬</span><b style="display:block;font-size:16px;margin:6px 0 4px">NovaCore Retrieval Lab 星核知识检索实验室</b><small style="opacity:.92;line-height:1.5">今日独一新功能：资料存本机，双路检索融合排名，有出处回答，无依据不虚构</small>';
+   grid.insertBefore(b,grid.firstChild);
+  }
+ }
+ body.querySelectorAll(".card").forEach(function(el){
+  if(el.textContent.indexOf("高级技能 10 个")>-1)
+   el.innerHTML=el.innerHTML.replace("高级技能 <b>10</b> 个","高级技能 <b>11</b> 个");
+ });
+}
+try{
+ [window.MINIS,window.XY_MINIS].forEach(function(a){if(Array.isArray(a)&&!a.some(function(m){return m[0]==="NovaCore Retrieval Lab"}))a.push(["NovaCore Retrieval Lab","高级技能 · 星核知识检索实验室","local:retrieval70","🔬"])});
+ if(window.MINI_TITLES)MINI_TITLES["NovaCore Retrieval Lab"]=1;
+}catch(e){}
+var _op70=window.openPlugins;
+if(typeof _op70==="function"){
+ window.openPlugins=function(){var r=_op70.apply(this,arguments);try{inject()}catch(e){}setTimeout(inject,120);setTimeout(inject,500);return r};
+}
+var _by70=window.xyMiniOpenByName;
+window.xyMiniOpenByName=function(name){
+ if(name==="NovaCore Retrieval Lab"||name==="星核知识检索实验室"||name==="知识检索实验室"){window.xyRetrieval70();return}
+ if(_by70)_by70(name);
+};
 })();
 </script>
 
