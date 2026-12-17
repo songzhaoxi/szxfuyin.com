@@ -12,388 +12,307 @@
   "诗歌",
   "最新热门"
  ],
- "date": "2026-12-16",
- "note": "全球推流:国内(B站/AcFun官方嵌入)+国际合法公开源双节点,自动换节点;不绕平台区域限制/DRM,受限内容走原平台。每日自动更新:App打开/每30分钟/跨日多镜像竞速拉取最新daily.json。2026-12-16共14条:AI漫剧1/电视剧1/讲道0/见证0暂缺,13:35自动重试补齐;误分类6条已下架保留待创始人,不推流不删除。",
+ "date": "2026-12-17",
+ "note": "全球推流:国内(B站/AcFun官方嵌入)+国际合法公开源双节点,自动换节点;不绕平台区域限制/DRM,受限内容走原平台。每日自动更新:App打开/每30分钟/跨日多镜像竞速拉取最新daily.json。2026-12-17共11条:福音短视频1/AI漫剧1/诗歌1/电视剧0/讲道0/见证0暂缺,13:35自动重试补齐;误分类3条已下架保留待创始人,不推流不删除。",
  "syncDomain": "szxfuyin.com",
- "updatedAt": "2026-12-16T09:25:00+08:00",
+ "updatedAt": "2026-12-17T09:25:00+08:00",
  "videos": [
   {
-   "author": "糯米米奇团团子",
+   "author": "AI译片君",
    "category": "福音短视频",
-   "date": "2026-12-16",
+   "date": "2026-12-17",
    "desc": "来自哔哩哔哩的福音短视频，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261216-app-01",
+   "id": "20261217-app-01",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=1351865418&bvid=BV1E6421w7Xt&cid=1471965477&p=1&autoplay=0&danmaku=0&high_quality=1",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=117794544812801&bvid=BV1EEm2zYEsv&cid=44494555397&p=1&autoplay=0&danmaku=0&high_quality=1",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV1E6421w7Xt",
+     "page": "https://www.bilibili.com/video/BV1EEm2zYEsv",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.bilibili.com/video/BV1E6421w7Xt",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=1351865418&bvid=BV1E6421w7Xt&cid=1471965477&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "pageUrl": "https://www.bilibili.com/video/BV1EEm2zYEsv",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117794544812801&bvid=BV1EEm2zYEsv&cid=44494555397&p=1&autoplay=0&danmaku=0&high_quality=1",
    "region": "国内",
    "source": "哔哩哔哩",
    "tags": "#福音短视频",
-   "title": "【耶稣/影视群像】水上灯｜“爱他者因他疯 恨他者为他死”"
+   "title": "为何穆罕默德的天使对耶稣有异议 - Forbidden Gnosis - 中配"
   },
   {
-   "author": "UFC终极格斗冠军赛",
-   "category": "福音短视频",
-   "date": "2026-12-16",
-   "desc": "来自哔哩哔哩的福音短视频，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261216-app-02",
-   "language": "中文",
-   "license": "原平台官方嵌入/链接，保留署名水印",
-   "nodes": [
-    {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=113506053593057&bvid=BV1BMU4YAE79&cid=26832276966&p=1&autoplay=0&danmaku=0&high_quality=1",
-     "name": "国内官方嵌入",
-     "region": "国内"
-    },
-    {
-     "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV1BMU4YAE79",
-     "region": "国内"
-    }
-   ],
-   "pageUrl": "https://www.bilibili.com/video/BV1BMU4YAE79",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=113506053593057&bvid=BV1BMU4YAE79&cid=26832276966&p=1&autoplay=0&danmaku=0&high_quality=1",
-   "region": "国内",
-   "source": "哔哩哔哩",
-   "tags": "#福音短视频",
-   "title": "【UFC309 | 八角笼采访】头条主赛：琼斯表示耶稣深爱着大家，米欧奇已力不从心"
-  },
-  {
-   "author": "十字架-依依",
+   "author": "zzhan8",
    "category": "AI短视频",
-   "date": "2026-12-16",
+   "date": "2026-12-17",
    "desc": "来自哔哩哔哩的AI短视频，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261216-app-03",
+   "id": "20261217-app-02",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=117788773452679&bvid=BV1bhUNzTEsq&cid=44466504136&p=1&autoplay=0&danmaku=0&high_quality=1",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=117794561597365&bvid=BV1J7m2zPEsw&cid=44494687344&p=1&autoplay=0&danmaku=0&high_quality=1",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV1bhUNzTEsq",
+     "page": "https://www.bilibili.com/video/BV1J7m2zPEsw",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.bilibili.com/video/BV1bhUNzTEsq",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117788773452679&bvid=BV1bhUNzTEsq&cid=44466504136&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "pageUrl": "https://www.bilibili.com/video/BV1J7m2zPEsw",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117794561597365&bvid=BV1J7m2zPEsw&cid=44494687344&p=1&autoplay=0&danmaku=0&high_quality=1",
    "region": "国内",
    "source": "哔哩哔哩",
    "tags": "#AI短视频",
-   "title": "这才是AI动画该有的张力！这个片子有趣， 短片《全勤奖》转发至@Walli（蹭热点版！"
+   "title": "#AI短片 #兽人"
   },
   {
-   "author": "AI影视先锋",
+   "author": "云游剧梦AC",
    "category": "AI短视频",
-   "date": "2026-12-16",
+   "date": "2026-12-17",
    "desc": "来自AcFun的AI短视频，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261216-app-04",
+   "id": "20261217-app-03",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac41705737",
+     "embed": "https://www.acfun.cn/player/ac46348552",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac41705737",
+     "page": "https://www.acfun.cn/v/ac46348552",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac41705737",
-   "playUrl": "https://www.acfun.cn/player/ac41705737",
+   "pageUrl": "https://www.acfun.cn/v/ac46348552",
+   "playUrl": "https://www.acfun.cn/player/ac46348552",
    "region": "国内",
    "source": "AcFun",
    "tags": "#AI短视频",
-   "title": "AI叙事动画短片，一切相遇都预留伏笔"
+   "title": "红-图片由AI生成 (11)"
   },
   {
-   "author": "小元漫剧",
+   "author": "小莫漫剧",
    "category": "AI漫剧",
-   "date": "2026-12-16",
-   "desc": "来自AcFun的AI漫剧，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261216-app-05",
+   "date": "2026-12-17",
+   "desc": "来自哔哩哔哩的AI漫剧，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "id": "20261217-app-04",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac48921177",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=117772885558615&bvid=BV1B5yAziE2m&cid=44392319246&p=1&autoplay=0&danmaku=0&high_quality=1",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac48921177",
+     "page": "https://www.bilibili.com/video/BV1B5yAziE2m",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac48921177",
-   "playUrl": "https://www.acfun.cn/player/ac48921177",
+   "pageUrl": "https://www.bilibili.com/video/BV1B5yAziE2m",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117772885558615&bvid=BV1B5yAziE2m&cid=44392319246&p=1&autoplay=0&danmaku=0&high_quality=1",
    "region": "国内",
-   "source": "AcFun",
+   "source": "哔哩哔哩",
    "tags": "#AI漫剧",
-   "title": "【AI漫剧】第4集|拜金前女友看我买车就贴上来，看我作死小能手怎么整蛊她"
+   "title": "AI漫剧"
   },
   {
-   "author": "花园里的cai",
+   "author": "花卷好吃",
    "category": "电影",
-   "date": "2026-12-16",
+   "date": "2026-12-17",
    "desc": "来自哔哩哔哩的电影，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261216-app-06",
-   "language": "英文·中文字幕",
-   "license": "原平台官方嵌入/链接，保留署名水印",
-   "nodes": [
-    {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=116018391290907&bvid=BV1bYFezZELg&cid=35843607340&p=1&autoplay=0&danmaku=0&high_quality=1",
-     "name": "国内官方嵌入",
-     "region": "国内"
-    },
-    {
-     "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV1bYFezZELg",
-     "region": "国内"
-    }
-   ],
-   "pageUrl": "https://www.bilibili.com/video/BV1bYFezZELg",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=116018391290907&bvid=BV1bYFezZELg&cid=35843607340&p=1&autoplay=0&danmaku=0&high_quality=1",
-   "region": "国内",
-   "source": "哔哩哔哩",
-   "tags": "#电影",
-   "title": "【1080p】日本也信仰基督【沉默 Silence.2016】中字"
-  },
-  {
-   "author": "一卜电影",
-   "category": "电影",
-   "date": "2026-12-16",
-   "desc": "来自哔哩哔哩的电影，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261216-app-07",
+   "id": "20261217-app-05",
    "language": "中文配音",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=117784713432737&bvid=BV1JdC9z2Egv&cid=44448484034&p=1&autoplay=0&danmaku=0&high_quality=1",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=3943539&bvid=BV1As411Q7SG&cid=6350710&p=1&autoplay=0&danmaku=0&high_quality=1",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV1JdC9z2Egv",
+     "page": "https://www.bilibili.com/video/BV1As411Q7SG",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.bilibili.com/video/BV1JdC9z2Egv",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117784713432737&bvid=BV1JdC9z2Egv&cid=44448484034&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "pageUrl": "https://www.bilibili.com/video/BV1As411Q7SG",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=3943539&bvid=BV1As411Q7SG&cid=6350710&p=1&autoplay=0&danmaku=0&high_quality=1",
    "region": "国内",
    "source": "哔哩哔哩",
    "tags": "#电影",
-   "title": "【法国翻拍】零时刻 2007 国语配音  高清修复 法国电影 阿加莎克里斯蒂 零点谋杀案"
+   "title": "【BD·1080P】【悬疑/犯罪】白日焰火 国语中字（2014）（柏林完整版）"
   },
   {
-   "author": "影视商店网盘",
-   "category": "电视剧",
-   "date": "2026-12-16",
-   "desc": "来自哔哩哔哩的电视剧，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261216-app-08",
+   "author": "纯爱视界",
+   "category": "电影",
+   "date": "2026-12-17",
+   "desc": "来自哔哩哔哩的电影，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "id": "20261217-app-06",
    "language": "中文配音",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=116636010944366&bvid=BV1xCGd6eErx&cid=38610145003&p=1&autoplay=0&danmaku=0&high_quality=1",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=114495020081073&bvid=BV13MEEzvE2b&cid=29926231616&p=1&autoplay=0&danmaku=0&high_quality=1",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV1xCGd6eErx",
+     "page": "https://www.bilibili.com/video/BV13MEEzvE2b",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.bilibili.com/video/BV1xCGd6eErx",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=116636010944366&bvid=BV1xCGd6eErx&cid=38610145003&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "pageUrl": "https://www.bilibili.com/video/BV13MEEzvE2b",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=114495020081073&bvid=BV13MEEzvE2b&cid=29926231616&p=1&autoplay=0&danmaku=0&high_quality=1",
    "region": "国内",
    "source": "哔哩哔哩",
-   "tags": "#电视剧",
-   "title": "【4K修复】小刀祭  10集 山东台标国语超清版 怀旧国产电视剧"
+   "tags": "#电影",
+   "title": "《大红灯笼高高挂》高清国语中字完整版 - 豆瓣8.8分经典“大雪纷飞没古城，深墙大院要掌灯。三妻四妾死人井，疑是红颜殒葬声。”"
   },
   {
-   "author": "科幻末日解说",
+   "author": "zamhown",
    "category": "动漫动画",
-   "date": "2026-12-16",
+   "date": "2026-12-17",
    "desc": "来自AcFun的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261216-app-09",
+   "id": "20261217-app-07",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac12143556",
+     "embed": "https://www.acfun.cn/player/ac2055820",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac12143556",
+     "page": "https://www.acfun.cn/v/ac2055820",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac12143556",
-   "playUrl": "https://www.acfun.cn/player/ac12143556",
+   "pageUrl": "https://www.acfun.cn/v/ac2055820",
+   "playUrl": "https://www.acfun.cn/player/ac2055820",
    "region": "国内",
    "source": "AcFun",
    "tags": "#动漫动画",
-   "title": "科幻动画短片《杂交繁殖》：一种能把人类转变成机械生命的病毒正在传播···"
+   "title": "治愈·爱情类鼠绘动画《沙》"
   },
   {
-   "author": "bili_3546784211142816",
+   "author": "夜之惩",
    "category": "动漫动画",
-   "date": "2026-12-16",
-   "desc": "来自哔哩哔哩的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261216-app-10",
+   "date": "2026-12-17",
+   "desc": "来自AcFun的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "id": "20261217-app-08",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=114629942448081&bvid=BV1zYTxz3EnE&cid=30333013008&p=1&autoplay=0&danmaku=0&high_quality=1",
+     "embed": "https://www.acfun.cn/player/ac30777113",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV1zYTxz3EnE",
+     "page": "https://www.acfun.cn/v/ac30777113",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.bilibili.com/video/BV1zYTxz3EnE",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=114629942448081&bvid=BV1zYTxz3EnE&cid=30333013008&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "pageUrl": "https://www.acfun.cn/v/ac30777113",
+   "playUrl": "https://www.acfun.cn/player/ac30777113",
    "region": "国内",
-   "source": "哔哩哔哩",
+   "source": "AcFun",
    "tags": "#动漫动画",
-   "title": "2025最新动画大片《万王之王》！耶稣成为救世主的全过程！他被人杀死但三天后又复活了！"
+   "title": "【治愈动画】Love Story"
   },
   {
-   "author": "院子裏有棵柿子樹",
+   "author": "贪狼事务所",
    "category": "诗歌",
-   "date": "2026-12-16",
+   "date": "2026-12-17",
    "desc": "来自哔哩哔哩的诗歌，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261216-app-11",
+   "id": "20261217-app-09",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=116298419804815&bvid=BV1VjX8BBE2z&cid=37008836135&p=1&autoplay=0&danmaku=0&high_quality=1",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=114902723201724&bvid=BV1Dg8wzEEex&cid=31233607548&p=1&autoplay=0&danmaku=0&high_quality=1",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV1VjX8BBE2z",
+     "page": "https://www.bilibili.com/video/BV1Dg8wzEEex",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.bilibili.com/video/BV1VjX8BBE2z",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=116298419804815&bvid=BV1VjX8BBE2z&cid=37008836135&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "pageUrl": "https://www.bilibili.com/video/BV1Dg8wzEEex",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=114902723201724&bvid=BV1Dg8wzEEex&cid=31233607548&p=1&autoplay=0&danmaku=0&high_quality=1",
    "region": "国内",
    "source": "哔哩哔哩",
    "tags": "#诗歌",
-   "title": "【2026 全新專輯單曲搶先收聽】這是我們的敬拜 This Is Our Worship(1080p, h264) (1)"
+   "title": "不停赞美你【Won't Stop Praising】官方歌词版MV"
   },
   {
-   "author": "岳家雨雁",
-   "category": "诗歌",
-   "date": "2026-12-16",
-   "desc": "来自哔哩哔哩的诗歌，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261216-app-12",
-   "language": "中文",
-   "license": "原平台官方嵌入/链接，保留署名水印",
-   "nodes": [
-    {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=1054881978&bvid=BV11n4y1d7pB&cid=1551817178&p=1&autoplay=0&danmaku=0&high_quality=1",
-     "name": "国内官方嵌入",
-     "region": "国内"
-    },
-    {
-     "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV11n4y1d7pB",
-     "region": "国内"
-    }
-   ],
-   "pageUrl": "https://www.bilibili.com/video/BV11n4y1d7pB",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=1054881978&bvid=BV11n4y1d7pB&cid=1551817178&p=1&autoplay=0&danmaku=0&high_quality=1",
-   "region": "国内",
-   "source": "哔哩哔哩",
-   "tags": "#诗歌",
-   "title": "英国音乐老师弹赞美诗 《齐来崇拜》"
-  },
-  {
-   "author": "岩罗Crv",
+   "author": "爱尚网红生活馆",
    "category": "最新热门",
-   "date": "2026-12-16",
-   "desc": "来自哔哩哔哩的最新热门，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261216-app-13",
-   "language": "中文",
-   "license": "原平台官方嵌入/链接，保留署名水印",
-   "nodes": [
-    {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=117754480827085&bvid=BV1uPCvzzEGC&cid=44298866008&p=1&autoplay=0&danmaku=0&high_quality=1",
-     "name": "国内官方嵌入",
-     "region": "国内"
-    },
-    {
-     "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV1uPCvzzEGC",
-     "region": "国内"
-    }
-   ],
-   "pageUrl": "https://www.bilibili.com/video/BV1uPCvzzEGC",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117754480827085&bvid=BV1uPCvzzEGC&cid=44298866008&p=1&autoplay=0&danmaku=0&high_quality=1",
-   "region": "国内",
-   "source": "哔哩哔哩",
-   "tags": "#最新热门",
-   "title": "沈腾·斯内普在霍格沃茨的第一堂课"
-  },
-  {
-   "author": "爆笑办公室Officia😏",
-   "category": "最新热门",
-   "date": "2026-12-16",
+   "date": "2026-12-17",
    "desc": "来自AcFun的最新热门，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "id": "20261216-app-14",
+   "id": "20261217-app-10",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac49080463",
+     "embed": "https://www.acfun.cn/player/ac10246206",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac49080463",
+     "page": "https://www.acfun.cn/v/ac10246206",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac49080463",
-   "playUrl": "https://www.acfun.cn/player/ac49080463",
+   "pageUrl": "https://www.acfun.cn/v/ac10246206",
+   "playUrl": "https://www.acfun.cn/player/ac10246206",
    "region": "国内",
    "source": "AcFun",
    "tags": "#最新热门",
-   "title": "一口气跳完2026热门舞蹈"
+   "title": "热门爆笑视频 萌宝萌宠 国外搞笑视频"
+  },
+  {
+   "author": "李劲松和",
+   "category": "最新热门",
+   "date": "2026-12-17",
+   "desc": "来自AcFun的最新热门，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "id": "20261217-app-11",
+   "language": "中文",
+   "license": "原平台官方嵌入/链接，保留署名水印",
+   "nodes": [
+    {
+     "embed": "https://www.acfun.cn/player/ac47936108",
+     "name": "国内官方嵌入",
+     "region": "国内"
+    },
+    {
+     "name": "原平台",
+     "page": "https://www.acfun.cn/v/ac47936108",
+     "region": "国内"
+    }
+   ],
+   "pageUrl": "https://www.acfun.cn/v/ac47936108",
+   "playUrl": "https://www.acfun.cn/player/ac47936108",
+   "region": "国内",
+   "source": "AcFun",
+   "tags": "#最新热门",
+   "title": "一口气看完热门短剧《萌宝教我当团宠》完整版"
   }
  ]
 }
