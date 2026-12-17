@@ -14447,7 +14447,7 @@ function css(){
  "@media (max-height:700px){.xyv46-center{top:11%}.xyv46-ctrl .cir{width:62px;height:62px}.xyv46-hang,.xyv46-accept{width:66px;height:66px}.xyv46-ctrls{bottom:calc(104px + env(safe-area-inset-bottom))}}";
  document.head.appendChild(st);
 }
-window.XY_WEB_VERSION="3.0.70";
+window.XY_WEB_VERSION="3.0.71";
 /* v3.0.62 同步修复:版本标记与version.json对齐(旧标记停在3.0.59,同步完绿条还出现=点了不行);
    点同步强制拉自有域名最新index.html验版本后整页替换,不再只靠原生raw/jsdelivr拉取(大陆易旧缓存/被墙);
    冷开查到新版自动同步一次(防循环),失败在绿条显示真实原因可点重试。
@@ -19051,5 +19051,92 @@ window.xyMiniOpenByName=function(name){
 };
 })();
 </script>
-
+<script>
+/* ===== v3.0.71 删除全球时钟（2026-12-17 创始人命令：全球时钟不要）=====
+NovaCore World Clock 全球同心时钟已删除：高级技能入口、插件清单、最近使用、
+收藏与版本记录全部清理；已登记已删除不再加回。高级技能 11->10。 */
+(function(){
+"use strict";
+if(window.__xyNoWorldClock71)return;window.__xyNoWorldClock71=1;
+var NAMES={"NovaCore World Clock":1,"全球同心时钟":1,"全球时钟":1};
+function cleanStore(){
+ try{
+  var r=JSON.parse(localStorage.getItem("xy_recent_mini")||"[]");
+  if(Array.isArray(r))localStorage.setItem("xy_recent_mini",JSON.stringify(r.filter(function(x){return x&&!NAMES[x.name]}).slice(0,8)));
+ }catch(e){}
+ try{
+  ["xy_plugin_versions","xy_uninstalled_plugins"].forEach(function(k){
+   var o=JSON.parse(localStorage.getItem(k)||"{}");
+   if(o&&typeof o==="object"){delete o["novacore-world-clock"];delete o["NovaCore World Clock"];localStorage.setItem(k,JSON.stringify(o))}
+  });
+ }catch(e){}
+ try{localStorage.removeItem("xy_wc68_favs")}catch(e){}
+}
+function cleanLists(){
+ [window.MINIS,window.XY_MINIS].forEach(function(a){
+  if(!Array.isArray(a))return;
+  for(var i=a.length-1;i>=0;i--)if(a[i]&&NAMES[a[i][0]])a.splice(i,1);
+ });
+ try{if(window.MINI_TITLES)delete MINI_TITLES["NovaCore World Clock"]}catch(e){}
+}
+function cleanDom(){
+ cleanLists();
+ var body=document.getElementById("pageBody");if(!body)return;
+ body.querySelectorAll("[data-xy-wc68]").forEach(function(el){el.remove()});
+ body.querySelectorAll("button").forEach(function(el){
+  var t=(el.textContent||"").trim();
+  if(t.indexOf("NovaCore World Clock")>-1||t.indexOf("全球同心时钟")>-1)el.remove();
+ });
+ var wrap=body.querySelector("[data-xy-pro48]");
+ if(wrap){
+  var sec=wrap.querySelector(".sec");
+  if(sec&&sec.textContent.indexOf("高级技能")>-1)sec.textContent="⭐ 高级技能 · 每日更新（10）";
+ }
+ body.querySelectorAll(".card").forEach(function(el){
+  if(el.textContent.indexOf("高级技能 11 个")>-1)
+   el.innerHTML=el.innerHTML.replace("高级技能 <b>11</b> 个","高级技能 <b>10</b> 个");
+ });
+ /* 最近使用磁贴残留清理 */
+ body.querySelectorAll("button,div").forEach(function(el){
+  if(el.children.length===0&&(el.textContent||"").trim()==="NovaCore World Clock"){
+   var tile=el.closest("button")||el.parentElement;if(tile)tile.remove();
+  }
+ });
+}
+cleanStore();cleanLists();
+/* 防再次写入最近使用 */
+try{
+ var _set=Storage.prototype.setItem;
+ if(!Storage.prototype.__xyNoWC71){
+  Storage.prototype.__xyNoWC71=1;
+  Storage.prototype.setItem=function(k,v){
+   if(k==="xy_recent_mini"){
+    try{var r=JSON.parse(v||"[]");if(Array.isArray(r))v=JSON.stringify(r.filter(function(x){return x&&!NAMES[x.name]}).slice(0,8))}catch(e){}
+   }
+   return _set.call(this,k,v);
+  };
+ }
+}catch(e){}
+window.xyWorldClock68=function(){
+ cleanStore();cleanDom();
+ if(typeof toast==="function")toast("全球时钟已删除，不再加回");
+ if(typeof window.openPlugins==="function")window.openPlugins();
+};
+var _op71=window.openPlugins;
+if(typeof _op71==="function"){
+ window.openPlugins=function(){
+  var r=_op71.apply(this,arguments);
+  cleanStore();cleanDom();
+  [150,550,1000].forEach(function(ms){setTimeout(function(){cleanStore();cleanDom()},ms)});
+  return r;
+ };
+}
+var _by71=window.xyMiniOpenByName;
+window.xyMiniOpenByName=function(name){
+ if(NAMES[name]){window.xyWorldClock68();return}
+ if(_by71)_by71(name);
+};
+window.__xyDeletedWorldClock71=NAMES;
+})();
+</script>
 </body></html>
