@@ -14447,7 +14447,7 @@ function css(){
  "@media (max-height:700px){.xyv46-center{top:11%}.xyv46-ctrl .cir{width:62px;height:62px}.xyv46-hang,.xyv46-accept{width:66px;height:66px}.xyv46-ctrls{bottom:calc(104px + env(safe-area-inset-bottom))}}";
  document.head.appendChild(st);
 }
-window.XY_WEB_VERSION="3.0.71";
+window.XY_WEB_VERSION="3.0.72";
 /* v3.0.62 同步修复:版本标记与version.json对齐(旧标记停在3.0.59,同步完绿条还出现=点了不行);
    点同步强制拉自有域名最新index.html验版本后整页替换,不再只靠原生raw/jsdelivr拉取(大陆易旧缓存/被墙);
    冷开查到新版自动同步一次(防循环),失败在绿条显示真实原因可点重试。
@@ -19138,5 +19138,87 @@ window.xyMiniOpenByName=function(name){
 };
 window.__xyDeletedWorldClock71=NAMES;
 })();
+</script>
+<script>
+/* ===== v3.0.72 卡片信仰同步（2026-12-19）=====
+   同步卡片最新：微信大字体默认+四档滑杆、统一历史记录中心。
+   终极警告遵守：浏览器 Muse 形象全貌/Song Fuyin胶囊/S/Xinyang字标/搜索框
+   本层零触碰（选择器只作用消息列表/底栏/设置注入，不进浏览器主页）。 */
+(function(){
+try{
+ var KEY="xy_font72";
+ var scale=parseFloat(localStorage.getItem(KEY)||"1")||1;
+ if(scale<0.875)scale=0.875; if(scale>1.25)scale=1.25;
+ function apply(){
+  var st=document.getElementById("xyFont72");
+  if(!st){st=document.createElement("style");st.id="xyFont72";document.head.appendChild(st);}
+  var s=scale;
+  st.textContent=
+   ".row .name{font-size:"+(18*s)+"px!important}"+
+   ".row .last{font-size:"+(15*s)+"px!important}"+
+   ".row .time{font-size:"+(13*s)+"px!important}"+
+   ".row{padding:"+(13*s)+"px 14px!important}"+
+   ".row .ava{width:"+(56*s)+"px!important;height:"+(56*s)+"px!important}"+
+   "nav button{font-size:"+(13*s)+"px!important}"+
+   ".grow2 .gt{font-size:"+(17*s)+"px!important}"+
+   ".grow2 .gs{font-size:"+(14*s)+"px!important}"+
+   ".msg .bubble,.bubble{font-size:"+(17*s)+"px!important;line-height:1.55!important}";
+ }
+ apply();
+ window.xyFont72Set=function(v){scale=parseFloat(v)||1;try{localStorage.setItem(KEY,String(scale))}catch(e){}apply();
+  var p=document.getElementById("xyFont72Prev");if(p)p.style.fontSize=(18*scale)+"px";
+  document.querySelectorAll("[data-xyf72]").forEach(function(b){b.className="btn "+(Math.abs(parseFloat(b.getAttribute("data-xyf72"))-scale)<0.01?"gold":"light")});};
+ window.xyFont72Page=function(){
+  if(typeof openPage!=="function")return;
+  var tiers=[[0.875,"小"],[1,"标准"],[1.125,"大"],[1.25,"特大"]];
+  var btns=tiers.map(function(t){return '<button data-xyf72="'+t[0]+'" class="btn '+(Math.abs(t[0]-scale)<0.01?"gold":"light")+'" style="width:auto;padding:10px 18px;margin:4px" onclick="xyFont72Set('+t[0]+')">'+t[1]+'</button>'}).join("");
+  openPage("字体大小",'<div class="card"><h3 style="margin:4px 0 10px">字体大小</h3><div>'+btns+'</div>'+
+   '<input type="range" min="0.875" max="1.25" step="0.025" value="'+scale+'" style="width:100%;margin:18px 0" oninput="xyFont72Set(this.value)">'+
+   '<div id="xyFont72Prev" style="font-size:'+(18*scale)+'px;padding:14px;background:#f7f7f7;border-radius:12px">信仰字体预览 Song Fuyin<br><span style="font-size:15px;color:#888">消息预览就是这个大小</span></div>'+
+   '<p class="muted">默认和微信消息列表一样大，调完整个信仰一起变，选择会记住。</p></div>');
+ };
+ /* 历史记录中心：浏览/搜索/聊天，单删/分类清/一键全删，删后不恢复 */
+ function hist(){try{return JSON.parse(localStorage.getItem("xy_br_hist")||"[]")}catch(e){return[]}}
+ function saveHist(h){try{localStorage.setItem("xy_br_hist",JSON.stringify(h))}catch(e){}}
+ window.xyHist72Del=function(i){var h=hist();h.splice(i,1);saveHist(h);window.xyHistory72();};
+ window.xyHist72ClearCat=function(cat){
+  if(cat==="br")saveHist([]);
+  if(cat==="chat"&&typeof chats!=="undefined"){Object.keys(chats).forEach(function(k){chats[k]=[]});if(typeof saveAll==="function")saveAll();}
+  window.xyHistory72();};
+ window.xyHist72ClearAll=function(){
+  if(!confirm("确定一键删除全部历史记录吗？账号和登录不受影响。"))return;
+  saveHist([]);
+  ["xy_search_hist","xy_watch_hist","xy_dl_hist","xy_ai_hist"].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
+  if(typeof chats!=="undefined"){Object.keys(chats).forEach(function(k){chats[k]=[]});if(typeof saveAll==="function")saveAll();}
+  window.xyHistory72();if(typeof toast==="function")toast("历史记录已全部删除");};
+ window.xyHistory72=function(){
+  if(typeof openPage!=="function")return;
+  var h=hist();var chatN=0;
+  if(typeof chats!=="undefined")Object.keys(chats).forEach(function(k){chatN+=(chats[k]||[]).length});
+  var rows=h.slice(0,50).map(function(x,i){
+   var t=(x&&(x.u||x.title||x.q))||"记录";
+   return '<div class="kv"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+String(t).replace(/</g,"&lt;")+'</span><button class="btn light" style="width:auto;padding:6px 12px" onclick="xyHist72Del('+i+')">删除</button></div>'}).join("");
+  openPage("历史记录中心",
+   '<div class="card"><b>浏览 / 搜索历史（'+h.length+'）</b>'+(rows||'<p class="muted">暂无记录</p>')+
+   '<button class="btn light" onclick="xyHist72ClearCat(\'br\')">清空浏览历史</button></div>'+
+   '<div class="card"><b>聊天记录（'+chatN+' 条）</b><p class="muted">清空只删聊天记录，不删账号好友。</p>'+
+   '<button class="btn light" onclick="xyHist72ClearCat(\'chat\')">清空聊天记录</button></div>'+
+   '<button class="btn danger" style="width:100%;padding:14px" onclick="xyHist72ClearAll()">一键删除全部历史</button>');
+ };
+ /* 设置页注入入口（不改原设置内容，只追加两行） */
+ function inject(){
+  var body=document.getElementById("pageBody");if(!body)return;
+  if(body.querySelector("[data-xy72]"))return;
+  var d=document.createElement("div");d.setAttribute("data-xy72","1");d.className="group";d.style.marginTop="12px";
+  d.innerHTML='<button class="grow2" onclick="xyFont72Page()"><span class="gt">字体大小</span><span class="chev">›</span></button>'+
+              '<button class="grow2" onclick="xyHistory72()"><span class="gt">历史记录中心</span><span class="chev">›</span></button>';
+  body.appendChild(d);
+ }
+ var _os=window.openSettings;
+ if(typeof _os==="function"){window.openSettings=function(){var r=_os.apply(this,arguments);setTimeout(inject,80);setTimeout(inject,400);return r;};}
+ window.XY_WEB_VERSION="3.0.72";
+}catch(e){}
+})();
+
 </script>
 </body></html>
