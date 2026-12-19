@@ -19190,4 +19190,83 @@ setInterval(inject,1200);inject();
 }catch(e){}})();
 
 </script>
+<script>
+/* ===== v3.0.74 卡片信仰同步（2026-12-19）=====
+   朋友圈官方内容合并与排序：今日最新动态排最前、按时间倒序，
+   旧帖不置顶压住新帖；打开/回到朋友圈拉云同步后重排刷新。
+   浏览器 Muse 形象全貌零触碰，本层只作用朋友圈数据与列表。 */
+(function(){
+try{
+ var SEED_TIMES={
+  "m1":Date.parse("2026-12-12T11:53:10+08:00"),
+  "m2":Date.parse("2026-12-12T23:53:10+08:00"),
+  "m3":Date.parse("2026-12-12T08:00:00+08:00")
+ };
+ function sortMoments(){
+  if(typeof moments==="undefined"||!Array.isArray(moments))return;
+  var seen={},dedup=[];
+  moments.forEach(function(m){
+   if(!m)return;
+   if(m.id&&SEED_TIMES[m.id]&&(m.time||0)>SEED_TIMES[m.id])m.time=SEED_TIMES[m.id];
+   if(m.id){if(seen[m.id])return;seen[m.id]=1;}
+   dedup.push(m);
+  });
+  dedup.sort(function(a,b){return (b.time||0)-(a.time||0);});
+  moments.length=0;
+  dedup.forEach(function(m){moments.push(m);});
+ }
+ window.xySortMoments74=sortMoments;
+ sortMoments();
+ if(typeof store==="function"&&typeof moments!=="undefined")store("xy_moments",moments);
+ if(typeof xyVisibleMoments==="function"){
+  var _vm74=xyVisibleMoments;
+  window.xyVisibleMoments=function(){
+   sortMoments();
+   return _vm74().slice().sort(function(a,b){return (b.time||0)-(a.time||0);});
+  };
+ }
+ function refreshAfterPull(){
+  try{
+   if(typeof cloudPull!=="function")return;
+   var p=cloudPull(false);
+   if(p&&p.then)p.then(function(){
+    sortMoments();
+    if(document.getElementById("momentList")&&typeof xyRefreshMoments==="function")xyRefreshMoments();
+   });
+  }catch(e){}
+ }
+ if(typeof openMoments==="function"){
+  var _om74=openMoments;
+  window.openMoments=function(){
+   sortMoments();
+   var r=_om74.apply(this,arguments);
+   refreshAfterPull();
+   return r;
+  };
+ }
+ if(typeof cloudPull==="function"){
+  var _cp74=cloudPull;
+  window.cloudPull=async function(force){
+   var r=await _cp74(force);
+   try{
+    sortMoments();
+    if(typeof store==="function")store("xy_moments",moments);
+    if(document.getElementById("momentList")&&typeof xyRefreshMoments==="function")xyRefreshMoments();
+   }catch(e){}
+   return r;
+  };
+ }
+ document.addEventListener("visibilitychange",function(){
+  if(document.hidden)return;
+  sortMoments();
+  if(document.getElementById("momentList")){
+   if(typeof xyRefreshMoments==="function")xyRefreshMoments();
+   refreshAfterPull();
+  }
+ });
+ window.XY_WEB_VERSION="3.0.74";
+}catch(e){}
+})();
+
+</script>
 </body></html>
