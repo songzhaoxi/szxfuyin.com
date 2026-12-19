@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NovaCore Go 星核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#dbeafe,#eef4ff 40%,#f7faff);color:#16233a;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 110px}
+.hero{text-align:center;padding:26px 10px 8px}
+.orb{width:92px;height:92px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#93c5fd 45%,#2563eb 85%);box-shadow:0 12px 34px rgba(37,99,235,.35);animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+h1{margin:4px 0;font-size:30px}.sub{color:#4b6486;font-size:15px}
+.card{background:rgba(255,255,255,.92);border-radius:22px;padding:16px;margin:14px 0;box-shadow:0 6px 22px rgba(30,64,175,.08)}
+.card h2{margin:0 0 10px;font-size:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.feat{background:#eff6ff;border-radius:16px;padding:12px;font-size:14px}.feat b{display:block;margin-bottom:4px}
+.btn{display:block;text-align:center;background:#2563eb;color:#fff;text-decoration:none;border:0;border-radius:999px;padding:15px;font-size:17px;font-weight:700;width:100%;cursor:pointer}
+.btn.alt{background:#fff;color:#2563eb;border:2px solid #bfdbfe;margin-top:10px}
+#msgs{min-height:120px;max-height:46vh;overflow:auto}
+.msg{margin:8px 0;padding:10px 13px;border-radius:16px;max-width:88%;white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.55}
+.me{background:#2563eb;color:#fff;margin-left:auto}.ai{background:#eff6ff}
+.row{display:flex;gap:8px;margin-top:10px}
+input,textarea{flex:1;border:1px solid #bfdbfe;border-radius:999px;padding:12px 16px;font-size:16px;outline:none;background:#fff}
+.send{background:#2563eb;color:#fff;border:0;border-radius:999px;padding:0 20px;font-weight:700;cursor:pointer}
+.small{font-size:13px;color:#5b7292;line-height:1.7}
+.hist{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #e5eefb;font-size:14px}
+.del{color:#dc2626;background:none;border:0;cursor:pointer}
+#term{background:#0f1e38;color:#a5f3c4;border-radius:14px;padding:12px;font-family:monospace;font-size:13px;white-space:pre-wrap;max-height:200px;overflow:auto}
+</style></head><body><div class="wrap">
+<div class="hero"><div class="orb"></div><h1>NovaCore Go 星核</h1>
+<div class="sub">创始人 Song Fuyin · 免费大模型 · 智能体随身而行</div></div>
+
+<div class="card"><h2>💬 智能体对话（真回复）</h2>
+<div id="msgs"><div class="msg ai">你好，我是星核 Go。问我任何问题，我用免费大模型真回复。</div></div>
+<div class="row"><input id="q" placeholder="输入问题…" onkeydown="if(event.key==='Enter')ask()">
+<button class="send" onclick="ask()">发送</button></div>
+<div class="small">免费模型自动切换，回复慢时请稍等；失败会自动换模型重试。</div></div>
+
+<div class="card"><h2>✨ 全套功能</h2><div class="grid">
+<div class="feat"><b>蜂巢群管</b>多智能体分工、任务看板、集中审批</div>
+<div class="feat"><b>伙伴小屋</b>3D 房间、领养伙伴、聊天陪伴</div>
+<div class="feat"><b>插件市场</b>安装卸载、连接器、MCP 工具</div>
+<div class="feat"><b>免费大模型</b>17 个零价模型，每日自动更新</div>
+<div class="feat"><b>手机操控</b>关键一步先审批，密码支付留本人</div>
+<div class="feat"><b>联网搜索</b>真实结果带来源链接</div>
+<div class="feat"><b>文件与终端</b>本地文件、命令、下载成果</div>
+<div class="feat"><b>六国语言</b>中文 / English / 日本語 / 한국어 / Español / Français</div>
+</div></div>
+
+<div class="card"><h2>⌨️ 终端（真运行）</h2><div id="term">NovaCore Go terminal — 输入 help 查看命令</div>
+<div class="row"><input id="cmd" placeholder="date / calc 1+2 / echo 你好" onkeydown="if(event.key==='Enter')run()">
+<button class="send" onclick="run()">运行</button></div></div>
+
+<div class="card"><h2>🕘 历史记录</h2><div id="hist"></div>
+<button class="btn alt" onclick="clearHist()">一键删除全部历史</button></div>
+
+<div class="card"><h2>📱 打开星核 Go</h2>
+<p class="small">完整版在 Muse 里打开「NovaCore Go」卡片使用全套功能；手机装 APK 后打开就是本页真功能，更新不用重装。</p>
+<a class="btn" href="/novacore-go/novacore-go.apk">⬇️ 下载 APK 安装（安卓）</a>
+<button class="btn alt" onclick="location.reload()">🔄 重新连接最新版</button></div>
+
+<p class="small" style="text-align:center">NovaCore 星核智能 · 永久免费 · 无充值</p>
+</div>
+<script>
+var H=[];try{H=JSON.parse(localStorage.getItem('ng_hist')||'[]')}catch(e){}
+function saveH(){localStorage.setItem('ng_hist',JSON.stringify(H));renderH()}
+function renderH(){var el=document.getElementById('hist');
+ el.innerHTML=H.length?H.map(function(h,i){return '<div class="hist"><span>'+h.replace(/</g,'&lt;')+'</span><button class="del" onclick="delH('+i+')">删除</button></div>'}).join(''):'<div class="small">暂无历史记录</div>'}
+function delH(i){H.splice(i,1);saveH()}
+function clearHist(){if(confirm('确定删除全部历史吗？')){H=[];saveH()}}
+renderH();
+function addMsg(t,me){var d=document.createElement('div');d.className='msg '+(me?'me':'ai');d.textContent=t;
+ var m=document.getElementById('msgs');m.appendChild(d);m.scrollTop=m.scrollHeight;return d}
+async function ask(){var q=document.getElementById('q');var v=q.value.trim();if(!v)return;q.value='';
+ addMsg(v,1);H.unshift(v);saveH();var wait=addMsg('星核思考中…');
+ var models=['openai','openai-fast','mistral'];
+ for(var i=0;i<models.length;i++){try{
+   var r=await fetch('https://text.pollinations.ai/'+encodeURIComponent('用中文简洁回答：'+v)+'?model='+models[i]);
+   if(r.ok){var t=(await r.text()).trim();if(t){wait.textContent=t;return}}
+ }catch(e){}}
+ wait.textContent='免费模型暂时忙，请再发一次。'}
+function run(){var c=document.getElementById('cmd');var v=c.value.trim();if(!v)return;c.value='';
+ var t=document.getElementById('term');var out='';
+ if(v==='help')out='命令：date 时间 / calc 算式 / echo 文字 / clear 清屏';
+ else if(v==='date')out=new Date().toLocaleString('zh-CN');
+ else if(v==='clear'){t.textContent='';return}
+ else if(v.indexOf('echo ')===0)out=v.slice(5);
+ else if(v.indexOf('calc ')===0){var e=v.slice(5);out=/^[0-9+\-*/(). ]+$/.test(e)?String(Function('return('+e+')')()):'算式不合法'}
+ else out='未知命令，输入 help';
+ t.textContent+='\n$ '+v+'\n'+out;t.scrollTop=t.scrollHeight;H.unshift('终端：'+v);saveH()}
+</script></body></html>
