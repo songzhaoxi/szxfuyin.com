@@ -19351,4 +19351,124 @@ try{
 })();
 
 </script>
+<script>
+/* ===== v3.0.75 今日新功能（2026-12-20）=====
+   感恩日记：每天写下三件感恩的事，本地真实保存；
+   连续天数按真实记录计算，历史单条删除、一键全删（二次确认），
+   可复制今日感恩分享文字。只加不改，浏览器 Muse 形象零触碰。 */
+(function(){
+try{
+if(window.__xyGratitude75)return;window.__xyGratitude75=1;
+var KEY="xy_gratitude_diary";
+var VERSES=[
+ "你们要恒切祷告，在此警醒感恩。（歌罗西书 4:2）",
+ "凡事谢恩，因为这是神在基督耶稣里向你们所定的旨意。（帖撒罗尼迦前书 5:18）",
+ "要以感谢为祭献与神。（诗篇 50:14）",
+ "称谢进入他的门，赞美进入他的院。（诗篇 100:4）",
+ "你们要将一切的忧虑卸给神，因为他顾念你们。（彼得前书 5:7）",
+ "靠着那加给我力量的，凡事都能做。（腓立比书 4:13）",
+ "你们亲近神，神就必亲近你们。（雅各书 4:8）"
+];
+function E(x){return typeof esc==="function"?esc(String(x==null?"":x)):String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(){try{var a=store(KEY);return Array.isArray(a)?a:[]}catch(e){return[]}}
+function save(a){try{store(KEY,a)}catch(e){}}
+function dayKey(t){var d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function streak(list){
+ var days={};list.forEach(function(r){days[dayKey(r.time)]=1});
+ var n=0,d=new Date();
+ if(!days[dayKey(d.getTime())])d.setDate(d.getDate()-1);
+ while(days[dayKey(d.getTime())]){n++;d.setDate(d.getDate()-1)}
+ return n;
+}
+function verseToday(){var d=new Date();var seed=d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate();return VERSES[seed%VERSES.length]}
+function paint(){
+ var list=load().slice().sort(function(a,b){return b.time-a.time});
+ var today=dayKey(Date.now());
+ var todayRec=null;list.forEach(function(r){if(dayKey(r.time)===today)todayRec=r});
+ var items=todayRec?todayRec.items:["","",""];
+ var html='<div style="padding:16px">'
+  +'<div style="background:linear-gradient(135deg,#ef6c00,#ffb300);color:#fff;border-radius:16px;padding:18px;line-height:1.8">'
+  +'<div style="font-size:22px;font-weight:800">🌻 感恩日记</div>'
+  +'<div style="font-size:14px;opacity:.95">今天新功能 · 每天写下三件感恩的事</div>'
+  +'<div style="font-size:14px;margin-top:8px">'+E(verseToday())+'</div>'
+  +'<div style="font-size:14px;margin-top:8px">已记录 '+list.length+' 天 · 连续 '+streak(list)+' 天</div></div>'
+  +'<div style="margin-top:16px;font-size:17px;font-weight:700">今天感恩的三件事</div>';
+ for(var i=0;i<3;i++){
+  html+='<div style="display:flex;gap:10px;align-items:center;margin-top:10px">'
+   +'<span style="width:28px;height:28px;border-radius:50%;background:#fff3e0;color:#ef6c00;display:grid;place-items:center;font-weight:800;flex:none">'+(i+1)+'</span>'
+   +'<input id="xyGrat'+i+'" value="'+E(items[i]||"")+'" placeholder="写一件感恩的事" style="flex:1;min-width:0;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:16px"></div>';
+ }
+ html+='<button onclick="xyGratSave()" style="width:100%;padding:14px 0;margin-top:16px;border:0;border-radius:12px;background:#ef6c00;color:#fff;font-size:17px;font-weight:700">保存今天的感恩</button>'
+  +'<button onclick="xyGratCopy()" style="width:100%;padding:13px 0;margin-top:10px;border:1px solid #ef6c00;border-radius:12px;background:#fff;color:#ef6c00;font-size:16px;font-weight:700">复制今日感恩（可发朋友圈/聊天）</button>'
+  +'<div style="margin-top:20px;font-size:17px;font-weight:700">历史记录</div>';
+ if(!list.length)html+='<div style="color:#888;margin-top:10px;line-height:1.8">还没有记录，写下今天第一件感恩的事吧。</div>';
+ list.forEach(function(r){
+  html+='<div style="border:1px solid #eee;border-radius:14px;padding:14px;margin-top:10px;line-height:1.8">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center"><b>'+E(dayKey(r.time))+'</b>'
+   +'<button onclick="xyGratDel('+r.time+')" style="border:0;background:#ffebee;color:#c62828;border-radius:8px;padding:6px 12px;font-size:14px">删除</button></div>'
+   +r.items.filter(function(x){return x}).map(function(x,i){return '<div>'+(i+1)+'. '+E(x)+'</div>'}).join("")
+   +'</div>';
+ });
+ if(list.length)html+='<button onclick="xyGratClear()" style="width:100%;padding:13px 0;margin-top:16px;border:0;border-radius:12px;background:#c62828;color:#fff;font-size:16px;font-weight:700">一键清空全部记录</button>';
+ html+='<div style="margin-top:14px;font-size:13px;color:#999;line-height:1.8">记录保存在本机，删除后刷新不会恢复。</div></div>';
+ if(typeof refreshPage==="function")refreshPage(html);
+}
+window.openGratitude=function(){openPage("🌻 感恩日记",'<div style="padding:16px">加载中…</div>');paint()};
+window.xyGratSave=function(){
+ var items=[0,1,2].map(function(i){var el=document.getElementById("xyGrat"+i);return el?el.value.trim():""});
+ if(!items.some(function(x){return x})){if(typeof toast==="function")toast("先写一件感恩的事");return}
+ var list=load(),today=dayKey(Date.now()),found=false;
+ list=list.map(function(r){if(dayKey(r.time)===today){found=true;return{time:r.time,items:items}}return r});
+ if(!found)list.push({time:Date.now(),items:items});
+ save(list);paint();
+ if(typeof toast==="function")toast("感恩日记已保存 ✓");
+};
+window.xyGratDel=function(t){
+ save(load().filter(function(r){return r.time!==t}));paint();
+ if(typeof toast==="function")toast("已删除这一天");
+};
+window.xyGratClear=function(){
+ if(!confirm("确定清空全部感恩日记吗？删了不能恢复。"))return;
+ save([]);paint();
+ if(typeof toast==="function")toast("已全部清空");
+};
+window.xyGratCopy=function(){
+ var list=load(),today=dayKey(Date.now()),rec=null;
+ list.forEach(function(r){if(dayKey(r.time)===today)rec=r});
+ var items=rec?rec.items:[0,1,2].map(function(i){var el=document.getElementById("xyGrat"+i);return el?el.value.trim():""});
+ var lines=items.filter(function(x){return x});
+ if(!lines.length){if(typeof toast==="function")toast("先写一件感恩的事");return}
+ var text="🌻 今日感恩（"+today+"）\n"+lines.map(function(x,i){return (i+1)+". "+x}).join("\n")+"\n"+verseToday();
+ function done(){if(typeof toast==="function")toast("已复制，去朋友圈粘贴吧 ✓")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}else fallback();
+ function fallback(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){if(typeof toast==="function")toast("复制失败，请长按文字复制")}ta.remove()}
+};
+/* 小程序中心顶部注入入口卡（只加一张卡，不动原有内容） */
+var _openPlugins75=window.openPlugins;
+if(typeof _openPlugins75==="function"){
+ window.openPlugins=function(){
+  var r=_openPlugins75.apply(this,arguments);
+  try{
+   var body=document.getElementById("pageBody");
+   if(body&&!body.querySelector("[data-xy-gratitude]")){
+    var b=document.createElement("button");
+    b.type="button";b.setAttribute("data-xy-gratitude","1");
+    b.setAttribute("aria-label","感恩日记，点开写今天感恩的三件事");
+    b.style.cssText="display:flex;align-items:center;gap:14px;width:calc(100% - 24px);margin:12px;text-align:left;border:0;border-radius:16px;padding:16px;background:linear-gradient(135deg,#ef6c00,#ffb300);color:#fff;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.18)";
+    b.innerHTML='<span style="width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:30px;flex:none">🌻</span>'
+     +'<span style="flex:1;min-width:0"><b style="display:block;font-size:19px">感恩日记</b>'
+     +'<small style="opacity:.95;font-size:13px">今日新功能 · 每天三件感恩的事，点开就能写</small></span>'
+     +'<span style="font-size:22px">›</span>';
+    b.onclick=function(){window.openGratitude()};
+    body.insertBefore(b,body.firstChild);
+   }
+  }catch(e){}
+  return r;
+ };
+}
+window.XY_WEB_VERSION="3.0.75";
+}catch(e){}
+})();
+
+</script>
 </body></html>
