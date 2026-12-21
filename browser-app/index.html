@@ -19388,5 +19388,122 @@ window.XY_WEB_VERSION="3.0.75";
 }catch(e){}
 })();
 
+/* ===== v3.0.76 今日新功能（2026-12-21，替换被否的感恩日记入口）=====
+   安静祷告计时：选时长、安静倒计时、进度环、结束钟声；
+   每次完成真实记录本机，历史单条删除、一键全删（二次确认）。
+   只加不改，浏览器与 Muse 毛绒形象零触碰；感恩日记入口撤下（数据保留）。 */
+(function(){
+try{
+if(window.__xyPrayerTimer76)return;window.__xyPrayerTimer76=1;
+var KEY="xy_prayer_timer_history";
+var VERSE="你们要休息，要知道我是神。（诗篇 46:10）";
+var timer=null,totalSec=300,remainSec=300,running=false,startedAt=0;
+function E(x){return typeof esc==="function"?esc(String(x==null?"":x)):String(x==null?"":x).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(){try{var a=store(KEY);return Array.isArray(a)?a:[]}catch(e){return[]}}
+function save(a){try{store(KEY,a)}catch(e){}}
+function fmt(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r}
+function dayLabel(t){var d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+" "+(d.getHours()<10?"0":"")+d.getHours()+":"+(d.getMinutes()<10?"0":"")+d.getMinutes()}
+function bell(){
+ try{
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  var ctx=new AC(),t=ctx.currentTime;
+  [523.25,659.25,783.99].forEach(function(f,i){
+   var o=ctx.createOscillator(),g=ctx.createGain();
+   o.type="sine";o.frequency.value=f;
+   g.gain.setValueAtTime(0.0001,t+i*0.35);
+   g.gain.exponentialRampToValueAtTime(0.25,t+i*0.35+0.05);
+   g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.35+1.6);
+   o.connect(g);g.connect(ctx.destination);o.start(t+i*0.35);o.stop(t+i*0.35+1.7);
+  });
+ }catch(e){}
+ if(navigator.vibrate)try{navigator.vibrate([200,100,200])}catch(e){}
+}
+function paint(){
+ var list=load().slice().sort(function(a,b){return b.time-a.time});
+ var totalMin=list.reduce(function(s,r){return s+(r.minutes||0)},0);
+ var pct=totalSec?Math.round((1-remainSec/totalSec)*100):0;
+ var html='<div style="padding:16px">'
+  +'<div style="background:linear-gradient(150deg,#1a237e,#283593 55%,#6a1b9a);color:#fff;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 10px 28px rgba(26,35,126,.35)">'
+  +'<div style="font-size:24px;font-weight:800">🕯️ 安静祷告计时</div>'
+  +'<div style="font-size:14px;opacity:.92;margin-top:6px">今日新功能 · 放下手机，安静亲近神</div>'
+  +'<div style="font-size:14px;margin-top:10px;line-height:1.8">'+E(VERSE)+'</div>'
+  +'<div style="width:190px;height:190px;margin:18px auto 6px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ffd54f '+pct+'%,rgba(255,255,255,.18) '+pct+'%)">'
+  +'<div style="width:162px;height:162px;border-radius:50%;background:rgba(13,17,64,.88);display:grid;place-items:center">'
+  +'<div><div id="xyPtClock" style="font-size:42px;font-weight:800;letter-spacing:2px">'+fmt(remainSec)+'</div>'
+  +'<div style="font-size:13px;opacity:.85">'+(running?"祷告中…":"选择时长，开始安静")+'</div></div></div></div>'
+  +'<div style="font-size:14px;opacity:.95">已完成 '+list.length+' 次 · 累计 '+totalMin+' 分钟</div></div>'
+  +'<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">';
+ [1,3,5,10,15].forEach(function(m){
+  var on=totalSec===m*60&&!running;
+  html+='<button onclick="xyPtPick('+m+')" style="flex:1;min-width:56px;padding:12px 0;border-radius:12px;font-size:16px;font-weight:700;border:1px solid '+(on?"#283593":"#ddd")+';background:'+(on?"#283593":"#fff")+';color:'+(on?"#fff":"#333")+'">'+m+' 分钟</button>';
+ });
+ html+='</div>'
+  +'<button onclick="xyPtToggle()" style="width:100%;padding:15px 0;margin-top:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#283593,#6a1b9a);color:#fff;font-size:18px;font-weight:800">'+(running?"暂停":"开始祷告")+'</button>'
+  +'<button onclick="xyPtReset()" style="width:100%;padding:12px 0;margin-top:10px;border:1px solid #283593;border-radius:12px;background:#fff;color:#283593;font-size:15px;font-weight:700">重新计时</button>'
+  +'<div style="margin-top:22px;font-size:17px;font-weight:800">祷告历史</div>';
+ if(!list.length)html+='<div style="color:#888;margin-top:10px;line-height:1.8">还没有记录，选一个时长，安静开始第一次祷告吧。</div>';
+ list.forEach(function(r){
+  html+='<div style="border:1px solid #e8eaf6;border-radius:14px;padding:14px;margin-top:10px;line-height:1.8;background:#fafaff">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center"><b>🕯️ '+E(dayLabel(r.time))+'</b>'
+   +'<button onclick="xyPtDel('+r.time+')" style="border:0;background:#ffebee;color:#c62828;border-radius:8px;padding:6px 12px;font-size:14px">删除</button></div>'
+   +'<div>安静祷告 '+E(r.minutes)+' 分钟</div></div>';
+ });
+ if(list.length)html+='<button onclick="xyPtClear()" style="width:100%;padding:13px 0;margin-top:16px;border:0;border-radius:12px;background:#c62828;color:#fff;font-size:16px;font-weight:700">一键清空全部记录</button>';
+ html+='<div style="margin-top:14px;font-size:13px;color:#999;line-height:1.8">记录保存在本机，删除后刷新不会恢复。计时中请保持信仰打开，结束会响钟声提醒。</div></div>';
+ if(typeof refreshPage==="function")refreshPage(html);
+}
+function tick(){
+ remainSec=Math.max(0,totalSec-Math.floor((Date.now()-startedAt)/1000));
+ var el=document.getElementById("xyPtClock");
+ if(el)el.textContent=fmt(remainSec);
+ if(remainSec<=0){
+  clearInterval(timer);timer=null;running=false;
+  var list=load();list.push({time:Date.now(),minutes:Math.round(totalSec/60)});save(list);
+  bell();paint();
+  if(typeof toast==="function")toast("祷告完成，阿们 🙏 已记录");
+ }
+}
+window.openPrayerTimer=function(){openPage("🕯️ 安静祷告计时",'<div style="padding:16px">加载中…</div>');paint()};
+window.xyPtPick=function(m){if(running)return;totalSec=m*60;remainSec=totalSec;paint()};
+window.xyPtToggle=function(){
+ if(running){clearInterval(timer);timer=null;running=false;totalSec=remainSec;paint();return}
+ if(remainSec<=0)remainSec=totalSec;
+ totalSec=remainSec;startedAt=Date.now();running=true;
+ timer=setInterval(tick,250);paint();
+};
+window.xyPtReset=function(){if(timer)clearInterval(timer);timer=null;running=false;remainSec=totalSec;paint()};
+window.xyPtDel=function(t){save(load().filter(function(r){return r.time!==t}));paint();if(typeof toast==="function")toast("已删除这条记录")};
+window.xyPtClear=function(){if(!confirm("确定清空全部祷告记录吗？删了不能恢复。"))return;save([]);paint();if(typeof toast==="function")toast("已全部清空")};
+/* 小程序中心顶部入口卡（只加一张卡；撤下被否的感恩日记入口，数据保留） */
+var _openPlugins76=window.openPlugins;
+if(typeof _openPlugins76==="function"){
+ window.openPlugins=function(){
+  var r=_openPlugins76.apply(this,arguments);
+  try{
+   var body=document.getElementById("pageBody");
+   if(body){
+    var old=body.querySelector("[data-xy-gratitude]");
+    if(old&&old.parentNode)old.parentNode.removeChild(old);
+    if(!body.querySelector("[data-xy-prayer-timer]")){
+     var b=document.createElement("button");
+     b.type="button";b.setAttribute("data-xy-prayer-timer","1");
+     b.setAttribute("aria-label","安静祷告计时，点开选择时长开始祷告");
+     b.style.cssText="display:flex;align-items:center;gap:14px;width:calc(100% - 24px);margin:12px;text-align:left;border:0;border-radius:16px;padding:16px;background:linear-gradient(135deg,#1a237e,#6a1b9a);color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(26,35,126,.35)";
+     b.innerHTML='<span style="width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:30px;flex:none">🕯️</span>'
+      +'<span style="flex:1;min-width:0"><b style="display:block;font-size:19px">安静祷告计时</b>'
+      +'<small style="opacity:.95;font-size:13px">今日新功能 · 选时长安静祷告，结束钟声提醒</small></span>'
+      +'<span style="font-size:22px">›</span>';
+     b.onclick=function(){window.openPrayerTimer()};
+     body.insertBefore(b,body.firstChild);
+    }
+   }
+  }catch(e){}
+  return r;
+ };
+}
+window.XY_WEB_VERSION="3.0.76";
+}catch(e){}
+})();
+
 </script>
 </body></html>
