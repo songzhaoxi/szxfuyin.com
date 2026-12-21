@@ -9,10 +9,10 @@
   "package": "com.songfuyin.fuyin",
   "releasedAt": "2026-12-12",
   "note": "",
-  "webVersion": "6.8.9",
+  "webVersion": "7.1.1",
   "autoUpdate": true,
   "downloadUrl": "",
   "versionCode": 16,
-  "build": "20261214-2250",
+  "build": "20261221-1350",
   "shareUrl": "https://songzhaoxi.github.io/szxfuyin-web/"
 }
