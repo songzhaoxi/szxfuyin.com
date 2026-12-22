@@ -19505,5 +19505,94 @@ window.XY_WEB_VERSION="3.0.76";
 }catch(e){}
 })();
 
+/* ===== v3.0.77 今日新功能（2026-12-22）=====
+   代祷清单：记下为谁代祷、代祷什么，蒙应允后标记；
+   真实记录本机，历史单条删除、一键全删（二次确认，删后刷新不恢复）。
+   只加不改，原有功能/浏览器/Muse毛绒形象零触碰。 */
+(function(){
+try{
+if(window.__xyPrayerList77)return;window.__xyPrayerList77=1;
+var KEY="xy_prayer_list_history";
+var VERSE="应当一无挂虑，只要凡事借着祷告、祈求，和感谢，将你们所要的告诉神。（腓立比书 4:6）";
+function E(x){return typeof esc==="function"?esc(String(x==null?"":x)):String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(){try{var a=store(KEY);return Array.isArray(a)?a:[]}catch(e){return[]}}
+function save(a){try{store(KEY,a)}catch(e){}}
+function dayLabel(t){var d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+" "+(d.getHours()<10?"0":"")+d.getHours()+":"+(d.getMinutes()<10?"0":"")+d.getMinutes()}
+function paint(){
+ var list=load().slice().sort(function(a,b){return (a.answered?1:0)-(b.answered?1:0)||b.time-a.time});
+ var praying=list.filter(function(r){return !r.answered}).length;
+ var answered=list.length-praying;
+ var html='<div style="padding:16px">'
+  +'<div style="background:linear-gradient(150deg,#4a148c,#7b1fa2 55%,#ad1457);color:#fff;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 10px 28px rgba(74,20,140,.35)">'
+  +'<div style="font-size:24px;font-weight:800">🙏 代祷清单</div>'
+  +'<div style="font-size:14px;opacity:.92;margin-top:6px">今日新功能 · 为家人朋友记下代祷，蒙应允就标记</div>'
+  +'<div style="font-size:14px;margin-top:10px;line-height:1.8">'+E(VERSE)+'</div>'
+  +'<div style="display:flex;gap:10px;margin-top:16px">'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+praying+'</div><div style="font-size:13px;opacity:.92">正在代祷</div></div>'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+answered+'</div><div style="font-size:13px;opacity:.92">已蒙应允</div></div>'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+list.length+'</div><div style="font-size:13px;opacity:.92">全部记录</div></div>'
+  +'</div></div>'
+  +'<div style="margin-top:18px;font-size:17px;font-weight:800">新增代祷</div>'
+  +'<input id="xyPlName" maxlength="30" placeholder="为谁代祷（例如：妈妈）" style="width:100%;box-sizing:border-box;margin-top:10px;padding:13px;border:1px solid #e1bee7;border-radius:12px;font-size:16px">'
+  +'<textarea id="xyPlText" maxlength="300" rows="3" placeholder="代祷事项（例如：身体康复、心里有平安）" style="width:100%;box-sizing:border-box;margin-top:10px;padding:13px;border:1px solid #e1bee7;border-radius:12px;font-size:16px;resize:vertical"></textarea>'
+  +'<button onclick="xyPlAdd()" style="width:100%;padding:15px 0;margin-top:12px;border:0;border-radius:14px;background:linear-gradient(135deg,#7b1fa2,#ad1457);color:#fff;font-size:18px;font-weight:800">加入代祷清单</button>'
+  +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:24px"><div style="font-size:17px;font-weight:800">代祷历史</div>'
+  +(list.length?'<button onclick="xyPlClear()" style="border:0;background:#ffebee;color:#c62828;border-radius:8px;padding:7px 12px;font-size:14px;font-weight:700">一键清空全部</button>':'')
+  +'</div>';
+ if(!list.length)html+='<div style="color:#888;margin-top:10px;line-height:1.8">还没有代祷记录，在上面写下第一位要代祷的人吧。</div>';
+ list.forEach(function(r){
+  html+='<div style="border:1px solid '+(r.answered?"#c8e6c9":"#f3e5f5")+';border-radius:14px;padding:14px;margin-top:10px;line-height:1.8;background:'+(r.answered?"#f1f8e9":"#fdf7ff")+'">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+(r.answered?"✅ ":"🙏 ")+E(r.name)+'</b>'
+   +'<button onclick="xyPlDel('+r.time+')" style="border:0;background:#ffebee;color:#c62828;border-radius:8px;padding:6px 12px;font-size:14px;flex:none">删除</button></div>'
+   +'<div style="margin-top:4px">'+E(r.text)+'</div>'
+   +'<div style="color:#888;font-size:13px;margin-top:4px">'+E(dayLabel(r.time))+(r.answered?" · 已蒙应允，阿们":" · 正在代祷")+'</div>'
+   +'<button onclick="xyPlToggle('+r.time+')" style="width:100%;padding:11px 0;margin-top:10px;border:1px solid '+(r.answered?"#a5d6a7":"#ce93d8")+';border-radius:12px;background:#fff;color:'+(r.answered?"#2e7d32":"#7b1fa2")+';font-size:15px;font-weight:700">'+(r.answered?"恢复为正在代祷":"标记已蒙应允")+'</button>'
+   +'</div>';
+ });
+ html+='<div style="color:#999;font-size:13px;line-height:1.8;margin-top:18px">记录只保存在这台设备上，删除后刷新不会恢复。</div></div>';
+ var body=document.getElementById("pageBody");
+ if(body)body.innerHTML=html;
+}
+window.openPrayerList=function(){openPage("🙏 代祷清单",'<div style="padding:16px">加载中…</div>');paint()};
+window.xyPlAdd=function(){
+ var n=document.getElementById("xyPlName"),t=document.getElementById("xyPlText");
+ var name=n?n.value.trim():"",text=t?t.value.trim():"";
+ if(!name||!text){if(typeof toast==="function")toast("请写下为谁代祷和代祷事项");return}
+ var list=load();list.push({time:Date.now(),name:name,text:text,answered:false});save(list);paint();
+ if(typeof toast==="function")toast("已加入代祷清单 🙏");
+};
+window.xyPlToggle=function(time){
+ save(load().map(function(r){if(r.time===time)r.answered=!r.answered;return r}));paint();
+};
+window.xyPlDel=function(time){save(load().filter(function(r){return r.time!==time}));paint();if(typeof toast==="function")toast("已删除这条记录")};
+window.xyPlClear=function(){if(!confirm("确定清空全部代祷记录吗？删了不能恢复。"))return;save([]);paint();if(typeof toast==="function")toast("已全部清空")};
+/* 小程序中心顶部入口卡（只加一张卡，排在安静祷告计时卡之后） */
+var _openPlugins77=window.openPlugins;
+if(typeof _openPlugins77==="function"){
+ window.openPlugins=function(){
+  var r=_openPlugins77.apply(this,arguments);
+  try{
+   var body=document.getElementById("pageBody");
+   if(body&&!body.querySelector("[data-xy-prayer-list]")){
+    var b=document.createElement("button");
+    b.type="button";b.setAttribute("data-xy-prayer-list","1");
+    b.setAttribute("aria-label","代祷清单，点开记下为谁代祷");
+    b.style.cssText="display:flex;align-items:center;gap:14px;width:calc(100% - 24px);margin:12px;text-align:left;border:0;border-radius:16px;padding:16px;background:linear-gradient(135deg,#4a148c,#ad1457);color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(74,20,140,.35)";
+    b.innerHTML='<span style="width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:30px;flex:none">🙏</span>'
+     +'<span style="flex:1;min-width:0"><b style="display:block;font-size:19px">代祷清单</b>'
+     +'<small style="opacity:.95;font-size:13px">今日新功能 · 记下代祷事项，蒙应允就标记</small></span>'
+     +'<span style="font-size:22px">›</span>';
+    b.onclick=function(){window.openPrayerList()};
+    var timerCard=body.querySelector("[data-xy-prayer-timer]");
+    if(timerCard&&timerCard.parentNode===body&&timerCard.nextSibling)body.insertBefore(b,timerCard.nextSibling);
+    else body.insertBefore(b,body.firstChild);
+   }
+  }catch(e){}
+  return r;
+ };
+}
+window.XY_WEB_VERSION="3.0.77";
+}catch(e){}
+})();
 </script>
 </body></html>
