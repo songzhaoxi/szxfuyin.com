@@ -19595,4 +19595,115 @@ window.XY_WEB_VERSION="3.0.77";
 }catch(e){}
 })();
 </script>
+<script>
+/* ===== v3.0.78 今日新功能（2026-12-23）=====
+   生日祝福提醒：记下家人朋友生日，真实计算下一次生日倒计时，
+   今天生日高亮、7天内提醒，祝福语一键复制；
+   真实记录本机，历史单条删除、一键全删（二次确认，删后刷新不恢复）。
+   只加不改，原有功能/浏览器/Muse毛绒形象零触碰。 */
+(function(){
+try{
+if(window.__xyBirthday78)return;window.__xyBirthday78=1;
+var KEY="xy_birthday_history";
+var VERSE="愿耶和华赐福给你，保护你。愿耶和华使他的脸光照你，赐恩给你。（民数记 6:24-25）";
+function E(x){return typeof esc==="function"?esc(String(x==null?"":x)):String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(){try{var a=store(KEY);return Array.isArray(a)?a:[]}catch(e){return[]}}
+function save(a){try{store(KEY,a)}catch(e){}}
+function daysUntil(month,day){
+ var now=new Date();var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ function cand(y){var d=new Date(y,month-1,day);if(d.getMonth()!==month-1)d=new Date(y,month-1,28);return d}
+ var next=cand(now.getFullYear());
+ if(next<today)next=cand(now.getFullYear()+1);
+ return {days:Math.round((next-today)/86400000),date:next};
+}
+function paint(){
+ var list=load().map(function(r){var u=daysUntil(r.month,r.day);r._days=u.days;r._date=u.date;return r})
+  .sort(function(a,b){return a._days-b._days});
+ var todayN=list.filter(function(r){return r._days===0}).length;
+ var soonN=list.filter(function(r){return r._days>0&&r._days<=7}).length;
+ var html='<div style="padding:16px">'
+  +'<div style="background:linear-gradient(150deg,#880e4f,#c2185b 55%,#ef6c00);color:#fff;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 10px 28px rgba(136,14,79,.35)">'
+  +'<div style="font-size:24px;font-weight:800">🎂 生日祝福提醒</div>'
+  +'<div style="font-size:14px;opacity:.92;margin-top:6px">今日新功能 · 记下生日，提前送上祝福</div>'
+  +'<div style="font-size:14px;margin-top:10px;line-height:1.8">'+E(VERSE)+'</div>'
+  +'<div style="display:flex;gap:10px;margin-top:16px">'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+todayN+'</div><div style="font-size:13px;opacity:.92">今天生日</div></div>'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+soonN+'</div><div style="font-size:13px;opacity:.92">7天内生日</div></div>'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+list.length+'</div><div style="font-size:13px;opacity:.92">全部记录</div></div>'
+  +'</div></div>'
+  +'<div style="margin-top:18px;font-size:17px;font-weight:800">新增生日</div>'
+  +'<input id="xyBdName" maxlength="30" placeholder="谁的生日（例如：妈妈）" style="width:100%;box-sizing:border-box;margin-top:10px;padding:13px;border:1px solid #f8bbd0;border-radius:12px;font-size:16px">'
+  +'<div style="display:flex;gap:10px;margin-top:10px">'
+  +'<input id="xyBdMonth" type="number" min="1" max="12" placeholder="月（1-12）" style="flex:1;box-sizing:border-box;padding:13px;border:1px solid #f8bbd0;border-radius:12px;font-size:16px">'
+  +'<input id="xyBdDay" type="number" min="1" max="31" placeholder="日（1-31）" style="flex:1;box-sizing:border-box;padding:13px;border:1px solid #f8bbd0;border-radius:12px;font-size:16px">'
+  +'</div>'
+  +'<input id="xyBdNote" maxlength="80" placeholder="备注（可选，例如：喜欢百合花）" style="width:100%;box-sizing:border-box;margin-top:10px;padding:13px;border:1px solid #f8bbd0;border-radius:12px;font-size:16px">'
+  +'<button onclick="xyBdAdd()" style="width:100%;padding:15px 0;margin-top:12px;border:0;border-radius:14px;background:linear-gradient(135deg,#c2185b,#ef6c00);color:#fff;font-size:18px;font-weight:800">加入生日提醒</button>'
+  +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:24px"><div style="font-size:17px;font-weight:800">生日记录（按最近排序）</div>'
+  +(list.length?'<button onclick="xyBdClear()" style="border:0;background:#ffebee;color:#c62828;border-radius:8px;padding:7px 12px;font-size:14px;font-weight:700">一键清空全部</button>':'')
+  +'</div>';
+ if(!list.length)html+='<div style="color:#888;margin-top:10px;line-height:1.8">还没有生日记录，在上面写下第一位家人朋友的生日吧。</div>';
+ list.forEach(function(r){
+  var tag=r._days===0?"🎉 就是今天，生日快乐！":(r._days<=7?"⏰ 还有 "+r._days+" 天":"还有 "+r._days+" 天");
+  var bg=r._days===0?"#fff3e0":(r._days<=7?"#fce4ec":"#fff8fb");
+  var bd=r._days===0?"#ffcc80":(r._days<=7?"#f48fb1":"#f8bbd0");
+  html+='<div style="border:1px solid '+bd+';border-radius:14px;padding:14px;margin-top:10px;line-height:1.8;background:'+bg+'">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🎂 '+E(r.name)+'</b>'
+   +'<button onclick="xyBdDel('+r.time+')" style="border:0;background:#ffebee;color:#c62828;border-radius:8px;padding:6px 12px;font-size:14px;flex:none">删除</button></div>'
+   +'<div style="margin-top:4px">'+r.month+'月'+r.day+'日 · '+tag+'</div>'
+   +(r.note?'<div style="color:#666;font-size:14px">'+E(r.note)+'</div>':'')
+   +'<button onclick="xyBdCopy('+r.time+')" style="width:100%;padding:11px 0;margin-top:10px;border:1px solid #f48fb1;border-radius:12px;background:#fff;color:#c2185b;font-size:15px;font-weight:700">复制生日祝福语</button>'
+   +'</div>';
+ });
+ html+='<div style="color:#999;font-size:13px;line-height:1.8;margin-top:18px">记录只保存在这台设备上，倒计时按本机日期真实计算，删除后刷新不会恢复。</div></div>';
+ var body=document.getElementById("pageBody");
+ if(body)body.innerHTML=html;
+}
+window.openBirthdayRemind=function(){openPage("🎂 生日祝福提醒",'<div style="padding:16px">加载中…</div>');paint()};
+window.xyBdAdd=function(){
+ var n=document.getElementById("xyBdName"),m=document.getElementById("xyBdMonth"),d=document.getElementById("xyBdDay"),t=document.getElementById("xyBdNote");
+ var name=n?n.value.trim():"",month=parseInt(m?m.value:"",10),day=parseInt(d?d.value:"",10),note=t?t.value.trim():"";
+ var maxDay=[31,29,31,30,31,30,31,31,30,31,30,31][month-1];
+ if(!name||!(month>=1&&month<=12)||!(day>=1&&day<=maxDay)){if(typeof toast==="function")toast("请写下名字和正确的月、日");return}
+ var list=load();list.push({time:Date.now(),name:name,month:month,day:day,note:note});save(list);paint();
+ if(typeof toast==="function")toast("已加入生日提醒 🎂");
+};
+window.xyBdCopy=function(time){
+ var r=load().filter(function(x){return x.time===time})[0];if(!r)return;
+ var text=r.name+"，生日快乐！愿耶和华赐福给你，保护你；愿新的一岁身体健康、心里有平安、凡事蒙恩。🎂🙏";
+ function done(){if(typeof toast==="function")toast("祝福语已复制，可粘贴发送")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){if(typeof toast==="function")toast(text)})}
+ else if(typeof toast==="function")toast(text);
+};
+window.xyBdDel=function(time){save(load().filter(function(r){return r.time!==time}));paint();if(typeof toast==="function")toast("已删除这条记录")};
+window.xyBdClear=function(){if(!confirm("确定清空全部生日记录吗？删了不能恢复。"))return;save([]);paint();if(typeof toast==="function")toast("已全部清空")};
+/* 小程序中心顶部入口卡（只加一张卡，排在代祷清单卡之后） */
+var _openPlugins78=window.openPlugins;
+if(typeof _openPlugins78==="function"){
+ window.openPlugins=function(){
+  var r=_openPlugins78.apply(this,arguments);
+  try{
+   var body=document.getElementById("pageBody");
+   if(body&&!body.querySelector("[data-xy-birthday]")){
+    var b=document.createElement("button");
+    b.type="button";b.setAttribute("data-xy-birthday","1");
+    b.setAttribute("aria-label","生日祝福提醒，点开记下家人朋友生日");
+    b.style.cssText="display:flex;align-items:center;gap:14px;width:calc(100% - 24px);margin:12px;text-align:left;border:0;border-radius:16px;padding:16px;background:linear-gradient(135deg,#880e4f,#ef6c00);color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(136,14,79,.35)";
+    b.innerHTML='<span style="width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:30px;flex:none">🎂</span>'
+     +'<span style="flex:1;min-width:0"><b style="display:block;font-size:19px">生日祝福提醒</b>'
+     +'<small style="opacity:.95;font-size:13px">今日新功能 · 记下生日，提前送上祝福</small></span>'
+     +'<span style="font-size:22px">›</span>';
+    b.onclick=function(){window.openBirthdayRemind()};
+    var prev=body.querySelector("[data-xy-prayer-list]");
+    if(prev&&prev.parentNode===body&&prev.nextSibling)body.insertBefore(b,prev.nextSibling);
+    else body.insertBefore(b,body.firstChild);
+   }
+  }catch(e){}
+  return r;
+ };
+}
+window.XY_WEB_VERSION="3.0.78";
+}catch(e){}
+})();
+</script>
 </body></html>
