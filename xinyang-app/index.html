@@ -19788,4 +19788,121 @@ window.XY_WEB_VERSION="3.0.78";
 }catch(e){}
 })();
 </script>
+<script>
+/* ===== v3.0.79 今日新功能（2026-12-24）=====
+   探访关怀记录：记下要关怀的家人朋友、关怀方式和下次跟进日期，
+   到期/逾期真实高亮，关怀后一键标记完成；
+   真实记录本机，历史单条删除、一键全删（二次确认，删后刷新不恢复）。
+   只加不改，原有功能/浏览器/Muse毛绒形象零触碰。 */
+(function(){
+try{
+if(window.__xyCare79)return;window.__xyCare79=1;
+var KEY="xy_care_history";
+var VERSE="各人的重担要互相担当，如此就完全了基督的律法。（加拉太书 6:2）";
+function E(x){return typeof esc==="function"?esc(String(x==null?"":x)):String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(){try{var a=store(KEY);return Array.isArray(a)?a:[]}catch(e){return[]}}
+function save(a){try{store(KEY,a)}catch(e){}}
+function dueInfo(r){
+ if(!r.next||r.done)return null;
+ var now=new Date();var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ var p=String(r.next).split("-");if(p.length!==3)return null;
+ var d=new Date(+p[0],+p[1]-1,+p[2]);if(isNaN(d))return null;
+ return Math.round((d-today)/86400000);
+}
+function paint(){
+ var list=load().slice().sort(function(a,b){
+  var da=dueInfo(a),db=dueInfo(b);
+  if(da===null&&db===null)return b.time-a.time;
+  if(da===null)return 1;if(db===null)return -1;
+  return da-db;
+ });
+ var dueN=list.filter(function(r){var d=dueInfo(r);return d!==null&&d<=0}).length;
+ var doneN=list.filter(function(r){return r.done}).length;
+ var html='<div style="padding:16px">'
+  +'<div style="background:linear-gradient(150deg,#004d40,#00897b 55%,#43a047);color:#fff;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 10px 28px rgba(0,77,64,.35)">'
+  +'<div style="font-size:24px;font-weight:800">🤝 探访关怀记录</div>'
+  +'<div style="font-size:14px;opacity:.92;margin-top:6px">今日新功能 · 记下要关怀的人，不漏掉每一次问候</div>'
+  +'<div style="font-size:14px;margin-top:10px;line-height:1.8">'+E(VERSE)+'</div>'
+  +'<div style="display:flex;gap:10px;margin-top:16px">'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+dueN+'</div><div style="font-size:13px;opacity:.92">今天该关怀</div></div>'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+doneN+'</div><div style="font-size:13px;opacity:.92">已关怀</div></div>'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+list.length+'</div><div style="font-size:13px;opacity:.92">全部记录</div></div>'
+  +'</div></div>'
+  +'<div style="margin-top:18px;font-size:17px;font-weight:800">新增关怀</div>'
+  +'<input id="xyCareName" maxlength="30" placeholder="关怀谁（如：妈妈、李弟兄）" style="width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px">'
+  +'<div style="display:flex;gap:10px;margin-top:10px">'
+  +'<select id="xyCareWay" style="flex:1;padding:13px;border:1px solid #ccc;border-radius:12px;font-size:16px;background:#fff"><option>打电话</option><option>上门探访</option><option>发信息</option><option>为他祷告</option><option>送东西</option></select>'
+  +'<input id="xyCareNext" type="date" style="flex:1;padding:12px;border:1px solid #ccc;border-radius:12px;font-size:16px">'
+  +'</div>'
+  +'<input id="xyCareNote" maxlength="80" placeholder="备注（可选，如：身体不舒服，多陪陪）" style="width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px">'
+  +'<button onclick="xyCareAdd()" style="width:100%;padding:14px 0;margin-top:12px;border:0;border-radius:14px;background:linear-gradient(135deg,#004d40,#43a047);color:#fff;font-size:17px;font-weight:800">加入关怀记录</button>'
+  +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:22px">'
+  +'<div style="font-size:17px;font-weight:800">关怀历史（'+list.length+'）</div>'
+  +(list.length?'<button onclick="xyCareClear()" style="border:1px solid #e57373;background:#fff;color:#c62828;border-radius:10px;padding:7px 12px;font-size:14px;font-weight:700">清空全部</button>':'')
+  +'</div>';
+ if(!list.length)html+='<div style="color:#888;text-align:center;padding:28px 0;font-size:15px">还没有记录，先记下第一位要关怀的人吧。</div>';
+ list.forEach(function(r){
+  var d=dueInfo(r);
+  var tag=r.done?'<span style="color:#2e7d32;font-weight:700">✅ 已关怀</span>'
+   :(d===null?'<span style="color:#888">未定日期</span>'
+   :(d<0?'<span style="color:#c62828;font-weight:700">已逾期 '+(-d)+' 天</span>'
+   :(d===0?'<span style="color:#c62828;font-weight:700">就是今天</span>'
+   :'<span style="color:#ef6c00;font-weight:700">还有 '+d+' 天</span>')));
+  html+='<div style="background:#fff;border:1px solid #e0e0e0;border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)">'
+   +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'
+   +'<div style="font-size:17px;font-weight:800;min-width:0">'+E(r.name)+'</div>'
+   +'<button onclick="xyCareDel('+r.time+')" aria-label="删除这条记录" style="border:0;background:#ffebee;color:#c62828;border-radius:9px;padding:6px 11px;font-size:14px;font-weight:700;flex:none">删除</button>'
+   +'</div>'
+   +'<div style="margin-top:4px;font-size:15px">'+E(r.way||"打电话")+(r.next?' · 下次 '+E(r.next):'')+' · '+tag+'</div>'
+   +(r.note?'<div style="color:#666;font-size:14px;margin-top:4px">'+E(r.note)+'</div>':'')
+   +(!r.done?'<button onclick="xyCareDone('+r.time+')" style="width:100%;padding:11px 0;margin-top:10px;border:1px solid #80cbc4;border-radius:12px;background:#fff;color:#00695c;font-size:15px;font-weight:700">我已关怀他了</button>':'')
+   +'</div>';
+ });
+ html+='<div style="color:#999;font-size:13px;line-height:1.8;margin-top:18px">记录只保存在这台设备上，到期按本机日期真实计算，删除后刷新不会恢复。</div></div>';
+ var body=document.getElementById("pageBody");
+ if(body)body.innerHTML=html;
+}
+window.openCareRecord=function(){openPage("🤝 探访关怀记录",'<div style="padding:16px">加载中…</div>');paint()};
+window.xyCareAdd=function(){
+ var n=document.getElementById("xyCareName"),w=document.getElementById("xyCareWay"),x=document.getElementById("xyCareNext"),t=document.getElementById("xyCareNote");
+ var name=n?n.value.trim():"",way=w?w.value:"打电话",next=x?x.value:"",note=t?t.value.trim():"";
+ if(!name){if(typeof toast==="function")toast("请写下要关怀谁");return}
+ var list=load();list.push({time:Date.now(),name:name,way:way,next:next,note:note,done:false});save(list);paint();
+ if(typeof toast==="function")toast("已加入关怀记录 🤝");
+};
+window.xyCareDone=function(time){
+ save(load().map(function(r){if(r.time===time){r.done=true;r.doneAt=Date.now()}return r}));paint();
+ if(typeof toast==="function")toast("已标记关怀完成，愿主记念你的爱心");
+};
+window.xyCareDel=function(time){save(load().filter(function(r){return r.time!==time}));paint();if(typeof toast==="function")toast("已删除这条记录")};
+window.xyCareClear=function(){if(!confirm("确定清空全部关怀记录吗？删了不能恢复。"))return;save([]);paint();if(typeof toast==="function")toast("已全部清空")};
+/* 小程序中心顶部入口卡（只加一张卡，排在生日祝福提醒卡之后） */
+var _openPlugins79=window.openPlugins;
+if(typeof _openPlugins79==="function"){
+ window.openPlugins=function(){
+  var r=_openPlugins79.apply(this,arguments);
+  try{
+   var body=document.getElementById("pageBody");
+   if(body&&!body.querySelector("[data-xy-care]")){
+    var b=document.createElement("button");
+    b.type="button";b.setAttribute("data-xy-care","1");
+    b.setAttribute("aria-label","探访关怀记录，点开记下要关怀的人");
+    b.style.cssText="display:flex;align-items:center;gap:14px;width:calc(100% - 24px);margin:12px;text-align:left;border:0;border-radius:16px;padding:16px;background:linear-gradient(135deg,#004d40,#43a047);color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(0,77,64,.35)";
+    b.innerHTML='<span style="width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:30px;flex:none">🤝</span>'
+     +'<span style="flex:1;min-width:0"><b style="display:block;font-size:19px">探访关怀记录</b>'
+     +'<small style="opacity:.95;font-size:13px">今日新功能 · 记下要关怀的人，不漏问候</small></span>'
+     +'<span style="font-size:22px">›</span>';
+    b.onclick=function(){window.openCareRecord()};
+    var prev=body.querySelector("[data-xy-birthday]");
+    if(prev&&prev.parentNode===body&&prev.nextSibling)body.insertBefore(b,prev.nextSibling);
+    else body.insertBefore(b,body.firstChild);
+   }
+  }catch(e){}
+  return r;
+ };
+}
+window.XY_WEB_VERSION="3.0.79";
+}catch(e){}
+})();
+</script>
 </body></html>
