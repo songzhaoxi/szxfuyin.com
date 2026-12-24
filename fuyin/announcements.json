@@ -2,8 +2,8 @@
  "announcements": [
   {
    "body": "今日每日视频已更新，打开福音即可观看今日推荐。",
-   "date": "2026-12-22",
-   "id": "20261222-daily",
+   "date": "2026-12-24",
+   "id": "20261224-daily",
    "pinned": true,
    "title": "今日每日视频更新"
   },
@@ -31,5 +31,5 @@
  ],
  "app": "福音",
  "syncDomain": "szxfuyin.com",
- "updatedAt": "2026-12-22T09:20:00+08:00"
+ "updatedAt": "2026-12-24T09:20:00+08:00"
 }
