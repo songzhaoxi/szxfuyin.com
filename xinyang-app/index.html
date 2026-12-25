@@ -19905,4 +19905,118 @@ window.XY_WEB_VERSION="3.0.79";
 }catch(e){}
 })();
 </script>
+<script>
+/* ===== v3.0.80 今日新功能（2026-12-25）=====
+   家庭读经打卡：和家人一起读完一段经文就打一次卡，
+   记下日期、书卷章节、参与家人和一句感想；
+   连续打卡天数、本周打卡天数、总次数按真实记录计算；
+   历史单条删除、一键全删（二次确认，删后刷新不恢复）。
+   只加不改，原有功能/浏览器/Muse毛绒形象零触碰。 */
+(function(){
+try{
+if(window.__xyFamRead80)return;window.__xyFamRead80=1;
+var KEY="xy_family_reading_history";
+var VERSE="至于我和我家，我们必定事奉耶和华。（约书亚记 24:15）";
+function E(x){return typeof esc==="function"?esc(String(x==null?"":x)):String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(){try{var a=store(KEY);return Array.isArray(a)?a:[]}catch(e){return[]}}
+function save(a){try{store(KEY,a)}catch(e){}}
+function dayKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function parseDay(s){var p=String(s||"").split("-");if(p.length!==3)return null;var d=new Date(+p[0],+p[1]-1,+p[2]);return isNaN(d)?null:d}
+function stats(list){
+ var days={};list.forEach(function(r){if(parseDay(r.date))days[r.date]=1});
+ var uniq=Object.keys(days);
+ var today=new Date();today.setHours(0,0,0,0);
+ var cur=new Date(today);
+ if(!days[dayKey(cur)])cur.setDate(cur.getDate()-1);
+ var streak=0;
+ while(days[dayKey(cur)]){streak++;cur.setDate(cur.getDate()-1)}
+ var monday=new Date(today);var dow=(today.getDay()+6)%7;monday.setDate(today.getDate()-dow);
+ var sunday=new Date(monday);sunday.setDate(monday.getDate()+6);
+ var week=uniq.filter(function(s){var d=parseDay(s);return d>=monday&&d<=sunday}).length;
+ return {streak:streak,week:week,total:list.length,days:uniq.length,todayDone:!!days[dayKey(today)]};
+}
+function paint(){
+ var list=load().slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))||b.time-a.time});
+ var st=stats(list);
+ var html='<div style="padding:16px">'
+  +'<div style="background:linear-gradient(150deg,#4a148c,#7b1fa2 55%,#c2185b);color:#fff;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 10px 28px rgba(74,20,140,.35)">'
+  +'<div style="font-size:24px;font-weight:800">📖 家庭读经打卡</div>'
+  +'<div style="font-size:14px;opacity:.92;margin-top:6px">今日新功能 · 和家人一起读经，一天一天坚持</div>'
+  +'<div style="font-size:14px;margin-top:10px;line-height:1.8">'+E(VERSE)+'</div>'
+  +'<div style="font-size:15px;font-weight:700;margin-top:8px">'+(st.todayDone?"✅ 今天已经打卡了，感谢主":"今天还没有打卡，读完就来打卡吧")+'</div>'
+  +'<div style="display:flex;gap:10px;margin-top:16px">'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+st.streak+'</div><div style="font-size:13px;opacity:.92">连续打卡天</div></div>'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+st.week+'</div><div style="font-size:13px;opacity:.92">本周打卡天</div></div>'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+st.total+'</div><div style="font-size:13px;opacity:.92">总打卡次数</div></div>'
+  +'</div></div>'
+  +'<div style="margin-top:18px;font-size:17px;font-weight:800">今天读了什么</div>'
+  +'<input id="xyFamPassage" maxlength="40" placeholder="书卷章节（如：路加福音 2章1-20节）" style="width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px">'
+  +'<div style="display:flex;gap:10px;margin-top:10px">'
+  +'<input id="xyFamWho" maxlength="40" placeholder="和谁一起读（如：全家）" style="flex:1;min-width:0;padding:13px;border:1px solid #ccc;border-radius:12px;font-size:16px">'
+  +'<input id="xyFamDate" type="date" value="'+dayKey(new Date())+'" style="flex:1;min-width:0;padding:12px;border:1px solid #ccc;border-radius:12px;font-size:16px">'
+  +'</div>'
+  +'<input id="xyFamNote" maxlength="80" placeholder="一句感想（可选）" style="width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px">'
+  +'<button onclick="xyFamReadAdd()" style="width:100%;padding:14px 0;margin-top:12px;border:0;border-radius:14px;background:linear-gradient(135deg,#4a148c,#c2185b);color:#fff;font-size:17px;font-weight:800">完成今日打卡</button>'
+  +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:22px">'
+  +'<div style="font-size:17px;font-weight:800">打卡历史（'+list.length+'）</div>'
+  +(list.length?'<button onclick="xyFamReadClear()" style="border:1px solid #e57373;background:#fff;color:#c62828;border-radius:10px;padding:7px 12px;font-size:14px;font-weight:700">清空全部</button>':'')
+  +'</div>';
+ if(!list.length)html+='<div style="color:#888;text-align:center;padding:28px 0;font-size:15px">还没有打卡记录，今天和家人读一段经文，记下第一次吧。</div>';
+ list.forEach(function(r){
+  html+='<div style="background:#fff;border:1px solid #e0e0e0;border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)">'
+   +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'
+   +'<div style="font-size:17px;font-weight:800;min-width:0">📖 '+E(r.passage)+'</div>'
+   +'<button onclick="xyFamReadDel('+r.time+')" aria-label="删除这条打卡记录" style="border:0;background:#ffebee;color:#c62828;border-radius:9px;padding:6px 11px;font-size:14px;font-weight:700;flex:none">删除</button>'
+   +'</div>'
+   +'<div style="margin-top:4px;font-size:15px;color:#555">'+E(r.date)+(r.who?' · 和 '+E(r.who)+' 一起读':'')+'</div>'
+   +(r.note?'<div style="color:#666;font-size:14px;margin-top:4px">'+E(r.note)+'</div>':'')
+   +'</div>';
+ });
+ html+='<div style="color:#999;font-size:13px;line-height:1.8;margin-top:18px">记录只保存在这台设备上，连续天数按真实打卡日期计算，删除后刷新不会恢复。</div></div>';
+ var body=document.getElementById("pageBody");
+ if(body)body.innerHTML=html;
+}
+window.openFamilyReading=function(){openPage("📖 家庭读经打卡",'<div style="padding:16px">加载中…</div>');paint()};
+window.xyFamReadAdd=function(){
+ var p=document.getElementById("xyFamPassage"),w=document.getElementById("xyFamWho"),d=document.getElementById("xyFamDate"),n=document.getElementById("xyFamNote");
+ var passage=p?p.value.trim():"",who=w?w.value.trim():"",date=d&&d.value?d.value:dayKey(new Date()),note=n?n.value.trim():"";
+ if(!passage){if(typeof toast==="function")toast("请写下今天读的书卷章节");return}
+ var dd=parseDay(date),today=new Date();today.setHours(0,0,0,0);
+ if(!dd){if(typeof toast==="function")toast("日期不对，请重新选");return}
+ if(dd>today){if(typeof toast==="function")toast("不能打未来的卡，读完再来");return}
+ var list=load();list.push({time:Date.now(),date:date,passage:passage,who:who,note:note});save(list);paint();
+ if(typeof toast==="function")toast("打卡成功 📖 愿主祝福你的家");
+};
+window.xyFamReadDel=function(time){save(load().filter(function(r){return r.time!==time}));paint();if(typeof toast==="function")toast("已删除这条打卡记录")};
+window.xyFamReadClear=function(){if(!confirm("确定清空全部家庭读经打卡记录吗？删了不能恢复。"))return;save([]);paint();if(typeof toast==="function")toast("已全部清空")};
+/* 小程序中心顶部入口卡（只加一张卡，排在探访关怀记录卡之后） */
+var _openPlugins80=window.openPlugins;
+if(typeof _openPlugins80==="function"){
+ window.openPlugins=function(){
+  var r=_openPlugins80.apply(this,arguments);
+  try{
+   var body=document.getElementById("pageBody");
+   if(body&&!body.querySelector("[data-xy-famread]")){
+    var b=document.createElement("button");
+    b.type="button";b.setAttribute("data-xy-famread","1");
+    b.setAttribute("aria-label","家庭读经打卡，点开和家人一起读经打卡");
+    b.style.cssText="display:flex;align-items:center;gap:14px;width:calc(100% - 24px);margin:12px;text-align:left;border:0;border-radius:16px;padding:16px;background:linear-gradient(135deg,#4a148c,#c2185b);color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(74,20,140,.35)";
+    b.innerHTML='<span style="width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:30px;flex:none">📖</span>'
+     +'<span style="flex:1;min-width:0"><b style="display:block;font-size:19px">家庭读经打卡</b>'
+     +'<small style="opacity:.95;font-size:13px">今日新功能 · 和家人一起读经，一天一天坚持</small></span>'
+     +'<span style="font-size:22px">›</span>';
+    b.onclick=function(){window.openFamilyReading()};
+    var prev=body.querySelector("[data-xy-care]");
+    if(prev&&prev.parentNode===body&&prev.nextSibling)body.insertBefore(b,prev.nextSibling);
+    else body.insertBefore(b,body.firstChild);
+   }
+  }catch(e){}
+  return r;
+ };
+}
+window.XY_WEB_VERSION="3.0.80";
+}catch(e){}
+})();
+
+</script>
 </body></html>
