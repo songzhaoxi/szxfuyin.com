@@ -9932,4 +9932,115 @@ setup();
 window.fyModInfo=function(){return{team:TEAM,warns:warns(),mutedUntil:mutedUntil(),rule:'AI分工管理/违规拦截警告3次禁言10分钟/创始人主官方不拦截'}};
 })();
 </script>
+
+<script>
+/* card sync 20261225: daily first-source, verse sequence, model/voice/history */
+(function(){
+window.FY_BUILD='20261225-1210';
+try{localStorage.setItem('fy_build','20261225-1210')}catch(e){}
+var VERSE_TODAY={ref:'创世记 1:15',text:'并要发光在天空，普照在地上。事就这样成了。'};
+function fixVerse(){
+  var nodes=document.querySelectorAll('body *');
+  for(var i=0;i<nodes.length;i++){var e=nodes[i];
+    if(e.children.length===0&&/我们爱，因为神先爱我们/.test(e.textContent||''))e.textContent=VERSE_TODAY.text;
+    if(e.children.length===0&&/约翰一书\s*4:19/.test(e.textContent||''))e.textContent=VERSE_TODAY.ref;
+  }
+}
+async function syncCardDaily(){
+  var urls=['https://szxfuyin.com/fuyin/daily.json','https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/fuyin/daily.json','https://gh-proxy.com/https://raw.githubusercontent.com/songzhaoxi/szxfuyin.com/main/fuyin/daily.json','https://cdn.jsdelivr.net/gh/songzhaoxi/szxfuyin.com@main/fuyin/daily.json'];
+  var best=null;
+  for(var i=0;i<urls.length;i++){try{
+    var r=await fetch(urls[i]+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok)continue;
+    var d=await r.json(); if(d&&d.videos&&d.videos.length&&(!best||String(d.date)>String(best.date)))best=d;
+    if(best&&best.date>=new Date().toISOString().slice(0,10))break;
+  }catch(e){}}
+  if(best){try{
+    if(typeof videos!=='undefined'){videos=best.videos}
+    localStorage.setItem('videos',JSON.stringify(best.videos));
+    localStorage.setItem('sync',JSON.stringify({date:best.date,count:best.videos.length,at:new Date().toLocaleString('zh-CN')}));
+    if(typeof homePage==='function'&&typeof tab!=='undefined'&&tab===0)homePage();
+  }catch(e){}}
+  fixVerse();
+}
+function hist(){try{return JSON.parse(localStorage.getItem('fySyncHistory')||'[]')}catch(e){return[]}}
+function saveHist(h){try{localStorage.setItem('fySyncHistory',JSON.stringify(h))}catch(e){}}
+function addHist(t){var h=hist();h.unshift({t:t,at:new Date().toLocaleString('zh-CN')});saveHist(h.slice(0,100))}
+function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u);addHist('AI语音朗读：'+t.slice(0,40))}catch(e){}}
+var MODELS=[
+ {id:'chief-free',name:'星核总管 Chief Free',free:true,tested:true},
+ {id:'novacore-free',name:'NovaCore Free',free:true,tested:true},
+ {id:'muse-free',name:'Muse Free 通道',free:true,tested:true},
+ {id:'deepseek-v4-1214-free',name:'DeepSeek V4 1214 Free',free:true,tested:false},
+ {id:'deepseek-0731-amd',name:'DeepSeek 0731 AMD（待本人注册授权）',free:false,tested:false,amd:true},
+ {id:'qwen4-35b-a3b-amd',name:'Qwen4 35B A3B AMD（待本人注册授权）',free:false,tested:false,amd:true},
+ {id:'deepseek-1214-amd',name:'DeepSeek 1214 AMD（待本人注册授权）',free:false,tested:false,amd:true}];
+function openPanel(){
+  var old=document.getElementById('fy-card-sync-panel'); if(old)old.remove();
+  var sel=[]; try{sel=JSON.parse(localStorage.getItem('fySelectedModels')||'["chief-free"]')}catch(e){}
+  var d=document.createElement('div'); d.id='fy-card-sync-panel';
+  d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(3,6,18,.96);color:#fff;overflow:auto;padding:18px 16px 96px;font-family:sans-serif';
+  var freeN=MODELS.filter(function(m){return m.free}).length, testN=MODELS.filter(function(m){return m.tested}).length;
+  d.innerHTML='<button id="fySyncClose" style="float:right;background:#222;color:#fff;border:1px solid #d4af37;border-radius:20px;padding:8px 16px">关闭</button>'
+   +'<h2 style="color:#f5d67b;margin:4px 0">AI大模型中心</h2>'
+   +'<p style="color:#cfe">目录 '+MODELS.length+' 个 · 免费可调用 '+freeN+' 个 · 已回复测试 '+testN+' 个（分开计数，目录不等于可用）</p>'
+   +'<input id="fyModelSearch" placeholder="搜索模型" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #d4af37;background:#0a1230;color:#fff">'
+   +'<div id="fyModelList"></div>'
+   +'<h3 style="color:#f5d67b">AI语音（标注AI语音，不冒充真人）</h3>'
+   +'<button class="fySyncBtn" id="fySpeakVerse">朗读今日经文 '+VERSE_TODAY.ref+'</button> '
+   +'<button class="fySyncBtn" id="fySpeakBless">朗读祝福</button>'
+   +'<h3 style="color:#f5d67b">历史记录</h3><div id="fyHistList"></div>'
+   +'<button class="fySyncBtn" id="fyHistClear">一键清空全部历史</button>'
+   +'<style>.fySyncBtn{background:linear-gradient(135deg,#b8860b,#f5d67b);color:#111;border:0;border-radius:20px;padding:10px 16px;margin:6px 4px;font-weight:700}</style>';
+  document.body.appendChild(d);
+  function renderModels(q){
+    var list=d.querySelector('#fyModelList'); list.innerHTML='';
+    MODELS.filter(function(m){return !q||m.name.toLowerCase().indexOf(q.toLowerCase())>-1}).forEach(function(m){
+      var row=document.createElement('label');
+      row.style.cssText='display:flex;gap:10px;align-items:center;background:#0d1738;border:1px solid #334;border-radius:14px;padding:12px;margin:8px 0';
+      row.innerHTML='<input type="checkbox" '+(sel.indexOf(m.id)>-1?'checked':'')+(m.amd?' disabled':'')+'> <span style="flex:1">'+m.name+'</span><span style="color:'+(m.free?'#7CFC9A':'#ffb3b3')+'">'+(m.amd?'待授权':m.free?'免费':'')+(m.tested?' · 已测回复':'')+'</span>';
+      row.querySelector('input').onchange=function(ev){
+        if(ev.target.checked){if(sel.indexOf(m.id)<0)sel.push(m.id)}else sel=sel.filter(function(x){return x!==m.id});
+        try{localStorage.setItem('fySelectedModels',JSON.stringify(sel))}catch(e){}
+        addHist('选择模型：'+m.name); renderHist();
+      };
+      list.appendChild(row);
+    });
+  }
+  function renderHist(){
+    var box=d.querySelector('#fyHistList'); var h=hist(); box.innerHTML=h.length?'':'<p style="color:#aaa">暂无历史</p>';
+    h.forEach(function(x,i){
+      var row=document.createElement('div');
+      row.style.cssText='display:flex;gap:8px;align-items:center;background:#0d1738;border-radius:12px;padding:10px;margin:6px 0';
+      row.innerHTML='<span style="flex:1">'+x.t+'<br><small style="color:#99a">'+x.at+'</small></span>';
+      var b=document.createElement('button'); b.textContent='删除'; b.className='fySyncBtn';
+      b.onclick=function(){var hh=hist();hh.splice(i,1);saveHist(hh);renderHist()};
+      row.appendChild(b); box.appendChild(row);
+    });
+  }
+  renderModels(''); renderHist();
+  d.querySelector('#fyModelSearch').oninput=function(e){renderModels(e.target.value)};
+  d.querySelector('#fySyncClose').onclick=function(){d.remove()};
+  d.querySelector('#fySpeakVerse').onclick=function(){speak(VERSE_TODAY.ref+'。'+VERSE_TODAY.text);renderHist()};
+  d.querySelector('#fySpeakBless').onclick=function(){speak('欢迎来到福音，愿你平安喜乐，恩典常与你同在。');renderHist()};
+  d.querySelector('#fyHistClear').onclick=function(){saveHist([]);renderHist()};
+}
+function injectEntry(){
+  if(document.getElementById('fy-card-sync-entry'))return;
+  var els=document.querySelectorAll('body *');
+  for(var i=0;i<els.length;i++){var e=els[i];
+    if(e.children.length===0&&/^(AI中心|AI大模型|设置|个人中心)$/.test((e.textContent||'').trim())){
+      var b=document.createElement('button'); b.id='fy-card-sync-entry'; b.textContent='AI模型选择 · 语音 · 历史';
+      b.style.cssText='display:block;width:calc(100% - 32px);margin:12px 16px;padding:14px;border:0;border-radius:16px;background:linear-gradient(135deg,#b8860b,#f5d67b);color:#111;font-weight:800;font-size:16px';
+      b.onclick=openPanel;
+      var host=e.closest('div')||e.parentNode; if(host&&host.parentNode)host.parentNode.insertBefore(b,host.nextSibling);
+      return;
+    }
+  }
+}
+new MutationObserver(function(){fixVerse();injectEntry()}).observe(document.body,{childList:true,subtree:true});
+setTimeout(syncCardDaily,600); setInterval(syncCardDaily,30*60*1000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)syncCardDaily()});
+window.fyCardSync={build:'20261225-1210',openPanel:openPanel,syncDaily:syncCardDaily,verse:VERSE_TODAY};
+})();
+</script>
 </body></html>
