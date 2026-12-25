@@ -14,233 +14,216 @@
  ],
  "counts": {
   "AI漫剧": 0,
-  "AI短视频": 2,
+  "AI短视频": 1,
   "动漫动画": 2,
-  "最新热门": 2,
+  "最新热门": 0,
   "电影": 0,
-  "电视剧": 1,
+  "电视剧": 2,
   "福音短视频": 0,
-  "见证": 0,
+  "见证": 1,
   "讲道": 0,
   "诗歌": 0
  },
- "date": "2026-12-24",
+ "date": "2026-12-25",
  "missing": [
   "福音短视频",
+  "AI短视频",
   "AI漫剧",
   "电影",
-  "电视剧",
   "讲道",
   "见证",
-  "诗歌"
+  "诗歌",
+  "最新热门"
  ],
- "note": "2026-12-24共7条（目标20条）：AI短视频2、电视剧1、动漫动画2、最新热门2；福音短视频/AI漫剧/电影/讲道/见证/诗歌各缺2条、电视剧缺1条，13:35自动重试，未用错分类凑数。AcFun6条+哔哩哔哩1条官方嵌入双节点+原站，保留署名水印，不下载不去水印；下架保留51条未删除，待创始人处理；不能播删除0条。",
+ "note": "2026-12-25共6条（目标20条）：AI短视频1、电视剧2、动漫动画2、见证1；福音短视频/AI漫剧/电影/讲道/诗歌/最新热门各缺2条、AI短视频/见证各缺1条，13:35自动重试，未用错分类凑数。AcFun3条+哔哩哔哩3条官方嵌入双节点+原站，保留署名水印，不下载不去水印；1条AI工具推广误分类已下架保留，下架保留共52条未删除，待创始人处理；不能播删除0条。",
  "syncDomain": "szxfuyin.com",
  "target": 20,
- "total": 7,
- "updatedAt": "2026-12-24T09:20:00+08:00",
- "version": "7.1.2",
+ "total": 6,
+ "updatedAt": "2026-12-25T09:20:00+08:00",
+ "version": "7.1.4",
  "videos": [
   {
-   "author": "AI影视先锋",
+   "author": "乐观主义猫",
    "category": "AI短视频",
-   "date": "2026-12-24",
+   "date": "2026-12-25",
    "desc": "来自AcFun的AI短视频，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 130,
-   "id": "20261224-app-01",
+   "durationSec": 112,
+   "id": "20261225-app-01",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac41715047",
+     "embed": "https://www.acfun.cn/player/ac48545285",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac41715047",
+     "page": "https://www.acfun.cn/v/ac48545285",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac41715047",
-   "playUrl": "https://www.acfun.cn/player/ac41715047",
+   "pageUrl": "https://www.acfun.cn/v/ac48545285",
+   "playUrl": "https://www.acfun.cn/player/ac48545285",
    "region": "国内",
    "source": "AcFun",
    "tags": "#AI短视频",
-   "title": "AI演绎情感化公益短片，照亮人间的不只有阳光"
+   "title": "AI短片《金牌设计师离职记》｜AI无罪，人心有毒"
   },
   {
-   "author": "⎛⎞yishung34⎛⎞",
-   "category": "AI短视频",
-   "date": "2026-12-24",
-   "desc": "来自AcFun的AI短视频，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 63,
-   "id": "20261224-app-02",
-   "language": "中文",
-   "license": "原平台官方嵌入/链接，保留署名水印",
-   "nodes": [
-    {
-     "embed": "https://www.acfun.cn/player/ac48871177",
-     "name": "国内官方嵌入",
-     "region": "国内"
-    },
-    {
-     "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac48871177",
-     "region": "国内"
-    }
-   ],
-   "pageUrl": "https://www.acfun.cn/v/ac48871177",
-   "playUrl": "https://www.acfun.cn/player/ac48871177",
-   "region": "国内",
-   "source": "AcFun",
-   "tags": "#AI短视频",
-   "title": "Seedance 2.5 | 战争场景AI短片-30秒一镜到底-2.0真是笨笨嘟"
-  },
-  {
-   "author": "舟舟爱追剧-",
+   "author": "糖炒栗子芋泥包",
    "category": "电视剧",
-   "date": "2026-12-24",
+   "date": "2026-12-25",
    "desc": "来自哔哩哔哩的电视剧，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 2767,
-   "id": "20261224-app-03",
-   "language": "中文配音",
+   "durationSec": 3266,
+   "id": "20261225-app-02",
+   "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=115738513839459&bvid=BV1GeqEBYEDh&cid=34811216083&p=1&autoplay=0&danmaku=0&high_quality=1",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=117836571804908&bvid=BV1wtUQzdEzX&cid=44713576021&p=1&autoplay=0&danmaku=0&high_quality=1",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV1GeqEBYEDh&p=1&autoplay=0&danmaku=0&high_quality=0",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV1wtUQzdEzX&p=1&autoplay=0&danmaku=0&high_quality=0",
      "name": "备用节点·省流",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV1GeqEBYEDh",
+     "page": "https://www.bilibili.com/video/BV1wtUQzdEzX",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.bilibili.com/video/BV1GeqEBYEDh",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=115738513839459&bvid=BV1GeqEBYEDh&cid=34811216083&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "pageUrl": "https://www.bilibili.com/video/BV1wtUQzdEzX",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117836571804908&bvid=BV1wtUQzdEzX&cid=44713576021&p=1&autoplay=0&danmaku=0&high_quality=1",
    "region": "国内",
    "source": "哔哩哔哩",
    "tags": "#电视剧",
-   "title": "电视剧【我和僵尸有个约会二】（国语版）26：马叮当和min阿姨真实身份曝光，尼诺翻译圣经密码内容"
+   "title": "台剧【心/机】EP6"
   },
   {
-   "author": "夏日的砂海",
-   "category": "动漫动画",
-   "date": "2026-12-24",
-   "desc": "来自AcFun的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 413,
-   "id": "20261224-app-04",
+   "author": "磕糖基地",
+   "category": "电视剧",
+   "date": "2026-12-25",
+   "desc": "来自哔哩哔哩的电视剧，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "durationSec": 1240,
+   "id": "20261225-app-03",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac2590351",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=114936495736023&bvid=BV14Y89zsEMn&cid=31359764052&p=1&autoplay=0&danmaku=0&high_quality=1",
+     "name": "国内官方嵌入",
+     "region": "国内"
+    },
+    {
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV14Y89zsEMn&p=1&autoplay=0&danmaku=0&high_quality=0",
+     "name": "备用节点·省流",
+     "region": "国内"
+    },
+    {
+     "name": "原平台",
+     "page": "https://www.bilibili.com/video/BV14Y89zsEMn",
+     "region": "国内"
+    }
+   ],
+   "pageUrl": "https://www.bilibili.com/video/BV14Y89zsEMn",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=114936495736023&bvid=BV14Y89zsEMn&cid=31359764052&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "region": "国内",
+   "source": "哔哩哔哩",
+   "tags": "#电视剧",
+   "title": "新台剧 秘密关系 EP3"
+  },
+  {
+   "author": "葡萄加白",
+   "category": "动漫动画",
+   "date": "2026-12-25",
+   "desc": "来自AcFun的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "durationSec": 556,
+   "id": "20261225-app-04",
+   "language": "中文",
+   "license": "原平台官方嵌入/链接，保留署名水印",
+   "nodes": [
+    {
+     "embed": "https://www.acfun.cn/player/ac33748712",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac2590351",
+     "page": "https://www.acfun.cn/v/ac33748712",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac2590351",
-   "playUrl": "https://www.acfun.cn/player/ac2590351",
+   "pageUrl": "https://www.acfun.cn/v/ac33748712",
+   "playUrl": "https://www.acfun.cn/player/ac33748712",
    "region": "国内",
    "source": "AcFun",
    "tags": "#动漫动画",
-   "title": "【动画短片/国产】信物 OVA版（2012）"
+   "title": "【动画短片喜剧】我的家在墓地"
   },
   {
-   "author": "飞熊TV",
+   "author": "葡萄加白",
    "category": "动漫动画",
-   "date": "2026-12-24",
+   "date": "2026-12-25",
    "desc": "来自AcFun的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 141,
-   "id": "20261224-app-05",
+   "durationSec": 240,
+   "id": "20261225-app-05",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac3044122",
+     "embed": "https://www.acfun.cn/player/ac33170335",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac3044122",
+     "page": "https://www.acfun.cn/v/ac33170335",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac3044122",
-   "playUrl": "https://www.acfun.cn/player/ac3044122",
+   "pageUrl": "https://www.acfun.cn/v/ac33170335",
+   "playUrl": "https://www.acfun.cn/player/ac33170335",
    "region": "国内",
    "source": "AcFun",
    "tags": "#动漫动画",
-   "title": "【飞熊TV英雄联盟】超燃国产动画短片(2016)"
+   "title": "【动画短片喜剧】我家院子有朵奇怪的花"
   },
   {
-   "author": "沈诗任杰",
-   "category": "最新热门",
-   "date": "2026-12-24",
-   "desc": "来自AcFun的最新热门，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 307,
-   "id": "20261224-app-06",
+   "author": "鹏哥的丝路星球",
+   "category": "见证",
+   "date": "2026-12-25",
+   "desc": "来自哔哩哔哩的见证，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "durationSec": 201,
+   "id": "20261225-app-06",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac21341261",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=117834793361152&bvid=BV1DVUQzNE5X&cid=44508646952&p=1&autoplay=0&danmaku=0&high_quality=1",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
-     "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac21341261",
-     "region": "国内"
-    }
-   ],
-   "pageUrl": "https://www.acfun.cn/v/ac21341261",
-   "playUrl": "https://www.acfun.cn/player/ac21341261",
-   "region": "国内",
-   "source": "AcFun",
-   "tags": "#最新热门",
-   "title": "某音热门荧光棒舞蹈，全身粘上荧光棒跟着音乐跳们，你们这样跳过舞蹈吗？"
-  },
-  {
-   "author": "印象舞蹈",
-   "category": "最新热门",
-   "date": "2026-12-24",
-   "desc": "来自AcFun的最新热门，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 75,
-   "id": "20261224-app-07",
-   "language": "中文",
-   "license": "原平台官方嵌入/链接，保留署名水印",
-   "nodes": [
-    {
-     "embed": "https://www.acfun.cn/player/ac39466279",
-     "name": "国内官方嵌入",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV1DVUQzNE5X&p=1&autoplay=0&danmaku=0&high_quality=0",
+     "name": "备用节点·省流",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac39466279",
+     "page": "https://www.bilibili.com/video/BV1DVUQzNE5X",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac39466279",
-   "playUrl": "https://www.acfun.cn/player/ac39466279",
+   "pageUrl": "https://www.bilibili.com/video/BV1DVUQzNE5X",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117834793361152&bvid=BV1DVUQzNE5X&cid=44508646952&p=1&autoplay=0&danmaku=0&high_quality=1",
    "region": "国内",
-   "source": "AcFun",
-   "tags": "#最新热门",
-   "title": "热门舞蹈《中国红》大气豪迈，展现新时代生活"
+   "source": "哔哩哔哩",
+   "tags": "#见证",
+   "title": "唐朝长安竟有人过圣诞？一块石碑见证的基督教东传"
   }
  ]
 }
