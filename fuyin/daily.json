@@ -14,17 +14,17 @@
  ],
  "counts": {
   "AI漫剧": 0,
-  "AI短视频": 1,
+  "AI短视频": 0,
   "动漫动画": 2,
-  "最新热门": 0,
+  "最新热门": 2,
   "电影": 0,
   "电视剧": 2,
   "福音短视频": 0,
-  "见证": 1,
+  "见证": 0,
   "讲道": 0,
   "诗歌": 0
  },
- "date": "2026-12-25",
+ "date": "2026-12-26",
  "missing": [
   "福音短视频",
   "AI短视频",
@@ -32,198 +32,192 @@
   "电影",
   "讲道",
   "见证",
-  "诗歌",
-  "最新热门"
+  "诗歌"
  ],
- "note": "2026-12-25共6条（目标20条）：AI短视频1、电视剧2、动漫动画2、见证1；福音短视频/AI漫剧/电影/讲道/诗歌/最新热门各缺2条、AI短视频/见证各缺1条，13:35自动重试，未用错分类凑数。AcFun3条+哔哩哔哩3条官方嵌入双节点+原站，保留署名水印，不下载不去水印；1条AI工具推广误分类已下架保留，下架保留共52条未删除，待创始人处理；不能播删除0条。",
+ "note": "2026-12-26共6条（目标20条）：电视剧2、动漫动画2、最新热门2；福音短视频/AI短视频/AI漫剧/电影/讲道/见证/诗歌各缺2条，13:35自动重试，未用错分类凑数。AcFun4条+哔哩哔哩2条官方嵌入双节点+原站，保留署名水印，不下载不去水印；下架保留共52条未删除，待创始人处理；不能播删除0条。",
  "syncDomain": "szxfuyin.com",
  "target": 20,
  "total": 6,
- "updatedAt": "2026-12-25T09:20:00+08:00",
+ "updatedAt": "2026-12-26T09:20:00+08:00",
  "version": "7.1.4",
  "videos": [
   {
-   "author": "乐观主义猫",
-   "category": "AI短视频",
-   "date": "2026-12-25",
-   "desc": "来自AcFun的AI短视频，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 112,
-   "id": "20261225-app-01",
-   "language": "中文",
-   "license": "原平台官方嵌入/链接，保留署名水印",
-   "nodes": [
-    {
-     "embed": "https://www.acfun.cn/player/ac48545285",
-     "name": "国内官方嵌入",
-     "region": "国内"
-    },
-    {
-     "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac48545285",
-     "region": "国内"
-    }
-   ],
-   "pageUrl": "https://www.acfun.cn/v/ac48545285",
-   "playUrl": "https://www.acfun.cn/player/ac48545285",
-   "region": "国内",
-   "source": "AcFun",
-   "tags": "#AI短视频",
-   "title": "AI短片《金牌设计师离职记》｜AI无罪，人心有毒"
-  },
-  {
-   "author": "糖炒栗子芋泥包",
+   "author": "锦瑟童年For1980s",
    "category": "电视剧",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "desc": "来自哔哩哔哩的电视剧，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 3266,
-   "id": "20261225-app-02",
-   "language": "中文",
+   "durationSec": 1307,
+   "id": "20261226-app-01",
+   "language": "中文配音",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=117836571804908&bvid=BV1wtUQzdEzX&cid=44713576021&p=1&autoplay=0&danmaku=0&high_quality=1",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=268928454&bvid=BV1tc41177LX&cid=1064786355&p=1&autoplay=0&danmaku=0&high_quality=1",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV1wtUQzdEzX&p=1&autoplay=0&danmaku=0&high_quality=0",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV1tc41177LX&p=1&autoplay=0&danmaku=0&high_quality=0",
      "name": "备用节点·省流",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV1wtUQzdEzX",
+     "page": "https://www.bilibili.com/video/BV1tc41177LX",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.bilibili.com/video/BV1wtUQzdEzX",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117836571804908&bvid=BV1wtUQzdEzX&cid=44713576021&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "pageUrl": "https://www.bilibili.com/video/BV1tc41177LX",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=268928454&bvid=BV1tc41177LX&cid=1064786355&p=1&autoplay=0&danmaku=0&high_quality=1",
    "region": "国内",
    "source": "哔哩哔哩",
    "tags": "#电视剧",
-   "title": "台剧【心/机】EP6"
+   "title": "【国语】《正义战士》化阻力为助力【第57集】"
   },
   {
-   "author": "磕糖基地",
+   "author": "爱画的业海",
    "category": "电视剧",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "desc": "来自哔哩哔哩的电视剧，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 1240,
-   "id": "20261225-app-03",
-   "language": "中文",
+   "durationSec": 2533,
+   "id": "20261226-app-02",
+   "language": "英文·中文字幕",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=114936495736023&bvid=BV14Y89zsEMn&cid=31359764052&p=1&autoplay=0&danmaku=0&high_quality=1",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=117840464058322&bvid=BV1pGS4zXEi3&cid=44731991193&p=1&autoplay=0&danmaku=0&high_quality=1",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV14Y89zsEMn&p=1&autoplay=0&danmaku=0&high_quality=0",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV1pGS4zXEi3&p=1&autoplay=0&danmaku=0&high_quality=0",
      "name": "备用节点·省流",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV14Y89zsEMn",
+     "page": "https://www.bilibili.com/video/BV1pGS4zXEi3",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.bilibili.com/video/BV14Y89zsEMn",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=114936495736023&bvid=BV14Y89zsEMn&cid=31359764052&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "pageUrl": "https://www.bilibili.com/video/BV1pGS4zXEi3",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117840464058322&bvid=BV1pGS4zXEi3&cid=44731991193&p=1&autoplay=0&danmaku=0&high_quality=1",
    "region": "国内",
    "source": "哔哩哔哩",
    "tags": "#电视剧",
-   "title": "新台剧 秘密关系 EP3"
+   "title": "美版厨艺大师.MasterChef _US 第五季全集1080P【中文字幕】_09"
   },
   {
-   "author": "葡萄加白",
+   "author": "小糖看电影",
    "category": "动漫动画",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "desc": "来自AcFun的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 556,
-   "id": "20261225-app-04",
+   "durationSec": 1093,
+   "id": "20261226-app-03",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac33748712",
+     "embed": "https://www.acfun.cn/player/ac4769883",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac33748712",
+     "page": "https://www.acfun.cn/v/ac4769883",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac33748712",
-   "playUrl": "https://www.acfun.cn/player/ac33748712",
+   "pageUrl": "https://www.acfun.cn/v/ac4769883",
+   "playUrl": "https://www.acfun.cn/player/ac4769883",
    "region": "国内",
    "source": "AcFun",
    "tags": "#动漫动画",
-   "title": "【动画短片喜剧】我的家在墓地"
+   "title": "【治愈温馨】动画短片合集1《Coin Operated》《想念的云》《成长》"
   },
   {
-   "author": "葡萄加白",
+   "author": "祢豆子酱丶",
    "category": "动漫动画",
-   "date": "2026-12-25",
+   "date": "2026-12-26",
    "desc": "来自AcFun的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 240,
-   "id": "20261225-app-05",
+   "durationSec": 333,
+   "id": "20261226-app-04",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac33170335",
+     "embed": "https://www.acfun.cn/player/ac46411510",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac33170335",
+     "page": "https://www.acfun.cn/v/ac46411510",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac33170335",
-   "playUrl": "https://www.acfun.cn/player/ac33170335",
+   "pageUrl": "https://www.acfun.cn/v/ac46411510",
+   "playUrl": "https://www.acfun.cn/player/ac46411510",
    "region": "国内",
    "source": "AcFun",
    "tags": "#动漫动画",
-   "title": "【动画短片喜剧】我家院子有朵奇怪的花"
+   "title": "超治愈的爱情动画短片，我想和你一直在一起"
   },
   {
-   "author": "鹏哥的丝路星球",
-   "category": "见证",
-   "date": "2026-12-25",
-   "desc": "来自哔哩哔哩的见证，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 201,
-   "id": "20261225-app-06",
+   "author": "盘点侠",
+   "category": "最新热门",
+   "date": "2026-12-26",
+   "desc": "来自AcFun的最新热门，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "durationSec": 87,
+   "id": "20261226-app-05",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=117834793361152&bvid=BV1DVUQzNE5X&cid=44508646952&p=1&autoplay=0&danmaku=0&high_quality=1",
+     "embed": "https://www.acfun.cn/player/ac35563866",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV1DVUQzNE5X&p=1&autoplay=0&danmaku=0&high_quality=0",
-     "name": "备用节点·省流",
+     "name": "原平台",
+     "page": "https://www.acfun.cn/v/ac35563866",
+     "region": "国内"
+    }
+   ],
+   "pageUrl": "https://www.acfun.cn/v/ac35563866",
+   "playUrl": "https://www.acfun.cn/player/ac35563866",
+   "region": "国内",
+   "source": "AcFun",
+   "tags": "#最新热门",
+   "title": "风味椰子冰-泰国热门美食"
+  },
+  {
+   "author": "大杨小薇",
+   "category": "最新热门",
+   "date": "2026-12-26",
+   "desc": "来自AcFun的最新热门，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "durationSec": 407,
+   "id": "20261226-app-06",
+   "language": "中文",
+   "license": "原平台官方嵌入/链接，保留署名水印",
+   "nodes": [
+    {
+     "embed": "https://www.acfun.cn/player/ac43493276",
+     "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV1DVUQzNE5X",
+     "page": "https://www.acfun.cn/v/ac43493276",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.bilibili.com/video/BV1DVUQzNE5X",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117834793361152&bvid=BV1DVUQzNE5X&cid=44508646952&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "pageUrl": "https://www.acfun.cn/v/ac43493276",
+   "playUrl": "https://www.acfun.cn/player/ac43493276",
    "region": "国内",
-   "source": "哔哩哔哩",
-   "tags": "#见证",
-   "title": "唐朝长安竟有人过圣诞？一块石碑见证的基督教东传"
+   "source": "AcFun",
+   "tags": "#最新热门",
+   "title": "最近关于新疆物价又冲上热门了，今天大杨小薇就带你们看看一百元在乌鲁木齐的和平南路能吃多少美食"
   }
  ]
 }
