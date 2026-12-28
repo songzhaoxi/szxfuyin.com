@@ -20177,5 +20177,129 @@ window.XY_WEB_VERSION="3.0.82";
 }catch(e){}
 })();
 
+/* ===== v3.0.83 今日新功能（2026-12-28）=====
+   新年心愿交托卡：写下新一年的一个心愿、想抓住的一句经文
+   和一句交托祷告，可标记已蒙应允；总数/交托中/已应允按
+   真实记录计算，一键复制全文；历史单条删除、一键全删
+   （二次确认，删后刷新不恢复）。
+   只加不改，原有功能/浏览器/Muse毛绒形象零触碰。 */
+(function(){
+try{
+if(window.__xyWish83)return;window.__xyWish83=1;
+var KEY="xy_newyear_wish_history";
+var VERSE="当将你的事交托耶和华，并倚靠他，他就必成全。（诗篇 37:5）";
+function E(x){return typeof esc==="function"?esc(String(x==null?"":x)):String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(){try{var a=store(KEY);return Array.isArray(a)?a:[]}catch(e){return[]}}
+function save(a){try{store(KEY,a)}catch(e){}}
+function dayKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function stats(list){
+ var done=0;list.forEach(function(r){if(r.done)done++});
+ return {total:list.length,waiting:list.length-done,done:done};
+}
+function wishText(r){
+ var lines=["新年心愿交托卡 · "+r.date,"我的心愿："+r.wish];
+ if(r.verse)lines.push("想抓住的经文："+r.verse);
+ if(r.prayer)lines.push("交托祷告："+r.prayer);
+ lines.push(r.done?"状态：已蒙应允，感谢神 🙏":"状态：交托中，安心等候");
+ return lines.join("\n");
+}
+function paint(){
+ var list=load().slice().sort(function(a,b){return b.time-a.time});
+ var st=stats(list);
+ var html='<div style="padding:16px">'
+  +'<div style="background:linear-gradient(150deg,#4a148c,#7b1fa2 55%,#c62828);color:#fff;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 10px 28px rgba(123,31,162,.35)">'
+  +'<div style="font-size:24px;font-weight:800">🌟 新年心愿交托卡</div>'
+  +'<div style="font-size:14px;opacity:.92;margin-top:6px">今日新功能 · 把新一年的心愿，交托给神</div>'
+  +'<div style="font-size:14px;margin-top:10px;line-height:1.8">'+E(VERSE)+'</div>'
+  +'<div style="display:flex;gap:10px;margin-top:16px">'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+st.total+'</div><div style="font-size:13px;opacity:.92">共交托几个心愿</div></div>'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+st.waiting+'</div><div style="font-size:13px;opacity:.92">交托等候中</div></div>'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+st.done+'</div><div style="font-size:13px;opacity:.92">已蒙应允</div></div>'
+  +'</div></div>'
+  +'<div style="margin-top:18px;font-size:17px;font-weight:800">写一张交托卡</div>'
+  +'<textarea id="xyWishText" maxlength="300" rows="3" placeholder="我的心愿：新一年最想交托给神的一件事…" style="width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px;line-height:1.7"></textarea>'
+  +'<input id="xyWishVerse" maxlength="80" placeholder="想抓住的一句经文（可不填，如：诗篇37:5）" style="width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px">'
+  +'<textarea id="xyWishPrayer" maxlength="300" rows="2" placeholder="交托祷告（可不填）：主啊，我把这件事交在你手里…" style="width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px;line-height:1.7"></textarea>'
+  +'<input id="xyWishDate" type="date" value="'+dayKey(new Date())+'" style="width:100%;box-sizing:border-box;padding:12px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px">'
+  +'<button onclick="xyWishAdd()" style="width:100%;padding:14px 0;margin-top:12px;border:0;border-radius:14px;background:linear-gradient(135deg,#4a148c,#c62828);color:#fff;font-size:17px;font-weight:800">交托保存 🌟</button>'
+  +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:22px">'
+  +'<div style="font-size:17px;font-weight:800">交托卡历史（'+list.length+'）</div>'
+  +(list.length?'<button onclick="xyWishClear()" style="border:1px solid #e57373;background:#fff;color:#c62828;border-radius:10px;padding:7px 12px;font-size:14px;font-weight:700">清空全部</button>':'')
+  +'</div>';
+ if(!list.length)html+='<div style="color:#888;text-align:center;padding:28px 0;font-size:15px">还没有交托卡，把新一年最挂心的事，先写下来交托给神吧。</div>';
+ list.forEach(function(r){
+  html+='<div style="background:#fff;border:1px solid #e0e0e0;border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)">'
+   +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'
+   +'<div style="font-size:17px;font-weight:800;min-width:0">🌟 '+E(r.date)+'</div>'
+   +'<button onclick="xyWishDel('+r.time+')" aria-label="删除这张交托卡" style="border:0;background:#ffebee;color:#c62828;border-radius:9px;padding:6px 11px;font-size:14px;font-weight:700;flex:none">删除</button>'
+   +'</div>'
+   +'<div style="color:#444;font-size:15px;line-height:1.8;margin-top:6px;white-space:pre-wrap">'+E(r.wish)+'</div>'
+   +(r.verse?'<div style="color:#6a1b9a;font-size:14px;line-height:1.7;margin-top:4px">📖 '+E(r.verse)+'</div>':'')
+   +(r.prayer?'<div style="color:#666;font-size:14px;line-height:1.7;margin-top:4px;white-space:pre-wrap">🙏 '+E(r.prayer)+'</div>':'')
+   +'<div style="display:flex;gap:10px;margin-top:10px">'
+   +'<button onclick="xyWishToggle('+r.time+')" style="flex:1;border:0;border-radius:10px;padding:9px 0;background:'+(r.done?'#e8f5e9;color:#2e7d32':'#f3e5f5;color:#6a1b9a')+';font-size:14px;font-weight:800">'+(r.done?'✅ 已蒙应允（点一下改回交托中）':'标记已蒙应允')+'</button>'
+   +'<button onclick="xyWishCopy('+r.time+')" style="flex:1;border:0;border-radius:10px;padding:9px 0;background:#ede7f6;color:#4a148c;font-size:14px;font-weight:800">复制全文</button>'
+   +'</div></div>';
+ });
+ html+='<div style="color:#999;font-size:13px;line-height:1.8;margin-top:18px">交托卡只保存在这台设备上，不会自动发给任何人。删除后刷新不会恢复。</div></div>';
+ var body=document.getElementById("pageBody");
+ if(body)body.innerHTML=html;
+}
+window.openNewYearWish=function(){openPage("🌟 新年心愿交托卡",'<div style="padding:16px">加载中…</div>');paint()};
+window.xyWishAdd=function(){
+ var w=document.getElementById("xyWishText"),v=document.getElementById("xyWishVerse"),p=document.getElementById("xyWishPrayer"),d=document.getElementById("xyWishDate");
+ var wish=w?w.value.trim():"",verse=v?v.value.trim():"",prayer=p?p.value.trim():"",date=d&&d.value?d.value:dayKey(new Date());
+ if(!wish){if(typeof toast==="function")toast("请写下你的心愿");return}
+ var list=load();var nt=Date.now();list.forEach(function(r){if(r.time>=nt)nt=r.time+1});
+ list.push({time:nt,date:date,wish:wish,verse:verse,prayer:prayer,done:false});save(list);paint();
+ if(typeof toast==="function")toast("已交托保存 🌟");
+};
+window.xyWishToggle=function(time){
+ var list=load();list.forEach(function(r){if(r.time===time)r.done=!r.done});save(list);paint();
+};
+window.xyWishCopy=function(time){
+ var r=load().filter(function(x){return x.time===time})[0];
+ if(!r)return;
+ var text=wishText(r);
+ function done(){if(typeof toast==="function")toast("全文已复制")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}else fallback();
+ function fallback(){
+  var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");done()}catch(e){if(typeof toast==="function")toast("复制没成功，请长按内容手动复制")}
+  document.body.removeChild(ta);
+ }
+};
+window.xyWishDel=function(time){save(load().filter(function(r){return r.time!==time}));paint();if(typeof toast==="function")toast("已删除这张交托卡")};
+window.xyWishClear=function(){if(!confirm("确定清空全部交托卡吗？删了不能恢复。"))return;save([]);paint();if(typeof toast==="function")toast("已全部清空")};
+/* 小程序中心顶部入口卡（只加一张卡，排在主日听道笔记卡之后） */
+var _openPlugins83=window.openPlugins;
+if(typeof _openPlugins83==="function"){
+ window.openPlugins=function(){
+  var r=_openPlugins83.apply(this,arguments);
+  try{
+   var body=document.getElementById("pageBody");
+   if(body&&!body.querySelector("[data-xy-wish]")){
+    var b=document.createElement("button");
+    b.type="button";b.setAttribute("data-xy-wish","1");
+    b.setAttribute("aria-label","新年心愿交托卡，点开把新一年的心愿交托给神");
+    b.style.cssText="display:flex;align-items:center;gap:14px;width:calc(100% - 24px);margin:12px;text-align:left;border:0;border-radius:16px;padding:16px;background:linear-gradient(135deg,#4a148c,#c62828);color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(123,31,162,.35)";
+    b.innerHTML='<span style="width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:30px;flex:none">🌟</span>'
+     +'<span style="flex:1;min-width:0"><b style="display:block;font-size:19px">新年心愿交托卡</b>'
+     +'<small style="opacity:.95;font-size:13px">今日新功能 · 把新一年的心愿，交托给神</small></span>'
+     +'<span style="font-size:22px">›</span>';
+    b.onclick=function(){window.openNewYearWish()};
+    var prev=body.querySelector("[data-xy-sermon]");
+    if(prev&&prev.parentNode===body&&prev.nextSibling)body.insertBefore(b,prev.nextSibling);
+    else body.insertBefore(b,body.firstChild);
+   }
+  }catch(e){}
+  return r;
+ };
+}
+window.XY_WEB_VERSION="3.0.83";
+}catch(e){}
+})();
+
 </script>
 </body></html>
