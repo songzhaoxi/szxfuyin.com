@@ -18,206 +18,174 @@
   "动漫动画": 2,
   "最新热门": 2,
   "电影": 0,
-  "电视剧": 2,
+  "电视剧": 1,
   "福音短视频": 0,
   "见证": 0,
   "讲道": 0,
   "诗歌": 0
  },
- "date": "2026-12-26",
+ "date": "2026-12-28",
  "missing": [
   "福音短视频",
   "AI短视频",
   "AI漫剧",
   "电影",
+  "电视剧",
   "讲道",
   "见证",
   "诗歌"
  ],
- "note": "2026-12-26共6条（目标20条）：电视剧2、动漫动画2、最新热门2；福音短视频/AI短视频/AI漫剧/电影/讲道/见证/诗歌各缺2条，13:35自动重试，未用错分类凑数。AcFun4条+哔哩哔哩2条官方嵌入双节点+原站，保留署名水印，不下载不去水印；下架保留共52条未删除，待创始人处理；不能播删除0条。",
+ "note": "2026-12-28共5条（目标20条）：电视剧1、动漫动画2、最新热门2；福音短视频/AI短视频/AI漫剧/电影/讲道/见证/诗歌各缺2条、电视剧缺1条，13:35自动重试，未用错分类凑数。AcFun4条+哔哩哔哩1条官方嵌入双节点+原站，保留署名水印，不下载不去水印；下架保留53条未删除待创始人；今日1条不能播已删除清空。",
  "syncDomain": "szxfuyin.com",
  "target": 20,
- "total": 6,
- "updatedAt": "2026-12-26T09:20:00+08:00",
+ "total": 5,
+ "updatedAt": "2026-12-28T09:20:00+08:00",
  "version": "7.1.4",
  "videos": [
   {
-   "author": "锦瑟童年For1980s",
+   "author": "Lostoomand",
    "category": "电视剧",
-   "date": "2026-12-26",
+   "date": "2026-12-28",
    "desc": "来自哔哩哔哩的电视剧，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 1307,
-   "id": "20261226-app-01",
-   "language": "中文配音",
-   "license": "原平台官方嵌入/链接，保留署名水印",
-   "nodes": [
-    {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=268928454&bvid=BV1tc41177LX&cid=1064786355&p=1&autoplay=0&danmaku=0&high_quality=1",
-     "name": "国内官方嵌入",
-     "region": "国内"
-    },
-    {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV1tc41177LX&p=1&autoplay=0&danmaku=0&high_quality=0",
-     "name": "备用节点·省流",
-     "region": "国内"
-    },
-    {
-     "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV1tc41177LX",
-     "region": "国内"
-    }
-   ],
-   "pageUrl": "https://www.bilibili.com/video/BV1tc41177LX",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=268928454&bvid=BV1tc41177LX&cid=1064786355&p=1&autoplay=0&danmaku=0&high_quality=1",
-   "region": "国内",
-   "source": "哔哩哔哩",
-   "tags": "#电视剧",
-   "title": "【国语】《正义战士》化阻力为助力【第57集】"
-  },
-  {
-   "author": "爱画的业海",
-   "category": "电视剧",
-   "date": "2026-12-26",
-   "desc": "来自哔哩哔哩的电视剧，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 2533,
-   "id": "20261226-app-02",
+   "durationSec": 1049,
+   "id": "20261228-app-01",
    "language": "英文·中文字幕",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=117840464058322&bvid=BV1pGS4zXEi3&cid=44731991193&p=1&autoplay=0&danmaku=0&high_quality=1",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=114998017792571&bvid=BV1LitbzbEHQ&cid=36241410142&p=1&autoplay=0&danmaku=0&high_quality=1",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV1pGS4zXEi3&p=1&autoplay=0&danmaku=0&high_quality=0",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV1LitbzbEHQ&p=1&autoplay=0&danmaku=0&high_quality=0",
      "name": "备用节点·省流",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV1pGS4zXEi3",
+     "page": "https://www.bilibili.com/video/BV1LitbzbEHQ",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.bilibili.com/video/BV1pGS4zXEi3",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117840464058322&bvid=BV1pGS4zXEi3&cid=44731991193&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "pageUrl": "https://www.bilibili.com/video/BV1LitbzbEHQ",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=114998017792571&bvid=BV1LitbzbEHQ&cid=36241410142&p=1&autoplay=0&danmaku=0&high_quality=1",
    "region": "国内",
    "source": "哔哩哔哩",
    "tags": "#电视剧",
-   "title": "美版厨艺大师.MasterChef _US 第五季全集1080P【中文字幕】_09"
+   "title": "无机杀手 第二集：心跳 [自制中英双语字幕+英文原声配音]"
   },
   {
-   "author": "小糖看电影",
+   "author": "葡萄加白",
    "category": "动漫动画",
-   "date": "2026-12-26",
+   "date": "2026-12-28",
    "desc": "来自AcFun的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 1093,
-   "id": "20261226-app-03",
+   "durationSec": 280,
+   "id": "20261228-app-02",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac4769883",
+     "embed": "https://www.acfun.cn/player/ac32708894",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac4769883",
+     "page": "https://www.acfun.cn/v/ac32708894",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac4769883",
-   "playUrl": "https://www.acfun.cn/player/ac4769883",
+   "pageUrl": "https://www.acfun.cn/v/ac32708894",
+   "playUrl": "https://www.acfun.cn/player/ac32708894",
    "region": "国内",
    "source": "AcFun",
    "tags": "#动漫动画",
-   "title": "【治愈温馨】动画短片合集1《Coin Operated》《想念的云》《成长》"
+   "title": "【动画短片】萨布与梅尔"
   },
   {
-   "author": "祢豆子酱丶",
+   "author": "風之挽歌",
    "category": "动漫动画",
-   "date": "2026-12-26",
+   "date": "2026-12-28",
    "desc": "来自AcFun的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 333,
-   "id": "20261226-app-04",
+   "durationSec": 419,
+   "id": "20261228-app-03",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac46411510",
+     "embed": "https://www.acfun.cn/player/ac16434563",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac46411510",
+     "page": "https://www.acfun.cn/v/ac16434563",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac46411510",
-   "playUrl": "https://www.acfun.cn/player/ac46411510",
+   "pageUrl": "https://www.acfun.cn/v/ac16434563",
+   "playUrl": "https://www.acfun.cn/player/ac16434563",
    "region": "国内",
    "source": "AcFun",
    "tags": "#动漫动画",
-   "title": "超治愈的爱情动画短片，我想和你一直在一起"
+   "title": "[动画短片#9]The Last Basion"
   },
   {
-   "author": "盘点侠",
+   "author": "ACF48总制作人",
    "category": "最新热门",
-   "date": "2026-12-26",
+   "date": "2026-12-28",
    "desc": "来自AcFun的最新热门，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 87,
-   "id": "20261226-app-05",
+   "durationSec": 498,
+   "id": "20261228-app-04",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac35563866",
+     "embed": "https://www.acfun.cn/player/ac15176844",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac35563866",
+     "page": "https://www.acfun.cn/v/ac15176844",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac35563866",
-   "playUrl": "https://www.acfun.cn/player/ac35563866",
+   "pageUrl": "https://www.acfun.cn/v/ac15176844",
+   "playUrl": "https://www.acfun.cn/player/ac15176844",
    "region": "国内",
    "source": "AcFun",
    "tags": "#最新热门",
-   "title": "风味椰子冰-泰国热门美食"
+   "title": "多人运动韩国女团热门KPOP舞蹈串烧"
   },
   {
-   "author": "大杨小薇",
+   "author": "深圳REAL舞蹈工作室",
    "category": "最新热门",
-   "date": "2026-12-26",
+   "date": "2026-12-28",
    "desc": "来自AcFun的最新热门，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 407,
-   "id": "20261226-app-06",
+   "durationSec": 29,
+   "id": "20261228-app-05",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac43493276",
+     "embed": "https://www.acfun.cn/player/ac41763209",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac43493276",
+     "page": "https://www.acfun.cn/v/ac41763209",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac43493276",
-   "playUrl": "https://www.acfun.cn/player/ac43493276",
+   "pageUrl": "https://www.acfun.cn/v/ac41763209",
+   "playUrl": "https://www.acfun.cn/player/ac41763209",
    "region": "国内",
    "source": "AcFun",
    "tags": "#最新热门",
-   "title": "最近关于新疆物价又冲上热门了，今天大杨小薇就带你们看看一百元在乌鲁木齐的和平南路能吃多少美食"
+   "title": "《深圳REAL舞蹈工作室》热门爵士编舞《因为从有到无》氛围感十足！"
   }
  ]
 }
