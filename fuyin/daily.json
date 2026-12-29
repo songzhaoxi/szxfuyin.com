@@ -13,18 +13,18 @@
   "最新热门"
  ],
  "counts": {
-  "AI漫剧": 0,
-  "AI短视频": 0,
-  "动漫动画": 2,
-  "最新热门": 2,
-  "电影": 0,
-  "电视剧": 1,
   "福音短视频": 0,
-  "见证": 0,
+  "AI短视频": 0,
+  "AI漫剧": 0,
+  "电影": 0,
+  "电视剧": 0,
+  "动漫动画": 2,
   "讲道": 0,
-  "诗歌": 0
+  "见证": 0,
+  "诗歌": 0,
+  "最新热门": 0
  },
- "date": "2026-12-28",
+ "date": "2026-12-29",
  "missing": [
   "福音短视频",
   "AI短视频",
@@ -33,159 +33,71 @@
   "电视剧",
   "讲道",
   "见证",
-  "诗歌"
+  "诗歌",
+  "最新热门"
  ],
- "note": "2026-12-28共5条（目标20条）：电视剧1、动漫动画2、最新热门2；福音短视频/AI短视频/AI漫剧/电影/讲道/见证/诗歌各缺2条、电视剧缺1条，13:35自动重试，未用错分类凑数。AcFun4条+哔哩哔哩1条官方嵌入双节点+原站，保留署名水印，不下载不去水印；下架保留53条未删除待创始人；今日1条不能播已删除清空。",
+ "note": "2026-12-29共2条（目标20条）：动漫动画2；其余9类各缺2条，13:35自动重试，未用错分类凑数。AcFun2条官方嵌入+原站，保留署名水印，不下载不去水印；下架保留53条未删除待创始人；今日不能播删除0条。",
  "syncDomain": "szxfuyin.com",
  "target": 20,
- "total": 5,
- "updatedAt": "2026-12-28T09:20:00+08:00",
+ "total": 2,
+ "updatedAt": "2026-12-29T09:20:00+08:00",
  "version": "7.1.4",
  "videos": [
   {
-   "author": "Lostoomand",
-   "category": "电视剧",
-   "date": "2026-12-28",
-   "desc": "来自哔哩哔哩的电视剧，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 1049,
-   "id": "20261228-app-01",
-   "language": "英文·中文字幕",
-   "license": "原平台官方嵌入/链接，保留署名水印",
-   "nodes": [
-    {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=114998017792571&bvid=BV1LitbzbEHQ&cid=36241410142&p=1&autoplay=0&danmaku=0&high_quality=1",
-     "name": "国内官方嵌入",
-     "region": "国内"
-    },
-    {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV1LitbzbEHQ&p=1&autoplay=0&danmaku=0&high_quality=0",
-     "name": "备用节点·省流",
-     "region": "国内"
-    },
-    {
-     "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV1LitbzbEHQ",
-     "region": "国内"
-    }
-   ],
-   "pageUrl": "https://www.bilibili.com/video/BV1LitbzbEHQ",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=114998017792571&bvid=BV1LitbzbEHQ&cid=36241410142&p=1&autoplay=0&danmaku=0&high_quality=1",
-   "region": "国内",
-   "source": "哔哩哔哩",
-   "tags": "#电视剧",
-   "title": "无机杀手 第二集：心跳 [自制中英双语字幕+英文原声配音]"
-  },
-  {
-   "author": "葡萄加白",
+   "author": "愛玩客iWalker",
    "category": "动漫动画",
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "desc": "来自AcFun的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 280,
-   "id": "20261228-app-02",
+   "durationSec": 193,
+   "id": "20261229-app-01",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac32708894",
+     "embed": "https://www.acfun.cn/player/ac41316734",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac32708894",
+     "page": "https://www.acfun.cn/v/ac41316734",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac32708894",
-   "playUrl": "https://www.acfun.cn/player/ac32708894",
+   "pageUrl": "https://www.acfun.cn/v/ac41316734",
+   "playUrl": "https://www.acfun.cn/player/ac41316734",
    "region": "国内",
    "source": "AcFun",
    "tags": "#动漫动画",
-   "title": "【动画短片】萨布与梅尔"
+   "title": "脑洞大开的超治愈动画短片，你永远不知道下一秒会发生什么"
   },
   {
-   "author": "風之挽歌",
+   "author": "小糖看电影",
    "category": "动漫动画",
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "desc": "来自AcFun的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 419,
-   "id": "20261228-app-03",
+   "durationSec": 903,
+   "id": "20261229-app-02",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac16434563",
+     "embed": "https://www.acfun.cn/player/ac4770170",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac16434563",
+     "page": "https://www.acfun.cn/v/ac4770170",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac16434563",
-   "playUrl": "https://www.acfun.cn/player/ac16434563",
+   "pageUrl": "https://www.acfun.cn/v/ac4770170",
+   "playUrl": "https://www.acfun.cn/player/ac4770170",
    "region": "国内",
    "source": "AcFun",
    "tags": "#动漫动画",
-   "title": "[动画短片#9]The Last Basion"
-  },
-  {
-   "author": "ACF48总制作人",
-   "category": "最新热门",
-   "date": "2026-12-28",
-   "desc": "来自AcFun的最新热门，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 498,
-   "id": "20261228-app-04",
-   "language": "中文",
-   "license": "原平台官方嵌入/链接，保留署名水印",
-   "nodes": [
-    {
-     "embed": "https://www.acfun.cn/player/ac15176844",
-     "name": "国内官方嵌入",
-     "region": "国内"
-    },
-    {
-     "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac15176844",
-     "region": "国内"
-    }
-   ],
-   "pageUrl": "https://www.acfun.cn/v/ac15176844",
-   "playUrl": "https://www.acfun.cn/player/ac15176844",
-   "region": "国内",
-   "source": "AcFun",
-   "tags": "#最新热门",
-   "title": "多人运动韩国女团热门KPOP舞蹈串烧"
-  },
-  {
-   "author": "深圳REAL舞蹈工作室",
-   "category": "最新热门",
-   "date": "2026-12-28",
-   "desc": "来自AcFun的最新热门，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 29,
-   "id": "20261228-app-05",
-   "language": "中文",
-   "license": "原平台官方嵌入/链接，保留署名水印",
-   "nodes": [
-    {
-     "embed": "https://www.acfun.cn/player/ac41763209",
-     "name": "国内官方嵌入",
-     "region": "国内"
-    },
-    {
-     "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac41763209",
-     "region": "国内"
-    }
-   ],
-   "pageUrl": "https://www.acfun.cn/v/ac41763209",
-   "playUrl": "https://www.acfun.cn/player/ac41763209",
-   "region": "国内",
-   "source": "AcFun",
-   "tags": "#最新热门",
-   "title": "《深圳REAL舞蹈工作室》热门爵士编舞《因为从有到无》氛围感十足！"
+   "title": "【治愈系】短片动画合集3 《波蕾特的椅子》《即将结束的夏天》《La cour》"
   }
  ]
 }
