@@ -20383,5 +20383,129 @@ window.XY_WEB_VERSION="3.0.83";
 }catch(e){}
 })();
 
+/* ===== v3.0.84 今日新功能（2026-12-29）=====
+   年终和好行动卡：写下想和好的人、想说的话和联系方式，
+   可标记已联系；总数/待联系/已和好按真实记录计算，
+   一键复制全文；历史单条删除、一键全删
+   （二次确认，删后刷新不恢复）。
+   只加不改，原有功能/浏览器/Muse毛绒形象零触碰。 */
+(function(){
+try{
+if(window.__xyReconcile84)return;window.__xyReconcile84=1;
+var KEY="xy_yearend_reconcile_history";
+var VERSE="并要以恩慈相待，存怜悯的心，彼此饶恕，正如神在基督里饶恕了你们一样。（以弗所书 4:32）";
+function E(x){return typeof esc==="function"?esc(String(x==null?"":x)):String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(){try{var a=store(KEY);return Array.isArray(a)?a:[]}catch(e){return[]}}
+function save(a){try{store(KEY,a)}catch(e){}}
+function dayKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function stats(list){
+ var done=0;list.forEach(function(r){if(r.done)done++});
+ return {total:list.length,waiting:list.length-done,done:done};
+}
+function cardText(r){
+ var lines=["年终和好行动卡 · "+r.date,"想和好的人："+r.person];
+ if(r.words)lines.push("想说的话："+r.words);
+ if(r.way)lines.push("联系方式："+r.way);
+ lines.push(r.done?"状态：已联系，愿主赐平安 🤝":"状态：待联系，勇敢迈出第一步");
+ return lines.join("\n");
+}
+function paint(){
+ var list=load().slice().sort(function(a,b){return b.time-a.time});
+ var st=stats(list);
+ var html='<div style="padding:16px">'
+  +'<div style="background:linear-gradient(150deg,#00695c,#00897b 55%,#f9a825);color:#fff;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 10px 28px rgba(0,105,92,.35)">'
+  +'<div style="font-size:24px;font-weight:800">🤝 年终和好行动卡</div>'
+  +'<div style="font-size:14px;opacity:.92;margin-top:6px">今日新功能 · 跨年前，先把关系修复好</div>'
+  +'<div style="font-size:14px;margin-top:10px;line-height:1.8">'+E(VERSE)+'</div>'
+  +'<div style="display:flex;gap:10px;margin-top:16px">'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+st.total+'</div><div style="font-size:13px;opacity:.92">共记下几个人</div></div>'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+st.waiting+'</div><div style="font-size:13px;opacity:.92">待联系</div></div>'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+st.done+'</div><div style="font-size:13px;opacity:.92">已联系和好</div></div>'
+  +'</div></div>'
+  +'<div style="margin-top:18px;font-size:17px;font-weight:800">写一张和好卡</div>'
+  +'<input id="xyRecPerson" maxlength="40" placeholder="想和好的人：家人、朋友或弟兄姊妹…" style="width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px">'
+  +'<textarea id="xyRecWords" maxlength="300" rows="3" placeholder="想说的话（可不填）：对不起、谢谢你、我想和你和好…" style="width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px;line-height:1.7"></textarea>'
+  +'<select id="xyRecWay" style="width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px;background:#fff">'
+  +'<option value="发信息">联系方式：发信息</option><option value="打电话">联系方式：打电话</option><option value="当面说">联系方式：当面说</option><option value="请人转达">联系方式：请人转达</option></select>'
+  +'<input id="xyRecDate" type="date" value="'+dayKey(new Date())+'" style="width:100%;box-sizing:border-box;padding:12px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px">'
+  +'<button onclick="xyRecAdd()" style="width:100%;padding:14px 0;margin-top:12px;border:0;border-radius:14px;background:linear-gradient(135deg,#00695c,#f9a825);color:#fff;font-size:17px;font-weight:800">记下来，准备联系 🤝</button>'
+  +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:22px">'
+  +'<div style="font-size:17px;font-weight:800">和好卡历史（'+list.length+'）</div>'
+  +(list.length?'<button onclick="xyRecClear()" style="border:1px solid #e57373;background:#fff;color:#c62828;border-radius:10px;padding:7px 12px;font-size:14px;font-weight:700">清空全部</button>':'')
+  +'</div>';
+ if(!list.length)html+='<div style="color:#888;text-align:center;padding:28px 0;font-size:15px">还没有和好卡。想起谁，就先记下来，跨年前主动联系他吧。</div>';
+ list.forEach(function(r){
+  html+='<div style="background:#fff;border:1px solid #e0e0e0;border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)">'
+   +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'
+   +'<div style="font-size:17px;font-weight:800;min-width:0">🤝 '+E(r.person)+'</div>'
+   +'<button onclick="xyRecDel('+r.time+')" aria-label="删除这张和好卡" style="border:0;background:#ffebee;color:#c62828;border-radius:9px;padding:6px 11px;font-size:14px;font-weight:700;flex:none">删除</button>'
+   +'</div>'
+   +'<div style="color:#888;font-size:13px;margin-top:4px">'+E(r.date)+(r.way?' · '+E(r.way):'')+'</div>'
+   +(r.words?'<div style="color:#444;font-size:15px;line-height:1.8;margin-top:6px;white-space:pre-wrap">'+E(r.words)+'</div>':'')
+   +'<div style="display:flex;gap:10px;margin-top:10px">'
+   +'<button onclick="xyRecToggle('+r.time+')" style="flex:1;border:0;border-radius:10px;padding:9px 0;background:'+(r.done?'#e8f5e9;color:#2e7d32':'#e0f2f1;color:#00695c')+';font-size:14px;font-weight:800">'+(r.done?'✅ 已联系（点一下改回待联系）':'标记已联系')+'</button>'
+   +'<button onclick="xyRecCopy('+r.time+')" style="flex:1;border:0;border-radius:10px;padding:9px 0;background:#fff8e1;color:#8d6e00;font-size:14px;font-weight:800">复制全文</button>'
+   +'</div></div>';
+ });
+ html+='<div style="color:#999;font-size:13px;line-height:1.8;margin-top:18px">和好卡只保存在这台设备上，不会自动发给任何人。删除后刷新不会恢复。</div></div>';
+ var body=document.getElementById("pageBody");
+ if(body)body.innerHTML=html;
+}
+window.openReconcileCard=function(){openPage("🤝 年终和好行动卡",'<div style="padding:16px">加载中…</div>');paint()};
+window.xyRecAdd=function(){
+ var p=document.getElementById("xyRecPerson"),w=document.getElementById("xyRecWords"),y=document.getElementById("xyRecWay"),d=document.getElementById("xyRecDate");
+ var person=p?p.value.trim():"",words=w?w.value.trim():"",way=y?y.value:"",date=d&&d.value?d.value:dayKey(new Date());
+ if(!person){if(typeof toast==="function")toast("请写下想和好的人");return}
+ var list=load();var nt=Date.now();list.forEach(function(r){if(r.time>=nt)nt=r.time+1});
+ list.push({time:nt,date:date,person:person,words:words,way:way,done:false});save(list);paint();
+ if(typeof toast==="function")toast("已记下来 🤝");
+};
+window.xyRecToggle=function(time){
+ var list=load();list.forEach(function(r){if(r.time===time)r.done=!r.done});save(list);paint();
+};
+window.xyRecCopy=function(time){
+ var r=load().filter(function(x){return x.time===time})[0];
+ if(!r)return;
+ var text=cardText(r);
+ function done(){if(typeof toast==="function")toast("全文已复制")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}else fallback();
+ function fallback(){
+  var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");done()}catch(e){if(typeof toast==="function")toast("复制没成功，请长按内容手动复制")}
+  document.body.removeChild(ta);
+ }
+};
+window.xyRecDel=function(time){save(load().filter(function(r){return r.time!==time}));paint();if(typeof toast==="function")toast("已删除这张和好卡")};
+window.xyRecClear=function(){if(!confirm("确定清空全部和好卡吗？删了不能恢复。"))return;save([]);paint();if(typeof toast==="function")toast("已全部清空")};
+/* 小程序中心顶部入口卡（只加一张卡，排在新年心愿交托卡之后） */
+var _openPlugins84=window.openPlugins;
+if(typeof _openPlugins84==="function"){
+ window.openPlugins=function(){
+  var r=_openPlugins84.apply(this,arguments);
+  try{
+   var body=document.getElementById("pageBody");
+   if(body&&!body.querySelector("[data-xy-reconcile]")){
+    var b=document.createElement("button");
+    b.type="button";b.setAttribute("data-xy-reconcile","1");
+    b.setAttribute("aria-label","年终和好行动卡，点开记下想和好的人");
+    b.style.cssText="display:flex;align-items:center;gap:14px;width:calc(100% - 24px);margin:12px;text-align:left;border:0;border-radius:16px;padding:16px;background:linear-gradient(135deg,#00695c,#f9a825);color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(0,105,92,.35)";
+    b.innerHTML='<span style="width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:30px;flex:none">🤝</span>'
+     +'<span style="flex:1;min-width:0"><b style="display:block;font-size:19px">年终和好行动卡</b>'
+     +'<small style="opacity:.95;font-size:13px">今日新功能 · 跨年前，先把关系修复好</small></span>'
+     +'<span style="font-size:22px">›</span>';
+    b.onclick=function(){window.openReconcileCard()};
+    var prev=body.querySelector("[data-xy-wish]");
+    if(prev&&prev.parentNode===body&&prev.nextSibling)body.insertBefore(b,prev.nextSibling);
+    else body.insertBefore(b,body.firstChild);
+   }
+  }catch(e){}
+  return r;
+ };
+}
+window.XY_WEB_VERSION="3.0.84";
+}catch(e){}
+})();
+
 </script>
 </body></html>
