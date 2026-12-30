@@ -13,91 +13,234 @@
   "最新热门"
  ],
  "counts": {
-  "福音短视频": 0,
-  "AI短视频": 0,
   "AI漫剧": 0,
-  "电影": 0,
-  "电视剧": 0,
+  "AI短视频": 2,
   "动漫动画": 2,
-  "讲道": 0,
+  "最新热门": 2,
+  "电影": 0,
+  "电视剧": 1,
+  "福音短视频": 0,
   "见证": 0,
-  "诗歌": 0,
-  "最新热门": 0
+  "讲道": 0,
+  "诗歌": 0
  },
- "date": "2026-12-29",
+ "date": "2026-12-30",
  "missing": [
   "福音短视频",
-  "AI短视频",
   "AI漫剧",
   "电影",
   "电视剧",
   "讲道",
   "见证",
-  "诗歌",
-  "最新热门"
+  "诗歌"
  ],
- "note": "2026-12-29共2条（目标20条）：动漫动画2；其余9类各缺2条，13:35自动重试，未用错分类凑数。AcFun2条官方嵌入+原站，保留署名水印，不下载不去水印；下架保留53条未删除待创始人；今日不能播删除0条。",
+ "note": "2026-12-30共7条（目标20条）：AI短视频2、电视剧1、动漫动画2、最新热门2；福音短视频/AI漫剧/电影/讲道/见证/诗歌各0，电视剧缺1，13:35自动重试，未用错分类凑数。AcFun6条+哔哩哔哩1条官方嵌入+原站，保留署名水印，不下载不去水印；下架保留53条未删除待创始人；今日不能播删除0条。",
  "syncDomain": "szxfuyin.com",
  "target": 20,
- "total": 2,
- "updatedAt": "2026-12-29T09:20:00+08:00",
+ "total": 7,
+ "updatedAt": "2026-12-30T09:20:00+08:00",
  "version": "7.1.4",
  "videos": [
   {
-   "author": "愛玩客iWalker",
-   "category": "动漫动画",
-   "date": "2026-12-29",
-   "desc": "来自AcFun的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 193,
-   "id": "20261229-app-01",
+   "author": "西红柿炒熊猫",
+   "category": "AI短视频",
+   "date": "2026-12-30",
+   "desc": "来自AcFun的AI短视频，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "durationSec": 23,
+   "id": "20261230-app-01",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac41316734",
+     "embed": "https://www.acfun.cn/player/ac48886049",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac41316734",
+     "page": "https://www.acfun.cn/v/ac48886049",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac41316734",
-   "playUrl": "https://www.acfun.cn/player/ac41316734",
+   "pageUrl": "https://www.acfun.cn/v/ac48886049",
+   "playUrl": "https://www.acfun.cn/player/ac48886049",
    "region": "国内",
    "source": "AcFun",
-   "tags": "#动漫动画",
-   "title": "脑洞大开的超治愈动画短片，你永远不知道下一秒会发生什么"
+   "tags": "#AI短视频",
+   "title": "蛤蟆未婚妻 #AI短片 #搞笑 #funny"
   },
   {
-   "author": "小糖看电影",
-   "category": "动漫动画",
-   "date": "2026-12-29",
-   "desc": "来自AcFun的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 903,
-   "id": "20261229-app-02",
+   "author": "大海动漫",
+   "category": "AI短视频",
+   "date": "2026-12-30",
+   "desc": "来自AcFun的AI短视频，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "durationSec": 44,
+   "id": "20261230-app-02",
    "language": "中文",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://www.acfun.cn/player/ac4770170",
+     "embed": "https://www.acfun.cn/player/ac48586921",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.acfun.cn/v/ac4770170",
+     "page": "https://www.acfun.cn/v/ac48586921",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.acfun.cn/v/ac4770170",
-   "playUrl": "https://www.acfun.cn/player/ac4770170",
+   "pageUrl": "https://www.acfun.cn/v/ac48586921",
+   "playUrl": "https://www.acfun.cn/player/ac48586921",
+   "region": "国内",
+   "source": "AcFun",
+   "tags": "#AI短视频",
+   "title": "旧街异闻录 E01：午夜铜镜｜AI悬疑短片试播"
+  },
+  {
+   "author": "张誉酩",
+   "category": "电视剧",
+   "date": "2026-12-30",
+   "desc": "来自哔哩哔哩的电视剧，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "durationSec": 3085,
+   "id": "20261230-app-03",
+   "language": "英文·中文字幕",
+   "license": "原平台官方嵌入/链接，保留署名水印",
+   "nodes": [
+    {
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=115472242581194&bvid=BV1dk1GB3Equ&cid=33580254856&p=1&autoplay=0&danmaku=0&high_quality=1",
+     "name": "国内官方嵌入",
+     "region": "国内"
+    },
+    {
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV1dk1GB3Equ&p=1&autoplay=0&danmaku=0&high_quality=0",
+     "name": "备用节点",
+     "region": "国内"
+    },
+    {
+     "name": "原平台",
+     "page": "https://www.bilibili.com/video/BV1dk1GB3Equ",
+     "region": "国内"
+    }
+   ],
+   "pageUrl": "https://www.bilibili.com/video/BV1dk1GB3Equ",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=115472242581194&bvid=BV1dk1GB3Equ&cid=33580254856&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "region": "国内",
+   "source": "哔哩哔哩",
+   "tags": "#电视剧",
+   "title": "【1080P中字】2004版巴西剧《女奴》第001集—《女奴伊佐拉》"
+  },
+  {
+   "author": "哈蛤铪h",
+   "category": "动漫动画",
+   "date": "2026-12-30",
+   "desc": "来自AcFun的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "durationSec": 470,
+   "id": "20261230-app-04",
+   "language": "中文",
+   "license": "原平台官方嵌入/链接，保留署名水印",
+   "nodes": [
+    {
+     "embed": "https://www.acfun.cn/player/ac4596040",
+     "name": "国内官方嵌入",
+     "region": "国内"
+    },
+    {
+     "name": "原平台",
+     "page": "https://www.acfun.cn/v/ac4596040",
+     "region": "国内"
+    }
+   ],
+   "pageUrl": "https://www.acfun.cn/v/ac4596040",
+   "playUrl": "https://www.acfun.cn/player/ac4596040",
    "region": "国内",
    "source": "AcFun",
    "tags": "#动漫动画",
-   "title": "【治愈系】短片动画合集3 《波蕾特的椅子》《即将结束的夏天》《La cour》"
+   "title": "冲破天际（冲击奥斯卡的国产动画短片《冲破天际》首发）"
+  },
+  {
+   "author": "红茶学长",
+   "category": "动漫动画",
+   "date": "2026-12-30",
+   "desc": "来自AcFun的动漫动画，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "durationSec": 242,
+   "id": "20261230-app-05",
+   "language": "中文",
+   "license": "原平台官方嵌入/链接，保留署名水印",
+   "nodes": [
+    {
+     "embed": "https://www.acfun.cn/player/ac3395441",
+     "name": "国内官方嵌入",
+     "region": "国内"
+    },
+    {
+     "name": "原平台",
+     "page": "https://www.acfun.cn/v/ac3395441",
+     "region": "国内"
+    }
+   ],
+   "pageUrl": "https://www.acfun.cn/v/ac3395441",
+   "playUrl": "https://www.acfun.cn/player/ac3395441",
+   "region": "国内",
+   "source": "AcFun",
+   "tags": "#动漫动画",
+   "title": "国产动画短片《大无畏》"
+  },
+  {
+   "author": "我没有B数挨",
+   "category": "最新热门",
+   "date": "2026-12-30",
+   "desc": "来自AcFun的最新热门，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "durationSec": 57,
+   "id": "20261230-app-06",
+   "language": "中文",
+   "license": "原平台官方嵌入/链接，保留署名水印",
+   "nodes": [
+    {
+     "embed": "https://www.acfun.cn/player/ac4641911",
+     "name": "国内官方嵌入",
+     "region": "国内"
+    },
+    {
+     "name": "原平台",
+     "page": "https://www.acfun.cn/v/ac4641911",
+     "region": "国内"
+    }
+   ],
+   "pageUrl": "https://www.acfun.cn/v/ac4641911",
+   "playUrl": "https://www.acfun.cn/player/ac4641911",
+   "region": "国内",
+   "source": "AcFun",
+   "tags": "#最新热门",
+   "title": "#美食##吃货##吃秀##热门##甜品# 我来啦，接住"
+  },
+  {
+   "author": "迷你世界奶瓶吖😝",
+   "category": "最新热门",
+   "date": "2026-12-30",
+   "desc": "来自AcFun的最新热门，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
+   "durationSec": 218,
+   "id": "20261230-app-07",
+   "language": "中文",
+   "license": "原平台官方嵌入/链接，保留署名水印",
+   "nodes": [
+    {
+     "embed": "https://www.acfun.cn/player/ac41128288",
+     "name": "国内官方嵌入",
+     "region": "国内"
+    },
+    {
+     "name": "原平台",
+     "page": "https://www.acfun.cn/v/ac41128288",
+     "region": "国内"
+    }
+   ],
+   "pageUrl": "https://www.acfun.cn/v/ac41128288",
+   "playUrl": "https://www.acfun.cn/player/ac41128288",
+   "region": "国内",
+   "source": "AcFun",
+   "tags": "#最新热门",
+   "title": "当热门歌曲入侵美食村！"
   }
  ]
 }
