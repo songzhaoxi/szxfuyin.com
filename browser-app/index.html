@@ -20425,5 +20425,128 @@ window.XY_WEB_VERSION="3.0.84";
 }catch(e){}
 })();
 
+/* ===== v3.0.85 今日新功能（2026-12-30）=====
+   新年七天陪伴计划：为家人排下新年头七天每天一件陪伴小事，
+   可标记已做到；总数/待陪伴/已做到按真实记录计算，
+   一键复制全文；历史单条删除、一键全删
+   （二次确认，删后刷新不恢复）。
+   只加不改，原有功能/浏览器/Muse毛绒形象零触碰。 */
+(function(){
+try{
+if(window.__xyNewYearPlan85)return;window.__xyNewYearPlan85=1;
+var KEY="xy_newyear_seven_day_plan_history";
+var VERSE="你们要彼此相爱，像我爱你们一样；这就是我的命令。（约翰福音 15:12）";
+function E(x){return typeof esc==="function"?esc(String(x==null?"":x)):String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(){try{var a=store(KEY);return Array.isArray(a)?a:[]}catch(e){return[]}}
+function save(a){try{store(KEY,a)}catch(e){}}
+function dayKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function stats(list){
+ var done=0;list.forEach(function(r){if(r.done)done++});
+ return {total:list.length,waiting:list.length-done,done:done};
+}
+function cardText(r){
+ var lines=["新年七天陪伴计划 · "+r.date,r.day+"陪伴："+r.person];
+ if(r.thing)lines.push("想做的事："+r.thing);
+ lines.push(r.done?"状态：已做到，感谢主 ❤️":"状态：待陪伴，记在心里别忘了");
+ return lines.join("\n");
+}
+function paint(){
+ var list=load().slice().sort(function(a,b){return b.time-a.time});
+ var st=stats(list);
+ var html='<div style="padding:16px">'
+  +'<div style="background:linear-gradient(150deg,#6a1b9a,#8e24aa 55%,#f9a825);color:#fff;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 10px 28px rgba(106,27,154,.35)">'
+  +'<div style="font-size:24px;font-weight:800">🗓️ 新年七天陪伴计划</div>'
+  +'<div style="font-size:14px;opacity:.92;margin-top:6px">今日新功能 · 新年头七天，每天陪家人做一件小事</div>'
+  +'<div style="font-size:14px;margin-top:10px;line-height:1.8">'+E(VERSE)+'</div>'
+  +'<div style="display:flex;gap:10px;margin-top:16px">'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+st.total+'</div><div style="font-size:13px;opacity:.92">共排了几天</div></div>'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+st.waiting+'</div><div style="font-size:13px;opacity:.92">待陪伴</div></div>'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+st.done+'</div><div style="font-size:13px;opacity:.92">已做到</div></div>'
+  +'</div></div>'
+  +'<div style="margin-top:18px;font-size:17px;font-weight:800">排一天陪伴计划</div>'
+  +'<input id="xyPlanPerson" maxlength="40" placeholder="陪伴谁：父母、妻子、孩子、朋友…" style="width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px">'
+  +'<select id="xyPlanDay" style="width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px;background:#fff">'
+  +'<option value="新年第1天">新年第1天</option><option value="新年第2天">新年第2天</option><option value="新年第3天">新年第3天</option><option value="新年第4天">新年第4天</option><option value="新年第5天">新年第5天</option><option value="新年第6天">新年第6天</option><option value="新年第7天">新年第7天</option></select>'
+  +'<textarea id="xyPlanThing" maxlength="300" rows="3" placeholder="想做的事（可不填）：一起吃顿饭、散步、读经、打个电话…" style="width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px;line-height:1.7"></textarea>'
+  +'<input id="xyPlanDate" type="date" value="'+dayKey(new Date())+'" style="width:100%;box-sizing:border-box;padding:12px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px">'
+  +'<button onclick="xyPlanAdd()" style="width:100%;padding:14px 0;margin-top:12px;border:0;border-radius:14px;background:linear-gradient(135deg,#6a1b9a,#f9a825);color:#fff;font-size:17px;font-weight:800">排进计划 🗓️</button>'
+  +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:22px">'
+  +'<div style="font-size:17px;font-weight:800">陪伴计划历史（'+list.length+'）</div>'
+  +(list.length?'<button onclick="xyPlanClear()" style="border:1px solid #e57373;background:#fff;color:#c62828;border-radius:10px;padding:7px 12px;font-size:14px;font-weight:700">清空全部</button>':'')
+  +'</div>';
+ if(!list.length)html+='<div style="color:#888;text-align:center;padding:28px 0;font-size:15px">还没有计划。新年头七天，先为最亲近的人排一天吧。</div>';
+ list.forEach(function(r){
+  html+='<div style="background:#fff;border:1px solid #e0e0e0;border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)">'
+   +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'
+   +'<div style="font-size:17px;font-weight:800;min-width:0">🗓️ '+E(r.day)+' · '+E(r.person)+'</div>'
+   +'<button onclick="xyPlanDel('+r.time+')" aria-label="删除这条陪伴计划" style="border:0;background:#ffebee;color:#c62828;border-radius:9px;padding:6px 11px;font-size:14px;font-weight:700;flex:none">删除</button>'
+   +'</div>'
+   +'<div style="color:#888;font-size:13px;margin-top:4px">'+E(r.date)+'</div>'
+   +(r.thing?'<div style="color:#444;font-size:15px;line-height:1.8;margin-top:6px;white-space:pre-wrap">'+E(r.thing)+'</div>':'')
+   +'<div style="display:flex;gap:10px;margin-top:10px">'
+   +'<button onclick="xyPlanToggle('+r.time+')" style="flex:1;border:0;border-radius:10px;padding:9px 0;background:'+(r.done?'#e8f5e9;color:#2e7d32':'#f3e5f5;color:#6a1b9a')+';font-size:14px;font-weight:800">'+(r.done?'✅ 已做到（点一下改回待陪伴）':'标记已做到')+'</button>'
+   +'<button onclick="xyPlanCopy('+r.time+')" style="flex:1;border:0;border-radius:10px;padding:9px 0;background:#fff8e1;color:#8d6e00;font-size:14px;font-weight:800">复制全文</button>'
+   +'</div></div>';
+ });
+ html+='<div style="color:#999;font-size:13px;line-height:1.8;margin-top:18px">陪伴计划只保存在这台设备上，不会自动发给任何人。删除后刷新不会恢复。</div></div>';
+ var body=document.getElementById("pageBody");
+ if(body)body.innerHTML=html;
+}
+window.openNewYearPlan=function(){openPage("🗓️ 新年七天陪伴计划",'<div style="padding:16px">加载中…</div>');paint()};
+window.xyPlanAdd=function(){
+ var p=document.getElementById("xyPlanPerson"),t=document.getElementById("xyPlanThing"),y=document.getElementById("xyPlanDay"),d=document.getElementById("xyPlanDate");
+ var person=p?p.value.trim():"",thing=t?t.value.trim():"",day=y?y.value:"新年第1天",date=d&&d.value?d.value:dayKey(new Date());
+ if(!person){if(typeof toast==="function")toast("请写下陪伴谁");return}
+ var list=load();var nt=Date.now();list.forEach(function(r){if(r.time>=nt)nt=r.time+1});
+ list.push({time:nt,date:date,person:person,thing:thing,day:day,done:false});save(list);paint();
+ if(typeof toast==="function")toast("已排进计划 🗓️");
+};
+window.xyPlanToggle=function(time){
+ var list=load();list.forEach(function(r){if(r.time===time)r.done=!r.done});save(list);paint();
+};
+window.xyPlanCopy=function(time){
+ var r=load().filter(function(x){return x.time===time})[0];
+ if(!r)return;
+ var text=cardText(r);
+ function done(){if(typeof toast==="function")toast("全文已复制")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}else fallback();
+ function fallback(){
+  var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");done()}catch(e){if(typeof toast==="function")toast("复制没成功，请长按内容手动复制")}
+  document.body.removeChild(ta);
+ }
+};
+window.xyPlanDel=function(time){save(load().filter(function(r){return r.time!==time}));paint();if(typeof toast==="function")toast("已删除这条陪伴计划")};
+window.xyPlanClear=function(){if(!confirm("确定清空全部陪伴计划吗？删了不能恢复。"))return;save([]);paint();if(typeof toast==="function")toast("已全部清空")};
+/* 小程序中心顶部入口卡（只加一张卡，排在年终和好行动卡之后） */
+var _openPlugins85=window.openPlugins;
+if(typeof _openPlugins85==="function"){
+ window.openPlugins=function(){
+  var r=_openPlugins85.apply(this,arguments);
+  try{
+   var body=document.getElementById("pageBody");
+   if(body&&!body.querySelector("[data-xy-newyear-plan]")){
+    var b=document.createElement("button");
+    b.type="button";b.setAttribute("data-xy-newyear-plan","1");
+    b.setAttribute("aria-label","新年七天陪伴计划，点开排下新年头七天的陪伴");
+    b.style.cssText="display:flex;align-items:center;gap:14px;width:calc(100% - 24px);margin:12px;text-align:left;border:0;border-radius:16px;padding:16px;background:linear-gradient(135deg,#6a1b9a,#f9a825);color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(106,27,154,.35)";
+    b.innerHTML='<span style="width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:30px;flex:none">🗓️</span>'
+     +'<span style="flex:1;min-width:0"><b style="display:block;font-size:19px">新年七天陪伴计划</b>'
+     +'<small style="opacity:.95;font-size:13px">今日新功能 · 新年头七天，每天陪家人做一件小事</small></span>'
+     +'<span style="font-size:22px">›</span>';
+    b.onclick=function(){window.openNewYearPlan()};
+    var prev=body.querySelector("[data-xy-reconcile]");
+    if(prev&&prev.parentNode===body&&prev.nextSibling)body.insertBefore(b,prev.nextSibling);
+    else body.insertBefore(b,body.firstChild);
+   }
+  }catch(e){}
+  return r;
+ };
+}
+window.XY_WEB_VERSION="3.0.85";
+}catch(e){}
+})();
+
 </script>
 </body></html>
