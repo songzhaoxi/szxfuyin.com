@@ -20630,5 +20630,130 @@ window.XY_WEB_VERSION="3.0.85";
 }catch(e){}
 })();
 
+
+/* ===== v3.0.86 今日新功能（2026-12-31）=====
+   2027每月经文计划：为2027年每个月选一节要背诵默想的经文，
+   写下这个月想操练的一件事，可标记已背诵；
+   总数/待背诵/已背诵按真实记录计算，一键复制全文；
+   历史单条删除、一键全删（二次确认，删后刷新不恢复）。
+   只加不改，原有功能/浏览器/Muse毛绒形象零触碰。 */
+(function(){
+try{
+if(window.__xyMonthVerse86)return;window.__xyMonthVerse86=1;
+var KEY="xy_2027_month_verse_plan_history";
+var VERSE="你的话是我脚前的灯，是我路上的光。（诗篇 119:105）";
+function E(x){return typeof esc==="function"?esc(String(x==null?"":x)):String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(){try{var a=store(KEY);return Array.isArray(a)?a:[]}catch(e){return[]}}
+function save(a){try{store(KEY,a)}catch(e){}}
+function dayKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function stats(list){
+ var done=0;list.forEach(function(r){if(r.done)done++});
+ return {total:list.length,waiting:list.length-done,done:done};
+}
+function cardText(r){
+ var lines=["2027每月经文计划 · "+r.month,r.verse];
+ if(r.focus)lines.push("这个月想操练："+r.focus);
+ lines.push(r.done?"状态：已背诵，感谢主 ❤️":"状态：待背诵，每天读一遍记在心里");
+ return lines.join("\n");
+}
+function paint(){
+ var list=load().slice().sort(function(a,b){return b.time-a.time});
+ var st=stats(list);
+ var months="";for(var m=1;m<=12;m++)months+='<option value="2027年'+m+'月">2027年'+m+'月</option>';
+ var html='<div style="padding:16px">'
+  +'<div style="background:linear-gradient(150deg,#0d47a1,#1565c0 55%,#f9a825);color:#fff;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 10px 28px rgba(13,71,161,.35)">'
+  +'<div style="font-size:24px;font-weight:800">📅 2027每月经文计划</div>'
+  +'<div style="font-size:14px;opacity:.92;margin-top:6px">今日新功能 · 每个月背一节经文，陪你走过新的一年</div>'
+  +'<div style="font-size:14px;margin-top:10px;line-height:1.8">'+E(VERSE)+'</div>'
+  +'<div style="display:flex;gap:10px;margin-top:16px">'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+st.total+'</div><div style="font-size:13px;opacity:.92">共排了几月</div></div>'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+st.waiting+'</div><div style="font-size:13px;opacity:.92">待背诵</div></div>'
+  +'<div style="flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:12px"><div style="font-size:26px;font-weight:800">'+st.done+'</div><div style="font-size:13px;opacity:.92">已背诵</div></div>'
+  +'</div></div>'
+  +'<div style="margin-top:18px;font-size:17px;font-weight:800">排一个月的经文</div>'
+  +'<select id="xyMonthSel" style="width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px;background:#fff">'+months+'</select>'
+  +'<textarea id="xyMonthVerse" maxlength="300" rows="3" placeholder="这个月要背的经文：写下经文原文和出处…" style="width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px;line-height:1.7"></textarea>'
+  +'<input id="xyMonthFocus" maxlength="80" placeholder="这个月想操练的一件事（可不填）：每天晨祷、陪家人读经…" style="width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px">'
+  +'<input id="xyMonthDate" type="date" value="'+dayKey(new Date())+'" style="width:100%;box-sizing:border-box;padding:12px;margin-top:10px;border:1px solid #ccc;border-radius:12px;font-size:16px">'
+  +'<button onclick="xyMonthAdd()" style="width:100%;padding:14px 0;margin-top:12px;border:0;border-radius:14px;background:linear-gradient(135deg,#0d47a1,#f9a825);color:#fff;font-size:17px;font-weight:800">排进计划 📅</button>'
+  +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:22px">'
+  +'<div style="font-size:17px;font-weight:800">经文计划历史（'+list.length+'）</div>'
+  +(list.length?'<button onclick="xyMonthClear()" style="border:1px solid #e57373;background:#fff;color:#c62828;border-radius:10px;padding:7px 12px;font-size:14px;font-weight:700">清空全部</button>':'')
+  +'</div>';
+ if(!list.length)html+='<div style="color:#888;text-align:center;padding:28px 0;font-size:15px">还没有计划。先为2027年1月选一节经文吧。</div>';
+ list.forEach(function(r){
+  html+='<div style="background:#fff;border:1px solid #e0e0e0;border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)">'
+   +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'
+   +'<div style="font-size:17px;font-weight:800;min-width:0">📅 '+E(r.month)+'</div>'
+   +'<button onclick="xyMonthDel('+r.time+')" aria-label="删除这条经文计划" style="border:0;background:#ffebee;color:#c62828;border-radius:9px;padding:6px 11px;font-size:14px;font-weight:700;flex:none">删除</button>'
+   +'</div>'
+   +'<div style="color:#888;font-size:13px;margin-top:4px">'+E(r.date)+'</div>'
+   +'<div style="color:#444;font-size:15px;line-height:1.8;margin-top:6px;white-space:pre-wrap">'+E(r.verse)+'</div>'
+   +(r.focus?'<div style="color:#666;font-size:14px;line-height:1.8;margin-top:4px">想操练：'+E(r.focus)+'</div>':'')
+   +'<div style="display:flex;gap:10px;margin-top:10px">'
+   +'<button onclick="xyMonthToggle('+r.time+')" style="flex:1;border:0;border-radius:10px;padding:9px 0;background:'+(r.done?'#e8f5e9;color:#2e7d32':'#e3f2fd;color:#0d47a1')+';font-size:14px;font-weight:800">'+(r.done?'✅ 已背诵（点一下改回待背诵）':'标记已背诵')+'</button>'
+   +'<button onclick="xyMonthCopy('+r.time+')" style="flex:1;border:0;border-radius:10px;padding:9px 0;background:#fff8e1;color:#8d6e00;font-size:14px;font-weight:800">复制全文</button>'
+   +'</div></div>';
+ });
+ html+='<div style="color:#999;font-size:13px;line-height:1.8;margin-top:18px">经文计划只保存在这台设备上，不会自动发给任何人。删除后刷新不会恢复。</div></div>';
+ var body=document.getElementById("pageBody");
+ if(body)body.innerHTML=html;
+}
+window.openMonthVerse=function(){openPage("📅 2027每月经文计划",'<div style="padding:16px">加载中…</div>');paint()};
+window.xyMonthAdd=function(){
+ var v=document.getElementById("xyMonthVerse"),f=document.getElementById("xyMonthFocus"),y=document.getElementById("xyMonthSel"),d=document.getElementById("xyMonthDate");
+ var verse=v?v.value.trim():"",focus=f?f.value.trim():"",month=y?y.value:"2027年1月",date=d&&d.value?d.value:dayKey(new Date());
+ if(!verse){if(typeof toast==="function")toast("请写下这个月要背的经文");return}
+ var list=load();var nt=Date.now();list.forEach(function(r){if(r.time>=nt)nt=r.time+1});
+ list.push({time:nt,date:date,month:month,verse:verse,focus:focus,done:false});save(list);paint();
+ if(typeof toast==="function")toast("已排进计划 📅");
+};
+window.xyMonthToggle=function(time){
+ var list=load();list.forEach(function(r){if(r.time===time)r.done=!r.done});save(list);paint();
+};
+window.xyMonthCopy=function(time){
+ var r=load().filter(function(x){return x.time===time})[0];
+ if(!r)return;
+ var text=cardText(r);
+ function done(){if(typeof toast==="function")toast("全文已复制")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}else fallback();
+ function fallback(){
+  var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");done()}catch(e){if(typeof toast==="function")toast("复制没成功，请长按内容手动复制")}
+  document.body.removeChild(ta);
+ }
+};
+window.xyMonthDel=function(time){save(load().filter(function(r){return r.time!==time}));paint();if(typeof toast==="function")toast("已删除这条经文计划")};
+window.xyMonthClear=function(){if(!confirm("确定清空全部经文计划吗？删了不能恢复。"))return;save([]);paint();if(typeof toast==="function")toast("已全部清空")};
+/* 小程序中心顶部入口卡（只加一张卡，排在新年七天陪伴计划卡之后） */
+var _openPlugins86=window.openPlugins;
+if(typeof _openPlugins86==="function"){
+ window.openPlugins=function(){
+  var r=_openPlugins86.apply(this,arguments);
+  try{
+   var body=document.getElementById("pageBody");
+   if(body&&!body.querySelector("[data-xy-month-verse]")){
+    var b=document.createElement("button");
+    b.type="button";b.setAttribute("data-xy-month-verse","1");
+    b.setAttribute("aria-label","2027每月经文计划，点开排下每个月要背的经文");
+    b.style.cssText="display:flex;align-items:center;gap:14px;width:calc(100% - 24px);margin:12px;text-align:left;border:0;border-radius:16px;padding:16px;background:linear-gradient(135deg,#0d47a1,#f9a825);color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(13,71,161,.35)";
+    b.innerHTML='<span style="width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:30px;flex:none">📅</span>'
+     +'<span style="flex:1;min-width:0"><b style="display:block;font-size:19px">2027每月经文计划</b>'
+     +'<small style="opacity:.95;font-size:13px">今日新功能 · 每个月背一节经文，陪你走过新的一年</small></span>'
+     +'<span style="font-size:22px">›</span>';
+    b.onclick=function(){window.openMonthVerse()};
+    var prev=body.querySelector("[data-xy-newyear-plan]");
+    if(prev&&prev.parentNode===body&&prev.nextSibling)body.insertBefore(b,prev.nextSibling);
+    else body.insertBefore(b,body.firstChild);
+   }
+  }catch(e){}
+  return r;
+ };
+}
+window.XY_WEB_VERSION="3.0.86";
+}catch(e){}
+})();
+
 </script>
 </body></html>
