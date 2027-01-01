@@ -21,10 +21,10 @@
   "电视剧": 2,
   "福音短视频": 0,
   "见证": 0,
-  "讲道": 1,
+  "讲道": 0,
   "诗歌": 0
  },
- "date": "2026-12-31",
+ "date": "2027-01-01",
  "missing": [
   "福音短视频",
   "AI短视频",
@@ -36,111 +36,77 @@
   "诗歌",
   "最新热门"
  ],
- "note": "2026-12-31共3条（目标20条）：电视剧2、讲道1；福音短视频/AI短视频/AI漫剧/电影/动漫动画/见证/诗歌/最新热门各0，讲道缺1，13:35自动重试，未用错分类凑数。哔哩哔哩3条官方嵌入+备用节点+原站，保留署名水印，不下载不去水印；下架保留53条未删除待创始人；今日不能播删除0条。",
+ "note": "2027-01-01共2条（目标20条）：电视剧2；福音短视频/AI短视频/AI漫剧/电影/动漫动画/讲道/见证/诗歌/最新热门各0，13:35自动重试，未用错分类凑数。哔哩哔哩2条官方嵌入+备用节点+原站，保留署名水印，不下载不去水印；下架保留53条未删除待创始人；今日不能播删除0条。",
  "syncDomain": "szxfuyin.com",
  "target": 20,
- "total": 3,
- "updatedAt": "2026-12-31T09:20:00+08:00",
+ "total": 2,
+ "updatedAt": "2027-01-01T09:20:00+08:00",
  "version": "7.1.4",
  "videos": [
   {
    "author": "Lostoomand",
    "category": "电视剧",
-   "date": "2026-12-31",
+   "date": "2027-01-01",
    "desc": "来自哔哩哔哩的电视剧，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 1138,
-   "id": "20261231-app-01",
+   "durationSec": 1271,
+   "id": "20270101-app-01",
    "language": "英文·中文字幕",
    "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=115001524231392&bvid=BV1NPtezdEgX&cid=36241474914&p=1&autoplay=0&danmaku=0&high_quality=1",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=115014560191769&bvid=BV12ft9zSERb&cid=36241671086&p=1&autoplay=0&danmaku=0&high_quality=1",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV1NPtezdEgX&p=1&autoplay=0&danmaku=0&high_quality=0",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV12ft9zSERb&p=1&autoplay=0&danmaku=0&high_quality=0",
      "name": "备用节点",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV1NPtezdEgX",
+     "page": "https://www.bilibili.com/video/BV12ft9zSERb",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.bilibili.com/video/BV1NPtezdEgX",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=115001524231392&bvid=BV1NPtezdEgX&cid=36241474914&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "pageUrl": "https://www.bilibili.com/video/BV12ft9zSERb",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=115014560191769&bvid=BV12ft9zSERb&cid=36241671086&p=1&autoplay=0&danmaku=0&high_quality=1",
    "region": "国内",
    "source": "哔哩哔哩",
    "tags": "#电视剧",
-   "title": "无机杀手 第三集：舞会狂欢 [自制中英双语字幕+英文原声配音]"
+   "title": "无机杀手 第六集：绝境 [自制中英双语字幕+英文原声配音]"
   },
   {
    "author": "Lostoomand",
    "category": "电视剧",
-   "date": "2026-12-31",
+   "date": "2027-01-01",
    "desc": "来自哔哩哔哩的电视剧，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 1271,
-   "id": "20261231-app-02",
+   "durationSec": 1541,
+   "id": "20270101-app-02",
    "language": "英文·中文字幕",
-   "license": "原平台官方嵌入/链接，保留署名水印",
    "nodes": [
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=115002799365895&bvid=BV19fbwzQE6p&cid=36241540254&p=1&autoplay=0&danmaku=0&high_quality=1",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=115023535937194&bvid=BV1pxbqzwE7a&cid=36241737556&p=1&autoplay=0&danmaku=0&high_quality=1",
      "name": "国内官方嵌入",
      "region": "国内"
     },
     {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV19fbwzQE6p&p=1&autoplay=0&danmaku=0&high_quality=0",
+     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV1pxbqzwE7a&p=1&autoplay=0&danmaku=0&high_quality=0",
      "name": "备用节点",
      "region": "国内"
     },
     {
      "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV19fbwzQE6p",
+     "page": "https://www.bilibili.com/video/BV1pxbqzwE7a",
      "region": "国内"
     }
    ],
-   "pageUrl": "https://www.bilibili.com/video/BV19fbwzQE6p",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=115002799365895&bvid=BV19fbwzQE6p&cid=36241540254&p=1&autoplay=0&danmaku=0&high_quality=1",
+   "pageUrl": "https://www.bilibili.com/video/BV1pxbqzwE7a",
+   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=115023535937194&bvid=BV1pxbqzwE7a&cid=36241737556&p=1&autoplay=0&danmaku=0&high_quality=1",
    "region": "国内",
    "source": "哔哩哔哩",
    "tags": "#电视剧",
-   "title": "无机杀手 第四集：幽居狂热 [自制中英双语字幕+英文原声配音]"
-  },
-  {
-   "author": "两希语言",
-   "category": "讲道",
-   "date": "2026-12-31",
-   "desc": "来自哔哩哔哩的讲道，站内官方播放器播放，原平台完整观看；保留署名水印，不下载不去水印。",
-   "durationSec": 2865,
-   "id": "20261231-app-03",
-   "language": "中文",
-   "license": "原平台官方嵌入/链接，保留署名水印",
-   "nodes": [
-    {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&aid=117873750053333&bvid=BV1La2kz5E7s&cid=44909463029&p=1&autoplay=0&danmaku=0&high_quality=1",
-     "name": "国内官方嵌入",
-     "region": "国内"
-    },
-    {
-     "embed": "https://player.bilibili.com/player.html?isOutside=true&bvid=BV1La2kz5E7s&p=1&autoplay=0&danmaku=0&high_quality=0",
-     "name": "备用节点",
-     "region": "国内"
-    },
-    {
-     "name": "原平台",
-     "page": "https://www.bilibili.com/video/BV1La2kz5E7s",
-     "region": "国内"
-    }
-   ],
-   "pageUrl": "https://www.bilibili.com/video/BV1La2kz5E7s",
-   "playUrl": "https://player.bilibili.com/player.html?isOutside=true&aid=117873750053333&bvid=BV1La2kz5E7s&cid=44909463029&p=1&autoplay=0&danmaku=0&high_quality=1",
-   "region": "国内",
-   "source": "哔哩哔哩",
-   "tags": "#讲道",
-   "title": "88、超越历史的基督（路20-41-44）｜《路加福音》释经讲道｜姜添"
+   "title": "无机杀手 第七集：覆灭 [自制中英双语字幕+英文原声配音]"
   }
  ]
 }
